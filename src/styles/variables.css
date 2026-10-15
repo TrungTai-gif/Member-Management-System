@@ -1,0 +1,22 @@
+:root {
+  /* FONT */
+  --font: "Roboto", sans-serif;
+  /* FONT SIZE */
+  --fs-sm: 1.4rem; 
+  --fs-md: 1.6rem;
+  --fs-lg: 1.8rem;
+  --fs-xl: 2rem;
+  --fs-2xl: 2.4rem;
+  /* SPACING */
+  --sp-1: 0.4rem;
+  --sp-2: 0.8rem;
+  --sp-3: 1.2rem;
+  --sp-4: 1.6rem;
+  --sp-5: 2rem;
+  --sp-6: 2.4rem;
+  /* BORDER RADIUS */
+  --r-sm: 0.4rem;
+  --r-md: 0.8rem;
+  --r-lg: 1.2rem;
+  /* COLORS */
+}
