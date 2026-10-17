@@ -1,0 +1,274 @@
+@import "../../styles/varLogin.css";
+
+.page {
+  position: relative;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #ffe3cd;
+  background-image: url("../../assets/images/BG.svg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.left {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 45%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10rem 0;
+}
+
+.logo {
+  width: 17.8rem;
+  height: auto;
+  margin-bottom: 6.4rem;
+}
+
+.title {
+  margin: 0 0 3rem;
+  font-family: var(--font);
+  font-size: var(--fs-36);
+  font-weight: var(--fw-700);
+  color: #803b03;
+}
+
+.form {
+  width: 100%;
+  max-width: 54rem;
+}
+
+.fields {
+  overflow: hidden;
+  border-radius: var(--r-08);
+  background: #ffffff;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 7.2rem;
+  padding: 0 var(--fs-24);
+  cursor: text;
+}
+
+.field + .field {
+  border-top: 2px solid #ffe3cd;
+}
+
+.fieldIcon {
+  width: 3.6rem;
+  display: flex;
+  align-items: center;
+  margin-right: var(--fs-24);
+}
+
+.input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--fs-16);
+  color: #666666;
+}
+
+.input::placeholder {
+  color: #c2c2c2;
+}
+
+.eyeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-08);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-08);
+  margin-top: var(--sp-12);
+  font-size: var(--fs-16);
+  color: #ec3740;
+}
+
+.errorIcon {
+  width: var(--fs-16);
+  height: var(--fs-16);
+  flex-shrink: 0;
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: var(--sp-12) 0 var(--sp-24);
+  font-size: var(--fs-16);
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  border: 1.5px solid #ff7506;
+  border-radius: var(--r-04);
+  background-color: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+.checkbox::after {
+  content: "";
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #ff7506;
+  transform: scale(0);
+  transition: transform 0.12s ease-in-out;
+}
+
+.checkbox:checked::after {
+  transform: scale(1);
+}
+
+.forgot {
+  color: #bf5805;
+  text-decoration: underline;
+}
+
+.forgot:hover {
+  color: #ff7506;
+}
+
+.submitWrapper {
+  width: 100%;
+}
+
+.submit {
+  width: 100% !important;
+  height: 4.8rem !important;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.right {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 55%;
+  display: flex;
+  align-items: center;
+  padding-right: 4.6rem;
+}
+
+.illustration {
+  width: 100%;
+  max-width: 108rem;
+  height: auto;
+  object-fit: contain;
+}
+
+.copyright {
+  position: absolute;
+  left: 3.3rem;
+  bottom: 3.3rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-06);
+  font-size: var(--fs-14);
+  color: #333333;
+}
+
+.copyIcon {
+  font-size: var(--fs-14);
+}
+
+@media screen and (max-width: 1599px) {
+  .left {
+    padding: 6.4rem 0;
+  }
+
+  .logo {
+    width: 14rem;
+    margin-bottom: 4.1rem;
+  }
+
+  .title {
+    margin: 0 0 1.9rem;
+  }
+
+  .form {
+    max-width: 43.2rem;
+  }
+
+  .field {
+    height: 4.6rem;
+  }
+
+  .fieldIcon {
+    width: 2.88rem;
+  }
+
+  .checkbox {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .checkbox::after {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .submit {
+    width: 100% !important;
+    height: 3.8rem !important;
+  }
+
+  .right {
+    padding: 0 3.68rem;
+  }
+
+  .illustration {
+    max-width: 86.4rem;
+  }
+
+  .copyright {
+    left: 2.6rem;
+    bottom: 2.6rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .right {
+    display: none;
+  }
+
+  .left {
+    flex: 1;
+    width: 100%;
+  }
+
+  .form {
+    width: 90%;
+  }
+}

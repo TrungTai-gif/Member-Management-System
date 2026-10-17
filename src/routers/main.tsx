@@ -14,6 +14,7 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -31,6 +32,11 @@ export const router = createBrowserRouter([
     element: <LoginScreen />,
   },
   {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+
+  {
     path: "/",
     element: <MainScreen />,
     // loader: requireAuth,
@@ -41,7 +47,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "clubs",
-        element: <Club/>,
+        element: <Club />,
       },
       {
         path: "customers",
