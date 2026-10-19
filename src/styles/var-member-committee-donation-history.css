@@ -1,0 +1,18 @@
+
+:root {
+  --mcdh-card-max-w: calc(1556px * var(--s));
+
+  --mcdh-orange: #ff7506;
+  --mcdh-orange-dark: #803b03;
+  --mcdh-orange-light: #ffe3cd;
+  --mcdh-orange-600: #bf5805;
+
+  --mcdh-border: #dee1e2;
+  --mcdh-input-border: #c2c2c2;
+  --mcdh-placeholder: #c2c2c2;
+  --mcdh-divider: #f0f0f0;
+
+  --mcdh-text: #333333;
+  --mcdh-surface: #ffffff;
+  --mcdh-shadow: rgba(204, 239, 252, 0.2);
+}

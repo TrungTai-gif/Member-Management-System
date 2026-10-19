@@ -1,0 +1,40 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: #803b03;
+  font-family: var(--font);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  padding: var(--sp-24) var(--sp-24);
+  border: 1px solid #dee1e2;
+  border-radius: 1.6rem;
+  background-color: #ffffff;
+}
+
+.box :global(.input-position-left .input-label),
+.box :global(.select-label),
+.box :global(.radio-label) {
+  flex: 0 0 calc(23rem * var(--s));
+  width: calc(23rem * var(--s));
+  white-space: nowrap;
+}
+
+.box :global(.input-control),
+.box :global(.select-control) {
+  flex: 1 1 0;
+  width: auto;
+  max-width: none;
+}

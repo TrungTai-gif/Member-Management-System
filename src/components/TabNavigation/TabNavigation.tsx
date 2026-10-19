@@ -1,51 +1,32 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import "./TabNavigation.css";
 
-interface Tab {
+export type TabItem = {
   label: string;
-  value: string;
-}
-
-interface TabNavigationProps {
-  tabs: Tab[];
-  basePath: string;
-  className?: string;
-}
-
-const TabNavigation = ({
-  tabs,
-  basePath,
-  className,
-}: TabNavigationProps) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const currentTab = location.pathname
-    .split("/")
-    .filter(Boolean)
-    .pop();
-
-  return (
-    <div className={`tab-navigation ${className ?? ""}`}>
-      <div className="tab-list">
-        {tabs.map((tab) => {
-          const isActive = tab.value === currentTab;
-
-          return (
-            <button
-              key={tab.value}
-              className={`tab-item ${isActive ? "active" : ""}`}
-              onClick={() => navigate(`${basePath}/${tab.value}`)}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="tab-line" />
-    </div>
-  );
+  path: string;
 };
+
+type TabNavigationProps = {
+  tabs: TabItem[];
+};
+
+function TabNavigation({ tabs }: TabNavigationProps) {
+  return (
+    <nav className="tab-navigation">
+      {tabs.map((tab) => (
+        <NavLink
+          key={tab.path}
+          to={tab.path}
+          end
+          className={({ isActive }) =>
+            `tab-navigation-item ${isActive ? "active" : ""}`
+          }
+        >
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 export default TabNavigation;

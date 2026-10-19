@@ -1,0 +1,9 @@
+:root {
+  --pc-card-max-w: calc(1556px * var(--s));
+  --pc-left-col-w: 743fr;
+  --pc-right-col-w: 687fr;
+  --pc-radius: var(--r-12);
+  --pc-border: #dee1e2;
+  --pc-title-color: #8c3b00;
+  --pc-surface: #fff;
+}

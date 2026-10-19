@@ -1,0 +1,342 @@
+
+@import "../../styles/var-member-committee-donation-history.css";
+
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--mcdh-card-max-w);
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  padding: var(--sp-24);
+  border-radius: calc(16px * var(--s));
+  background: var(--mcdh-surface);
+  color: var(--mcdh-text);
+  font-family: var(--font);
+}
+
+.container *,
+.container *::before,
+.container *::after {
+  box-sizing: border-box;
+}
+
+/* Tiêu đề */
+.title {
+  margin: 0 0 var(--sp-24);
+  color: var(--mcdh-orange-dark);
+  font-size: calc(32px * var(--s));
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* Tổng đóng góp */
+.summaryCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-16);
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: var(--sp-24);
+  padding: var(--sp-20);
+  border: 1px solid #e0e0e0;
+  border-radius: var(--r-08);
+  background: #fff;
+  box-shadow: 0 0 calc(5px * var(--s)) var(--mcdh-shadow);
+}
+
+.summaryIcon {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(62px * var(--s));
+  height: calc(62px * var(--s));
+  object-fit: contain;
+}
+
+.summaryContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  min-width: 0;
+}
+
+.summaryLabel {
+  color: var(--mcdh-orange-dark);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.summaryAmount {
+  color: var(--mcdh-orange-dark);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Thanh công cụ: lọc ngày + tìm kiếm */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--sp-16);
+}
+
+.dateFilters {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.dateFilter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+.dateLabel {
+  color: var(--mcdh-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: 1.25;
+}
+
+.dateRange {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-04);
+  min-width: 0;
+}
+
+/* Ô chọn ngày */
+.datePicker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  flex: 0 1 calc(180px * var(--s));
+  width: calc(180px * var(--s));
+  min-width: 0;
+  height: calc(44px * var(--s));
+  padding: var(--sp-08) var(--sp-16);
+  border: 1px solid var(--mcdh-input-border);
+  border-radius: var(--r-08);
+  background: #fff;
+  cursor: pointer;
+}
+
+.datePicker:focus-within {
+  border-color: var(--mcdh-orange);
+}
+
+.dateText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mcdh-text);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dateTextPlaceholder {
+  color: var(--mcdh-placeholder);
+}
+
+.dateNative {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dateIcon {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dateArrow {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(18px * var(--s));
+  height: calc(16px * var(--s));
+  object-fit: contain;
+}
+
+/* Search component dùng chung */
+.search {
+  flex: 0 1 calc(350px * var(--s));
+  width: calc(350px * var(--s));
+  min-width: calc(180px * var(--s));
+}
+
+/* Bảng: chỉ điều chỉnh phần tử thuộc trang này */
+.tableContainer {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.donationTable {
+  width: 100%;
+  min-width: calc(1000px * var(--s));
+}
+
+.donationTable :global(table) {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.donationTable :global(thead tr) {
+  background: var(--mcdh-orange-light);
+}
+
+.donationTable :global(th) {
+  height: calc(48px * var(--s));
+  padding: var(--sp-08);
+  color: var(--mcdh-orange-dark);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.donationTable :global(td) {
+  height: calc(48px * var(--s));
+  padding: var(--sp-08);
+  border-bottom: 1px solid var(--mcdh-divider);
+  color: var(--mcdh-text);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donationTable :global(tbody tr:last-child td) {
+  border-bottom: 0;
+}
+
+.donationTable :global(tbody tr:hover) {
+  background: #fffaf6;
+}
+
+/* Ghi chú / tệp đính kèm */
+.attachmentLink {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mcdh-orange-dark);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-style: italic;
+  font-weight: var(--fw-400);
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.attachmentLink:hover {
+  color: var(--mcdh-orange);
+}
+
+.attachmentLink:focus-visible {
+  outline: 2px solid var(--mcdh-orange);
+  outline-offset: 2px;
+}
+
+/* Màn hình nhỏ */
+@media (max-width: 1400px) {
+  .toolbar {
+    align-items: flex-end;
+  }
+
+  .search {
+    flex-basis: calc(280px * var(--s));
+  }
+}
+
+@media (max-width: 1024px) {
+  .container {
+    padding: var(--sp-16);
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .dateFilters {
+    flex: 1 1 auto;
+  }
+
+  .search {
+    flex: 1 1 calc(240px * var(--s));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: var(--sp-12);
+    border-radius: var(--r-08);
+  }
+
+  .title {
+    margin-bottom: var(--sp-16);
+    font-size: var(--fs-24);
+  }
+
+  .summaryCard {
+    padding: var(--sp-12);
+  }
+
+  .dateRange {
+    flex-wrap: wrap;
+  }
+
+  .datePicker {
+    flex: 1 1 calc(140px * var(--s));
+    width: auto;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    width: 100%;
+    min-width: 0;
+  }
+}

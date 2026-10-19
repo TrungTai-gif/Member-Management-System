@@ -1,5 +1,5 @@
 .action-button {
-  /* width: calc(80px * var(--s)); */
+  width: calc(80px * var(--s));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -20,7 +20,7 @@
 }
 
 .action-button__text {
-  width: calc(55px * var(--s));
+  width: calc(57px * var(--s));
   text-align: center;
   font-family: var(--font);
   font-size: var(--fs-12);

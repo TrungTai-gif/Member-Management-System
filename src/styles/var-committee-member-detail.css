@@ -1,0 +1,44 @@
+/*
+ * Biến đặc thù cho trang "Chi tiết ban chấp hành".
+ * CHỈ khai báo những giá trị KHÔNG có trong src/styles/variables.css.
+ * Mọi giá trị đã có sẵn (--fs-*, --fw-*, --sp-*, --r-*, --s) dùng trực tiếp.
+ */
+:root {
+  /* FONT SIZE — variables.css mới có tới --fs-24 */
+  --cmd-fs-32: 3.2rem;
+
+  /* BORDER RADIUS — variables.css mới có --r-04 / --r-08 / --r-12 */
+  --cmd-r-16: 1.6rem;
+
+  /* COLORS — variables.css chưa có khối COLORS */
+  --cmd-color-title: #803b03;
+  --cmd-color-label: #4d4d4d;
+  --cmd-color-value: #666666;
+  --cmd-color-field: #f0f0f0;
+  --cmd-color-border: #e0e0e0;
+  --cmd-color-border-alt: #dee1e2;
+  --cmd-color-accent: #ff7506;
+  --cmd-color-success: #0bda06;
+  --cmd-color-success-bg: #e1ffe4;
+  --cmd-color-surface: #ffffff;
+
+  /* LAYOUT — nền Figma 1920x1080, không có token tương đương trong variables.css */
+  --cmd-card-max-w: calc(155.6rem * var(--s));
+  --cmd-col-left-w: calc(68.9rem * var(--s));
+  --cmd-col-right-w: calc(68.7rem * var(--s));
+  --cmd-actions-gap: calc(8.1rem * var(--s));
+
+  /* FIELD */
+  --cmd-label-col-left: calc(18.3rem * var(--s));
+  --cmd-label-col-right: calc(18rem * var(--s));
+  --cmd-label-col-term: calc(17.9rem * var(--s));
+  --cmd-avatar-size: calc(16rem * var(--s));
+  --cmd-avatar-position: center 17%;
+  --cmd-close-w: calc(13.2rem * var(--s));
+}
+
+@media screen and (max-width: 1599px) {
+  :root {
+    --cmd-fs-32: 2.56rem;
+  }
+}

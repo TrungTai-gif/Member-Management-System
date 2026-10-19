@@ -1,0 +1,11 @@
+:root {
+  --fs-36: 3.6rem;
+  --sv: 1;
+}
+
+@media screen and (max-width: 1599px) {
+  :root {
+    --fs-36: 2.88rem;
+    --sv: 0.64;
+  }
+}

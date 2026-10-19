@@ -48,6 +48,13 @@
   background: var(--orange-500, #ff7506);
   color: var(--white, #fff);
   opacity: 1;
+  font-weight: var(--fw-500);
+}
+.sidebar-link:hover {
+  opacity: 1;
+  background: var(--orange-100, #ffe3cd);
+  color: var(--orange-500, #ff7506);
+  font-weight: var(--fw-500);
 }
 
 /* Nút Cài đặt */
@@ -67,6 +74,13 @@
   opacity: 1;
   background: var(--orange-500, #ff7506);
   color: var(--white, #fff);
+  font-weight: var(--fw-500);
+}
+.sidebar-settings:hover {
+  opacity: 1;
+  background: var(--orange-100, #ffe3cd);
+  color: var(--orange-500, #ff7506);
+  font-weight: var(--fw-500);
 }
 
 /* Icon Cài đặt */

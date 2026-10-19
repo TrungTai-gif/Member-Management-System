@@ -11,9 +11,7 @@
 .user-avatar {
   width: calc(48px * var(--s));
   height: calc(48px * var(--s));
-
   border-radius: 30px;
-
   object-fit: cover;
 }
 

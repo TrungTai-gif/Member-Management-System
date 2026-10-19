@@ -10,6 +10,9 @@
   --fs-20: 2rem;
   --fs-22: 2.2rem;
   --fs-24: 2.4rem;
+  --fs-28: 2.8rem;
+  --fs-48: 4.8rem;
+  --fs-32: 3.2rem;
 
   /* FONT WEIGHT */
   --fw-300: 300;
@@ -65,11 +68,28 @@
   --r-04: 0.4rem;
   --r-08: 0.8rem;
   --r-12: 1.2rem;
+  --r-16: 1.6rem;
+
+  /* SCALE */
+  --s: 1;
 
   /* SCALE */
   --s: 1;
 
   /* COLORS */
+  --color-orange-100: #ffe3cd;
+  --color-orange-200: #ffc89b;
+  --color-orange-500: #ff7506;
+  --color-orange-600: #bf5805;
+
+  --color-gray-500: #666666;
+  --color-gray-600: #4d4d4d;
+  --color-gray-700: #333333;
+
+  --color-white: #ffffff;
+
+  /* 404 PAGE */
+  --color-background-404: var(--color-orange-100);
 }
 
 /* Màn hình dưới 1600px */
@@ -86,6 +106,7 @@
     --fs-20: 1.6rem;
     --fs-22: 1.76rem;
     --fs-24: 1.92rem;
+    --fs-32: 2.56rem;
 
     /* SPACING: giảm còn 80% */
     --sp-01: 0.08rem;

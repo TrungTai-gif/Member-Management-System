@@ -1,0 +1,146 @@
+@import "../../styles/var-partner-create.css";
+
+.container {
+  box-sizing: border-box;
+  width: auto;
+  max-width: calc(1556px * var(--s));
+  min-width: 0;
+  min-height: 0;
+  margin: 0 var(--sp-32) 0 0;
+  padding: var(--sp-24);
+  border-radius: calc(16px * var(--s));
+  background: #fff;
+  color: #333;
+  font-family: var(--font);
+}
+
+.container *,
+.container *::before,
+.container *::after {
+  box-sizing: border-box;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 var(--sp-24);
+  color: #803b03;
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 743fr) minmax(0, 728fr);
+  align-items: start;
+  column-gap: calc(29px * var(--s));
+  width: 100%;
+  min-width: 0;
+}
+
+.leftColumn,
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-24);
+  width: 100%;
+  min-width: 0;
+}
+
+.sectionGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #803b03;
+  font-size: var(--fs-18);
+  font-weight: var(--fw-500);
+  line-height: 1.2;
+}
+
+.sectionCard,
+.typeSection {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-24);
+  border: 1px solid #dee1e2;
+  border-radius: calc(16px * var(--s));
+  background: #fff;
+}
+
+.typeSection {
+  min-height: calc(72px * var(--s));
+  justify-content: center;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin-top: calc(40px * var(--s));
+}
+
+@media (max-width: 1400px) {
+  .formGrid {
+    column-gap: var(--sp-24);
+  }
+}
+
+@media (max-width: 1024px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-24);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin-right: var(--sp-12);
+    padding: var(--sp-12);
+    border-radius: var(--r-08);
+  }
+
+  .title {
+    margin-bottom: var(--sp-16);
+  }
+
+  .sectionCard,
+  .typeSection {
+    padding: var(--sp-12);
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

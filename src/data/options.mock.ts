@@ -1,0 +1,73 @@
+export interface Option {
+  label: string;
+  value: string;
+}
+
+export const genderOptions: Option[] = [
+  { label: "Nam", value: "male" },
+  { label: "Nữ", value: "female" },
+];
+
+export const yesNoOptions: Option[] = [
+  { label: "Có", value: "yes" },
+  { label: "Không", value: "no" },
+];
+
+export const activeOptions: Option[] = [
+  { label: "Đang hoạt động", value: "active" },
+  { label: "Ngưng hoạt động", value: "inactive" },
+];
+
+export const sizeOptions: Option[] = [
+  { label: "50 - 100 người", value: "50-100" },
+  { label: "100 - 200 người", value: "100-200" },
+  { label: "200 - 500 người", value: "200-500" },
+  { label: "Trên 500 người", value: "500+" },
+];
+
+export const industryOptions: Option[] = [
+  { label: "Công nghệ thông tin", value: "it" },
+  { label: "Giáo dục - Đào tạo", value: "education" },
+  { label: "Tài chính - Ngân hàng", value: "finance" },
+  { label: "Sản xuất", value: "manufacturing" },
+  { label: "Thương mại - Dịch vụ", value: "commerce" },
+];
+
+export const fieldOptions: Option[] = [
+  {
+    label: "Quản trị - vận hành/Phần mềm văn phòng điện tử",
+    value: "admin-software",
+  },
+  { label: "Phát triển phần mềm", value: "software-dev" },
+  { label: "An ninh mạng", value: "cyber-security" },
+  { label: "Thương mại điện tử", value: "e-commerce" },
+  { label: "Trí tuệ nhân tạo", value: "ai" },
+];
+
+export const marketOptions: Option[] = [
+  { label: "Giao thông vận tải", value: "transport" },
+  { label: "Logistics", value: "logistics" },
+  { label: "Nông nghiệp", value: "agriculture" },
+  { label: "Y tế", value: "health" },
+  { label: "Giáo dục", value: "education" },
+];
+
+export const targetCustomerOptions: Option[] = [
+  { label: "Doanh nghiệp vừa và nhỏ", value: "sme" },
+  { label: "Doanh nghiệp lớn", value: "large" },
+  { label: "Doanh nghiệp khởi nghiệp", value: "startup" },
+  { label: "Cơ quan nhà nước", value: "government" },
+];
+
+export const certificateOptions: Option[] = [
+  { label: "ISO 9001", value: "iso9001" },
+  { label: "ISO 27001", value: "iso27001" },
+  { label: "CMMI", value: "cmmi" },
+];
+
+export const clubOptions: Option[] = [
+  { label: "Câu lạc bộ Công nghệ", value: "tech" },
+  { label: "Câu lạc bộ Khởi nghiệp", value: "startup" },
+  { label: "Câu lạc bộ Chuyển đổi số", value: "digital" },
+  { label: "Câu lạc bộ Doanh nhân trẻ", value: "young" },
+];

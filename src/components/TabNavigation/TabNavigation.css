@@ -1,70 +1,40 @@
 .tab-navigation {
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
   width: 100%;
+  border-bottom: 1px solid #e5e5e5;
+  gap: 10px;
+  margin-top: var(--sp-22);
 }
 
-/* Dãy chứa nhiều tab */
-.tab-list {
+.tab-navigation-item {
   display: flex;
   align-items: center;
-  gap: var(--sp-10);
-
-  width: 100%;
-
-  border-bottom: 1px solid #E0E0E0;
-}
-
-/* Mỗi tab */
-.tab-item {
-  width: calc(206px * var(--s));
-  height: calc(38px * var(--s));
-
-  display: flex;
   justify-content: center;
-  align-items: center;
-
-  padding: var(--sp-09) var(--sp-32) var(--sp-10) var(--sp-32);
-
-  border: none;
-  border-radius: var(--r-04);
-  background: transparent;
-
-  cursor: pointer;
-
-  color: var(--gray-gray-500, #666);
-
+  width: calc(206px * var(--s));
+  min-width: 0;
+  padding: var(--sp-9) var(--sp-32);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: #888;
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
-  line-height: 120%;
-
-  position: relative;
-
-  transition: color 0.2s ease;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  opacity: 0.8;
 }
 
-/* Hover */
-.tab-item:hover {
-  color: var(--orange-500, #FF7506);
+.tab-navigation-item:hover {
+  opacity: 1;
+  color: var(--orange-500, #ff7506);
 }
 
-/* Tab đang chọn */
-.tab-item.active {
-  color: var(--orange-500, #FF7506);
+.tab-navigation-item.active {
+  opacity: 1;
+  color: var(--orange-500, #ff7506);
   font-weight: var(--fw-700);
-}
-
-/* Gạch chân tab active */
-.tab-item.active::after {
-  content: "";
-
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-
-  width: 100%;
-  height: 2px;
-
-  background: var(--orange-500, #FF7506);
+  border-bottom-color: var(--orange-500, #ff7506);
 }

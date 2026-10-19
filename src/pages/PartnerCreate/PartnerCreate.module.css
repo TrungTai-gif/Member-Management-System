@@ -1,0 +1,197 @@
+@import "../../styles/var-partner-create.css";
+
+/* Khung màn hình: bù phần margin-left của layout cha,
+   không cần sửa file layout cha */
+.container {
+  box-sizing: border-box;
+  width: auto;
+  max-width: calc(1556px * var(--s));
+  min-width: 0;
+  min-height: 0;
+  margin: 0 var(--sp-32) 0 0;
+  padding: var(--sp-24);
+  border-radius: calc(16px * var(--s));
+  background: #fff;
+  color: #333;
+  font-family: var(--font);
+}
+
+.container *,
+.container *::before,
+.container *::after {
+  box-sizing: border-box;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 var(--sp-24);
+  color: #803b03;
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* Hai cột theo tỉ lệ Figma: trái 743, phải 728 */
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 743fr) minmax(0, 728fr);
+  align-items: start;
+  column-gap: calc(29px * var(--s));
+  width: 100%;
+  min-width: 0;
+}
+
+.leftColumn,
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-24);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.sectionGroup,
+.typeBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #803b03;
+  font-size: var(--fs-18);
+  font-weight: var(--fw-500);
+  line-height: 1.2;
+}
+
+/* Card thông tin */
+.sectionCard,
+.typeSection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-24);
+  border: 1px solid #dee1e2;
+  border-radius: calc(16px * var(--s));
+  background: #fff;
+}
+
+/* Card loại đối tác */
+.typeSection {
+  min-height: calc(72px * var(--s));
+  justify-content: center;
+}
+
+/* Hàng field không được ép chiều rộng cột */
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Nút thêm người phụ trách */
+.addMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-06);
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--sp-04);
+  padding: var(--sp-12) 0 0;
+  border: 0;
+  border-top: 1px solid #bf5805;
+  background: transparent;
+  color: #bf5805;
+  text-align: right;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 120%;
+  cursor: pointer;
+}
+
+.addMoreBtn img {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  object-fit: contain;
+}
+
+.addMoreBtn span {
+  color: inherit;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin-top: calc(40px * var(--s));
+}
+
+/* Màn hình nhỏ hơn: giảm khoảng cách */
+@media (max-width: 1400px) {
+  .formGrid {
+    column-gap: var(--sp-24);
+  }
+}
+
+/* Tablet: gộp hai cột */
+@media (max-width: 1024px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-24);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .container {
+    margin-right: var(--sp-12);
+    padding: var(--sp-12);
+    border-radius: var(--r-08);
+  }
+
+  .title {
+    margin-bottom: var(--sp-16);
+  }
+
+  .sectionCard,
+  .typeSection {
+    padding: var(--sp-12);
+  }
+
+  .fieldRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,257 @@
+/*
+ * Biến đặc thù cho trang "Lịch sử tài trợ".
+ * CHỈ khai báo những giá trị KHÔNG có trong src/styles/variables.css.
+ */
+:root {
+  /* FONT SIZE — variables.css mới có tới --fs-24 */
+  --cmsh-fs-32: 3.2rem;
+
+  /* BORDER RADIUS — variables.css mới có --r-04 / --r-08 / --r-12 */
+  --cmsh-r-16: 1.6rem;
+  --cmsh-r-06: 0.6rem;
+
+  /* COLORS — variables.css chưa có khối COLORS */
+  --cmsh-color-title: #803b03;
+  --cmsh-color-accent: #bf5805;
+  --cmsh-color-text: #333333;
+  --cmsh-color-border: #e0e0e0;
+  --cmsh-color-input-border: #c2c2c2;
+  --cmsh-color-error: #dc2626;
+  --cmsh-color-header-bg: #ffe3cd;
+  --cmsh-color-row-alt: #fefefe;
+  --cmsh-color-surface: #ffffff;
+
+  /* LAYOUT — nền Figma 1920x1080 */
+  --cmsh-card-max-w: calc(155.6rem * var(--s));
+  --cmsh-inset: var(--sp-24);
+  --cmsh-total-icon: calc(62px * var(--s));
+  --cmsh-date-w: calc(180px * var(--s));
+  --cmsh-date-h: calc(44px * var(--s));
+}
+
+@media screen and (max-width: 1599px) {
+  :root {
+    --cmsh-fs-32: 2.56rem;
+    --cmsh-r-16: 1.28rem;
+    --cmsh-r-06: 0.48rem;
+  }
+}
+
+/* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
+   .cmsh bù lại để card luôn nằm trọn trong viewport. */
+.cmsh {
+  width: auto;
+  margin-right: var(--sp-32);
+}
+
+/* Card chính — Figma 1556x761 */
+.cmsh-card {
+  position: relative;
+  width: calc(100% - var(--sp-40));
+  max-width: var(--cmsh-card-max-w);
+  padding: 0 var(--cmsh-inset) var(--sp-40);
+  overflow: hidden;
+  border-radius: var(--cmsh-r-16);
+  background-color: var(--cmsh-color-surface);
+}
+
+.cmsh-title {
+  margin: var(--cmsh-inset) 0 0;
+  color: var(--cmsh-color-title);
+  font-size: var(--cmsh-fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* ---- THẺ TỔNG ĐÓNG GÓP — Figma 297x102 ---- */
+
+.cmsh-total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-16);
+  margin-top: var(--cmsh-inset);
+  padding: var(--sp-20);
+  border: 1px solid var(--cmsh-color-border);
+  border-radius: var(--r-08);
+  background-color: var(--cmsh-color-surface);
+  box-shadow: 0 0 5px rgb(204 239 252 / 20%);
+}
+
+.cmsh-total__icon {
+  width: var(--cmsh-total-icon);
+  height: var(--cmsh-total-icon);
+  flex-shrink: 0;
+}
+
+.cmsh-total__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+}
+
+.cmsh-total__label {
+  color: var(--cmsh-color-title);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+}
+
+.cmsh-total__value {
+  color: var(--cmsh-color-title);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* ---- BỘ LỌC NGÀY + Ô TÌM KIẾM ---- */
+
+.cmsh-filters {
+  margin-top: var(--cmsh-inset);
+}
+
+.cmsh-filters__label {
+  display: block;
+  color: var(--cmsh-color-accent);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.cmsh-filters__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin-top: var(--sp-08);
+}
+
+.cmsh-filters__error {
+  display: block;
+  margin-top: var(--sp-08);
+  color: var(--cmsh-color-error);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+.cmsh-date-range {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-04);
+}
+
+.cmsh-date-range__input {
+  width: var(--cmsh-date-w);
+  height: var(--cmsh-date-h);
+  padding: var(--sp-08) var(--sp-16);
+  border: 1px solid var(--cmsh-color-input-border);
+  border-radius: var(--r-08);
+  background-color: var(--cmsh-color-surface);
+  color: var(--cmsh-color-text);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+}
+
+.cmsh-date-range__input:focus-visible {
+  outline: 2px solid var(--cmsh-color-accent);
+  outline-offset: 1px;
+}
+
+.cmsh-date-range__arrow {
+  width: calc(18px * var(--s));
+  height: calc(16px * var(--s));
+  flex-shrink: 0;
+}
+
+/* ---- BẢNG ---- */
+
+.cmsh-table {
+  margin-top: var(--sp-16);
+}
+
+/* Table.module.css đặt chiều cao ô 32px, Figma dùng 48px và chữ #333 */
+.cmsh-table th,
+.cmsh-table td {
+  height: calc(48px * var(--s));
+}
+
+.cmsh-table td {
+  color: var(--cmsh-color-text);
+}
+
+.cmsh-table tbody tr:nth-child(even) {
+  background: var(--cmsh-color-row-alt);
+}
+
+/* ---- GHI CHÚ — Figma: italic + gạch chân, màu #803B03 ---- */
+
+.cmsh-note {
+  color: var(--cmsh-color-title);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---- TRẠNG THÁI KHÔNG TÌM THẤY HỘI VIÊN ---- */
+
+.cmsh-empty {
+  margin: var(--cmsh-inset) 0 0;
+  color: var(--cmsh-color-text);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.cmsh-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--cmsh-inset);
+}
+
+.cmsh-actions .button {
+  width: calc(132px * var(--s));
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.cmsh-actions .button:active {
+  transform: scale(0.97);
+}
+
+/* ---- RESPONSIVE ----
+ * Figma chỉ có 1 frame 1920x1080. Các ngưỡng dưới đây là SUY LUẬN.
+ */
+@media screen and (max-width: 1024px) {
+  .cmsh-filters__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cmsh-search {
+    width: 100%;
+  }
+
+  .cmsh-date-range {
+    flex-wrap: wrap;
+  }
+
+  .cmsh-date-range__input {
+    flex: 1 1 var(--cmsh-date-w);
+    min-width: 0;
+    width: auto;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .cmsh-card {
+    padding-right: var(--sp-16);
+    padding-left: var(--sp-16);
+  }
+
+  .cmsh-date-range__arrow {
+    display: none;
+  }
+
+  .cmsh-date-range__input {
+    flex: 1 1 100%;
+  }
+}

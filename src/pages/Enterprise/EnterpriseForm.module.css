@@ -1,0 +1,88 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(4.7rem * var(--s));
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  min-width: 0;
+}
+
+.sizeRadio :global(.radio-options) {
+  flex: 1 1 auto;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.contact,
+.contactDivided {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.contactDivided {
+  padding-top: var(--sp-16);
+  border-top: 1px dashed #dee1e2;
+}
+
+.addRow {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--sp-16);
+  border-top: 1px solid #ff7506;
+}
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #bf5805;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  line-height: 120%;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  opacity: 0.8;
+}
+
+.addIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-20);
+  height: var(--sp-20);
+  border: 2px solid #bf5805;
+  border-radius: 50%;
+  font-size: var(--fs-16);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-25);
+}
+
+.statusLabel {
+  flex: 0 0 calc(23rem * var(--s));
+  width: calc(23rem * var(--s));
+  color: #4d4d4d;
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

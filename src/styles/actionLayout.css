@@ -1,0 +1,20 @@
+.action-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-12);
+  width: 100%;
+}
+
+.action-layout__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-layout__sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-08);
+  flex-shrink: 0;
+  width: 4.6rem;
+}
