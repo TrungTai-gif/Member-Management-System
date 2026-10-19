@@ -1,29 +1,18 @@
 .home-page {
   width: 100%;
   min-width: 0;
+  padding-top: 0;
+}
 
-  padding: calc(6px * var(--s)) calc(160px * var(--s)) calc(70px * var(--s))
-    calc(12px * var(--s));
-}
-.home-profile {
-  position: absolute;
-  top: calc(-60px * var(--s));
-  right: calc(170px * var(--s));
-}
 .home-content {
-  position: relative;
-
   display: flex;
   flex-direction: column;
-  gap: var(--sp-16);
+  gap: var(--sp-24);
 
   width: 100%;
   min-width: 0;
 }
 
-/* Màn hình nhỏ */
-@media (max-width: 900px) {
-  .home-page {
-    padding: var(--sp-16);
-  }
+.home-title {
+  margin: 0;
 }

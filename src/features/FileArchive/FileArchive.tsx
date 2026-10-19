@@ -1,10 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useOutletContext } from "react-router-dom";
+
 import Table, { TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Select from "../../components/Select/Select";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import ActionButton from "../../components/ActionButton/ActionButton";
-import addIcon from "../../assets/icons/u_plus.svg";
+import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+
 import "./FileArchive.css";
 
 type ArchiveFile = {
@@ -28,10 +36,11 @@ const formatOptions = [
 ];
 
 const FileArchive: React.FC = () => {
+  const { setActions } = useOutletContext<MainContext>();
+
   const [files, setFiles] = useState<ArchiveFile[]>(sampleFiles);
   const [keyword, setKeyword] = useState("");
   const [format, setFormat] = useState("all");
-
   const [deleteFile, setDeleteFile] = useState<ArchiveFile | null>(null);
 
   const fileUrls = useRef<string[]>([]);
@@ -44,7 +53,6 @@ const FileArchive: React.FC = () => {
     };
   }, []);
 
-  // LỌC DỮ LIỆU
   const filteredFiles = useMemo(() => {
     return files.filter((file) => {
       const matchKeyword = file.name
@@ -57,8 +65,7 @@ const FileArchive: React.FC = () => {
     });
   }, [files, keyword, format]);
 
-  // THÊM FILE
-  const handleAddFile = (file: File) => {
+  const handleAddFile = useCallback((file: File) => {
     const dotIndex = file.name.lastIndexOf(".");
     const hasExtension = dotIndex > 0;
 
@@ -73,9 +80,22 @@ const FileArchive: React.FC = () => {
     };
 
     setFiles((prev) => [...prev, newFile]);
-  };
+  }, []);
 
-  // TẢI FILE
+  useEffect(() => {
+    setActions([
+      {
+        type: "upload",
+        text: "Thêm file mới",
+        onFileSelect: handleAddFile,
+      },
+    ]);
+
+    return () => {
+      setActions([]);
+    };
+  }, [setActions, handleAddFile]);
+
   const handleDownload = (file: ArchiveFile) => {
     if (!file.url) {
       alert("File mẫu chưa có đường dẫn tải xuống.");
@@ -88,7 +108,6 @@ const FileArchive: React.FC = () => {
     link.click();
   };
 
-  // XÁC NHẬN XÓA
   const handleConfirmDelete = () => {
     if (!deleteFile) return;
 
@@ -97,7 +116,6 @@ const FileArchive: React.FC = () => {
     setDeleteFile(null);
   };
 
-  // CỘT TABLE
   const columns: TableColumn<ArchiveFile>[] = [
     {
       key: "stt",
@@ -174,7 +192,6 @@ const FileArchive: React.FC = () => {
 
   return (
     <div className="file-archive">
-      {/* BỘ LỌC VÀ TÌM KIẾM */}
       <div className="file-archive__toolbar">
         <Select
           label="Định dạng"
@@ -196,20 +213,8 @@ const FileArchive: React.FC = () => {
         />
       </div>
 
-      {/* BẢNG TÀI LIỆU */}
       <Table<ArchiveFile> columns={columns} data={filteredFiles} rowKey="id" />
 
-      {/* NÚT THÊM FILE MỚI */}
-      <div className="file-archive__upload">
-        <ActionButton
-          type="upload"
-          text="Thêm file mới"
-          icon={addIcon}
-          onFileSelect={handleAddFile}
-        />
-      </div>
-
-      {/* MODAL XÁC NHẬN XÓA */}
       <ConfirmModal
         open={deleteFile !== null}
         message="Bạn có muốn xóa file lưu trữ này?"

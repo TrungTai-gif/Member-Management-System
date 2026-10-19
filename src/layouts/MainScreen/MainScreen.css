@@ -46,13 +46,14 @@
 .main-content {
   position: relative;
   flex: 1;
+  min-width: 0;
   margin-left: var(--sp-32);
 }
 
 .header {
   height: calc(89px * var(--s));
   width: 100%;
-  background-color: aqua;
+  background-color: transparent;
 }
 
 .global-action-bar {

@@ -34,7 +34,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   const [formData, setFormData] = useState(initialProfile);
   const [avatarUrl, setAvatarUrl] = useState(avatar);
   const [savedAvatar, setSavedAvatar] = useState(avatar);
-
+  const [newPassword, setNewPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (field: keyof ProfileData, value: string) => {
@@ -158,12 +159,58 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           <div className="profile-form__password">
             <input
               id="profile-password"
-              type="password"
-              value="********"
-              readOnly
+              type={showPassword ? "text" : "password"}
+              value={isEditing ? newPassword : "********"}
+              placeholder={isEditing ? "Nhập mật khẩu mới" : ""}
+              readOnly={!isEditing}
+              onChange={(event) => {
+                if (isEditing) {
+                  setNewPassword(event.target.value);
+                }
+              }}
+              autoComplete="new-password"
             />
 
-            <span aria-hidden="true">◉</span>
+            <button
+              type="button"
+              className="profile-form__eye"
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              disabled={!isEditing}
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              ) : (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6 0 10 7 10 7a16 16 0 0 1-3.1 3.6" />
+                  <path d="M6.2 6.2C3.7 8.1 2 12 2 12s4 7 10 7c1.6 0 3-.5 4.3-1.2" />
+                  <path d="M10 10a3 3 0 0 0 4 4" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
 

@@ -20,15 +20,14 @@
 .profile-page__header {
   position: absolute;
   z-index: 2;
-  top: calc(24px * var(--s));
+  top: 0;
   left: calc(80px * var(--s));
   right: calc(112px * var(--s));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-16);
 }
-
+.profile-page__header .header {
+  width: 100%;
+  background: transparent;
+}
 .profile-page__breadcrumb {
   display: inline-flex;
   align-items: center;
@@ -77,7 +76,10 @@
   flex-direction: column;
   flex-shrink: 0;
 }
-
+.profile-action--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
 .profile-form {
   display: grid;
   grid-template-columns: calc(260px * var(--s)) minmax(0, 1fr);
@@ -113,20 +115,32 @@
   border-radius: 50%;
   object-fit: cover;
 }
-
 .profile-form__camera {
   position: absolute;
-  right: calc(12px * var(--s));
-  bottom: calc(4px * var(--s));
+  right: calc(16px * var(--s));
+  bottom: calc(16px * var(--s));
+  z-index: 2;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   width: calc(36px * var(--s));
   height: calc(36px * var(--s));
+  padding: 0;
+
   border: 2px solid #ffffff;
   border-radius: 50%;
+
   background: #c96b16;
   color: #ffffff;
+  cursor: pointer;
+}
+
+.profile-form__camera svg {
+  display: block;
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
 }
 
 .profile-form__camera:disabled {
@@ -207,7 +221,11 @@
   background: #eeeeee;
   color: #666666;
 }
-
+.profile-form__field input:not(:read-only):not(:disabled) {
+  background: #ffffff;
+  color: #333333;
+  border: 1px solid #c8c8c8;
+}
 .profile-form__label {
   display: block;
   margin-bottom: var(--sp-08);
@@ -217,6 +235,8 @@
   color: #333333;
 }
 
+/* khung mk */
+
 .profile-form__password {
   position: relative;
   width: 100%;
@@ -225,20 +245,53 @@
 .profile-form__password input {
   width: 100%;
   height: calc(44px * var(--s));
-  padding: 0 var(--sp-32) 0 var(--sp-16);
-  border: none;
+
+  padding: 0 var(--sp-40) 0 var(--sp-16);
+
+  border: 1px solid transparent;
   border-radius: 6px;
+
   background: #eeeeee;
+  color: #666666;
+  font-family: var(--font);
   font-size: var(--fs-14);
 }
-
-.profile-form__password span {
+.profile-form--editing .profile-form__password input {
+  background: #ffffff;
+  color: #333333;
+  border-color: #c8c8c8;
+}
+/* hiển thi va ẩn mk */
+.profile-form__eye {
   position: absolute;
   top: 50%;
-  right: var(--sp-16);
+  right: var(--sp-12);
   transform: translateY(-50%);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
   color: #888888;
-  pointer-events: none;
+  cursor: pointer;
+}
+
+.profile-form__eye svg {
+  display: block;
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
+}
+
+.profile-form__eye:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .profile-form__actions {
