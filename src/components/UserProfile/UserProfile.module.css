@@ -1,0 +1,51 @@
+.user-profile {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-12);
+
+  cursor: pointer;
+}
+
+/* Avatar */
+.user-avatar {
+  width: calc(48px * var(--s));
+  height: calc(48px * var(--s));
+  border-radius: 30px;
+  object-fit: cover;
+}
+
+/* Name + Role */
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: var(--sp-04);
+}
+
+/* Name */
+.user-name {
+  margin: 0;
+
+  color: var(--orange-600, #BF5805);
+
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-style: normal;
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+/* Role */
+.user-role {
+  margin: 0;
+
+  color: var(--gray-gray-500, #666);
+
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-style: normal;
+  font-weight: var(--fw-400);
+  line-height: 120%;
+}

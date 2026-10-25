@@ -1,27 +1,37 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, redirect } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
 
-import Home from "../pages/Home/Home";
-import Member from "../pages/Member/Member";
-import Calendar from "../pages/Calendar/Calendar";
-import MembershipFee from "../pages/MembershipFee/MembershipFee";
-import Sponsor from "../pages/Sponsor/Sponsor";
-import Notification from "../pages/Notification/Notification";
-import Activity from "../pages/Activity/Activity";
-import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
-import User from "../pages/User/User";
-import Categorie from "../pages/Categorie/Categorie";
-import Club from "../pages/Club/Club";
+import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
+import Profile from "../pages/Profile/Profile";
+import Oops from "../pages/Oops/Oops";
 
-const requireAuth = () => {
-  const token = localStorage.getItem("token");
+import { homeRoutes } from "./homeRoutes";
+import { clubRoutes } from "./clubRoutes";
+import { customerPartnerRoutes } from "./customerPartnerRoutes";
+import { activityRoutes } from "./activityRoutes";
+import { membershipFeeRoutes } from "./membershipFeeRoutes";
+import { sponsorRoutes } from "./sponsorRoutes";
+import { notificationRoutes } from "./notificationRoutes";
+import { calendarRoutes } from "./calendarRoutes";
+import { levelRoutes } from "./levelRoutes";
+import { userRoutes } from "./userRoutes";
+import { categoryRoutes } from "./categoryRoutes";
+import authApi from "../services/authApi";
 
-  if (!token) {
-    return window.location.assign("/login");
-  }
-
+const requireAuth = async () => {
+  // const res = await authApi();
+  // if (!res) {
+  //   throw redirect("/login");
+  // }
+  return null;
+};
+const guestOnly = async () => {
+  // const res = await authApi();
+  // if (res) {
+  //   throw redirect("/");
+  // }
   return null;
 };
 
@@ -29,56 +39,45 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginScreen />,
+    loader: guestOnly,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
   },
   {
     path: "/",
     element: <MainScreen />,
-    // loader: requireAuth,
+    loader: requireAuth,
+    errorElement: <Oops />,
     children: [
-      {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: "clubs",
-        element: <Club/>,
-      },
-      {
-        path: "customers",
-        element: <Member />,
-      },
-      {
-        path: "activities",
-        element: <Activity />,
-      },
-      {
-        path: "membership-fees",
-        element: <MembershipFee />,
-      },
-      {
-        path: "sponsors",
-        element: <Sponsor />,
-      },
-      {
-        path: "notifications",
-        element: <Notification />,
-      },
-      {
-        path: "calendar",
-        element: <Calendar />,
-      },
-      {
-        path: "settings/membership-levels",
-        element: <MembershipLevel />,
-      },
-      {
-        path: "settings/users",
-        element: <User />,
-      },
-      {
-        path: "settings/categories",
-        element: <Categorie />,
-      },
+      ...homeRoutes,
+      ...clubRoutes,
+      ...customerPartnerRoutes,
+      ...activityRoutes,
+      ...membershipFeeRoutes,
+      ...sponsorRoutes,
+      ...notificationRoutes,
+      ...calendarRoutes,
+      ...levelRoutes,
+      ...userRoutes,
+      ...categoryRoutes,
     ],
+  },
+  {
+    path: "/profile",
+    element: <Profile />,
+    loader: requireAuth,
+    errorElement: <Oops />,
+    handle: {
+      breadcrumbs: [
+        { label: "Trang chủ", to: "/" },
+        { label: "Thông tin cơ bản" },
+      ],
+    },
+  },
+  {
+    path: "*",
+    element: <Oops />,
   },
 ]);

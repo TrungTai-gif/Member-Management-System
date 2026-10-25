@@ -1,22 +1,205 @@
 :root {
   /* FONT */
   --font: "Roboto", sans-serif;
+
   /* FONT SIZE */
-  --fs-sm: 1.4rem; 
-  --fs-md: 1.6rem;
-  --fs-lg: 1.8rem;
-  --fs-xl: 2rem;
-  --fs-2xl: 2.4rem;
+  --fs-12: 1.2rem;
+  --fs-14: 1.4rem;
+  --fs-16: 1.6rem;
+  --fs-18: 1.8rem;
+  --fs-20: 2rem;
+  --fs-22: 2.2rem;
+  --fs-24: 2.4rem;
+  --fs-28: 2.8rem;
+  --fs-48: 4.8rem;
+  --fs-32: 3.2rem;
+
+  /* FONT WEIGHT */
+  --fw-300: 300;
+  --fw-400: 400;
+  --fw-500: 500;
+  --fw-600: 600;
+  --fw-700: 700;
+  --fw-800: 800;
+
   /* SPACING */
-  --sp-1: 0.4rem;
-  --sp-2: 0.8rem;
-  --sp-3: 1.2rem;
-  --sp-4: 1.6rem;
-  --sp-5: 2rem;
-  --sp-6: 2.4rem;
+  --sp-01: 0.1rem;
+  --sp-02: 0.2rem;
+  --sp-03: 0.3rem;
+  --sp-04: 0.4rem;
+  --sp-05: 0.5rem;
+  --sp-06: 0.6rem;
+  --sp-07: 0.7rem;
+  --sp-08: 0.8rem;
+  --sp-09: 0.9rem;
+  --sp-10: 1rem;
+  --sp-11: 1.1rem;
+  --sp-12: 1.2rem;
+  --sp-13: 1.3rem;
+  --sp-14: 1.4rem;
+  --sp-15: 1.5rem;
+  --sp-16: 1.6rem;
+  --sp-17: 1.7rem;
+  --sp-18: 1.8rem;
+  --sp-19: 1.9rem;
+  --sp-20: 2rem;
+  --sp-21: 2.1rem;
+  --sp-22: 2.2rem;
+  --sp-23: 2.3rem;
+  --sp-24: 2.4rem;
+  --sp-25: 2.5rem;
+  --sp-26: 2.6rem;
+  --sp-27: 2.7rem;
+  --sp-28: 2.8rem;
+  --sp-29: 2.9rem;
+  --sp-30: 3rem;
+  --sp-31: 3.1rem;
+  --sp-32: 3.2rem;
+  --sp-33: 3.3rem;
+  --sp-34: 3.4rem;
+  --sp-35: 3.5rem;
+  --sp-36: 3.6rem;
+  --sp-37: 3.7rem;
+  --sp-38: 3.8rem;
+  --sp-39: 3.9rem;
+  --sp-40: 4rem;
+
   /* BORDER RADIUS */
-  --r-sm: 0.4rem;
-  --r-md: 0.8rem;
-  --r-lg: 1.2rem;
+  --r-04: 0.4rem;
+  --r-08: 0.8rem;
+  --r-12: 1.2rem;
+  --r-16: 1.6rem;
+  --r-24: 2.4rem;
+
+  /* SCALE */
+  --s: 1;
+
   /* COLORS */
+  --color-orange-50: #fff2e7;
+  --color-orange-100: #ffe3cd;
+  --color-orange-200: #ffc89b;
+  --color-orange-300: #ffac6a;
+  --color-orange-400: #ff9138;
+  --color-orange-500: #ff7506;
+  --color-orange-600: #bf5805;
+  --color-orange-700: #803b03;
+  /*them moi */
+  --color--orange-800: #bf5905;
+
+  --color-gray-50: #f0f0f0;
+  --color-gray-100: #e0e0e0;
+  --color-gray-200: #c2c2c2;
+  --color-gray-300: #a3a3a3;
+  --color-gray-400: #858585;
+  --color-gray-500: #666666;
+  --color-gray-600: #4d4d4d;
+  --color-gray-700: #333333;
+  --color-gray-900: #0a0a0a;
+
+  --color-text: #1e0d03;
+  --color-grey-1: #c8c8c8;
+  --color-grey-3: #dee1e2;
+  --color-black-400: #4c4c4c;
+
+  --color-red-200: #e6b0b2;
+  --color-red-400: #cd6165;
+  --color-red-500: #c1393e;
+  /*them moi*/
+  --color-red-600: #fd6161;
+  --color-logout: #c93c45; /*nut logout*/
+
+  --color-red-status: #fd5959;
+  --color-red-800: #300e10;
+
+  --color-blue-50: #e6f8fe;
+  --color-blue-100: #cceffc;
+  --color-blue-300: #66cff5;
+  --color-blue-400: #33bff2;
+  --color-blue-500: #00afef;
+  --color-blue-600: #0083b3;
+  --color-blue-700: #005878;
+  --color-blue-8: #091f3a;
+  --color-blue-dark: #0f1c49;
+
+  --color-green: #0bda06;
+  --color-yellow: #ffb800;
+  --color-white: #ffffff;
+
+  /* UNNAMED FIGMA COLORS */
+  --00000033: #00000033;
+  --00000066: #00000066;
+  --CCEFFC33: #cceffc33;
+  --DC2626: #dc2626;
+  --E1FFE4: #e1ffe4;
+  --FFEEDF: #ffeedf;
+  --FFE6E1: #ffe6e1;
+}
+
+/* Màn hình dưới 1600px */
+@media screen and (max-width: 1599px) {
+  :root {
+    /* SCALE */
+    --s: 0.8;
+
+    /* FONT SIZE */
+    --fs-12: 1rem;
+    --fs-14: 1.2rem;
+    --fs-16: 1.28rem;
+    --fs-18: 1.44rem;
+    --fs-20: 1.6rem;
+    --fs-22: 1.76rem;
+    --fs-24: 1.92rem;
+    --fs-28: 2.24rem;
+    --fs-32: 2.56rem;
+    --fs-48: 3.84rem;
+
+    /* BORDER RADIUS */
+    /* --r-04: 0.32rem;
+    --r-08: 0.64rem;
+    --r-12: 0.96rem;
+    --r-16: 1.28rem;
+    --r-24: 1.92rem; */
+
+    /* SPACING: giảm còn 80% */
+    --sp-01: 0.08rem;
+    --sp-02: 0.16rem;
+    --sp-03: 0.24rem;
+    --sp-04: 0.32rem;
+    --sp-05: 0.4rem;
+    --sp-06: 0.48rem;
+    --sp-07: 0.56rem;
+    --sp-08: 0.64rem;
+    --sp-09: 0.72rem;
+    --sp-10: 0.8rem;
+    --sp-11: 0.88rem;
+    --sp-12: 0.96rem;
+    --sp-13: 1.04rem;
+    --sp-14: 1.12rem;
+    --sp-15: 1.2rem;
+    --sp-16: 1.28rem;
+    --sp-17: 1.36rem;
+    --sp-18: 1.44rem;
+    --sp-19: 1.52rem;
+    --sp-20: 1.6rem;
+    --sp-21: 1.68rem;
+    --sp-22: 1.76rem;
+    --sp-23: 1.84rem;
+    --sp-24: 1.92rem;
+    --sp-25: 2rem;
+    --sp-26: 2.08rem;
+    --sp-27: 2.16rem;
+    --sp-28: 2.24rem;
+    --sp-29: 2.32rem;
+    --sp-30: 2.4rem;
+    --sp-31: 2.48rem;
+    --sp-32: 2.56rem;
+    --sp-33: 2.64rem;
+    --sp-34: 2.72rem;
+    --sp-35: 2.8rem;
+    --sp-36: 2.88rem;
+    --sp-37: 2.96rem;
+    --sp-38: 3.04rem;
+    --sp-39: 3.12rem;
+    --sp-40: 3.2rem;
+  }
 }

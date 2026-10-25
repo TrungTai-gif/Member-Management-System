@@ -1,0 +1,36 @@
+.button {
+  display: flex;
+  width: calc(140px * var(--s));
+  height: calc(48px * var(--s));
+  padding: var(--sp-10) var(--sp-24);
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-08);
+  border: none;
+  border-radius: var(--r-08);
+  font-family: var(--font);
+  font-size: var(--fs-18);
+  font-style: normal;
+  font-weight: var(--fw-700);
+  line-height: normal;
+  cursor: pointer;
+  box-shadow: 0 0 6px 0 #E7E9F2;
+}
+
+/* Đồng ý */
+.button-primary {
+  border: none;
+  background: #FF7506;
+  color: var(--white, #ffffff);
+}
+
+/* Hủy */
+.button-outline {
+  background: transparent;
+  border: 1.5px solid #FF7506;
+  color: #FF7506;
+}
+
+.button-hover:hover {
+  opacity: 0.8;
+}

@@ -1,0 +1,157 @@
+.dateFilter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+.dateFilterLabel {
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: 1.25;
+}
+
+.dateRange {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-04);
+  min-width: 0;
+}
+
+/* O chon ngay */
+.datePicker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  width: 100%;
+  min-width: 0;
+  height: calc(44px * var(--s));
+  padding: var(--sp-08) var(--sp-16);
+  border: var(--sp-01) solid var(--color-gray-200);
+  border-radius: calc(var(--r-08) * var(--s));
+  background: var(--color-white);
+}
+
+.datePicker:hover {
+  border-color: var(--color-orange-500);
+}
+
+.datePicker:focus-within {
+  border-color: var(--color-orange-500);
+}
+
+.dateText {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  overflow: hidden;
+  color: var(--color-gray-200);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.dateText::placeholder {
+  color: var(--color-gray-200);
+}
+
+.dateNative {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dateIcon {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dateArrow {
+  display: block;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: calc(14px * var(--s));
+  width: calc(18px * var(--s));
+  height: calc(16px * var(--s));
+  object-fit: contain;
+}
+
+.dateField {
+  flex: 0 1 calc(180px * var(--s));
+  width: calc(180px * var(--s));
+  min-width: 0;
+}
+
+.dateFilter *,
+.dateFilter {
+  box-sizing: border-box;
+}
+
+.calendarButton {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.calendarButton:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+.datePicker[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+.calendarButton:disabled {
+  cursor: default;
+}
+
+.error {
+  display: block;
+  margin-top: var(--sp-04);
+  color: var(--color-red-500);
+  font-family: var(--font);
+  font-size: var(--fs-12);
+}
+
+@media (max-width: 600px) {
+  .dateFilter {
+    width: 100%;
+  }
+  .dateField {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .datePicker {
+    padding: var(--sp-08);
+  }
+}

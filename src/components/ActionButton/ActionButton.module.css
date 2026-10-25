@@ -1,0 +1,45 @@
+.action-button {
+  width: calc(80px * var(--s));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-04);
+  padding: var(--sp-16);
+  background: var(--color-white);
+  cursor: pointer;
+  color: var(--color-orange-500);
+  border-radius: var(--r-08) 0 0 var(--r-08);
+}
+
+.action-button-icon {
+  width: calc(24px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.action-button-text {
+  width: calc(57px * var(--s));
+  text-align: center;
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+  color: inherit;
+}
+
+.action-button-upload .action-button-icon {
+  padding: 0 var(--sp-02) var(--sp-06) var(--sp-03);
+}
+
+.action-button-delete {
+  color: var(--color-red-600);
+}
+.action-button-edit {
+  color: var(--color-orange-500);
+}
+.action-button-logout {
+  color: var(--color-logout);
+}

@@ -1,0 +1,8 @@
+.importActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-12);
+  width: 100%;
+  margin-top: var(--sp-16);
+}

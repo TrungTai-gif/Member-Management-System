@@ -1,0 +1,207 @@
+@value status--success, status--warning from "../../../components/Status/Status.module.css";
+@value button from "../../../components/Button/Button.module.css";
+
+.page {
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  min-width: 0;
+  padding-bottom: var(--sp-24);
+}
+
+.card {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(806px * var(--s));
+  padding: var(--sp-24);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.member {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  width: calc(432px * var(--s));
+  height: calc(182px * var(--s));
+  margin-top: var(--sp-24);
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-08);
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: calc(19px * var(--s));
+}
+
+.memberRow strong {
+  width: calc(195px * var(--s));
+  overflow: hidden;
+  color: var(--color-gray-600);
+  font-weight: var(--fw-400);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.memberRowStatus {
+  min-height: calc(29px * var(--s));
+}
+
+.memberStatusValue {
+  width: calc(195px * var(--s));
+}
+
+.total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+  padding: var(--sp-20);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  box-shadow: 0 0 5px var(--CCEFFC33);
+}
+
+.totalIcon {
+  flex-shrink: 0;
+  width: calc(62px * var(--s));
+  height: calc(62px * var(--s));
+}
+
+.totalText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  color: var(--color-orange-700);
+}
+
+.totalLabel {
+  font-size: var(--fs-16);
+  line-height: normal;
+}
+
+.totalValue {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+.card :global(.status--success) {
+  background-color: var(--E1FFE4);
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.card :global(.status--warning) {
+  background-color: #ffeedf;
+  border-color: #ffb800;
+  color: #ffb800;
+}
+
+.filterRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin-top: var(--sp-24);
+}
+
+/* Filter đã tự có label, gap và chiều rộng 178px */
+.year {
+  flex-shrink: 0;
+}
+
+/* ---- BẢNG ---- */
+
+.table {
+  margin-top: var(--sp-16);
+}
+
+.table td {
+  color: var(--color-gray-700);
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3) {
+  padding-right: var(--sp-24);
+}
+
+.note {
+  color: var(--color-orange-700);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---- KHÔNG TÌM THẤY ---- */
+
+.empty {
+  margin-top: var(--sp-24);
+  color: var(--color-gray-700);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-24);
+}
+
+.actions :global(.button) {
+  width: calc(132px * var(--s));
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.actions :global(.button):active {
+  transform: scale(0.97);
+}
+
+/* ---- RESPONSIVE ---- */
+
+@media screen and (max-width: 1024px) {
+  .filterRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .year :global(.filter-select-wrapper) {
+    width: 100%;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .card {
+    padding: var(--sp-16);
+  }
+
+  .member {
+    width: 100%;
+    height: auto;
+    min-height: calc(182px * var(--s));
+    padding: var(--sp-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions :global(.button) {
+    transition: none;
+  }
+
+  .actions :global(.button):active {
+    transform: none;
+  }
+}

@@ -1,0 +1,35 @@
+@value input-position-left, input-label, input-control from "../../../components/Input/Input.module.css";
+@value select-label, select-control from "../../../components/Select/Select.module.css";
+@value radio-label from "../../../components/Radio/Radio.module.css";
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.box :global(.input-position-left .input-label),
+.box :global(.select-label),
+.box :global(.radio-label) {
+  flex: 0 0 calc(23rem * var(--s));
+  width: calc(23rem * var(--s));
+  white-space: nowrap;
+}
+
+.box :global(.input-control),
+.box :global(.select-control) {
+  flex: 1 1 0;
+  width: auto;
+  max-width: none;
+}

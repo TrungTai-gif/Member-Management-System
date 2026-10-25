@@ -1,0 +1,135 @@
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(291px * var(--s));
+  min-height: 100vh;
+  padding: var(--sp-24) var(--sp-23) var(--sp-40) var(--sp-16);
+  background: var(--white, #ffffff);
+  /* border-radius: var(--r-12) 0 0 var(--r-12); */
+  color: var(--text, #1e0d03);
+}
+
+/* Logo */
+.sidebar-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--sp-32);
+}
+
+.sidebar-logo img {
+  display: block;
+  width: calc(80px * var(--s));
+  height: auto;
+  object-fit: contain;
+}
+
+/* Menu chính */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--sp-18) var(--sp-16) var(--sp-18) var(--sp-24);
+  border-radius: var(--r-08);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sidebar-link.active {
+  background: var(--orange-500, #ff7506);
+  color: var(--white, #fff);
+  opacity: 1;
+  font-weight: var(--fw-500);
+}
+.sidebar-link:hover {
+  opacity: 1;
+  background: var(--orange-100, #ffe3cd);
+  color: var(--orange-500, #ff7506);
+  font-weight: var(--fw-500);
+}
+
+/* Nút Cài đặt */
+.sidebar-settings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: var(--sp-18) var(--sp-16) var(--sp-18) var(--sp-24);
+  border-radius: var(--r-08);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  opacity: 0.6;
+}
+
+.sidebar-settings.active {
+  opacity: 1;
+  background: var(--orange-500, #ff7506);
+  color: var(--white, #fff);
+  font-weight: var(--fw-500);
+}
+.sidebar-settings:hover {
+  opacity: 1;
+  background: var(--orange-100, #ffe3cd);
+  color: var(--orange-500, #ff7506);
+  font-weight: var(--fw-500);
+}
+
+/* Icon Cài đặt */
+.settings-chevron {
+  width: calc(16px * var(--s));
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+  transform: rotate(0deg);
+}
+
+.settings-chevron.chevron-open {
+  transform: rotate(180deg);
+}
+
+/* Đổi icon sang trắng khi Cài đặt active */
+.sidebar-settings.active .settings-chevron {
+  filter: brightness(0) invert(1);
+}
+
+/* Menu con */
+.sidebar-sublink {
+  font-size: var(--fs-16);
+  line-height: normal;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--sp-15) var(--sp-16) var(--sp-15) var(--sp-40);
+  border-radius: var(--r-08);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.sidebar-sublink.active {
+  opacity: 1;
+  color: var(--color-orange-600, #bf5805);
+  font-weight: var(--fw-700);
+}
+
+/* Bản quyền */
+.sidebar-copyright {
+  margin-top: auto;
+  padding-top: var(--sp-40);
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-300);
+  line-height: 1.2;
+  color: var(--color-gray-500, #666);
+}

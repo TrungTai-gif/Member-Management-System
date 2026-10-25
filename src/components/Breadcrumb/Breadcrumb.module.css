@@ -1,0 +1,43 @@
+.breadcrumb {
+  display: inline-flex;
+  padding: var(--sp-02);
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-04);
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-04);
+}
+
+.breadcrumb-link {
+  color: #5D5D5D;
+  font-family: var(--font);
+  font-size: var(--fs-20);
+  font-style: normal;
+  font-weight: var(--fw-500);
+  line-height: 120%;
+  text-decoration: none;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-current {
+  color: var(--orange-500, #FF7506);
+  font-family: var(--font);
+  font-size: var(--fs-24);
+  font-style: normal;
+  font-weight: var(--fw-700);
+  line-height: 120%;
+}
+
+/* Icon chevron-right */
+.breadcrumb-icon {
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  flex-shrink: 0;
+}

@@ -1,0 +1,28 @@
+@value input-element, input-filled from "../../../components/Input/Input.module.css";
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  width: calc(100% - var(--sp-32) - var(--sp-24));
+  padding: var(--sp-24) var(--sp-32) var(--sp-40);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.fields {
+  min-width: 0;
+  border: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+  margin-top: calc(5rem * var(--s));
+}
+
+/* Input đã nhập thì nền trắng (component mặc định là xám) */
+.fields :global(.input-element.input-filled:not(:read-only):not(:disabled)) {
+  background-color: var(--color-white);
+}

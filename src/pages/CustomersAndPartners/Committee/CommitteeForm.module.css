@@ -1,0 +1,180 @@
+@value input-field, input-label from "../../../components/Input/Input.module.css";
+@value select-field, select-label from "../../../components/Select/Select.module.css";
+@value radio-field, radio-label from "../../../components/Radio/Radio.module.css";
+
+/* Chỉ giữ bố trí cột và phần tải ảnh riêng của Committee. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-40);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  min-width: 0;
+}
+
+/* Giữ căn chỉnh trường của trang Thêm mới; card dùng CustomerFormLayout. */
+.create-fields section > h2 {
+  font-family: var(--font);
+}
+
+.create-fields :global(.input-field),
+.create-fields :global(.select-field),
+.create-fields :global(.radio-field) {
+  gap: 0;
+}
+
+.create-fields .personal :global(.input-label),
+.create-fields .personal :global(.radio-label) {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.create-fields .organisation :global(.input-label),
+.create-fields .position :global(.input-label),
+.create-fields .position :global(.select-label),
+.create-fields .position :global(.radio-label) {
+  flex-basis: calc(182px * var(--s));
+  width: calc(182px * var(--s));
+}
+
+.create-fields .select-error {
+  margin-left: calc(182px * var(--s));
+}
+
+.status-row {
+  align-items: center;
+}
+
+.status-row :global(.input-label) {
+  padding-top: 0;
+}
+
+.select-error {
+  margin-left: calc(230px * var(--s) + var(--sp-10));
+}
+
+.avatar,
+.uploader {
+  flex-shrink: 0;
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+}
+
+.avatar {
+  object-fit: cover;
+  object-position: center 17%;
+}
+
+.uploader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uploader-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  width: calc(160px * var(--s));
+}
+
+.uploader-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  cursor: pointer;
+}
+
+.uploader-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.uploader-icon {
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
+}
+
+.uploader-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  object-fit: cover;
+}
+
+.preview-existing {
+  object-position: center 17%;
+}
+
+.uploader-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--00000066);
+  pointer-events: none;
+}
+
+.uploader-remove {
+  position: absolute;
+  top: var(--sp-06);
+  right: var(--sp-06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: 1px solid var(--color-gray-100);
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
+  cursor: pointer;
+}
+
+.uploader-remove:hover {
+  opacity: 0.85;
+}
+
+.uploader-remove:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 1px;
+}
+
+.uploader-remove-icon {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 768px) {
+  .select-error {
+    margin-left: 0;
+  }
+}

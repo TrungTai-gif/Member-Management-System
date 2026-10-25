@@ -1,0 +1,29 @@
+.h1 {
+  color: var(--orange-700, #803b03);
+  font-size: var(--fs-32);
+  font-style: normal;
+  font-weight: var(--fw-700);
+  line-height: 120%; /* 38.4px */
+}
+
+.h2 {
+  color: var(--orange-700, #803b03);
+  font-family: Roboto;
+  font-size: var(--fs-18);
+  font-style: normal;
+  font-weight: var(--fw-500);
+  line-height: 120%;
+}
+
+.content {
+  border-radius: var(--r-16);
+  background: #fff;
+  width: 100%;
+  min-height: calc(761px * var(--s));
+  padding: var(--sp-24);
+  padding-bottom: var(--sp-40);
+}
+.frame {
+  height: 100%;
+  min-height: calc(542px * var(--s));
+}

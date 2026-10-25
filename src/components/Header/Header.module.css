@@ -1,0 +1,9 @@
+.header {
+  display: flex;
+  height: calc(89px * var(--s));
+  width: 100%;
+  justify-content: space-between;
+}
+.breadcrumb {
+  margin-top: var(--sp-12);
+}

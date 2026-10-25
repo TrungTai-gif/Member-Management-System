@@ -1,0 +1,68 @@
+/* MENU CHA */
+.action-menu {
+  display: flex;
+  padding: var(--sp-08);
+  flex-direction: column;
+  align-items: flex-start;
+
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-08);
+  background: var(--color-white);
+  box-shadow: 0 0 16px rgba(109, 109, 109, 0.15);
+}
+
+/* NÚT BA CHẤM */
+.action-menu-trigger {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: calc(36px * var(--s));
+  height: calc(36px * var(--s));
+  padding: calc(6px * var(--s));
+  box-sizing: border-box;
+  flex-shrink: 0;
+  color: var(--color-orange-500, #ff7506);
+  font-size: var(--fs-24);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* FRAME CON - TỪNG HÀNH ĐỘNG */
+.action-menu-item {
+  display: flex;
+  width: 100%;
+  padding: var(--sp-08) var(--sp-16);
+  align-items: flex-start;
+  gap: var(--sp-10);
+
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* BAN CHẤP HÀNH - CAM ĐẬM */
+.action-menu-item-primary {
+  color: var(--color-orange-500);
+}
+
+/* DANH SÁCH HỘI VIÊN, ĐỐI TÁC - CAM SÁNG */
+.action-menu-item-secondary {
+  color: var(--color-orange-500);
+}
+
+/* XÓA - MÀU ĐỎ */
+.action-menu-item-danger {
+  color: var(--color-red-600);
+}
+
+/* HOVER */
+.action-menu-item:hover {
+  background: var(--color-orange-50);
+  border-color: var(--color-orange-100);
+  border-radius: var(--r-08);
+  font-weight: var(--fw-500);
+}

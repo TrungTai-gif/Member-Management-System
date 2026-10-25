@@ -1,0 +1,120 @@
+.input-field {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: var(--sp-10);
+  font-family: var(--font);
+}
+
+.input-position-left {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.input-position-top {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Label */
+.input-label {
+  flex-shrink: 0;
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+  letter-spacing: 0;
+}
+
+.input-position-left .input-label {
+  flex: 0 0 calc(15rem * var(--s));
+  width: calc(15rem * var(--s));
+  padding-top: calc(1.2rem * var(--s));
+}
+
+.input-position-top .input-label {
+  width: 100%;
+}
+
+.input-required {
+  color: #ff0000;
+  font-weight: var(--fw-500);
+}
+
+/* Input container */
+.input-control {
+  width: calc(45.8rem * var(--s));
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Input */
+.input-element {
+  display: block;
+  width: 100%;
+  min-height: calc(4rem * var(--s));
+  height : 100%;
+  padding: var(--sp-10) var(--sp-12) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+  color: var(--color-gray-500);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+  /* transition: border-color 0.2s ease; */
+}
+
+.input-element::placeholder {
+  color: var(--color-gray-200);
+  opacity: 1;
+}
+
+/* Focus */
+.input-element:focus {
+  border-color: var(--color-orange-500);
+}
+
+/* Read only */
+.input-element:read-only {
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-500);
+  border: 0;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.input-element:read-only::placeholder {
+  color: var(--color-gray-500, #666);
+  opacity: 1;
+}
+
+/* Error */
+.input-element.input-error {
+  border-color: var(--DC2626);
+}
+
+.input-element.input-error:focus {
+  border-color: var(--DC2626);
+}
+
+.input-element.input-error:read-only {
+  border: 0;
+}
+
+.input-error-message {
+  display: block;
+  margin-top: var(--sp-04);
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .input-element {
+    transition: none;
+  }
+}
