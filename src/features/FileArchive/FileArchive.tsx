@@ -185,10 +185,7 @@ const FileArchive: React.FC = () => {
               setFormat(value);
             }
           }}
-          className={[
-            styles["file-archive-select"],
-            format !== "all" ? styles["format-active"] : "",
-          ].filter(Boolean).join(" ")}
+          className={styles["file-archive-select"]}
         />
 
         <Search

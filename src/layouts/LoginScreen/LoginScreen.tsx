@@ -11,7 +11,7 @@ import lockIcon from "../../assets/icons/Lock.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
-import loginApi from "../../services/apiLogin";
+import loginApi from "../../services/loginApi";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import Checkbox from "../../components/Checkbox/Checkbox";
 
@@ -151,7 +151,6 @@ const LoginScreen = () => {
 
           <div className={styles.submitWrapper}>
             <Button
-              type="submit"
               text={loading ? "Đang đăng nhập..." : "Đăng nhập"}
               primary={true}
               hover={true}

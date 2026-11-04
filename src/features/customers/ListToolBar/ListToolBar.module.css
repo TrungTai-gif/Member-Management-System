@@ -1,0 +1,21 @@
+.toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search {
+  flex: 0 0 calc(350px * var(--s));
+  margin-left: auto;
+}

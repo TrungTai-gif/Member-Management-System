@@ -95,8 +95,6 @@
 
 /* Override chiều rộng control trong layout 2 cột của trang */
 .sectionCard :global(.input-control),
-.sectionCard :global(.radio-control),
-.typeSection :global(.radio-control),
 .typeSection :global(.radio-options),
 .sectionCard :global(.radio-options),
 .radioErrorWrapper :global(.radio-options) {
@@ -124,8 +122,6 @@
   width: auto;
   margin-top: var(--sp-04);
   margin-left: calc(36% + var(--sp-12));
-  color: #dc2626;
-  font-size: 12px;
 }
 
 /* Card lanh dao */
@@ -146,7 +142,7 @@
 /* Hang Radio */
 .fieldRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-16);
   width: 100%;

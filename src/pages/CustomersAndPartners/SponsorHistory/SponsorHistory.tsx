@@ -1,4 +1,5 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Search from "../../../components/Search/Search";
@@ -16,9 +17,8 @@ import type {
   SponsorHistoryType,
 } from "../../../types/typesDonation";
 
-import { getSponsorHistory, getSponsorSnapshot, subscribeSponsors } from "../../../data/sponsor-history.mock";
+import { getSponsorHistory } from "../../../data/sponsor-history.mock";
 import { searchItems } from "../../../utils/search";
-import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 
 // Dinh dang ngay tu YYYY-MM-DD sang DD/MM/YYYY
 const formatDate = (date: string) => {
@@ -38,17 +38,16 @@ type SponsorHistoryProps = {
 
 // Hien thi lich su tai tro cho cac loai doi tuong
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
-    const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Lay lich su tai tro theo loai doi tuong va loginCode
-  const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
+  // Lay lich su tai tro theo loai doi tuong va ID
   const sponsorHistory = useMemo(
-    () => getSponsorHistory(type, id, snapshot),
-    [type, id, snapshot]
+    () => getSponsorHistory(type, id),
+    [type, id],
   );
 
   // Tim kiem va loc lich su theo tu khoa va ngay
@@ -158,9 +157,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
       dataIndex: "attachment",
       width: "17.63%",
       render: (value, record) =>
-        record.attachments?.length ? (
-          <SponsorAttachmentLinks files={record.attachments} className={styles.attachmentLink} />
-        ) : value ? (
+        value ? (
           <a
             className={styles.attachmentLink}
             href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}

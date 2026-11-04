@@ -24,27 +24,25 @@ import PartnerForm, {
   type FormValues,
 } from "./PartnerForm";
 
-import {
-  validatePartner,
-  validatePartnerField,
-} from "../../../utils/validate/validatePartner";
-
 import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
+const VALID_CATEGORIES = ["vn", "intl"];
+
+const getErrorMessage = (label: string) => `Vui lòng nhập ${label}`;
 
 const mapPartnerToForm = (partner: Partner): FormValues => {
   const values = createEmptyValues();
 
   values.partnerType = partner.partnerType;
-  values.loginCode = partner.loginCode;
+  values.loginCode = partner.partnerCode;
   values.cardCode = partner.cardCode;
   values.companyNameVi = partner.name;
   values.category1 = partner.category;
 
   values.personalInfo = {
     ...values.personalInfo,
-    loginCode: partner.loginCode,
+    partnerCode: partner.partnerCode,
     cardCode: partner.cardCode,
     fullName: partner.name,
     emailRegion: partner.category,
@@ -72,7 +70,7 @@ const PartnerCreateDetail = () => {
     getPartners
   );
 
-  const partner = partners.find((item) => item.loginCode === id);
+  const partner = partners.find((item) => item.id === id);
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [originalValues, setOriginalValues] =
@@ -115,13 +113,7 @@ const PartnerCreateDetail = () => {
     value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-
-    const error = validatePartnerField(String(key), value);
-    if (error) {
-      setErrors((prev) => ({ ...prev, [String(key)]: error }));
-    } else {
-      clearError(String(key));
-    }
+    clearError(String(key));
   };
 
   const handlePersonalInfoChange = (
@@ -133,12 +125,7 @@ const PartnerCreateDetail = () => {
       personalInfo: { ...prev.personalInfo, [field]: value },
     }));
 
-    const error = validatePartnerField(field, value);
-    if (error) {
-      setErrors((prev) => ({ ...prev, [`personalInfo.${field}`]: error }));
-    } else {
-      clearError(`personalInfo.${field}`);
-    }
+    clearError(`personalInfo.${field}`);
   };
 
   const handleIndustryInfoChange = (
@@ -165,16 +152,6 @@ const PartnerCreateDetail = () => {
         i === index ? { ...contact, [field]: value } : contact
       )
     );
-
-    const error = validatePartnerField(field, value);
-    if (error) {
-      setErrors((prev) => ({
-        ...prev,
-        [`additionalContacts.${index}.${field}`]: error,
-      }));
-    } else {
-      clearError(`additionalContacts.${index}.${field}`);
-    }
   };
 
   const handleEdit = () => {
@@ -199,43 +176,95 @@ const PartnerCreateDetail = () => {
     setErrors({});
     setIsEditing(false);
 
-    navigate(`${LIST_PATH}/${id}`);
+    navigate(`${LIST_PATH}/${id}/detail`);
   };
 
   const handleSave = () => {
     if (!partner || !id) return;
 
-    const nextErrors = validatePartner(values, additionalContacts);
+    const isIndividual = values.partnerType === "individual";
+    const nextErrors: Record<string, string> = {};
+
+    const requiredFields = isIndividual
+      ? [
+          {
+            key: "personalInfo.partnerCode",
+            value: values.personalInfo.partnerCode,
+            label: "Mã đối tác",
+          },
+          {
+            key: "personalInfo.fullName",
+            value: values.personalInfo.fullName,
+            label: "Họ và tên",
+          },
+        ]
+      : [
+          {
+            key: "loginCode",
+            value: values.loginCode,
+            label: "Mã đăng nhập",
+          },
+          {
+            key: "companyNameVi",
+            value: values.companyNameVi,
+            label: "Tên doanh nghiệp (Tiếng Việt)",
+          },
+          {
+            key: "headquartersAddress",
+            value: values.headquartersAddress,
+            label: "Địa chỉ trụ sở chính",
+          },
+          {
+            key: "leaderEmail",
+            value: values.leaderEmail,
+            label: "Email liên hệ trực tiếp",
+          },
+          {
+            key: "contactEmail",
+            value: values.contactEmail,
+            label: "Email liên hệ trực tiếp",
+          },
+        ];
+
+    requiredFields.forEach(({ key, value, label }) => {
+      if (!value.trim()) {
+        nextErrors[key] = getErrorMessage(label);
+      }
+    });
+
+    const categoryValue = isIndividual
+      ? values.personalInfo.emailRegion
+      : values.category1;
+
+    if (!isIndividual && !VALID_CATEGORIES.includes(categoryValue)) {
+      nextErrors.category1 = getErrorMessage("Phân loại");
+    }
+
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    const isIndividual = values.partnerType === "individual";
-    const code = isIndividual
-      ? values.personalInfo.loginCode
-      : values.loginCode;
-    const name = isIndividual
-      ? values.personalInfo.fullName
-      : values.companyNameVi;
-    const category = isIndividual
-      ? values.personalInfo.emailRegion
-      : values.category1;
-    const cardCode = isIndividual
-      ? values.personalInfo.cardCode
-      : values.cardCode;
-
     updatePartner(id, {
-      loginCode: code.trim(),
-      cardCode: cardCode.trim(),
-      name: name.trim(),
+      partnerCode: (isIndividual
+        ? values.personalInfo.partnerCode
+        : values.loginCode
+      ).trim(),
+      cardCode: (isIndividual
+        ? values.personalInfo.cardCode
+        : values.cardCode
+      ).trim(),
+      name: (isIndividual
+        ? values.personalInfo.fullName
+        : values.companyNameVi
+      ).trim(),
       partnerType: (isIndividual ? "individual" : "company") as PartnerType,
-      category: category as PartnerCategory,
+      category: categoryValue as PartnerCategory,
       isActive: partner.isActive,
     });
 
     setErrors({});
     setIsEditing(false);
-    navigate(`${LIST_PATH}/${id}`);
+    navigate(`${LIST_PATH}/${id}/detail`);
   };
 
   if (!partner) {
@@ -268,7 +297,13 @@ const PartnerCreateDetail = () => {
           errors={errors}
           readOnly={readOnly}
           additionalContacts={additionalContacts}
-          onValueChange={(k, v) => updateValue(k, v)}
+          onValueChange={(key, value) => {
+            updateValue(key, value);
+
+            if (key === "partnerType") {
+              setErrors({});
+            }
+          }}
           onPersonalInfoChange={handlePersonalInfoChange}
           onIndustryInfoChange={handleIndustryInfoChange}
           onAdditionalContactChange={handleAdditionalContactChange}
@@ -276,20 +311,16 @@ const PartnerCreateDetail = () => {
         />
 
         <div className={styles.actions}>
-          {readOnly ? (
-            <>
-              <Button
-                text="Đóng"
-                primary={false}
-                onClick={() => navigate(LIST_PATH)}
-              />
-              <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
-            </>
+          <Button
+            text={isEditing ? "Hủy" : "Đóng"}
+            primary={false}
+            onClick={handleCancel}
+          />
+
+          {isEditing ? (
+            <Button text="Lưu" onClick={handleSave} />
           ) : (
-            <>
-              <Button text="Hủy" primary={false} onClick={handleCancel} />
-              <Button text="Lưu" primary={true} onClick={handleSave} />
-            </>
+            <Button text="Chỉnh sửa" onClick={handleEdit} />
           )}
         </div>
       </div>
