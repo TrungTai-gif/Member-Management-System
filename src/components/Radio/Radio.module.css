@@ -1,6 +1,7 @@
 .radio-field {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  align-items: flex-start;
   width: 100%;
   min-width: 0;
   gap: var(--sp-10);
@@ -11,17 +12,23 @@
   box-sizing: border-box;
 }
 
+.radio-field--no-label .radio-control {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
 /* Label của nhóm */
 .radio-label {
   float: left;
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
-  padding: 0;
+  padding: calc(0.9rem * var(--s)) 0 0 0;
   color: #4d4d4d;
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
+  box-sizing: border-box;
 }
 
 .radio-required {
@@ -29,14 +36,22 @@
   font-weight: var(--fw-500);
 }
 
+/* Control wrapper bao gồm options và error message */
+.radio-control {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 calc(45.8rem * var(--s));
+  width: calc(45.8rem * var(--s));
+  max-width: 100%;
+  min-width: 0;
+}
+
 /* Danh sách lựa chọn */
 .radio-options {
   display: flex;
-  align-items: flex-start;
-  width: calc(45.8rem * var(--s));
-  flex: 0 1 calc(45.8rem * var(--s));
-  max-width: 100%;
-  min-width: 0;
+  align-items: center;
+  min-height: calc(4rem * var(--s));
+  width: 100%;
   gap: var(--sp-24);
 }
 

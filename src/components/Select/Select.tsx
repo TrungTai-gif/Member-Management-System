@@ -44,6 +44,7 @@ const Select: React.FC<SelectProps> = ({
   const controlRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | HTMLInputElement | null)[]>([]);
+  const focusIndexOnOpen = useRef(0);
 
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
 
@@ -110,6 +111,11 @@ const Select: React.FC<SelectProps> = ({
     };
   }, [isOpen]);
 
+  // Mở danh sách: focus vào lựa chọn đang chọn (hoặc đầu tiên), KHÔNG tự chọn
+  useEffect(() => {
+    if (isOpen) optionRefs.current[focusIndexOnOpen.current]?.focus();
+  }, [isOpen]);
+
   // Tự xác định hướng mở của dropdown
   const handleToggle = () => {
     if (readOnly) return;
@@ -123,6 +129,11 @@ const Select: React.FC<SelectProps> = ({
       const spaceAbove = rect.top;
 
       setOpenUp(spaceBelow < dropdownHeight && spaceAbove > spaceBelow);
+
+      const selectedIndex = options.findIndex((option) =>
+        selectedValues.includes(option.value),
+      );
+      focusIndexOnOpen.current = Math.max(selectedIndex, 0);
     }
 
     setIsOpen((prev) => !prev);
@@ -145,11 +156,35 @@ const Select: React.FC<SelectProps> = ({
     }
   };
 
+  // Enter trên option: chọn, đóng danh sách, giữ focus ở Select
+  const commitOption = (optionValue: string) => {
+    if (readOnly) return;
+
+    if (multiple) {
+      onChange(
+        selectedValues.includes(optionValue)
+          ? selectedValues.filter((item) => item !== optionValue)
+          : [...selectedValues, optionValue],
+      );
+    } else {
+      onChange(optionValue); // luôn chọn, không bỏ chọn như khi click
+    }
+
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
   // Điều hướng danh sách bằng bàn phím
   const handleOptionKeyDown = (
     event: React.KeyboardEvent<HTMLElement>,
     index: number,
   ) => {
+    if (event.key === "Enter") {
+      event.preventDefault(); // chặn click mặc định + báo form bỏ qua
+      commitOption(options[index].value);
+      return;
+    }
+
     if (event.key === "ArrowDown") {
       event.preventDefault();
       optionRefs.current[Math.min(index + 1, options.length - 1)]?.focus();
@@ -185,6 +220,7 @@ const Select: React.FC<SelectProps> = ({
           ref={triggerRef}
           id={selectId}
           type="button"
+          data-select-trigger
           className={`${styles["select-trigger"]} ${isOpen ? styles["select-trigger-open"] : ""}`}
           onClick={handleToggle}
           aria-disabled={readOnly || undefined}
@@ -193,14 +229,15 @@ const Select: React.FC<SelectProps> = ({
           aria-controls={isOpen ? `${selectId}-options` : undefined}
           aria-label={label || placeholder}
           onKeyDown={(event) => {
+            // Select đóng: để ↑/↓ nổi lên form -> chuyển trường
+            if (!isOpen) return;
+
+            // Select mở mà focus còn ở trigger: đưa focus vào danh sách
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              if (readOnly) return;
-
               event.preventDefault();
-
-              if (!isOpen) {
-                handleToggle();
-              }
+              optionRefs.current[
+                event.key === "ArrowDown" ? 0 : options.length - 1
+              ]?.focus();
             }
           }}
         >
@@ -220,6 +257,7 @@ const Select: React.FC<SelectProps> = ({
         {isOpen && (
           <div
             id={`${selectId}-options`}
+            data-select-dropdown
             className={`${styles["select-options"]} ${openUp ? styles["select-options-up"] : ""}`}
             role={multiple ? "group" : "listbox"}
             aria-label={label || placeholder}
@@ -235,14 +273,7 @@ const Select: React.FC<SelectProps> = ({
                       optionRefs.current[index] =
                         element?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null;
                     }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        handleSelect(option.value);
-                      } else {
-                        handleOptionKeyDown(event, index);
-                      }
-                    }}
+                    onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   >
                     <Checkbox
                       id={`${selectId}-option-${index}`}

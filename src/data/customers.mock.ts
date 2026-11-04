@@ -6,14 +6,10 @@ import type {
   IndividualFormValues,
 } from "../types/typesCustomer";
 import {
-  addressOptions,
   boardTermOptions,
   boardTitleOptions,
   fieldOptions,
   industryOptions,
-  marketOptions,
-  sizeOptions,
-  targetCustomerOptions,
 } from "./options.mock";
 
 /* ------------------------------------------------------------------ */
@@ -45,11 +41,12 @@ export const emptyEnterprise = (): EnterpriseFormValues => ({
   charterCapital: "",
   revenue2021: "",
   email: "",
+  password: "",
   industry: "",
   field: "",
   markets: [],
   targetCustomers: [],
-  size: "200-500",
+  size: "",
   certificate: "",
   award: "",
   commendation: "",
@@ -65,9 +62,10 @@ export const emptyIndividual = (): IndividualFormValues => ({
   fullName: "",
   position: "",
   birthday: "",
-  gender: "female",
+  gender: "",
   phone: "",
   email: "",
+  password: "",
   unit: "",
   industry: "",
   field: "",
@@ -78,150 +76,47 @@ export const emptyIndividual = (): IndividualFormValues => ({
 });
 
 /* ------------------------------------------------------------------ */
-/* Dữ liệu mẫu ban đầu (nhiều dòng để thử phân trang)                   */
+/* Dữ liệu mẫu ban đầu                                                 */
 /* ------------------------------------------------------------------ */
 
 const pick = <T>(items: T[], index: number): T => items[index % items.length];
 
 const phoneOf = (n: number) => `0987${String(100000 + n * 37).slice(-6)}`;
 
-const ENTERPRISE_PREFIXES = [
-  "Công ty TNHH",
-  "Công ty Cổ phần",
-  "Hội",
-  "Hiệp hội",
-];
-
-const ENTERPRISE_BRANDS = [
-  "An Phát",
-  "Bình Minh",
-  "Cửu Long",
-  "Đại Việt",
-  "Hoàng Gia",
-  "Kim Long",
-  "Minh Quang",
-  "Nam Việt",
-  "Phương Đông",
-  "Sao Mai",
-  "Thành Công",
-  "Việt Tiến",
-];
-
-const makeEnterprise = (n: number): EnterpriseCustomer => ({
-  ...emptyEnterprise(),
-  id: String(n),
-  loginCode: `DV${100 + n}`,
-  cardCode: String(1000000000 + n),
-  nameVi: `${pick(ENTERPRISE_PREFIXES, n)} ${pick(ENTERPRISE_BRANDS, n)} ${n}`,
-  shortName: `DN${n}`,
-  headOffice: `${n} Nguyễn Huệ, ${pick(addressOptions, n).value}`,
-  phone: phoneOf(n),
-  email: `lienhe${n}@example.com`,
-  foundedDate: `${String((n % 28) + 1).padStart(2, "0")}/0${(n % 9) + 1}/${1990 + (n % 30)}`,
-  industry: pick(industryOptions, n).value,
-  field: pick(fieldOptions, n).value,
-  markets: [pick(marketOptions, n).value, pick(marketOptions, n + 2).value],
-  targetCustomers: [pick(targetCustomerOptions, n).value],
-  size: pick(sizeOptions, n).value,
-  leader: {
-    fullName: `Nguyễn Văn ${n}`,
-    birthday: "01/01/1970",
-    position: "Chủ tịch",
-    phone: phoneOf(n + 1),
-    gender: "male",
-    email: `lanhdao${n}@example.com`,
-  },
-  contacts: [
-    {
-      fullName: `Trần Thị ${n}`,
-      position: "Thư ký",
-      phone: phoneOf(n + 2),
-      gender: "female",
-      email: `thuky${n}@example.com`,
-      birthday: "",
-    },
-  ],
-  isActive: n % 3 !== 0,
-});
-
 const letterOf = (n: number) => String.fromCharCode(65 + ((n - 1) % 26));
 
-const makeIndividual = (n: number): IndividualCustomer => ({
-  ...emptyIndividual(),
-  id: String(n),
-  loginCode: `HCA_CN${String(n).padStart(3, "0")}`,
-  cardCode: String(n),
-  fullName: `Nguyễn Văn ${letterOf(n)}`,
-  position: pick(["Giám đốc", "Kế toán", "Trưởng phòng", "Nhân viên"], n),
-  birthday: `${String((n % 28) + 1).padStart(2, "0")}/10/${1980 + (n % 20)}`,
-  gender: n % 2 === 0 ? "female" : "male",
-  phone: phoneOf(n),
-  email: `nguyenvan${letterOf(n).toLowerCase()}@gmail.com`,
-  unit: `Công ty TNHH MTV ${letterOf(n)}`,
-  industry: pick(industryOptions, n).value,
-  field: pick(fieldOptions, n).value,
-  isBoard: n % 4 === 0 ? "no" : "yes",
-  boardTitle: pick(boardTitleOptions, n).value,
-  boardTerm: pick(boardTermOptions, n).value,
-  isActive: n % 3 !== 0,
-});
+const makeIndividual = (n: number): IndividualCustomer => {
+  const code = `HCA_CN${String(n).padStart(3, "0")}`;
+  const dob = `${String((n % 28) + 1).padStart(2, "0")}/10/${1980 + (n % 20)}`;
+  const unit = `Công ty TNHH MTV ${letterOf(n)}`;
+  return {
+    ...emptyIndividual(),
+    loginCode: code,
+    cardCode: String(n),
+    fullName: `Nguyễn Văn ${letterOf(n)}`,
+    position: pick(["Giám đốc", "Kế toán", "Trưởng phòng", "Nhân viên"], n),
+    birthday: dob,
+    gender: "",
+    phone: phoneOf(n),
+    email: `nguyenvan${letterOf(n).toLowerCase()}@gmail.com`,
+    unit,
+    industry: pick(industryOptions, n).value,
+    field: pick(fieldOptions, n).value,
+    isBoard: n % 4 === 0 ? "no" : "yes",
+    boardTitle: pick(boardTitleOptions, n).value,
+    boardTerm: pick(boardTermOptions, n).value,
+    isActive: n % 3 !== 0,
+  };
+};
 
-const seedEnterprises: EnterpriseCustomer[] = [
-  {
-    id: "1",
-    loginCode: "DV23",
-    cardCode: "1234567890",
-    nameVi: "Hội tin học Thành phố Hồ Chí Minh",
-    nameEn: "",
-    shortName: "HCA",
-    headOffice: "11 Jungle Road, Leominster MA 1453",
-    transactionOffice: "6140A Univ Drive, Huntsville AL 35806",
-    taxCode: "32654120369",
-    phone: "0965323034",
-    website: "",
-    fanpage: "",
-    foundedDate: "09/06/1988",
-    charterCapital: "1.000.000.000",
-    revenue2021: "1.000.000.000",
-    email: "emaildoanhnghiep@gmail.com",
-    industry: "it",
-    field: "admin-software",
-    markets: ["transport", "logistics"],
-    targetCustomers: ["sme", "large"],
-    size: "200-500",
-    certificate: "",
-    award: "",
-    commendation: "",
-    leader: {
-      fullName: "Nguyễn Mai Linh",
-      birthday: "31/10/1965",
-      position: "Chủ tịch",
-      phone: "0956319060",
-      gender: "female",
-      email: "nguyenmailinh@gmail.com",
-    },
-    contacts: [
-      {
-        fullName: "Trần Mạnh Hùng",
-        position: "Thư ký",
-        phone: "0965311461",
-        gender: "male",
-        email: "tranmanhhung@gmail.com",
-        birthday: "",
-      },
-    ],
-    clubs: [],
-    isActive: true,
-  },
-  ...Array.from({ length: 24 }, (_, i) => makeEnterprise(i + 2)),
-];
+const seedEnterprises: EnterpriseCustomer[] = [];
 
 const seedIndividuals: IndividualCustomer[] = [
   {
     ...makeIndividual(1),
     position: "Giám đốc",
     birthday: "26/10/2000",
-    gender: "male",
+    gender: "",
     phone: "0987784747",
     industry: "it",
     field: "admin-software",
@@ -237,7 +132,6 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /* ------------------------------------------------------------------ */
 /* Store: có subscribe (để trang tự cập nhật) và lưu localStorage      */
-/* (để không mất dữ liệu khi tải lại trang)                            */
 /* ------------------------------------------------------------------ */
 
 type StoreState = {
@@ -245,7 +139,6 @@ type StoreState = {
   individuals: IndividualCustomer[];
 };
 
-// Đổi khóa khi đổi cấu trúc dữ liệu mẫu để bỏ dữ liệu cũ đã lưu.
 const STORAGE_KEY = "customers-mock-v2";
 
 const initialState = (): StoreState => ({
@@ -255,7 +148,7 @@ const initialState = (): StoreState => ({
 
 const loadState = (): StoreState => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = false;
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoreState>;
       if (
@@ -298,31 +191,30 @@ export const resetCustomers = () => setState(initialState());
 
 /* ----------------------------- Doanh nghiệp ----------------------------- */
 export const getEnterpriseValues = (
-  id?: string,
+  loginCode?: string
 ): EnterpriseFormValues | undefined => {
-  const found = state.enterprises.find((item) => item.id === id);
+  const found = state.enterprises.find((item) => item.loginCode === loginCode);
   if (!found) return undefined;
-  const { id: _omit, ...values } = clone(found);
-  return values;
+  return clone(found);
 };
 
 export const addEnterprise = (values: EnterpriseFormValues): string => {
-  const id = String(Date.now());
+  const loginCode = values.loginCode || String(Date.now());
   setState({
     ...state,
-    enterprises: [...state.enterprises, { ...clone(values), id }],
+    enterprises: [...state.enterprises, { ...clone(values), loginCode }],
   });
-  return id;
+  return loginCode;
 };
 
 export const updateEnterprise = (
-  id: string,
-  values: EnterpriseFormValues,
+  loginCode: string,
+  values: EnterpriseFormValues
 ): void => {
   setState({
     ...state,
     enterprises: state.enterprises.map((item) =>
-      item.id === id ? { ...clone(values), id } : item,
+      item.loginCode === loginCode ? { ...clone(values), loginCode } : item
     ),
   });
 };
@@ -336,7 +228,7 @@ export const addEnterprises = (list: EnterpriseFormValues[]): number => {
       ...state.enterprises,
       ...list.map((values, i) => ({
         ...clone(values),
-        id: `${stamp}-${i}`,
+        loginCode: values.loginCode || `${stamp}-${i}`,
       })),
     ],
   });
@@ -345,31 +237,34 @@ export const addEnterprises = (list: EnterpriseFormValues[]): number => {
 
 /* ------------------------------- Cá nhân -------------------------------- */
 export const getIndividualValues = (
-  id?: string,
+  loginCode?: string
 ): IndividualFormValues | undefined => {
-  const found = state.individuals.find((item) => item.id === id);
+  const found = state.individuals.find((item) => item.loginCode === loginCode);
   if (!found) return undefined;
-  const { id: _omit, ...values } = clone(found);
-  return values;
+  return clone(found);
 };
 
 export const addIndividual = (values: IndividualFormValues): string => {
-  const id = String(Date.now());
+  const loginCode = values.loginCode || String(Date.now());
+  const entry = {
+    ...clone(values),
+    loginCode,
+  };
   setState({
     ...state,
-    individuals: [...state.individuals, { ...clone(values), id }],
+    individuals: [...state.individuals, entry],
   });
-  return id;
+  return loginCode;
 };
 
 export const updateIndividual = (
-  id: string,
-  values: IndividualFormValues,
+  loginCode: string,
+  values: IndividualFormValues
 ): void => {
   setState({
     ...state,
     individuals: state.individuals.map((item) =>
-      item.id === id ? { ...clone(values), id } : item,
+      item.loginCode === loginCode ? { ...clone(values), loginCode } : item
     ),
   });
 };
@@ -383,7 +278,7 @@ export const addIndividuals = (list: IndividualFormValues[]): number => {
       ...state.individuals,
       ...list.map((values, i) => ({
         ...clone(values),
-        id: `${stamp}-${i}`,
+        loginCode: values.loginCode || `${stamp}-${i}`,
       })),
     ],
   });

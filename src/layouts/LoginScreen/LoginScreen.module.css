@@ -59,6 +59,16 @@
   border-top: 2px solid #ffe3cd;
 }
 
+/* Ẩn nút hiện/ẩn mật khẩu mặc định của trình duyệt Edge/Chrome */
+.input-element::-ms-reveal {
+  display: none;
+}
+.input-element::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+}
+
 .fieldIcon {
   width: calc(36px * var(--s));
   display: flex;

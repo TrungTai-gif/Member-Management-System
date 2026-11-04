@@ -1,0 +1,19 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+}
+
+.error {
+  color: var(--DC2626);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}

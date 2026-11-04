@@ -1,0 +1,13 @@
+.filter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  flex-wrap: wrap;
+}
+
+.filter__selects {
+  display: flex;
+  gap: var(--sp-16);
+  flex-wrap: wrap;
+}

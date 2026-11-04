@@ -1,0 +1,66 @@
+import React from "react";
+import styles from "./DayCell.module.css";
+import DotLabel from "../../DotLabel/DotLabel";
+import { EVENT_TYPE_STATUS } from "../../../data/constantsMeeting";
+import type { CalendarEvent } from "../../../types/typesMeeting";
+
+type DayCellProps = {
+  date: Date;
+  inMonth: boolean; // Ngày thuộc tháng đang xem
+  isToday: boolean;
+  isSelected: boolean;
+  events: CalendarEvent[];
+  lunarLabel?: string; // Số nhỏ góc trái (âm lịch), không bắt buộc
+  darkText?: boolean; // true: chữ sau dấu chấm màu đen (trang Lịch tổng)
+  onClick: (date: Date) => void;
+};
+
+/** Một ô ngày trong lưới lịch */
+const DayCell: React.FC<DayCellProps> = ({
+  date,
+  inMonth,
+  isToday,
+  isSelected,
+  events,
+  lunarLabel,
+  darkText = false,
+  onClick,
+}) => {
+  const classes = [
+    styles.cell,
+    !inMonth && styles["cell--out"],
+    isToday && styles["cell--today"],
+    isSelected && styles["cell--selected"],
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div
+      className={classes}
+      role="button"
+      tabIndex={0}
+      onClick={() => onClick(date)}
+      onKeyDown={(e) => e.key === "Enter" && onClick(date)}
+    >
+      <div className={styles.cell__head}>
+        <span className={styles.cell__lunar}>{lunarLabel}</span>
+        <span className={styles.cell__day}>{date.getDate()}</span>
+      </div>
+
+      <div className={styles.cell__events}>
+        {events.map((ev) => (
+          <DotLabel
+            key={ev.id}
+            size="sm"
+            text={ev.title}
+            status={EVENT_TYPE_STATUS[ev.type]}
+            className={darkText ? styles["cell__label--dark"] : ""}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default DayCell;

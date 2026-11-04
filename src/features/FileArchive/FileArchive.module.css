@@ -58,8 +58,10 @@
   cursor: pointer;
 }
 
-.file-archive-select :global(.select-trigger-open) {
-  border-color: var(--color-gray-100);
+.file-archive-select :global(.select-trigger-open),
+.file-archive-select:focus-within :global(.select-trigger),
+.file-archive-select.format-active :global(.select-trigger) {
+  border-color: var(--color-orange-500);
 }
 
 .file-archive-select :global(.select-value) {

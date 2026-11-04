@@ -10,6 +10,15 @@
   cursor: pointer;
   color: var(--color-orange-500);
   border-radius: var(--r-08) 0 0 var(--r-08);
+  border: 1px solid  var(--color-white);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-button:hover {
+  transform: translateX(-3px);
+  box-shadow: 0 var(--sp-04) var(--sp-12) rgba(0 0 0 0.15);
+  border: 1px solid var(--orange-500, #FF7506);
+  z-index: 1;
 }
 
 .action-button-icon {

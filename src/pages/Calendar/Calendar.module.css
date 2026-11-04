@@ -1,0 +1,26 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.calendar__filters {
+  display: flex;
+  gap: var(--sp-16);
+}
+
+.calendar__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(188px * var(--s));
+  gap: var(--sp-24);
+  margin-bottom: var(--sp-33);
+}
+
+.calendar__legend {
+  display: flex;
+  gap: var(--sp-24);
+}
+
+.calendar__legend-label--dark span {
+  color: var(--color-gray-600);
+}

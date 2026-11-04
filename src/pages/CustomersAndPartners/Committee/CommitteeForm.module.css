@@ -1,5 +1,4 @@
 @value input-field, input-label from "../../../components/Input/Input.module.css";
-@value select-field, select-label from "../../../components/Select/Select.module.css";
 @value radio-field, radio-label from "../../../components/Radio/Radio.module.css";
 
 /* Chỉ giữ bố trí cột và phần tải ảnh riêng của Committee. */
@@ -23,7 +22,6 @@
 }
 
 .create-fields :global(.input-field),
-.create-fields :global(.select-field),
 .create-fields :global(.radio-field) {
   gap: 0;
 }
@@ -36,14 +34,9 @@
 
 .create-fields .organisation :global(.input-label),
 .create-fields .position :global(.input-label),
-.create-fields .position :global(.select-label),
 .create-fields .position :global(.radio-label) {
   flex-basis: calc(182px * var(--s));
   width: calc(182px * var(--s));
-}
-
-.create-fields .select-error {
-  margin-left: calc(182px * var(--s));
 }
 
 .status-row {
@@ -52,10 +45,6 @@
 
 .status-row :global(.input-label) {
   padding-top: 0;
-}
-
-.select-error {
-  margin-left: calc(230px * var(--s) + var(--sp-10));
 }
 
 .avatar,
@@ -173,8 +162,3 @@
 
 }
 
-@media (max-width: 768px) {
-  .select-error {
-    margin-left: 0;
-  }
-}

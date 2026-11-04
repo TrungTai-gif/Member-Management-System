@@ -1,0 +1,277 @@
+.page,
+.list,
+.industryForm,
+.formFields {
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  width: min(100%, calc(1484px * var(--s)));
+}
+
+.industryForm {
+  width: min(calc(100% - 80px * var(--s)), calc(1484px * var(--s)));
+  gap: var(--sp-24);
+  min-height: calc(438px * var(--s));
+  border-radius: calc(var(--r-16) * var(--s));
+}
+
+.tabs {
+  overflow-x: auto;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+}
+
+.searchGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-08);
+  margin-block: var(--sp-24) var(--sp-16);
+}
+
+.searchLabel {
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.fieldToolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  margin-block: var(--sp-24) var(--sp-16);
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-08);
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-24);
+  height: var(--sp-32);
+}
+
+.iconButton img {
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.iconButton:focus-visible,
+.addSubgroup:focus-visible {
+  outline: var(--sp-02) solid var(--color-orange-500);
+  outline-offset: var(--sp-02);
+}
+
+.pagination {
+  margin-top: auto;
+  padding-top: var(--sp-40);
+}
+
+.formColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-40);
+}
+
+.formFields {
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.industryForm .formFields input[type="text"] {
+  height: calc(40px * var(--s));
+}
+
+.industryForm .formFields input[type="text"],
+.industryForm .description,
+.fieldSelect button[aria-expanded] {
+  border-width: var(--sp-01);
+  border-radius: calc(var(--r-08) * var(--s));
+}
+
+.descriptionField {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-40);
+  min-width: 0;
+}
+
+.descriptionField > label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 0 calc(44px * var(--s));
+  height: var(--sp-37);
+}
+
+.description {
+  width: calc(458px * var(--s));
+  max-width: 100%;
+  min-width: 0;
+  height: calc(96px * var(--s));
+  resize: vertical;
+}
+
+.description:read-only {
+  resize: none;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-16);
+}
+
+.industryForm:not(.fieldForm) .formActions {
+  margin-top: auto;
+  padding-top: var(--sp-40);
+}
+
+.groupSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.subgroupsPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, calc(1380px * var(--s)));
+  min-height: calc(313px * var(--s));
+  padding: var(--sp-24);
+  border: var(--sp-01) solid var(--color-grey-3);
+  border-radius: calc(var(--r-16) * var(--s));
+  background: #fcf7f4;
+}
+
+.subgroupsRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.subgroupRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(76px * var(--s));
+  padding: 0 calc(46px * var(--s));
+}
+
+.subgroupRow + .subgroupRow {
+  border-top: var(--sp-01) solid var(--color-orange-200);
+}
+
+.subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-22);
+  min-width: 0;
+  max-width: calc(570px * var(--s));
+  padding: var(--sp-24) 0;
+}
+
+.subgroupRow::after {
+  content: "";
+  position: absolute;
+  top: var(--sp-24);
+  left: 50%;
+  width: var(--sp-01);
+  height: calc(143px * var(--s));
+  background: var(--color-orange-200);
+}
+
+.subgroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  min-height: var(--sp-24);
+}
+
+.subgroupHeader .iconButton {
+  height: var(--sp-24);
+}
+
+.subgroupTitle {
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.subgroupFields label {
+  font-weight: var(--fw-400);
+}
+
+.subgroupInput > div {
+  width: calc(410px * var(--s));
+}
+
+.subgroupActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--sp-24);
+  border-top: var(--sp-01) solid var(--color-orange-200);
+}
+
+.addSubgroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-08);
+  color: var(--color-orange-600);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 1.2;
+  text-align: right;
+}
+
+.addSubgroup img {
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+@media (max-width: 900px) {
+  .formColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .subgroupRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+    padding-inline: 0;
+  }
+
+  .subgroupRow::after {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .descriptionField {
+    flex-direction: column;
+    gap: var(--sp-08);
+  }
+
+  .descriptionField > label {
+    flex: none;
+    height: auto;
+  }
+}

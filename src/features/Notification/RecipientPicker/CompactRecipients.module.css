@@ -1,0 +1,102 @@
+.wrap {
+  --col-check: 56px;
+  --cols: var(--col-check) 10% 18% 26% 26% minmax(0, 1fr); /* khớp với các nth-child bên dưới */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--font);
+}
+
+.table col:nth-child(1) {
+  width: 56px;
+}
+.table col:nth-child(2) {
+  width: 10%;
+}
+.table col:nth-child(3) {
+  width: 18%;
+}
+.table col:nth-child(4) {
+  width: 26%;
+}
+.table col:nth-child(5) {
+  width: 26%;
+}
+
+.table td {
+  border-bottom: 1px solid var(--color-gray-50);
+}
+
+/* Vùng "Khác": viền cam ngăn với danh sách phía trên */
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08) 0 var(--sp-16);
+  border-top: 1px solid var(--color-orange-500);
+  color: var(--color-gray-500);
+  font-size: var(--fs-16);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: start;
+}
+
+.check,
+.title {
+  display: flex;
+  align-items: center;
+  height: calc(4rem * var(--s));
+  padding-left: var(--sp-08);
+}
+
+.check {
+  grid-column: 1;
+}
+.title {
+  grid-column: 2 / 5;
+}
+
+.input {
+  grid-column: 5 / 6;
+  min-width: 0;
+  padding: 0 var(--sp-16) 0 0;
+}
+
+.full,
+.full > div {
+  width: 100%;
+}
+
+.input input {
+  border-color: transparent;
+  padding-left: var(--sp-08);
+}
+
+.add {
+  grid-column: 5 / 6;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  justify-self: start;
+  padding: 0 0 0 var(--sp-08);
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-orange-600);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+}

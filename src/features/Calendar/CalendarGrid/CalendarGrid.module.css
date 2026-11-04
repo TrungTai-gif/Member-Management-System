@@ -1,0 +1,26 @@
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+  min-width: 0;
+}
+
+.grid__head,
+.grid__body {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--sp-06);
+}
+
+.grid__head {
+  padding: var(--sp-19) 0 var(--sp-17);
+  border-bottom: 1px solid var(--color-orange-600);
+}
+
+.grid__weekday {
+  font-family: var(--font);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  text-align: center;
+  color: var(--color-orange-600);
+}

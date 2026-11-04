@@ -1,0 +1,173 @@
+.list-card,
+.form-card,
+.list-body,
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list-card {
+  gap: var(--sp-22);
+}
+.form-card,
+.column {
+  gap: var(--sp-24);
+}
+
+.form-card {
+  max-width: calc(1556px * var(--s));
+}
+
+.club-form {
+  min-height: calc(1142px * var(--s));
+}
+.board-form,
+.partner-individual {
+  min-height: calc(700px * var(--s));
+}
+.individual-form {
+  min-height: calc(922px * var(--s));
+}
+.enterprise-form {
+  min-height: calc(1722px * var(--s));
+}
+.partner-picker {
+  min-height: calc(955px * var(--s));
+}
+.partner-company {
+  min-height: calc(1101px * var(--s));
+}
+.list-body {
+  flex: 1;
+  gap: var(--sp-16);
+}
+.table-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+.search-control {
+  max-width: 100%;
+}
+.club-table {
+  min-width: calc(1050px * var(--s));
+}
+.board-table {
+  min-width: calc(800px * var(--s));
+}
+.customer-table {
+  min-width: calc(1250px * var(--s));
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+}
+.form-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-40);
+  padding-inline: var(--sp-08);
+  min-width: 0;
+}
+.form-footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  margin-top: auto;
+  padding-top: calc(50px * var(--s));
+}
+/* Frame 1:7230 dùng khoảng cách 12px giữa các mục trái, 24px trước mục quy mô. */
+.enterprise-column {
+  gap: var(--sp-12);
+}
+.size-section {
+  margin-top: var(--sp-12);
+}
+.enterprise-form .form-footer {
+  padding-top: var(--sp-20);
+}
+.contact-group,
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+.contact-group + .contact-group,
+.contact-add {
+  border-top: 1px solid var(--color-orange-500);
+  padding-top: var(--sp-24);
+  margin-top: var(--sp-08);
+}
+.contact-add {
+  display: flex;
+  justify-content: flex-end;
+}
+.add-contact {
+  display: inline-flex;
+  align-items: center;
+  text-align: right;
+  gap: var(--sp-08);
+  color: var(--color-orange-600);
+  font-size: var(--fs-14);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.contact-icon {
+  flex-shrink: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  background-color: var(--color-orange-600);
+  mask: url("../../assets/icons/Component1.svg") center / contain no-repeat;
+}
+.preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-16);
+}
+.picker {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--sp-20);
+}
+.partner-choice {
+  width: max-content;
+  max-width: 100%;
+}
+.radio-choices {
+  align-items: flex-start;
+}
+.choice-label {
+  padding-top: var(--sp-02);
+}
+.club-choice {
+  display: flex;
+  align-items: flex-start;
+  padding-top: var(--sp-10);
+}
+/* Radio chưa có prop cho chiều rộng nhóm; chỉ bỏ giới hạn 458px trong form Club. */
+.radio-choices > [role="radiogroup"] {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .form-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

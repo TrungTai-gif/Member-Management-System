@@ -1,17 +1,64 @@
-import React from "react";
-import { useParams } from "react-router-dom";
-import CustomerNotFound from "../../../features/customers/CustomerNotFound/CustomerNotFound";
-import { getIndividualValues } from "../../../data/customers.mock";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
+import { IndividualFormValues } from "../../../types/typesCustomer";
+import {
+  getIndividualCustomer,
+  putIndividualCustomer,
+} from "../../../services/apiIndividualCustomer";
 
-// Trang chỉnh sửa khách hàng cá nhân theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
+// Trang chỉnh sửa khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualEdit = () => {
-  const { id } = useParams();
-  const values = getIndividualValues(id);
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [customer, setCustomer] = useState<IndividualFormValues | null>(
+    location.state?.customer ?? null
+  );
 
-  if (!values) return <CustomerNotFound />;
+  useEffect(() => {
+    if (location.state?.customer) return;
+    const handleLoadCustomer = async () => {
+      try {
+        if (id) {
+          const data = await getIndividualCustomer(id);
+          if (!data) return;
+          setCustomer(data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    handleLoadCustomer();
+  }, [id, location.state]);
 
-  return <IndividualForm key={id} mode="edit" id={id} initialValues={values} />;
+  const handleEdit = async (value: IndividualFormValues) => {
+    try {
+      const data = await putIndividualCustomer(value);
+      if (!data) {
+        return;
+      }
+      navigate(`/customers/individual/${id}`, {
+        replace: true,
+        state: {
+          customer: value,
+        },
+      });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  if (!customer) return <CustomerNotFound />;
+  return (
+    <IndividualForm
+      key={id}
+      mode="edit"
+      initialValues={customer}
+      onSubmit={handleEdit}
+    />
+  );
 };
 
 export default IndividualEdit;

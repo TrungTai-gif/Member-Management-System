@@ -1,4 +1,3 @@
-
 import type {
   SponsorHistoryRecord,
   SponsorHistoryType,
@@ -11,6 +10,8 @@ import { getCustomersState } from "./customers.mock";
 type SponsorEntity = {
   id: string;
   name: string;
+  code?: string;
+  email?: string;
   organisation?: string;
 };
 
@@ -24,8 +25,6 @@ type SponsorTemplate = {
   recipient: string;
   attachment: string;
 };
-
-
 
 const sponsorTemplates: SponsorTemplate[] = [
   {
@@ -120,23 +119,28 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
   switch (type) {
     case "committee":
       return memberRecords.map((member) => ({
-        id: member.id,
+        id: member.loginCode,
         name: member.name,
+        code: member.loginCode,
+        email: member.email,
         organisation: member.organisation,
       }));
 
     case "partner":
       return getPartners().map((partner) => ({
-        id: partner.id,
+        id: partner.loginCode,
         name: partner.name,
+        code: partner.loginCode,
       }));
 
     case "enterprise": {
       const { enterprises } = getCustomersState();
 
       return enterprises.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.nameVi,
+        code: customer.loginCode,
+        email: customer.email,
       }));
     }
 
@@ -144,8 +148,10 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
       const { individuals } = getCustomersState();
 
       return individuals.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.fullName,
+        code: customer.loginCode,
+        email: customer.email,
       }));
     }
 
@@ -174,7 +180,6 @@ const createHistory = (
   }));
 };
 
-
 const createGeneratedHistory = (
   type: SponsorHistoryType,
   entity: SponsorEntity,
@@ -182,16 +187,17 @@ const createGeneratedHistory = (
   return createHistory(type, entity, sponsorTemplates);
 };
 
-
-export const getSponsorHistory = (
+const getSeedSponsorHistory = (
   type: SponsorHistoryType,
   id?: string,
 ): SponsorHistoryRecord[] => {
   if (!id) return [];
 
-  const entity = getEntities(type).find((item) => item.id === id);
-
-  if (!entity) return [];
+  const entity = getEntities(type).find((item) => item.id === id || item.code === id) || {
+    id,
+    name: `Khách hàng ${id}`,
+    code: id,
+  };
 
   // Giu nguyen du lieu mau da co cua ban chap hanh.
   if (type === "committee" && committeeTemplates[id]) {
@@ -200,4 +206,106 @@ export const getSponsorHistory = (
 
   // Cac doi tuong khac dung chung mau lich su tai tro.
   return createGeneratedHistory(type, entity);
+};
+
+export type SponsorCustomer = SponsorEntity & { type: SponsorHistoryType };
+export type SponsorListRecord = SponsorHistoryRecord & { customerName: string };
+export type SponsorInput = Omit<SponsorHistoryRecord, "id" | "amount" | "unitPrice" | "programCode" | "recipient"> & {
+  unitPrice: number;
+  programCode: string;
+  recipient?: string;
+};
+
+// Thành tiền VNĐ được làm tròn đến đồng để tránh sai số số thực.
+export const calculateSponsorAmount = (unitPrice: number, quantity: number): number =>
+  Math.round(unitPrice * quantity);
+
+type SponsorChanges = {
+  added: SponsorHistoryRecord[];
+  removedIds: ReadonlySet<string>;
+};
+
+const sponsorTypes: SponsorHistoryType[] = ["committee", "enterprise", "individual", "partner"];
+let changes: SponsorChanges = { added: [], removedIds: new Set() };
+const listeners = new Set<() => void>();
+
+export const getSponsorSnapshot = (): SponsorChanges => changes;
+
+export const subscribeSponsors = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+
+const publishSponsorChanges = (next: SponsorChanges): void => {
+  changes = next;
+  listeners.forEach((listener) => listener());
+};
+
+export const getSponsorCustomers = (): SponsorCustomer[] => sponsorTypes.flatMap((type) =>
+  getEntities(type).map((entity) => ({ ...entity, type })),
+);
+
+export const getSponsorHistory = (
+  type: SponsorHistoryType,
+  id?: string,
+  snapshot: SponsorChanges = changes,
+): SponsorHistoryRecord[] => {
+  if (!id) return [];
+  return [
+    ...snapshot.added.filter((record) => record.entityType === type && record.entityId === id),
+    ...getSeedSponsorHistory(type, id),
+  ].filter((record) => !snapshot.removedIds.has(record.id));
+};
+
+export const getSponsorList = (snapshot: SponsorChanges = changes): SponsorListRecord[] => {
+  const histories = getSponsorCustomers().map((customer) =>
+    getSeedSponsorHistory(customer.type, customer.id)
+      .filter((record) => !snapshot.removedIds.has(record.id))
+      .map((record) => ({ ...record, customerName: customer.name })),
+  );
+  const added = snapshot.added.flatMap((record) => {
+    const customer = getEntities(record.entityType).find((entity) => entity.id === record.entityId);
+    return customer && !snapshot.removedIds.has(record.id) ? [{ ...record, customerName: customer.name }] : [];
+  });
+  return [
+    ...added,
+    ...Array.from({ length: Math.max(0, ...histories.map((history) => history.length)) }, (_, index) =>
+      histories.flatMap((history) => history[index] ? [history[index]] : []),
+    ).flat(),
+  ];
+};
+
+export const addSponsorRecord = (input: SponsorInput): void => {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? new Date(`${input.date}T00:00:00Z`) : new Date(NaN);
+  const amount = calculateSponsorAmount(input.unitPrice, input.quantity);
+  if (
+    !getSponsorCustomers().some((customer) => customer.type === input.entityType && customer.id === input.entityId) ||
+    !Number.isFinite(date.getTime()) || Number(input.date.slice(0, 4)) < 1 || date.toISOString().slice(0, 10) !== input.date ||
+    !input.product.trim() || !input.unit.trim() || !input.programCode.trim() ||
+    !Number.isFinite(input.unitPrice) || input.unitPrice <= 0 ||
+    !Number.isFinite(input.quantity) || input.quantity <= 0 ||
+    !Number.isSafeInteger(amount) || amount <= 0
+  ) throw new Error("Thông tin tài trợ không hợp lệ. Vui lòng kiểm tra lại.");
+
+  const record: SponsorHistoryRecord = {
+    ...input,
+    id: `sponsor-${crypto.randomUUID()}`,
+    amount,
+    programCode: input.programCode.trim(),
+    product: input.product.trim(),
+    unit: input.unit.trim(),
+    recipient: input.recipient?.trim() ?? "",
+    content: input.content.trim(),
+    attachments: [...(input.attachments ?? [])],
+    attachment: input.attachments?.length ? input.attachments.map((file) => file.name).join(", ") : undefined,
+  };
+  publishSponsorChanges({ ...changes, added: [record, ...changes.added] });
+};
+
+export const removeSponsor = (id: string): void => {
+  if (!getSponsorList().some((record) => record.id === id)) return;
+  publishSponsorChanges({
+    added: changes.added.filter((record) => record.id !== id),
+    removedIds: new Set([...Array.from(changes.removedIds), id]),
+  });
 };

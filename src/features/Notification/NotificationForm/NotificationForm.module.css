@@ -1,0 +1,163 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  font-family: var(--font);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+/* Một dòng: nhãn bên trái + ô nhập */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-10);
+}
+
+.label {
+  flex: 0 0 calc(12.9rem * var(--s));
+  width: calc(12.9rem * var(--s));
+  padding-top: calc(1.2rem * var(--s));
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+.control {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Input dùng chung: ghi đè bề rộng cố định (45.8rem) của vùng nhập để rộng hết ô chứa */
+.full {
+  width: 100%;
+}
+
+.full > div {
+  width: 100%;
+}
+
+/* Hình thức | Thời gian gửi */
+.sendRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-10);
+}
+
+.sendRow > :first-child {
+  flex: 0 0 calc(37.5rem * var(--s));
+  width: calc(37.5rem * var(--s));
+}
+
+.sendTime {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+  min-width: 0;
+}
+
+/* Radio: nhãn nhóm màu nâu đậm, các lựa chọn xếp dọc */
+.radio {
+  align-items: flex-start;
+}
+
+.radio > legend {
+  align-self: flex-start;
+  flex: 0 0 calc(12.9rem * var(--s));
+  width: calc(12.9rem * var(--s));
+  color: var(--color-orange-700);
+  font-weight: var(--fw-700);
+}
+
+.radio [role="radiogroup"] {
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: auto;
+  gap: var(--sp-12);
+}
+
+/* Hàng giờ : phút + ngày, thẳng cột với các lựa chọn radio phía trên */
+.timeIndent {
+  display: flex;
+  flex-direction: column;
+  margin-left: calc(12.9rem * var(--s) + var(--sp-10));
+}
+
+.timeInputs {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-08);
+}
+
+.timeSmall {
+  width: calc(6rem * var(--s));
+}
+
+/* Số giờ / phút nằm giữa ô */
+.timeSmall input {
+  padding-right: var(--sp-04);
+  padding-left: var(--sp-04);
+  text-align: center;
+}
+
+/* Ẩn nút lên/xuống của trình duyệt để chữ ở giữa ô, không bị che */
+.timeSmall input[type="number"]::-webkit-inner-spin-button,
+.timeSmall input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.timeDate {
+  width: calc(18rem * var(--s));
+}
+
+.colon {
+  padding-top: calc(0.8rem * var(--s));
+  font-size: var(--fs-18);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-500);
+}
+
+/* "Ngay lập tức": chỉ hiển thị giờ hiện tại, không cho thao tác */
+.timeDisabled {
+  pointer-events: none;
+}
+
+.timeDate input[type="date"]::-webkit-calendar-picker-indicator {
+  width: calc(2rem * var(--s));
+  height: calc(2rem * var(--s));
+  padding: 0;
+  background: url("../../../assets/icons/Calendar.svg") no-repeat center /
+    contain;
+  cursor: pointer;
+}
+
+.error {
+  margin-top: var(--sp-04);
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+.recipients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.section {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+}

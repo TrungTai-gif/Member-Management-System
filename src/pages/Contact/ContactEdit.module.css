@@ -1,0 +1,84 @@
+
+.contact-edit-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: calc(585px * var(--s));
+  box-sizing: border-box;
+  gap: var(--sp-24);
+}
+
+.contact-edit-card {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.contact-edit-form {
+  display: flex;
+  width: 100%;
+  max-width: calc(696px * var(--s));
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(58.16px * var(--s));
+}
+
+.contact-edit-fields {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(15px * var(--s));
+}
+
+.contact-edit-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.contact-edit-actions {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-16);
+  width: 100%;
+}
+
+.contact-edit-button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .contact-edit-page {
+    height: auto;
+    min-height: calc(585px * var(--s));
+  }
+
+  .contact-edit-card {
+    flex: initial;
+  }
+
+  .contact-edit-form {
+    max-width: 100%;
+  }
+
+  .contact-edit-fields {
+    gap: var(--sp-16);
+  }
+
+  .contact-edit-actions {
+    flex-wrap: wrap;
+    margin-top: var(--sp-28);
+    padding-bottom: var(--sp-24);
+  }
+
+  .contact-edit-button {
+    width: calc(107px * var(--s));
+    min-height: calc(40px * var(--s));
+  }
+}

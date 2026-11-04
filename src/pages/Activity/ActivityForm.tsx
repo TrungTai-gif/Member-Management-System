@@ -1,0 +1,507 @@
+import { useEffect, useId, useRef, useState } from "react";
+import Button from "../../components/Button/Button";
+import Input from "../../components/Input/Input";
+import Select from "../../components/Select/Select";
+import Pagination from "../../components/Pagination/Pagination";
+import Table, { type TableColumn } from "../../components/Table/Table";
+import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
+import { createFormKeyDown } from "../../utils/handleFormEnter";
+import {
+  audienceOptions,
+  audienceValues,
+  createGuest,
+} from "../../data/activities.mock";
+import type {
+  ActivityErrors,
+  ActivityGuest,
+  ActivityMode,
+  ActivityValues,
+  Audience,
+} from "../../types/typesActivity";
+import {
+  formatDateTime,
+  pageItems,
+  pageNumber,
+  validateActivity,
+  validateTimes,
+} from "./helpers";
+import inputStyles from "../../components/Input/Input.module.css";
+import styles from "./Activity.module.css";
+
+type GuestTableProps = {
+  guests: ActivityGuest[];
+  errors: ActivityErrors;
+  readOnly: boolean;
+  showPagination?: boolean;
+  addLabel: string;
+  onAdd: () => void;
+  onRemove: (id: string) => void;
+  onChange: (id: string, field: "name" | "email", value: string) => void;
+};
+
+const pageSize = 6;
+
+// Bảng người ngoài hệ thống dùng chung cho thêm, xem và cập nhật hoạt động.
+const GuestTable = ({
+  guests,
+  errors,
+  readOnly,
+  showPagination = false,
+  addLabel,
+  onAdd,
+  onRemove,
+  onChange,
+}: GuestTableProps) => {
+  const [page, setPage] = useState(1);
+  const currentPage = pageNumber(guests.length, page, pageSize);
+
+  // Dùng Input chung cho từng trường; ID ổn định khi xóa hoặc đổi trang.
+  const renderField = (guest: ActivityGuest, field: "name" | "email") => {
+    const inputId = `${guest.id}-${field}`;
+    return (
+      <div className={styles["guest-field"]}>
+        <label htmlFor={inputId} className={styles["sr-only"]}>
+          {field === "name" ? "Họ và tên" : "Email"} người tham dự{" "}
+          {guests.findIndex((item) => item.id === guest.id) + 1}
+        </label>
+        <Input
+          id={inputId}
+          name={`guests.${guest.id}.${field}`}
+          type={field === "email" ? "email" : "text"}
+          value={guest[field]}
+          onChange={(value) => onChange(guest.id, field, value)}
+          required
+          error={errors[`guests.${guest.id}.${field}`]}
+        />
+      </div>
+    );
+  };
+
+  const columns: TableColumn<ActivityGuest>[] = [
+    {
+      key: "stt",
+      title: "STT",
+      width: "calc(64px * var(--s))",
+      align: "center",
+      render: (_value, _guest, index) => readOnly ? (currentPage - 1) * pageSize + index + 1 : (
+        <div className={styles["guest-cell"]}>
+          {(currentPage - 1) * pageSize + index + 1}
+        </div>
+      ),
+    },
+    {
+      key: "name",
+      title: "Họ và tên",
+      dataIndex: "name",
+      width: "40%",
+      render: readOnly
+        ? undefined
+        : (_value, guest) => renderField(guest, "name"),
+    },
+    {
+      key: "email",
+      title: "Email",
+      dataIndex: "email",
+      render: readOnly
+        ? undefined
+        : (_value, guest) => renderField(guest, "email"),
+    },
+  ];
+  if (!readOnly)
+    columns.push({
+      key: "actions",
+      title: "Hành động",
+      width: "calc(120px * var(--s))",
+      align: "center",
+      render: (_value, guest) => (
+        <div className={styles["guest-cell"]}>
+          <button
+            type="button"
+            className={styles["delete-guest"]}
+            onClick={() => onRemove(guest.id)}
+            aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
+          >
+            <img src={deleteIcon} alt="" />
+          </button>
+        </div>
+      ),
+    });
+
+  return (
+    <section
+      className={styles["guest-section"]}
+      aria-labelledby="activity-guests-title"
+    >
+      <div className={styles["guest-heading"]}>
+        <h2 id="activity-guests-title">Người ngoài hệ thống</h2>
+        {!readOnly && (
+          <Button
+            text={`+ ${addLabel}`}
+            primary={false}
+            className={styles["wide-button"]}
+            onClick={() => {
+              onAdd();
+              setPage(Math.ceil((guests.length + 1) / pageSize));
+            }}
+          />
+        )}
+      </div>
+      <div className={styles["table-scroll"]}>
+        <Table
+          columns={columns}
+          data={pageItems(guests, currentPage, pageSize)}
+          rowKey="id"
+          className={!readOnly ? styles["editable-guests"] : undefined}
+        />
+      </div>
+      {(showPagination || guests.length > pageSize) && (
+        <Pagination
+          total={guests.length}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          onChange={setPage}
+          className={styles["guest-pagination"]}
+        />
+      )}
+    </section>
+  );
+};
+
+type FormProps = {
+  mode: ActivityMode;
+  initialValues: ActivityValues;
+  onSave: (values: ActivityValues) => string | undefined;
+  onClose: () => void;
+  onParticipants?: () => void;
+};
+
+const titles = {
+  create: "Thêm hoạt động",
+  view: "Chi tiết hoạt động",
+  edit: "Cập nhật hoạt động",
+};
+
+// Form duy nhất cho thêm, xem và cập nhật, dùng các control chung của dự án.
+const ActivityForm = ({
+  mode,
+  initialValues,
+  onSave,
+  onClose,
+  onParticipants,
+}: FormProps) => {
+  const readOnly = mode === "view";
+  const fieldId = useId();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [values, setValues] = useState<ActivityValues>(() => ({
+    ...initialValues,
+    guests: initialValues.guests.map((guest) => ({ ...guest })),
+  }));
+  const [errors, setErrors] = useState<ActivityErrors>({});
+  const [fileHref, setFileHref] = useState("");
+  const selectedFile = values.attachment?.file;
+  const allSelected = values.audience.length === audienceValues.length;
+
+  // Chọn tất cả hoặc bỏ từng nhóm qua Select multiple sẵn có, không sửa component chung.
+  const changeAudience = (next: string | string[]) => {
+    if (!Array.isArray(next)) return;
+    const toggledAll = next.includes("all") !== allSelected;
+    const audience = toggledAll
+      ? next.includes("all")
+        ? [...audienceValues]
+        : []
+      : next.filter((value): value is Audience =>
+          audienceValues.includes(value as Audience),
+        );
+    changeValues({ ...values, audience });
+  };
+
+  // Chỉ tạo liên kết cho file thực được chọn; thu hồi URL khi thay file hoặc rời form.
+  useEffect(() => {
+    if (!selectedFile) {
+      setFileHref("");
+      return;
+    }
+    const url = URL.createObjectURL(selectedFile);
+    setFileHref(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
+
+  // Giữ lỗi chưa hợp lệ và xóa lỗi đã được sửa, kể cả thời gian và các dòng khách mời.
+  const changeValues = (next: ActivityValues, checkTimes = false) => {
+    if (readOnly) return;
+    setValues(next);
+    setErrors((current) => {
+      const checked = validateActivity(next, mode === "create");
+      const remaining: ActivityErrors = {};
+      Object.keys(current).forEach((key) => {
+        if (checked[key]) remaining[key] = checked[key];
+      });
+      if (checkTimes) Object.assign(remaining, validateTimes(next, mode === "create"));
+      return remaining;
+    });
+  };
+
+  // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
+  const handleSave = () => {
+    if (readOnly) return;
+    const nextErrors = validateActivity(values, mode === "create");
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+    const error = onSave({
+      ...values,
+      name: values.name.trim(),
+      guests: values.guests.map((guest) => ({
+        ...guest,
+        name: guest.name.trim(),
+        email: guest.email.trim(),
+      })),
+    });
+    if (error) setErrors({ submit: error });
+  };
+
+  // Enter chỉ kiểm tra trường đang nhập và giữ focus tại lỗi trước khi chuyển ô.
+  const validateField = (name: string) => {
+    const error = validateActivity(values, mode === "create")[name];
+    setErrors((current) => {
+      const next = { ...current };
+      if (error) next[name] = error;
+      else delete next[name];
+      return next;
+    });
+    return !error;
+  };
+
+  // Ghép nhãn riêng theo bố cục Figma với Input chung, không chỉnh CSS của Input.
+  const renderText = (
+    key: "name" | "startsAt" | "endsAt" | "location" | "content",
+    label: string,
+    placeholder: string,
+  ) => {
+    const dateField = key === "startsAt" || key === "endsAt";
+    return (
+      <div className={styles.field} key={key}>
+        <label htmlFor={`${fieldId}-${key}`} className={styles["field-label"]}>
+          {label}
+          {key === "name" && (
+            <span className={inputStyles["input-required"]}> *</span>
+          )}
+        </label>
+        <Input
+          id={`${fieldId}-${key}`}
+          name={key}
+          value={
+            readOnly && dateField ? formatDateTime(values[key]) : values[key]
+          }
+          type={!readOnly && dateField ? "datetime-local" : "text"}
+          onChange={(value) => changeValues({ ...values, [key]: value }, dateField)}
+          placeholder={placeholder}
+          required={key === "name"}
+          readOnly={readOnly}
+          error={errors[key]}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <form
+      className={`content ${styles.card}`}
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
+      <h1 className="h1">{titles[mode]}</h1>
+      <div className={styles["form-columns"]}>
+        <div className={styles["form-panel"]}>
+          {renderText("name", "Tên hoạt động", "Nhập tên hoạt động")}
+          {renderText("startsAt", "Thời gian bắt đầu", "Chọn ngày giờ bắt đầu")}
+          {renderText("endsAt", "Thời gian kết thúc", "Chọn ngày giờ kết thúc")}
+          {renderText("location", "Địa điểm", "Nhập địa điểm")}
+          {renderText("content", "Nội dung hoạt động", "Nhập nội dung")}
+          <div className={styles.field}>
+            <label
+              htmlFor={`${fieldId}-file`}
+              className={styles["field-label"]}
+            >
+              File đính kèm
+            </label>
+            <div className={styles["field-control"]}>
+              {readOnly ? (
+                fileHref ? (
+                  <a
+                    id={`${fieldId}-file`}
+                    href={fileHref}
+                    download={values.attachment?.name}
+                    className={styles["file-readonly"]}
+                  >
+                    {values.attachment?.name}
+                  </a>
+                ) : (
+                  <span
+                    id={`${fieldId}-file`}
+                    className={`${styles["file-readonly"]} ${styles["file-unavailable"]}`}
+                    title={values.attachment ? "Tệp chưa khả dụng" : undefined}
+                  >
+                    {values.attachment?.name || "Không có tệp đính kèm"}
+                  </span>
+                )
+              ) : (
+                <>
+                  <button
+                    id={`${fieldId}-file`}
+                    type="button"
+                    className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""}`}
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    {values.attachment?.name || "Tải lên"}
+                  </button>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    hidden
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file)
+                        changeValues({
+                          ...values,
+                          attachment: { name: file.name, file },
+                        });
+                      event.target.value = "";
+                    }}
+                  />
+                  {fileHref && (
+                    <a
+                      href={fileHref}
+                      download={values.attachment?.name}
+                      className={styles["file-download"]}
+                    >
+                      Tải tệp đính kèm
+                    </a>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className={styles["form-panel"]}>
+          <div
+            className={styles.field}
+            role="group"
+            aria-labelledby={`${fieldId}-audience-label`}
+            aria-describedby={
+              errors.audience ? `${fieldId}-audience-error` : undefined
+            }
+          >
+            <label
+              id={`${fieldId}-audience-label`}
+              htmlFor={`${fieldId}-audience`}
+              className={styles["field-label"]}
+            >
+              Đối tượng được tham gia
+              {!readOnly && (
+                <span className={inputStyles["input-required"]}> *</span>
+              )}
+            </label>
+            <div className={styles["field-control"]}>
+              {readOnly ? (
+                <Input
+                  id={`${fieldId}-audience`}
+                  name="audience"
+                  value={
+                    allSelected
+                      ? "Tất cả"
+                      : audienceOptions
+                          .filter((option) =>
+                            values.audience.includes(option.value as Audience),
+                          )
+                          .map((option) => option.label)
+                          .join(", ")
+                  }
+                  onChange={() => undefined}
+                  readOnly
+                />
+              ) : (
+                <Select
+                  id={`${fieldId}-audience`}
+                  name="audience"
+                  className={styles["audience-select"]}
+                  options={audienceOptions}
+                  multiple
+                  value={
+                    allSelected ? ["all", ...values.audience] : values.audience
+                  }
+                  onChange={changeAudience}
+                  placeholder="Chọn đối tượng"
+                  required
+                />
+              )}
+              {errors.audience && (
+                <span
+                  id={`${fieldId}-audience-error`}
+                  className={inputStyles["input-error-message"]}
+                  role="alert"
+                >
+                  {errors.audience}
+                </span>
+              )}
+            </div>
+          </div>
+          {readOnly && onParticipants && (
+            <Button
+              text="Danh sách Khách hàng"
+              className={styles["participants-button"]}
+              onClick={onParticipants}
+            />
+          )}
+        </div>
+      </div>
+      <GuestTable
+        guests={values.guests}
+        errors={errors}
+        readOnly={readOnly}
+        showPagination={mode === "edit"}
+        addLabel={mode === "create" ? "Thêm người nhận" : "Thêm người tham dự"}
+        onAdd={() =>
+          changeValues({ ...values, guests: [...values.guests, createGuest()] })
+        }
+        onRemove={(id) =>
+          changeValues({
+            ...values,
+            guests: values.guests.filter((guest) => guest.id !== id),
+          })
+        }
+        onChange={(id, field, value) =>
+          changeValues({
+            ...values,
+            guests: values.guests.map((guest) =>
+              guest.id === id ? { ...guest, [field]: value } : guest,
+            ),
+          })
+        }
+      />
+      {errors.submit && (
+        <p className={inputStyles["input-error-message"]} role="alert">
+          {errors.submit}
+        </p>
+      )}
+      <div className={`${styles.footer} ${styles["form-footer"]}`}>
+        <Button
+          text={readOnly ? "Đóng" : "Hủy"}
+          primary={false}
+          onClick={onClose}
+        />
+        {!readOnly && (
+          <Button
+            text={mode === "create" ? "Thêm" : "Cập nhật"}
+            type="submit"
+          />
+        )}
+      </div>
+    </form>
+  );
+};
+
+export default ActivityForm;

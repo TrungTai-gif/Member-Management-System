@@ -1,0 +1,199 @@
+
+/* Khung noi dung form */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: var(--sp-24);
+}
+
+/* Hai cot thong tin va phan quyen */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(28px * var(--s));
+  align-items: start;
+  min-width: 0;
+}
+
+/* Khu vuc noi dung */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+/* Tieu de tung khu vuc */
+.sectionTitle {
+  margin: 0;
+  color: var(--color-orange-700, #803b03);
+  font-family: var(--font);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-500);
+}
+
+/* Khung thong tin */
+.infoBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--sp-12);
+
+  width: 100%;
+  min-height: calc(164px * var(--s));
+  box-sizing: border-box;
+  padding: calc(33px * var(--s)) calc(24px * var(--s));
+
+  border: 1.5px solid var(--color-gray-100, #e0e0e0);
+  border-radius: var(--r-16);
+  background: var(--color-white);
+}
+
+/* Khung phan quyen */
+.permissionBox {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(14px * var(--s));
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: calc(24px * var(--s));
+
+  border: 1.5px solid var(--color-gray-100, #e0e0e0);
+  border-radius: var(--r-16);
+  background: var(--color-white);
+}
+
+/* Danh sach nhom quyen */
+.permissionList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tung nhom chuc nang */
+.permissionGroup {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--sp-08);
+
+  width: 100%;
+  min-height: calc(182px * var(--s));
+  box-sizing: border-box;
+  padding: calc(14px * var(--s)) calc(10px * var(--s))
+    calc(16px * var(--s));
+
+  border-bottom: 1px solid var(--color-gray-100, #e0e0e0);
+}
+
+.permissionGroup:first-child {
+  padding-top: 0;
+}
+
+/* Ten nhom chuc nang */
+.groupTitle {
+  margin: 0;
+  color: var(--Text, #1E0D03);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+/* Noi dung checkbox trong nhom */
+.permissionContent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-12);
+  align-items: start;
+  min-width: 0;
+}
+
+/* Cot chon tat ca va danh sach quyen */
+.selectAll,
+.permissionItems {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+/* Nut them nhom chuc nang */
+.addMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-06);
+
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--sp-04);
+  padding: var(--sp-12) 0 0;
+
+  border: 0;
+  background: transparent;
+  color: var(--color-orange-600);
+  text-align: right;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 120%;
+  cursor: pointer;
+}
+
+.addMoreBtn img {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  object-fit: contain;
+}
+
+.addMoreBtn span {
+  color: inherit;
+}
+
+/* Cac nut hanh dong ben duoi form */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin-top: calc(40px * var(--s));
+}
+
+/* Responsive tablet */
+@media (max-width: 1000px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .infoBox {
+    padding: var(--sp-24);
+  }
+}
+
+/* Responsive mobile */
+@media (max-width: 600px) {
+  .permissionContent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permissionGroup {
+    padding-right: var(--sp-04);
+    padding-left: var(--sp-04);
+  }
+}

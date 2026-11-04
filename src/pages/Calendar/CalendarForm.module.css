@@ -1,0 +1,12 @@
+/* Dùng chung cho MeetingCreate và MeetingEdit */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.page__card {
+  padding: var(--sp-24);
+  background: var(--color-white);
+  border-radius: var(--r-16);
+}

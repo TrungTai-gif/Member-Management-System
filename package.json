@@ -1,9 +1,10 @@
 {
-  "proxy": "https://alta-api.local",
+  "proxy": "https://alta-api.local:5094",
   "name": "member-management",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@lichta/core": "^3.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",

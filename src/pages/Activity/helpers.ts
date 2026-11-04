@@ -1,0 +1,92 @@
+import type { ActivityErrors, ActivityParticipant, ActivityRecord, ActivityStatus, ActivityValues } from "../../types/typesActivity";
+import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
+
+export const statusLabels: Record<ActivityStatus, string> = {
+  upcoming: "Chưa diễn ra", ongoing: "Đang diễn ra", ended: "Đã kết thúc",
+};
+
+// Giữ hoạt động giao với khoảng ngày đã chọn, bao gồm cả ngày bắt đầu và kết thúc.
+export const matchesPeriod = (activity: ActivityValues, period: DateRangeValue): boolean => {
+  if (!period.startDate && !period.endDate) return true;
+  const start = (activity.startsAt || activity.endsAt).slice(0, 10);
+  const end = (activity.endsAt || activity.startsAt).slice(0, 10);
+  return Boolean(start) && (!period.startDate || end >= period.startDate) && (!period.endDate || start <= period.endDate);
+};
+
+// Suy ra trạng thái từ ngày giờ thực tế, không lưu thêm một trạng thái dễ lệch dữ liệu.
+export const getStatus = (activity: ActivityValues, now = Date.now()): ActivityStatus => {
+  const start = Date.parse(activity.startsAt);
+  const end = Date.parse(activity.endsAt);
+  if (Number.isFinite(end) && end <= now) return "ended";
+  if (Number.isFinite(start) && start <= now) return "ongoing";
+  return "upcoming";
+};
+
+// Hiển thị giờ và ngày nhất quán trên danh sách, form và bảng tham gia.
+export const formatDateTime = (value: string, separator = " "): string => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (number: number) => String(number).padStart(2, "0");
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}${separator}${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+};
+
+// Đồng bộ trang hiển thị và STT khi số dòng bị giảm sau khi lọc hoặc xóa.
+export const pageNumber = (total: number, page: number, size: number): number =>
+  Math.min(Math.max(1, page), Math.max(1, Math.ceil(total / size)));
+
+// Dùng chung phân trang và luôn giữ trang hợp lệ khi số dòng bị giảm.
+export const pageItems = <T,>(items: T[], page: number, size: number): T[] => {
+  const current = pageNumber(items.length, page, size);
+  return items.slice((current - 1) * size, current * size);
+};
+
+// Kiểm tra thứ tự thời gian; trang thêm mới không chấp nhận mốc trước phút hiện tại.
+export const validateTimes = (values: ActivityValues, futureOnly = false, now = Date.now()): ActivityErrors => {
+  const errors: ActivityErrors = {};
+  const currentMinute = Math.floor(now / 60000) * 60000;
+  for (const key of ["startsAt", "endsAt"] as const) {
+    if (!values[key]) continue;
+    const time = Date.parse(values[key]);
+    if (!Number.isFinite(time)) errors[key] = "Ngày giờ không hợp lệ.";
+    else if (futureOnly && time < currentMinute) {
+      errors[key] = `Thời gian ${key === "startsAt" ? "bắt đầu" : "kết thúc"} không được ở quá khứ.`;
+    }
+  }
+  if (values.startsAt && values.endsAt && Date.parse(values.endsAt) < Date.parse(values.startsAt)) {
+    errors.endsAt = "Thời gian kết thúc không được trước thời gian bắt đầu.";
+  }
+  return errors;
+};
+
+// Kiểm tra các trường được đánh dấu bắt buộc và dữ liệu người ngoài hệ thống đã thêm.
+export const validateActivity = (values: ActivityValues, futureOnly = false): ActivityErrors => {
+  const errors = validateTimes(values, futureOnly);
+  if (!values.name.trim()) errors.name = "Vui lòng nhập tên hoạt động.";
+  if (!values.audience.length) errors.audience = "Vui lòng chọn đối tượng được tham gia.";
+  values.guests.forEach((guest) => {
+    if (!guest.name.trim()) errors[`guests.${guest.id}.name`] = "Vui lòng nhập họ và tên.";
+    if (!guest.email.trim()) errors[`guests.${guest.id}.email`] = "Vui lòng nhập email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email.trim())) errors[`guests.${guest.id}.email`] = "Email không hợp lệ.";
+  });
+  return errors;
+};
+
+// Đếm trên dữ liệu của cùng hoạt động; người chưa bắt đầu không tính là vắng mặt.
+export const participationCounts = (activity: ActivityRecord) => {
+  const upcoming = getStatus(activity) === "upcoming";
+  const attended = upcoming ? 0 : activity.participants.filter((person) => person.attended).length;
+  return { total: activity.participants.length, attended, absent: upcoming ? 0 : activity.participants.length - attended };
+};
+
+// Dùng cùng nhãn tham gia cho bảng và nội dung CSV xuất ra.
+export const participantStatus = (activity: ActivityRecord, person: ActivityParticipant) => {
+  if (getStatus(activity) === "upcoming") return { label: "Chưa bắt đầu", type: "warning" as const };
+  return person.attended ? { label: "Tham gia", type: "success" as const } : { label: "Không tham gia", type: "error" as const };
+};
+
+// Giữ thời gian tham gia trên bảng và CSV nhất quán với trạng thái hoạt động.
+export const participantTime = (activity: ActivityRecord, person: ActivityParticipant): string =>
+  person.attended && participantStatus(activity, person).type !== "warning"
+    ? formatDateTime(person.joinedAt, " - ")
+    : "";

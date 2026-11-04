@@ -1,0 +1,35 @@
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-16) calc(112px * var(--s));
+  font-family: var(--font);
+  font-size: var(--fs-16);
+}
+
+.info__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.info__row {
+  display: grid;
+  grid-template-columns: calc(169px * var(--s)) 1fr;
+}
+
+.info__label {
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.info__value {
+  color: var(--color-gray-500);
+}
+
+.section {
+  margin: 0 0 var(--sp-08);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}

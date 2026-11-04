@@ -18,7 +18,8 @@ import { calendarRoutes } from "./calendarRoutes";
 import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
-import authApi from "../services/authApi";
+import { contactRoutes } from "./contactRoutes";
+import authApi from "../services/apiAuth";
 
 const requireAuth = async () => {
   // const res = await authApi();
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
       ...levelRoutes,
       ...userRoutes,
       ...categoryRoutes,
+      ...contactRoutes,
     ],
   },
   {

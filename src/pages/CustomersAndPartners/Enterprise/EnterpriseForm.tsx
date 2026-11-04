@@ -5,15 +5,10 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
-import ContactFields from "../../../features/customers/ContactFields/ContactFields";
-import CustomerFormLayout from "../../../features/customers/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../../features/customers/FormSection/FormSection";
-import {
-  addEnterprise,
-  emptyContact,
-  emptyEnterprise,
-  updateEnterprise,
-} from "../../../data/customers.mock";
+import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/Customers/FormSection/FormSection";
+import { emptyContact, emptyEnterprise } from "../../../data/customers.mock";
 import {
   activeOptions,
   certificateOptions,
@@ -33,11 +28,16 @@ import type {
 import {
   asArray,
   asString,
-  formatDateInput,
   formatMoneyInput,
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
-import { validateEnterprise } from "../../../utils/validateCustomer";
+import {
+  TODAY,
+  validateEnterprise,
+  validateEnterpriseField,
+  validateContactField,
+} from "../../../utils/validate/validateCustomer";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
 
 const LIST_PATH = "/customers/enterprise";
@@ -58,13 +58,13 @@ type TextKey =
   | "charterCapital"
   | "revenue2021"
   | "email"
+  | "password"
   | "certificate"
   | "award"
   | "commendation";
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
   phone: formatPhoneInput,
-  foundedDate: formatDateInput,
   charterCapital: formatMoneyInput,
   revenue2021: formatMoneyInput,
 };
@@ -79,19 +79,23 @@ const TITLES: Record<FormMode, string> = {
 
 type EnterpriseFormProps = {
   mode: FormMode;
-  id?: string;
   initialValues?: EnterpriseFormValues;
+  onSubmit?: (values: EnterpriseFormValues) => Promise<void>;
 };
 
 // Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
-const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
+const EnterpriseForm = ({
+  mode,
+  initialValues,
+  onSubmit,
+}: EnterpriseFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
-
   const [values, setValues] = useState<EnterpriseFormValues>(
-    () => initialValues ?? emptyEnterprise(),
+    () => initialValues ?? emptyEnterprise()
   );
   const [errors, setErrors] = useState<Errors>({});
+  const [loading, setLoading] = useState(false);
 
   /* ---------------------------- cập nhật state ---------------------------- */
   // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
@@ -103,37 +107,52 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
       return next;
     });
 
-  // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
+  // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof EnterpriseFormValues>(
     key: K,
-    value: EnterpriseFormValues[K],
+    value: EnterpriseFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    clearError(key);
+    const error = validateEnterpriseField(key, value, mode);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [key]: error }));
+    } else {
+      clearError(key);
+    }
   };
 
-  // Cập nhật một trường trong thông tin lãnh đạo đơn vị.
+  // Cập nhật một trường trong thông tin lãnh đạo đơn vị và validate regex realtime.
   const updateLeader = (field: keyof Contact, value: string) => {
     setValues((prev) => ({
       ...prev,
       leader: { ...prev.leader, [field]: value },
     }));
-    clearError(`leader.${field}`);
+    const error = validateContactField(field, value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [`leader.${field}`]: error }));
+    } else {
+      clearError(`leader.${field}`);
+    }
   };
 
-  // Cập nhật một trường của người phụ trách kết nối tại vị trí index.
+  // Cập nhật một trường của người phụ trách kết nối tại vị trí index và validate regex realtime.
   const updateContact = (
     index: number,
     field: keyof Contact,
-    value: string,
+    value: string
   ) => {
     setValues((prev) => ({
       ...prev,
       contacts: prev.contacts.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact,
+        i === index ? { ...contact, [field]: value } : contact
       ),
     }));
-    clearError(`contacts.${index}.${field}`);
+    const error = validateContactField(field, value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [`contacts.${index}.${field}`]: error }));
+    } else {
+      clearError(`contacts.${index}.${field}`);
+    }
   };
 
   // Thêm một người phụ trách kết nối mới (rỗng) vào danh sách.
@@ -144,28 +163,36 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }));
 
   /* -------------------------------- hành động ------------------------------- */
-  // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
-  const handleSubmit = () => {
-    const nextErrors = validateEnterprise(values);
+
+  // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
+  const validateField = (name: string) => {
+    if (errors[name]) return false;
+    const allErrors = validateEnterprise(values, mode);
+    const error = allErrors[name];
+    if (error) {
+      setErrors((prev) => ({ ...prev, [name]: error }));
+      return false;
+    }
+    return true;
+  };
+
+  // handleSubmit
+  const handleSubmit = async () => {
+    const nextErrors = validateEnterprise(values, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-
-    if (mode === "create") {
-      navigate(`/customers/enterprise/${addEnterprise(values)}`, {
-        replace: true,
-      });
-    } else if (id) {
-      updateEnterprise(id, values);
-      navigate(`/customers/enterprise/${id}`, { replace: true });
+    setLoading(true);
+    try {
+      if (onSubmit) {
+        await onSubmit(values);
+      }
+    } catch (err) {
+      console.log(err);
+      alert(`Thao tác thất bại: ${err}`);
+    } finally {
+      setLoading(false);
     }
   };
-
-  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
-  const handleCancel = () => {
-    if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
-    else navigate(LIST_PATH);
-  };
-
   /* --------------------------------- render --------------------------------- */
   // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
@@ -176,6 +203,8 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     label: string,
     placeholder: string,
     required = false,
+    type?: string,
+    max?: string
   ) => {
     const raw = values[key];
     const display =
@@ -183,13 +212,16 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
     return (
       <Input
+        name={key}
+        type={type}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
-        readOnly={readOnly}
-        value={display}
+        readOnly={readOnly || (mode !== "create" && key === "loginCode")}
+        value={display ?? ""}
         onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
         error={errors[key]}
+        max={max}
       />
     );
   };
@@ -204,245 +236,286 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
         />
         <Button
           text="Chỉnh sửa"
-          onClick={() => id && navigate(`/customers/enterprise/${id}/edit`)}
+          loading={loading}
+          onClick={() =>
+            values.loginCode &&
+            navigate(`/customers/enterprise/${values.loginCode}/edit`, {
+              state: { customer: values },
+            })
+          }
         />
       </>
     ) : (
       <>
-        <Button text="Hủy" primary={false} onClick={handleCancel} />
         <Button
+          text="Hủy"
+          primary={false}
+          onClick={() => {
+            navigate(-1);
+          }}
+        />
+        <Button
+          type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
           onClick={handleSubmit}
+          loading={loading}
         />
       </>
     );
 
   return (
-    <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
-      <div className={styles.columns}>
-        {/* ============================ CỘT TRÁI ============================ */}
-        <div className={styles.column}>
-          <FormSection title="1. Thông tin doanh nghiệp">
-            {text(
-              "loginCode",
-              mode === "create" ? "Mã đăng nhập" : "Mã Khách hàng",
-              "Nhập mã Khách hàng",
-              true,
-            )}
-            {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
-            {text(
-              "nameVi",
-              "Tên doanh nghiệp (Tiếng Việt)",
-              "Nhập tên doanh nghiệp",
-              true,
-            )}
-            {text(
-              "nameEn",
-              "Tên doanh nghiệp (Tiếng Anh)",
-              "Nhập tên doanh nghiệp",
-            )}
-            {text(
-              "shortName",
-              "Tên doanh nghiệp (Tên viết tắt)",
-              "Nhập tên doanh nghiệp",
-            )}
-            {text(
-              "headOffice",
-              "Địa chỉ trụ sở chính",
-              "Nhập địa chỉ trụ sở chính",
-              true,
-            )}
-            {text(
-              "transactionOffice",
-              "Địa chỉ văn phòng giao dịch",
-              "Nhập địa chỉ văn phòng giao dịch",
-            )}
-            {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
-            {text("phone", "Số điện thoại", "Nhập số điện thoại", true)}
-            {text("website", "Website", "Nhập website")}
-            {text("fanpage", "Fanpage", "Nhập fanpage")}
-            {text("foundedDate", "Ngày thành lập", "Nhập ngày thành lập")}
-            {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
-            {text(
-              "revenue2021",
-              mode === "create"
-                ? "Doanh thu trước gia nhập"
-                : "Doanh thu năm 2021",
-              "Nhập doanh thu năm 2021",
-            )}
-            {text("email", "Email", "Nhập email", true)}
-          </FormSection>
+    <form
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+    >
+      <CustomerFormLayout
+        title={TITLES[mode]}
+        locked={readOnly}
+        footer={footer}
+      >
+        <div className={styles.columns}>
+          {/* ============================ CỘT TRÁI ============================ */}
+          <div className={styles.column}>
+            <FormSection title="1. Thông tin doanh nghiệp">
+              {text(
+                "loginCode",
+                mode === "create" ? "Mã đăng nhập" : "Mã Khách hàng",
+                "Nhập mã Khách hàng",
+                true
+              )}
+              {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
+              {text(
+                "nameVi",
+                "Tên doanh nghiệp (Tiếng Việt)",
+                "Nhập tên doanh nghiệp",
+                true
+              )}
+              {text(
+                "nameEn",
+                "Tên doanh nghiệp (Tiếng Anh)",
+                "Nhập tên doanh nghiệp"
+              )}
+              {text(
+                "shortName",
+                "Tên doanh nghiệp (Tên viết tắt)",
+                "Nhập tên doanh nghiệp"
+              )}
+              {text(
+                "headOffice",
+                "Địa chỉ trụ sở chính",
+                "Nhập địa chỉ trụ sở chính",
+                true
+              )}
+              {text(
+                "transactionOffice",
+                "Địa chỉ văn phòng giao dịch",
+                "Nhập địa chỉ văn phòng giao dịch"
+              )}
+              {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
+              {text(
+                "phone",
+                "Số điện thoại",
+                "Nhập số điện thoại",
+                true,
+                "tel"
+              )}
+              {text("website", "Website", "Nhập website")}
+              {text("fanpage", "Fanpage", "Nhập fanpage")}
+              {text(
+                "foundedDate",
+                "Ngày thành lập",
+                "Nhập ngày thành lập",
+                false,
+                "date",
+                `${TODAY}`
+              )}
+              {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
+              {text(
+                "revenue2021",
+                mode === "create"
+                  ? "Doanh thu trước gia nhập"
+                  : "Doanh thu năm 2021",
+                "Nhập doanh thu năm 2021"
+              )}
+              {text("email", "Email", "Nhập email", true)}
+              {text("password", "Password", "Nhập password", true)}
+            </FormSection>
 
-          <FormSection title="2. Ngành - Lĩnh vực">
-            <Select
-              label="Ngành"
-              placeholder={ph("Chọn ngành")}
-              options={industryOptions}
-              value={values.industry}
-              onChange={(v) => set("industry", asString(v))}
-              readOnly={readOnly}
-            />
-            <Select
-              label="Lĩnh vực"
-              placeholder={ph("Chọn lĩnh vực")}
-              options={fieldOptions}
-              value={values.field}
-              onChange={(v) => set("field", asString(v))}
-              readOnly={readOnly}
-            />
-          </FormSection>
-
-          <FormSection title="3. Thị trường">
-            <Select
-              multiple
-              label="Thị trường"
-              placeholder={ph("Chọn thị trường")}
-              options={marketOptions}
-              value={values.markets}
-              onChange={(v) => set("markets", asArray(v))}
-              readOnly={readOnly}
-            />
-          </FormSection>
-
-          <FormSection title="4. Khách hàng mục tiêu">
-            <Select
-              multiple
-              label="Khách hàng mục tiêu"
-              placeholder={ph("Chọn khách hàng mục tiêu")}
-              options={targetCustomerOptions}
-              value={values.targetCustomers}
-              onChange={(v) => set("targetCustomers", asArray(v))}
-              readOnly={readOnly}
-            />
-          </FormSection>
-
-          <FormSection title="5. Quy mô doanh nghiệp">
-            <Radio
-              className={styles.sizeRadio}
-              name="enterprise-size"
-              readOnly={readOnly}
-              options={sizeOptions}
-              value={values.size}
-              onChange={(v) => set("size", v)}
-            />
-          </FormSection>
-        </div>
-
-        {/* ============================ CỘT PHẢI ============================ */}
-        <div className={styles.column}>
-          <FormSection title="6. Chứng chỉ và giải thưởng">
-            <Select
-              label="Chứng chỉ"
-              placeholder={ph("Chọn chứng chỉ")}
-              options={certificateOptions}
-              value={values.certificate}
-              onChange={(v) => set("certificate", asString(v))}
-              readOnly={readOnly}
-            />
-            {text("award", "Giải thưởng", "Nhập giải thưởng")}
-            {text(
-              "commendation",
-              "Bằng khen, giấy khen",
-              "Nhập bằng khen, giấy khen",
-            )}
-          </FormSection>
-
-          <FormSection title="7. Lãnh đạo đơn vị">
-            <ContactFields
-              fieldKey="leader"
-              value={values.leader}
-              onChange={updateLeader}
-              errors={errors}
-              readOnly={readOnly}
-              showBirthday={mode !== "create"}
-              required={["email"]}
-            />
-          </FormSection>
-
-          <FormSection title="8. Phụ trách kết nối">
-            {values.contacts.map((contact, index) => (
-              <div
-                key={index}
-                className={index > 0 ? styles.contactDivided : styles.contact}
-              >
-                <ContactFields
-                  fieldKey={`contacts.${index}`}
-                  value={contact}
-                  onChange={(field, value) =>
-                    updateContact(index, field, value)
-                  }
-                  errors={errors}
-                  readOnly={readOnly}
-                  required={["fullName", "position", "phone", "gender"]}
-                />
-              </div>
-            ))}
-
-            {!readOnly && (
-              <div className={styles.addRow}>
-                <button
-                  type="button"
-                  className={styles.addButton}
-                  onClick={addContact}
-                >
-                  <span className={styles.addIcon} aria-hidden="true">
-                    +
-                  </span>
-                  Thêm người phụ trách
-                </button>
-              </div>
-            )}
-          </FormSection>
-
-          <FormSection title="9. Câu lạc bộ">
-            <Select
-              multiple
-              label="Câu lạc bộ"
-              placeholder={
-                readOnly ? "-" : "Chọn câu lạc bộ (được phép chọn nhiều)"
-              }
-              options={clubOptions}
-              value={values.clubs}
-              onChange={(v) => set("clubs", asArray(v))}
-              readOnly={readOnly}
-            />
-          </FormSection>
-
-          {mode !== "create" && (
-            <FormSection title="10. Thông tin tài khoản">
-              <Input
-                label="Thông tin đăng nhập"
-                readOnly
-                value={values.loginCode}
-                onChange={() => undefined}
+            <FormSection title="2. Ngành - Lĩnh vực">
+              <Select
+                label="Ngành"
+                placeholder={ph("Chọn ngành")}
+                options={industryOptions}
+                value={values.industry}
+                onChange={(v) => set("industry", asString(v))}
+                readOnly={readOnly}
               />
+              <Select
+                label="Lĩnh vực"
+                placeholder={ph("Chọn lĩnh vực")}
+                options={fieldOptions}
+                value={values.field}
+                onChange={(v) => set("field", asString(v))}
+                readOnly={readOnly}
+              />
+            </FormSection>
 
-              {readOnly ? (
-                <div className={styles.statusRow}>
-                  <span className={styles.statusLabel}>
-                    Tình trạng hoạt động
-                  </span>
-                  <Status
-                    status={values.isActive ? "success" : "error"}
-                    text={
-                      values.isActive ? "Đang hoạt động" : "Ngưng hoạt động"
-                    }
-                  />
-                </div>
-              ) : (
-                <Radio
-                  name="enterprise-active"
-                  label="Tình trạng hoạt động"
-                  options={activeOptions}
-                  value={values.isActive ? "active" : "inactive"}
-                  onChange={(v) => set("isActive", v === "active")}
-                />
+            <FormSection title="3. Thị trường">
+              <Select
+                multiple
+                label="Thị trường"
+                placeholder={ph("Chọn thị trường")}
+                options={marketOptions}
+                value={values.markets}
+                onChange={(v) => set("markets", asArray(v))}
+                readOnly={readOnly}
+              />
+            </FormSection>
+
+            <FormSection title="4. Khách hàng mục tiêu">
+              <Select
+                multiple
+                label="Khách hàng mục tiêu"
+                placeholder={ph("Chọn khách hàng mục tiêu")}
+                options={targetCustomerOptions}
+                value={values.targetCustomers}
+                onChange={(v) => set("targetCustomers", asArray(v))}
+                readOnly={readOnly}
+              />
+            </FormSection>
+
+            <FormSection title="5. Quy mô doanh nghiệp">
+              <Radio
+                className={styles.sizeRadio}
+                name="enterprise-size"
+                readOnly={readOnly}
+                options={sizeOptions}
+                value={values.size}
+                onChange={(v) => set("size", v)}
+              />
+            </FormSection>
+          </div>
+
+          {/* ============================ CỘT PHẢI ============================ */}
+          <div className={styles.column}>
+            <FormSection title="6. Chứng chỉ và giải thưởng">
+              <Select
+                label="Chứng chỉ"
+                placeholder={ph("Chọn chứng chỉ")}
+                options={certificateOptions}
+                value={values.certificate}
+                onChange={(v) => set("certificate", asString(v))}
+                readOnly={readOnly}
+              />
+              {text("award", "Giải thưởng", "Nhập giải thưởng")}
+              {text(
+                "commendation",
+                "Bằng khen, giấy khen",
+                "Nhập bằng khen, giấy khen"
               )}
             </FormSection>
-          )}
+
+            <FormSection title="7. Lãnh đạo đơn vị">
+              <ContactFields
+                fieldKey="leader"
+                value={values.leader}
+                onChange={updateLeader}
+                errors={errors}
+                readOnly={readOnly}
+                showBirthday={mode !== "create"}
+                required={["email"]}
+              />
+            </FormSection>
+
+            <FormSection title="8. Phụ trách kết nối">
+              {values.contacts.map((contact, index) => (
+                <div
+                  key={index}
+                  className={index > 0 ? styles.contactDivided : styles.contact}
+                >
+                  <ContactFields
+                    fieldKey={`contacts.${index}`}
+                    value={contact}
+                    onChange={(field, value) =>
+                      updateContact(index, field, value)
+                    }
+                    errors={errors}
+                    readOnly={readOnly}
+                    required={["fullName", "position", "phone", "gender"]}
+                  />
+                </div>
+              ))}
+
+              {!readOnly && (
+                <div className={styles.addRow}>
+                  <button
+                    type="button"
+                    className={styles.addButton}
+                    onClick={addContact}
+                  >
+                    <span className={styles.addIcon} aria-hidden="true">
+                      +
+                    </span>
+                    Thêm người phụ trách
+                  </button>
+                </div>
+              )}
+            </FormSection>
+
+            <FormSection title="9. Câu lạc bộ">
+              <Select
+                multiple
+                label="Câu lạc bộ"
+                placeholder={
+                  readOnly ? "-" : "Chọn câu lạc bộ (được phép chọn nhiều)"
+                }
+                options={clubOptions}
+                value={values.clubs}
+                onChange={(v) => set("clubs", asArray(v))}
+                readOnly={readOnly}
+              />
+            </FormSection>
+
+            {mode !== "create" && (
+              <FormSection title="10. Thông tin tài khoản">
+                <Input
+                  label="Thông tin đăng nhập"
+                  readOnly
+                  value={values.loginCode ?? ""}
+                  onChange={() => undefined}
+                />
+
+                {readOnly ? (
+                  <div className={styles.statusRow}>
+                    <span className={styles.statusLabel}>
+                      Tình trạng hoạt động
+                    </span>
+                    <Status
+                      status={values.isActive ? "success" : "error"}
+                      text={
+                        values.isActive ? "Đang hoạt động" : "Ngưng hoạt động"
+                      }
+                    />
+                  </div>
+                ) : (
+                  <Radio
+                    name="enterprise-active"
+                    label="Tình trạng hoạt động"
+                    options={activeOptions}
+                    value={values.isActive ? "active" : "inactive"}
+                    onChange={(v) => set("isActive", v === "active")}
+                  />
+                )}
+              </FormSection>
+            )}
+          </div>
         </div>
-      </div>
-    </CustomerFormLayout>
+      </CustomerFormLayout>
+    </form>
   );
 };
 

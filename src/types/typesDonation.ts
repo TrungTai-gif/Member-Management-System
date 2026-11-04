@@ -17,4 +17,7 @@ export type SponsorHistoryRecord = {
   recipient: string;
   attachment?: string;
   attachmentUrl?: string;
+  unitPrice?: number;
+  programCode?: string;
+  attachments?: File[];
 };

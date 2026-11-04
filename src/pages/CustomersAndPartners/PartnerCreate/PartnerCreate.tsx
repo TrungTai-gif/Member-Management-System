@@ -13,12 +13,14 @@ import PartnerForm, {
   type FormValues,
 } from "./PartnerForm";
 
+import {
+  validatePartner,
+  validatePartnerField,
+} from "../../../utils/validate/validatePartner";
+
 import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
-const VALID_CATEGORIES = ["vn", "intl"];
-
-const getErrorMessage = (fieldName: string) => `Vui lòng nhập ${fieldName}`;
 
 const PartnerCreate = () => {
   const navigate = useNavigate();
@@ -44,7 +46,13 @@ const PartnerCreate = () => {
     value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    clearError(String(key));
+
+    const error = validatePartnerField(String(key), value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [String(key)]: error }));
+    } else {
+      clearError(String(key));
+    }
   };
 
   const handlePersonalInfoChange = (
@@ -56,7 +64,12 @@ const PartnerCreate = () => {
       personalInfo: { ...prev.personalInfo, [field]: value },
     }));
 
-    clearError(`personalInfo.${field}`);
+    const error = validatePartnerField(field, value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [`personalInfo.${field}`]: error }));
+    } else {
+      clearError(`personalInfo.${field}`);
+    }
   };
 
   const handleIndustryInfoChange = (
@@ -83,84 +96,42 @@ const PartnerCreate = () => {
         i === index ? { ...contact, [field]: value } : contact
       )
     );
+
+    const error = validatePartnerField(field, value);
+    if (error) {
+      setErrors((prev) => ({
+        ...prev,
+        [`additionalContacts.${index}.${field}`]: error,
+      }));
+    } else {
+      clearError(`additionalContacts.${index}.${field}`);
+    }
   };
 
   const handleSave = () => {
-    const isIndividual = values.partnerType === "individual";
-    const nextErrors: Record<string, string> = {};
-
-    const requiredFields = isIndividual
-      ? [
-          {
-            key: "personalInfo.partnerCode",
-            value: values.personalInfo.partnerCode,
-            label: "Mã đối tác",
-          },
-          {
-            key: "personalInfo.fullName",
-            value: values.personalInfo.fullName,
-            label: "Họ và tên",
-          },
-        ]
-      : [
-          {
-            key: "loginCode",
-            value: values.loginCode,
-            label: "Mã đăng nhập",
-          },
-          {
-            key: "companyNameVi",
-            value: values.companyNameVi,
-            label: "Tên doanh nghiệp (Tiếng Việt)",
-          },
-          {
-            key: "headquartersAddress",
-            value: values.headquartersAddress,
-            label: "Địa chỉ trụ sở chính",
-          },
-          {
-            key: "leaderEmail",
-            value: values.leaderEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-          {
-            key: "contactEmail",
-            value: values.contactEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-        ];
-
-    requiredFields.forEach(({ key, value, label }) => {
-      if (!value.trim()) {
-        nextErrors[key] = getErrorMessage(label);
-      }
-    });
-
-    const category = isIndividual
-      ? values.personalInfo.emailRegion
-      : values.category1;
-
-    if (!isIndividual && (!category || !VALID_CATEGORIES.includes(category))) {
-      nextErrors.category1 = getErrorMessage("Phân loại");
-    }
-
+    const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
 
+    const isIndividual = values.partnerType === "individual";
+    const partnerCode = isIndividual
+      ? values.personalInfo.loginCode
+      : values.loginCode;
+    const partnerName = isIndividual
+      ? values.personalInfo.fullName
+      : values.companyNameVi;
+    const category = isIndividual
+      ? values.personalInfo.emailRegion
+      : values.category1;
+    const cardCode = isIndividual
+      ? values.personalInfo.cardCode
+      : values.cardCode;
+
     addPartner({
-      partnerCode: (isIndividual
-        ? values.personalInfo.partnerCode
-        : values.loginCode
-      ).trim(),
-      cardCode: (isIndividual
-        ? values.personalInfo.cardCode
-        : values.cardCode
-      ).trim(),
-      name: (isIndividual
-        ? values.personalInfo.fullName
-        : values.companyNameVi
-      ).trim(),
+      loginCode: partnerCode.trim(),
+      cardCode: cardCode.trim(),
+      name: partnerName.trim(),
       partnerType: isIndividual ? "individual" : "company",
       category: category as "vn" | "intl",
       isActive: true,

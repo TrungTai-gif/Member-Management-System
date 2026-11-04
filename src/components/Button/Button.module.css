@@ -34,3 +34,20 @@
 .button-hover:hover {
   opacity: 0.8;
 }
+
+/* Loading spinner */
+.spinner {
+  width: var(--sp-16);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

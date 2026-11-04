@@ -49,13 +49,15 @@ type DateFieldProps = {
   min?: string;
   max?: string;
   disabled: boolean;
+  calendarId: string;
+  expanded: boolean;
+  onOpen: () => void;
 };
 
-const DateField = ({ id, value, onChange, label, min, max, disabled }: DateFieldProps) => {
+const DateField = ({ id, value, onChange, label, min, max, disabled, calendarId, expanded, onOpen }: DateFieldProps) => {
   const [text, setText] = useState(() => formatDate(value));
   const [touched, setTouched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const nativeRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const emittedValue = useRef(value);
   const pendingCaret = useRef<number | null>(null);
@@ -100,38 +102,10 @@ const DateField = ({ id, value, onChange, label, min, max, disabled }: DateField
     onChange(nextValue);
   };
 
-  const openPicker = () => {
-    const input = nativeRef.current;
-    if (!input || disabled) return;
-    try {
-      if (typeof input.showPicker === "function") input.showPicker();
-      else { input.focus(); input.click(); }
-    } catch { input.focus(); }
-  };
-
   return (
     <div className={styles.dateField}>
       {/* O chon ngay */}
       <div className={styles.datePicker} aria-disabled={disabled}>
-        <input
-          ref={nativeRef}
-          type="date"
-          aria-label={`Chọn ${label.toLowerCase()} bằng lịch`}
-          value={value}
-          min={min || undefined}
-          max={max || undefined}
-          disabled={disabled}
-          tabIndex={-1}
-          className={styles.dateNative}
-          onChange={(event) => {
-            const date = event.target.value;
-            if (date && ((min && date < min) || (max && date > max))) return;
-            emittedValue.current = date;
-            setText(formatDate(date));
-            setTouched(false);
-            onChange(date);
-          }}
-        />
         <input
           ref={inputRef}
           id={id}
@@ -156,6 +130,11 @@ const DateField = ({ id, value, onChange, label, min, max, disabled }: DateField
           }}
           onBlur={() => setTouched(true)}
           onKeyDown={(event) => {
+            if (event.altKey && event.key === "ArrowDown") {
+              event.preventDefault();
+              onOpen();
+              return;
+            }
             const input = event.currentTarget;
             const caret = input.selectionStart ?? 0;
             if (!composing.current && event.key === "Backspace" && caret === input.selectionEnd && text[caret - 1] === "/") {
@@ -164,7 +143,7 @@ const DateField = ({ id, value, onChange, label, min, max, disabled }: DateField
             }
           }}
         />
-        <button type="button" className={styles.calendarButton} onClick={openPicker} disabled={disabled} aria-label={`Mở lịch ${label.toLowerCase()}`}>
+        <button type="button" className={styles.calendarButton} onClick={onOpen} disabled={disabled} aria-label={`Mở lịch ${label.toLowerCase()}`} aria-haspopup="dialog" aria-expanded={expanded} aria-controls={expanded ? calendarId : undefined}>
           <img src={Calendar} alt="" className={styles.dateIcon} />
         </button>
       </div>
@@ -173,10 +152,115 @@ const DateField = ({ id, value, onChange, label, min, max, disabled }: DateField
   );
 };
 
+const toDate = (value: string) => {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(12, 0, 0, 0);
+  return date;
+};
+
+// Dùng ngày địa phương để khoảng ngày không bị lệch bởi múi giờ hoặc DST.
+const toDateValue = (date: Date) => `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" });
+const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
 const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = false, className = "" }: DateRangePickerProps) => {
   const id = useId();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeField, setActiveField] = useState<keyof DateRangeValue>("startDate");
+  const [visibleMonth, setVisibleMonth] = useState(() => toDate(value.startDate || toDateValue(new Date())));
+  const [focusedDate, setFocusedDate] = useState("");
+  const calendarId = `${id}-calendar`;
+
+  useEffect(() => {
+    if (disabled) setIsOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) calendarRef.current?.querySelector<HTMLButtonElement>(`[data-date="${focusedDate}"]`)?.focus();
+  }, [isOpen, focusedDate]);
+
+  const openCalendar = (field: keyof DateRangeValue) => {
+    if (disabled) return;
+    const selected = value[field] || value.startDate || value.endDate || toDateValue(new Date());
+    setActiveField(field);
+    setVisibleMonth(toDate(selected));
+    setFocusedDate(selected);
+    setIsOpen(true);
+  };
+
+  const closeCalendar = () => {
+    setIsOpen(false);
+    document.getElementById(`${id}-${activeField === "startDate" ? "start" : "end"}`)?.focus();
+  };
+
+  const selectDate = (date: string) => {
+    if (activeField === "startDate" || !value.startDate) {
+      onChange({ startDate: date, endDate: value.endDate >= date ? value.endDate : "" });
+      setActiveField("endDate");
+      setFocusedDate(date);
+      setVisibleMonth(toDate(date));
+      return;
+    }
+    onChange(date < value.startDate
+      ? { startDate: date, endDate: value.startDate }
+      : { ...value, endDate: date });
+    closeCalendar();
+  };
+
+  const moveMonth = (offset: number) => {
+    const next = toDate(toDateValue(visibleMonth));
+    next.setDate(1);
+    next.setMonth(next.getMonth() + offset);
+    if (next.getFullYear() >= 1 && next.getFullYear() <= 9999) {
+      setVisibleMonth(next);
+      setFocusedDate(toDateValue(next));
+    }
+  };
+
+  const firstDay = toDate(toDateValue(visibleMonth));
+  firstDay.setDate(1);
+  const offset = (firstDay.getDay() + 6) % 7;
+  const lastDay = new Date(firstDay.getTime());
+  lastDay.setMonth(lastDay.getMonth() + 1, 0);
+  const dayCount = Math.ceil((offset + lastDay.getDate()) / 7) * 7;
+  const days = Array.from({ length: dayCount }, (_, index) => {
+    const date = new Date(firstDay.getTime());
+    date.setDate(1 - offset + index);
+    return date;
+  });
+  const selectedRangeTitle = value.startDate && value.endDate
+    ? (value.startDate.slice(0, 7) === value.endDate.slice(0, 7)
+      ? `${toDate(value.startDate).getDate()}–${toDate(value.endDate).getDate()} ${monthLabel.format(toDate(value.endDate))}`
+      : `${formatDate(value.startDate)} – ${formatDate(value.endDate)}`)
+    : "";
+  const title = selectedRangeTitle && value.startDate.slice(0, 7) === toDateValue(visibleMonth).slice(0, 7)
+    ? selectedRangeTitle : monthLabel.format(visibleMonth);
+
   return (
-    <div className={`${styles.dateFilter} ${className}`} role="group" aria-labelledby={`${id}-label`}>
+    <div ref={wrapperRef} className={`${styles.dateFilter} ${isOpen ? styles.rangeOpen : ""} ${className}`} role="group" aria-labelledby={`${id}-label`}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setIsOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (isOpen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          closeCalendar();
+        }
+      }}>
       <label id={`${id}-label`} htmlFor={`${id}-start`} className={styles.dateFilterLabel}>{label}</label>
       <div className={styles.dateRange}>
         {["startDate", "endDate"].map((key, index) => (
@@ -189,11 +273,55 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
               max={index === 0 ? value.endDate : undefined}
               min={index === 1 ? value.startDate : undefined}
               disabled={disabled}
+              calendarId={calendarId}
+              expanded={isOpen}
+              onOpen={() => openCalendar(index === 0 ? "startDate" : "endDate")}
               onChange={(date) => onChange({ ...value, [key]: date })}
             />
           </Fragment>
         ))}
       </div>
+      {isOpen && !disabled && (
+        <div ref={calendarRef} id={calendarId} className={styles.calendar} role="dialog" aria-label={`${label}: chọn ${activeField === "startDate" ? "ngày bắt đầu" : "ngày kết thúc"}`}>
+          <div className={styles.calendarHeader}>
+            <button type="button" className={styles.monthButton} aria-label="Tháng trước" disabled={firstDay.getFullYear() === 1 && firstDay.getMonth() === 0} onClick={() => moveMonth(-1)}>‹</button>
+            <span className={styles.calendarTitle} aria-live="polite">{title}</span>
+            <button type="button" className={styles.monthButton} aria-label="Tháng sau" disabled={firstDay.getFullYear() === 9999 && firstDay.getMonth() === 11} onClick={() => moveMonth(1)}>›</button>
+          </div>
+          <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day) => <span key={day}>{day}</span>)}</div>
+          <div className={styles.days}>
+            {days.map((date) => {
+              const dateValue = toDateValue(date);
+              const start = dateValue === value.startDate;
+              const end = dateValue === value.endDate;
+              const inRange = Boolean(value.startDate && value.endDate && dateValue > value.startDate && dateValue < value.endDate);
+              return (
+                <div key={dateValue} className={inRange ? styles.dayInRange : undefined}>
+                  <button type="button" data-date={dateValue}
+                    className={[styles.day, date.getMonth() !== visibleMonth.getMonth() ? styles.dayOutside : "", start ? styles.dayStart : "", end && !start ? styles.dayEnd : ""].filter(Boolean).join(" ")}
+                    tabIndex={dateValue === focusedDate ? 0 : -1}
+                    disabled={date.getFullYear() < 1 || date.getFullYear() > 9999}
+                    aria-label={formatDate(dateValue)} aria-pressed={start || end || inRange}
+                    aria-current={dateValue === toDateValue(new Date()) ? "date" : undefined}
+                    onClick={() => selectDate(dateValue)}
+                    onKeyDown={(event) => {
+                      const movement: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -((date.getDay() + 6) % 7), End: 6 - ((date.getDay() + 6) % 7) };
+                      if (!(event.key in movement)) return;
+                      event.preventDefault();
+                      const next = new Date(date.getTime());
+                      next.setDate(next.getDate() + movement[event.key]);
+                      if (next.getFullYear() < 1 || next.getFullYear() > 9999) return;
+                      setVisibleMonth(next);
+                      setFocusedDate(toDateValue(next));
+                    }}>
+                    {date.getDate()}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,0 +1,54 @@
+/* Trang Danh sách thông báo */
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(656px * var(--s));
+  padding: var(--sp-24);
+  border-radius: calc(var(--r-16) * var(--s));
+  background: var(--color-white);
+  color: var(--color-gray-500);
+  font-family: var(--font);
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin: var(--sp-24) 0 var(--sp-16);
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  flex-wrap: wrap;
+}
+
+.rowActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-08);
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: var(--sp-24);
+  height: var(--sp-32);
+  border: 0;
+  border-radius: calc(var(--r-04) * var(--s));
+  background: transparent;
+  cursor: pointer;
+}
+
+.iconButton img {
+  display: block;
+  width: var(--sp-24);
+  height: var(--sp-24);
+}

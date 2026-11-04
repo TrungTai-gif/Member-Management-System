@@ -1,0 +1,80 @@
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-10);
+}
+
+.label {
+  flex: 0 0 calc(12.9rem * var(--s));
+  width: calc(12.9rem * var(--s));
+  padding-top: calc(1.2rem * var(--s));
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+/* Input chỉ đọc: ghi đè bề rộng cố định của vùng nhập cho đúng thiết kế (~56rem) */
+.field {
+  width: calc(56rem * var(--s));
+  max-width: 100%;
+}
+
+.field > div {
+  width: 100%;
+}
+
+/* Khung nội dung: cùng kiểu với Input chỉ đọc (nền xám, không viền) nhưng hiển thị được HTML */
+.content {
+  box-sizing: border-box;
+  width: calc(56rem * var(--s));
+  max-width: 100%;
+  min-height: calc(4rem * var(--s));
+  padding: var(--sp-10) var(--sp-12);
+  border-radius: var(--r-08);
+  background: var(--color-gray-50);
+  color: var(--color-gray-500);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.content ul,
+.content ol {
+  padding-left: var(--sp-24);
+  margin: 0;
+}
+
+.content ul {
+  list-style: disc;
+}
+
+.content ol {
+  list-style: decimal;
+}
+
+.recipients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+}
+
+.section {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-32);
+}

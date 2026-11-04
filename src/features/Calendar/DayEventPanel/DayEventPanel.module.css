@@ -1,0 +1,115 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(642px * var(--s));
+  overflow: hidden;
+  background: var(--color-orange-50);
+  border: 1px solid var(--color-orange-500);
+  border-radius: var(--r-08);
+  margin-top: calc(78px * var(--s));
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-06) var(--sp-12);
+  font-family: var(--font);
+  color: #fff;
+  background: var(--color-orange-500);
+}
+
+.panel__lunar {
+  font-size: var(--fs-14);
+  line-height: 120%;
+}
+
+.panel__day {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+}
+
+.panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08);
+}
+
+.panel__empty {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  color: var(--color-gray-400);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08) var(--sp-12);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  cursor: pointer;
+  border-radius: 1px 4px 4px 1px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.item:hover {
+  transform: translateY(calc(-3px * var(--s)));
+  box-shadow: 0 var(--sp-04) var(--sp-10) rgba(0, 0, 0, 0.12);
+  z-index: 1;
+}
+.item::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 3px;
+  content: "";
+  background: var(--item-border-color);
+  border-radius: 999px;
+}
+
+/* Màu thẻ theo loại: lịch họp xanh, lịch sự kiện vàng */
+.item--meeting {
+  --item-border-color: var(--color-green);
+
+  background: #e1ffe4;
+}
+
+.item--event {
+  --item-border-color: var(--color-yellow);
+
+  background: #ffb80070;
+}
+
+/* Màu thẻ theo trạng thái (trang Lịch họp / Lịch sự kiện) */
+.item--ongoing {
+  --item-border-color: var(--color-green);
+
+  background: #e1ffe4;
+}
+
+.item--upcoming {
+  --item-border-color: var(--color-yellow);
+
+  background: #fff8dd;
+}
+
+.item--ended {
+  --item-border-color: var(--color-red-status);
+
+  background: #ffe6e1;
+}
+
+.item__title {
+  color: var(--color-black-400);
+  font-weight: var(--fw-700);
+}
+
+.item__name {
+  color: var(--color-gray-600);
+  font-weight: var(--fw-400);
+}

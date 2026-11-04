@@ -1,0 +1,80 @@
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(102px * var(--s));
+  overflow: hidden;
+  background: var(--color-gray-50);
+  border: 1px solid #f6f6f6;
+  border-radius: var(--r-08);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cell:hover {
+  transform: translateY(calc(-4px * var(--s)));
+  box-shadow: 0 calc(6px * var(--s)) calc(14px * var(--s))
+    rgba(0, 0, 0, 0.15);
+  z-index: 1;
+}
+
+.cell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font);
+  padding: var(--sp-06) var(--sp-12) 0;
+}
+
+.cell__lunar {
+  font-size: var(--fs-14);
+  color: var(--color-gray-500);
+  line-height: calc(26px * var(--s));
+}
+
+.cell__day {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-500);
+  color: var(--color-gray-500);
+  line-height: 120%;
+}
+
+.cell__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-06);
+  padding: var(--sp-08);
+  margin-inline: var(--sp-08);
+  min-width: 0;
+}
+
+/* Ngày ngoài tháng */
+.cell--out .cell__day,
+.cell--out .cell__lunar {
+  color: var(--color-gray-200);
+}
+
+/* Hôm nay: viền cam + số cam */
+.cell--today {
+  background: #f6f6f6;
+  border-color: var(--color-orange-500);
+}
+.cell--today .cell__day {
+  color: var(--color-orange-500);
+}
+
+/* Đang chọn: đầu ô nền cam */
+.cell--selected {
+  background: var(--color-orange-50);
+}
+.cell--selected .cell__head {
+  padding: var(--sp-06) var(--sp-12) 0;
+  background: var(--color-orange-500);
+}
+.cell--selected .cell__day,
+.cell--selected .cell__lunar {
+  color: #fff;
+}
+
+.cell__label--dark span {
+  color: var(--color-gray-600);
+}

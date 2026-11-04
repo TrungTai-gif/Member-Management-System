@@ -1,0 +1,94 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  font-family: var(--font);
+}
+
+.form__title {
+  margin: 0;
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-16) var(--sp-40);
+}
+
+.form__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+/* Field textarea: cùng bố cục với Input (nhãn trái) */
+.field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-10);
+}
+
+.field__label {
+  flex: 0 0 calc(15rem * var(--s));
+  width: calc(15rem * var(--s));
+  padding-top: calc(1.2rem * var(--s));
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+.field__textarea {
+  flex: 0 1 calc(45.8rem * var(--s));
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(12rem * var(--s));
+  padding: var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  color: var(--color-gray-500);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  resize: vertical;
+}
+
+.field__textarea::placeholder {
+  color: var(--color-gray-200);
+}
+
+.field__textarea:focus {
+  border-color: var(--color-orange-500);
+  outline: none;
+}
+
+.form__danger.form__danger {
+  background: #ff0f00;
+  color: var(--color-white);
+}
+
+.form__attendees {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.form__section {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.form__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+}
+
+.form .form__col label {
+  color: var(--color-orange-700);
+  font-weight: var(--fw-700);
+}

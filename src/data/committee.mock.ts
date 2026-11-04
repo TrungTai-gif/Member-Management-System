@@ -1,11 +1,12 @@
 import type { StatusType } from "../components/Status/Status";
 import defaultAvatar from "../assets/images/committee-member-avatar.png";
+import { CommitteeMemberFormState } from "../types/typesComittee";
 
 export type MemberStatus = "active" | "inactive";
 
 export type MemberRecord = {
   id: string;
-  code: string;
+  loginCode: string;
   name: string;
   email: string;
   organisation: string;
@@ -30,7 +31,7 @@ export const memberStatusMap: Record<
 const figmaMembers: MemberRecord[] = [
   {
     id: "1",
-    code: "BCH22",
+    loginCode: "BCH22",
     name: "Hội PloegerNoelani",
     email: "linhnguyen@gmail.com",
     organisation: "Công ty Gravlin Sibylle",
@@ -39,7 +40,7 @@ const figmaMembers: MemberRecord[] = [
   },
   {
     id: "2",
-    code: "BCH16",
+    loginCode: "BCH16",
     name: "Hội CzelusniakRosana",
     email: "ngocanh@gmail.com",
     organisation: "Công ty Maifeld Penny",
@@ -48,7 +49,7 @@ const figmaMembers: MemberRecord[] = [
   },
   {
     id: "3",
-    code: "BCH34",
+    loginCode: "BCH34",
     name: "Hội GodinoKynthia",
     email: "trungtan@gmail.com",
     organisation: "Công ty Auckerman Deny",
@@ -57,7 +58,7 @@ const figmaMembers: MemberRecord[] = [
   },
   {
     id: "4",
-    code: "BCH27",
+    loginCode: "BCH27",
     name: "Hội WosickRomola",
     email: "linhlan@gmail.com",
     organisation: "Công ty Riedel Caitrin",
@@ -66,7 +67,7 @@ const figmaMembers: MemberRecord[] = [
   },
   {
     id: "5",
-    code: "BCH38",
+    loginCode: "BCH38",
     name: "Hội SuddithFreda",
     email: "minhluong@gmail.com",
     organisation: "Công ty Montori Perla",
@@ -75,7 +76,7 @@ const figmaMembers: MemberRecord[] = [
   },
   {
     id: "6",
-    code: "BCH23",
+    loginCode: "BCH23",
     name: "Hội DehaneyVerene",
     email: "hoanganh@gmail.com",
     organisation: "Công ty Uribazo Mommy",
@@ -101,35 +102,13 @@ export const memberRecords: MemberRecord[] = Array.from(
   },
 );
 
-
-export type CommitteeMemberFormState = {
-  loginCode: string;
-  cardCode: string;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  phone: string;
-  email: string;
-  organisationName: string;
-  organisationRole: string;
-  position: string;
-  terms: string[];
-  attendanceRight: string;
-  loginInfo: string;
-  activityStatus: string;
-  avatar: string;
-};
-
 // Nhiệm kỳ mẫu để kiểm tra chọn nhiều và cuộn dropdown khi chưa có API.
 export const committeeMemberTermOptions = Array.from(
   { length: 12 },
   (_, index) => ({ label: `NK ${index + 1}`, value: `NK ${index + 1}` }),
 );
 
-export const committeeMemberGenderOptions = [
-  { label: "Nam", value: "male" },
-  { label: "Nữ", value: "female" },
-];
+
 
 export const committeeMemberAttendanceOptions = [
   { label: "Có", value: "yes" },
@@ -149,19 +128,19 @@ export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
   gender: "",
   phone: "",
   email: "",
+  password: "",
   organisationName: "",
   organisationRole: "",
   position: "",
   terms: [],
   attendanceRight: "",
-  loginInfo: "",
   activityStatus: "",
   avatar: "",
 };
 
 type MemberDetails = Pick<CommitteeMemberFormState,
   "cardCode" | "dateOfBirth" | "gender" | "phone" | "organisationRole" |
-  "terms" | "attendanceRight" | "loginInfo" | "avatar"
+  "terms" | "attendanceRight" | "avatar"
 >;
 
 const memberDetails: Record<string, MemberDetails> = {
@@ -173,7 +152,6 @@ const memberDetails: Record<string, MemberDetails> = {
     organisationRole: "Chủ tịch",
     terms: ["NK 1", "NK 2"],
     attendanceRight: "no",
-    loginInfo: "BCH22",
     avatar: defaultAvatar,
   },
   "2": {
@@ -184,7 +162,6 @@ const memberDetails: Record<string, MemberDetails> = {
     organisationRole: "Phó chủ tịch",
     terms: ["NK 1"],
     attendanceRight: "yes",
-    loginInfo: "BCH16",
     avatar: "",
   },
 };
@@ -198,7 +175,6 @@ const toDetails = (values: CommitteeMemberFormState): MemberDetails => ({
   organisationRole: values.organisationRole,
   terms: [...values.terms],
   attendanceRight: values.attendanceRight,
-  loginInfo: values.loginInfo,
   avatar: values.avatar,
 });
 
@@ -211,13 +187,12 @@ export const getCommitteeMember = (id?: string): CommitteeMemberFormState | unde
   return {
     ...emptyCommitteeMemberForm,
     ...details,
-    loginCode: record.code,
+    loginCode: record.loginCode,
     fullName: record.name,
     email: record.email,
     organisationName: record.organisation,
     position: record.position,
     activityStatus: record.status,
-    loginInfo: details?.loginInfo ?? record.code,
     terms: [...(details?.terms ?? ["NK 1"])],
   };
 };
@@ -227,7 +202,7 @@ export const addCommitteeMember = (values: CommitteeMemberFormState): string => 
   const id = `created-${Date.now()}-${memberRecords.length}`;
   memberRecords.push({
     id,
-    code: values.loginCode,
+    loginCode: values.loginCode,
     name: values.fullName,
     email: values.email,
     organisation: values.organisationName,
@@ -245,7 +220,7 @@ export const updateCommitteeMember = (id: string, values: CommitteeMemberFormSta
 
   memberRecords[index] = {
     id,
-    code: values.loginCode,
+    loginCode: values.loginCode,
     name: values.fullName,
     email: values.email,
     organisation: values.organisationName,

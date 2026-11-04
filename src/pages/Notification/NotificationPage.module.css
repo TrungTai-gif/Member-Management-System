@@ -1,0 +1,13 @@
+/* Dùng chung cho các trang Thêm / Sửa / Chi tiết thông báo: thẻ trắng bao nội dung */
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--sp-15);
+  padding: var(--sp-24);
+  border-radius: calc(var(--r-16) * var(--s));
+  background: var(--color-white);
+  color: var(--color-gray-500);
+  font-family: var(--font);
+}

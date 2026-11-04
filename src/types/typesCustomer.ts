@@ -2,6 +2,11 @@ export type FormMode = "create" | "view" | "edit";
 
 export type Gender = "male" | "female" | "";
 
+export const genderOptions = [
+  { label: "Nam", value: "male" },
+  { label: "Nữ", value: "female" },
+];
+
 export type Errors = Record<string, string>;
 
 export interface Contact {
@@ -10,7 +15,7 @@ export interface Contact {
   phone: string;
   gender: Gender;
   email: string;
-  birthday: string; // dd/mm/yyyy, chỉ hiển thị ở mục Lãnh đạo đơn vị
+  birthday: string;
 }
 
 /** Dữ liệu của form Khách hàng doanh nghiệp (KHDN) */
@@ -31,6 +36,7 @@ export interface EnterpriseFormValues {
   charterCapital: string;
   revenue2021: string;
   email: string;
+  password: string;
   // 2 - 5
   industry: string;
   field: string;
@@ -49,9 +55,7 @@ export interface EnterpriseFormValues {
   isActive: boolean;
 }
 
-export interface EnterpriseCustomer extends EnterpriseFormValues {
-  id: string;
-}
+export type EnterpriseCustomer = EnterpriseFormValues;
 
 /** Dữ liệu của form Khách hàng cá nhân (KHCN) */
 export interface IndividualFormValues {
@@ -63,6 +67,7 @@ export interface IndividualFormValues {
   gender: Gender;
   phone: string;
   email: string;
+  password: string;
   unit: string;
   industry: string;
   field: string;
@@ -72,6 +77,4 @@ export interface IndividualFormValues {
   isActive: boolean;
 }
 
-export interface IndividualCustomer extends IndividualFormValues {
-  id: string;
-}
+export type IndividualCustomer = IndividualFormValues;

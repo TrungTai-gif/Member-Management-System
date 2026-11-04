@@ -173,8 +173,8 @@
   border: 0;
   border-radius: 50%;
 
-  background: url("../../assets/icons/profile-camera-background.svg")
-    center / 100% 100% no-repeat;
+  background: url("../../assets/icons/profile-camera-background.svg") center /
+    100% 100% no-repeat;
   color: var(--color-white);
   cursor: pointer;
 }

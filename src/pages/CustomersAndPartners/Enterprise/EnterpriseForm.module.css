@@ -67,7 +67,7 @@
 .statusRow {
   display: flex;
   align-items: center;
-  gap: var(--sp-25);
+  gap: var(--sp-10);
 }
 
 .statusLabel {

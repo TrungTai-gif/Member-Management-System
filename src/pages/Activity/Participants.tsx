@@ -1,0 +1,80 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import Button from "../../components/Button/Button";
+import Filter from "../../components/Filter/Filter";
+import Pagination from "../../components/Pagination/Pagination";
+import Status from "../../components/Status/Status";
+import Table, { type TableColumn } from "../../components/Table/Table";
+import { audienceOptions, getActivity } from "../../data/activities.mock";
+import type { ActivityParticipant, ActivityRecord, Audience } from "../../types/typesActivity";
+import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import { downloadCsv } from "../../utils/downloadCsvCustomer";
+import ActivityNotice from "./ActivityNotice";
+import { pageItems, pageNumber, participantStatus, participantTime, participationCounts } from "./helpers";
+import styles from "./Activity.module.css";
+
+type ParticipantRow = ActivityParticipant & { joinedLabel: string };
+const pageSize = 6;
+
+// Giữ bộ lọc và phân trang riêng cho từng ID hoạt động.
+const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
+  const navigate = useNavigate();
+  const { setActions } = useOutletContext<MainContext>();
+  const [audience, setAudience] = useState<Audience | "all">("all");
+  const [page, setPage] = useState(1);
+  const filtered = useMemo(() => activity.participants.filter((person) => audience === "all" || person.audience === audience), [activity.participants, audience]);
+  const currentPage = pageNumber(filtered.length, page, pageSize);
+  const counts = participationCounts(activity);
+  const rows: ParticipantRow[] = pageItems(filtered, currentPage, pageSize).map((person) => ({
+    ...person, joinedLabel: participantTime(activity, person),
+  }));
+
+  // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
+  useEffect(() => {
+    setActions([{ type: "export", onClick: () => downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
+      ["STT", "Mã Khách hàng", "Tên Khách hàng", "Email", "Trạng thái tham gia", "Thời gian tham gia"],
+      ...filtered.map((person, index) => [String(index + 1), person.code, person.name, person.email, participantStatus(activity, person).label, participantTime(activity, person)]),
+    ]) }]);
+    return () => setActions([]);
+  }, [activity, filtered, setActions]);
+
+  const columns: TableColumn<ParticipantRow>[] = [
+    { key: "stt", title: "STT", width: "calc(64px * var(--s))", align: "center", render: (_value, _person, index) => (currentPage - 1) * pageSize + index + 1 },
+    { key: "code", title: "Mã Khách hàng", dataIndex: "code", width: "11.16%", align: "center" },
+    { key: "name", title: "Tên Khách hàng", dataIndex: "name", width: "19.30%" },
+    { key: "email", title: "Email", dataIndex: "email", width: "23.79%" },
+    {
+      key: "status", title: "Trạng thái tham gia", width: "20.63%",
+      render: (_value, person) => { const status = participantStatus(activity, person); return <Status text={status.label} status={status.type} />; },
+    },
+    { key: "joinedAt", title: "Thời gian tham gia", dataIndex: "joinedLabel", width: "21.82%" },
+  ];
+
+  return (
+    <section className={`content ${styles["people-card"]}`}>
+      <h1 className="h1">Danh sách Khách hàng</h1>
+      <div className={styles.stats}>
+        {[{ label: "Tổng số Khách hàng", value: counts.total }, { label: "Số lượng Khách hàng tham gia", value: counts.attended }, { label: "Số lượng Khách hàng không tham gia", value: counts.absent }].map((stat) => (
+          <div className={styles.stat} key={stat.label}><h2 className={styles["stat-label"]}>{stat.label}</h2><p className={styles["stat-value"]}>{stat.value}</p></div>
+        ))}
+      </div>
+      <div className={styles["people-content"]}>
+        <Filter label="Đối tượng" filters={audienceOptions.map((option) => option.label)} value={audienceOptions.find((option) => option.value === audience)?.label ?? "Tất cả"} onChange={(label) => { setAudience(audienceOptions.find((option) => option.label === label)?.value ?? "all"); setPage(1); }} />
+        <div className={styles["table-scroll"]}><Table columns={columns} data={rows} rowKey="id" className={styles["people-table"]} /></div>
+      </div>
+      <div className={styles["page-end"]}>
+        {filtered.length > pageSize && <Pagination total={filtered.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} />}
+        <div className={styles.footer}><Button text="Đóng" primary={false} onClick={() => navigate(`/activities/${activity.id}`)} /></div>
+      </div>
+    </section>
+  );
+};
+
+// Đọc khách hàng tham gia theo đúng ID; không lấy dữ liệu của hoạt động khác.
+const Participants = () => {
+  const { id } = useParams();
+  const activity = useMemo(() => getActivity(id), [id]);
+  return activity ? <ParticipantList key={activity.id} activity={activity} /> : <ActivityNotice />;
+};
+
+export default Participants;

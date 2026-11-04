@@ -3,10 +3,7 @@ export interface Option {
   value: string;
 }
 
-export const genderOptions: Option[] = [
-  { label: "Nam", value: "male" },
-  { label: "Nữ", value: "female" },
-];
+export { genderOptions } from "../types/typesCustomer";
 
 export const yesNoOptions: Option[] = [
   { label: "Có", value: "yes" },

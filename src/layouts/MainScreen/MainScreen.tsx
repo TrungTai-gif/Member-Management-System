@@ -39,9 +39,9 @@ const MainScreen = () => {
             <Outlet context={{ setActions }} />
           </main>
           <aside className={styles["global-action-bar"]}>
-            {actions.map((action) => (
+            {actions.map((action, index) => (
               <ActionButton
-                key={action.type}
+                key={`${action.type}-${index}`}
                 type={action.type}
                 text={action.text}
                 onClick={action.onClick}
