@@ -134,17 +134,6 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:id",
-    element: <PartnerCreateDetail />,
-    handle: {
-      breadcrumbs: [
-        { label: "Khách hàng và đối tác", to: "/customers" },
-        { label: "Đối tác", to: "/customers/partners" },
-        { label: "Chi tiết" },
-      ],
-    },
-  },
-  {
     path: "customers/partners/:id/detail",
     element: <PartnerCreateDetail />,
     handle: {
@@ -254,7 +243,7 @@ export const customerPartnerRoutes: RouteObject[] = [
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
         {
-          label: "Khách hàng cá nhân",
+          label: "Khách hàng doanh nghiệp",
           to: "/customers/individual",
         },
         { label: "Thêm mới" },

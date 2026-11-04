@@ -1,4 +1,4 @@
-import { generatePath, Link, useLocation, useMatches } from "react-router-dom";
+import { Link, useLocation, useMatches } from "react-router-dom";
 import ChevronRight from "../../assets/icons/fi_chevron-right.svg";
 import styles from "./Breadcrumb.module.css";
 
@@ -18,17 +18,6 @@ interface BreadcrumbHandle {
 const Breadcrumb = ({ className }: BreadcrumbProps) => {
   const location = useLocation();
   const matches = useMatches();
-  const params = matches[matches.length - 1]?.params ?? {};
-
-  // Điền tham số route vào liên kết; thiếu ID thì chỉ hiển thị nhãn.
-  const resolvePath = (to?: string): string | undefined => {
-    if (!to || !/(^|\/):[\w-]+/.test(to)) return to;
-    try {
-      return generatePath(to, params);
-    } catch {
-      return undefined;
-    }
-  };
 
   // Lấy cấu hình Breadcrumb từ route đang khớp
   const currentHandle = [...matches].reverse().find((match) => {
@@ -54,7 +43,7 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
 
   // Dùng chung giao diện cho cả Breadcrumb tùy chỉnh và Breadcrumb mặc định
   const items: BreadcrumbItem[] = customBreadcrumbs
-    ? customBreadcrumbs.map((item) => ({ ...item, to: resolvePath(item.to) }))
+    ? customBreadcrumbs
     : paths.map((path, index) => ({
         label: breadcrumbNameMap[path] || path,
         to:

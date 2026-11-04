@@ -1,9 +1,10 @@
+
 import { getPartners } from "./partners.mock";
 
 /* ----------------------------- Ton tai? ----------------------------- */
-export const partnerExists = (loginCode?: string): boolean => {
-  if (!loginCode) return false;
-  return getPartners().some((partner) => partner.loginCode === loginCode);
+export const partnerExists = (id?: string): boolean => {
+  if (!id) return false;
+  return getPartners().some((partner) => partner.id === id);
 };
 
 const seedOf = (id: string) =>
@@ -36,24 +37,23 @@ export const YEAR_OPTIONS = [
   })),
 ];
 
-export const getFeeRecords = (loginCode: string): FeeRecord[] => {
-  const seed = seedOf(loginCode);
+export const getFeeRecords = (id: string): FeeRecord[] => {
+  const seed = seedOf(id);
 
   return YEARS.map((year, index) => {
     const paid = (seed + index) % 5 !== 0;
 
     return {
-      id: `${loginCode}-fee-${year}`,
+      id: `${id}-fee-${year}`,
       year,
       paidDate: paid ? "14/01" : "",
       amount: 50_000_000,
-      content: "Đóng hội phí",
-      recipient: "Người dùng 1",
-      status: {
-        label: paid ? "Đã đóng" : "Chưa đóng",
-        type: paid ? "success" : "warning",
-      },
-      note: "Xem file đính kèm",
+      content: `Hội phí năm ${year}`,
+      recipient: `Người dùng ${((seed + index) % 2) + 1}`,
+      status: paid
+        ? { label: "Hoàn thành", type: "success" }
+        : { label: "Chưa đóng", type: "warning" },
+      note: paid ? "Xem file đính kèm" : "",
     };
   });
 };

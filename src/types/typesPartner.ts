@@ -1,9 +1,11 @@
+
 export type PartnerType = "individual" | "company";
 
 export type PartnerCategory = "vn" | "intl" | "";
 
 export interface Partner {
-  loginCode: string;
+  id: string;
+  partnerCode: string;
   cardCode: string;
   name: string;
   partnerType: PartnerType;
@@ -11,4 +13,4 @@ export interface Partner {
   isActive: boolean;
 }
 
-export type PartnerFormValues = Partner;
+export type PartnerFormValues = Omit<Partner, "id">;

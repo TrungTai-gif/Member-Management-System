@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
@@ -20,20 +19,19 @@ const settingItems = [
   { label: "Hạng thành viên", path: "/settings/membership-levels" },
   { label: "Quản lý người dùng", path: "/settings/users" },
   { label: "Danh mục", path: "/settings/categories" },
-  { label: "Liên hệ", path: "/settings/contact" },
 ];
 
 const Sidebar = ({ className = "" }: { className?: string }) => {
   const location = useLocation();
   const isSettingPath = location.pathname.startsWith("/settings");
 
-  // Mac dinh an menu con khi moi tai trang
+  // Mặc định ẩn menu con khi mới tải trang
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
 
-  // Luu trang thai active cua menu Cai dat
+  // Nút Cài đặt chưa active khi mới tải trang
   const [settingsActive, setSettingsActive] = useState<boolean>(false);
 
-  // Dong bo trang thai menu khi chuyen trang
+  // Đồng bộ trạng thái khi chuyển trang
   useEffect(() => {
     if (isSettingPath) {
       setSettingsOpen(true);
@@ -44,13 +42,13 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
     }
   }, [isSettingPath, location.pathname]);
 
-  // Dong menu Cai dat khi chon muc menu chinh
+  // Nhấn vào một mục menu chính thì đóng và bỏ active Cài đặt
   const handleMainMenuClick = () => {
     setSettingsOpen(false);
     setSettingsActive(false);
   };
 
-  // Bat hoac tat menu Cai dat
+  // Nhấn Cài đặt thì bật/tắt menu và trạng thái active
   const handleSettingsClick = () => {
     if (settingsActive) {
       setSettingsActive(false);
@@ -60,13 +58,11 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
       setSettingsOpen(true);
     }
   };
-
   return (
     <aside className={`${styles.sidebar} ${className}`}>
       <div className={styles["sidebar-logo"]}>
         <img src={Logo} alt="Alta Software" />
       </div>
-
       <nav className={styles["sidebar-nav"]}>
         {menuItems.map((item) => (
           <NavLink
@@ -75,33 +71,25 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
             end={item.path === "/"}
             onClick={handleMainMenuClick}
             className={({ isActive }) =>
-              `${styles["sidebar-link"]} ${
-                isActive && !settingsActive ? styles.active : ""
-              }`
+              `${styles["sidebar-link"]} ${isActive && !settingsActive ? styles.active : ""}`
             }
           >
             {item.label}
           </NavLink>
         ))}
-
         <button
           type="button"
-          className={`${styles["sidebar-settings"]} ${
-            settingsActive ? styles.active : ""
-          }`}
+          className={`${styles["sidebar-settings"]} ${settingsActive ? styles.active : ""}`}
           onClick={handleSettingsClick}
           aria-expanded={settingsOpen}
         >
           <span>Cài đặt</span>
           <img
             src={Down}
-            className={`${styles["settings-chevron"]} ${
-              settingsOpen ? styles["chevron-open"] : ""
-            }`}
+            className={`${styles["settings-chevron"]} ${settingsOpen ? styles["chevron-open"] : ""}`}
             alt=""
           />
         </button>
-
         {settingsOpen && (
           <div className={styles["sidebar-nav"]}>
             {settingItems.map((item) => (
@@ -109,9 +97,7 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `${styles["sidebar-sublink"]} ${
-                    isActive ? styles.active : ""
-                  }`
+                  `${styles["sidebar-sublink"]} ${isActive ? styles.active : ""}`
                 }
               >
                 {item.label}
@@ -120,10 +106,7 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
           </div>
         )}
       </nav>
-
-      <div className={styles["sidebar-copyright"]}>
-        Copyright © 2020 Alta Software
-      </div>
+      <div className={styles["sidebar-copyright"]}>Copyright © 2020 Alta Software</div>
     </aside>
   );
 };

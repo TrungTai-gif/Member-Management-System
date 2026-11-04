@@ -6,9 +6,6 @@ export const membershipFeeRoutes: RouteObject[] = [
   {
     path: "membership-fees",
     element: <MembershipFee />,
-    handle: {
-      breadcrumbs: [{ label: "Hội phí" }],
-    },
     // Thêm route chi tiết hoặc cập nhật hội phí sau này.
   },
 ];
