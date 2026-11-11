@@ -1,4 +1,4 @@
-@value select-label, select-control, select-trigger, select-trigger-open, select-value, select-arrow, select-options from "../../components/Select/Select.module.css";
+@value filter-select-wrapper from "../../components/Filter/Filter.module.css";
 
 .file-archive {
   position: static;
@@ -9,84 +9,15 @@
 /* BỘ LỌC VÀ TÌM KIẾM */
 .file-archive-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--sp-16);
   margin-bottom: var(--sp-16);
 }
 
-/* SELECT ĐỊNH DẠNG */
-.file-archive-select {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: calc(178px * var(--s));
+.file-archive-filter {
   flex-shrink: 0;
-  gap: var(--sp-08);
-}
-
-.file-archive-select :global(.select-label) {
-  flex: none;
-  width: 100%;
-  min-height: auto;
-  color: var(--color-orange-600, #bf5805);
-  font-family: var(--font);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-500);
-}
-
-.file-archive-select :global(.select-control) {
-  position: relative;
-  flex: none;
-  width: 100%;
-  max-width: 100%;
-}
-
-.file-archive-select :global(.select-trigger) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  width: 100%;
-  height: calc(44px * var(--s));
-  padding: 0 var(--sp-12);
-
-  box-sizing: border-box;
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--r-08);
-  background-color: var(--color-white);
-  cursor: pointer;
-}
-
-.file-archive-select :global(.select-trigger-open) {
-  border-color: var(--color-gray-100);
-}
-
-.file-archive-select :global(.select-value) {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  color: var(--color-gray-500, #666);
-  font-family: var(--font);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-400);
-}
-
-.file-archive-select :global(.select-arrow) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-left: var(--sp-08);
-  color: var(--color-orange-500, #ff7506);
-}
-
-.file-archive-select :global(.select-options) {
-  width: 100%;
-  box-sizing: border-box;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-gray-100);
-  border-radius: var(--r-08);
 }
 
 /* Ô TÌM KIẾM */
@@ -107,6 +38,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
+  padding: var(--sp-06);
 }
 
 .file-archive-download {
@@ -124,14 +59,36 @@
   height: var(--sp-24);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1199px) {
+  .file-archive-download,
+  .file-archive-delete {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .file-archive-download img,
+  .file-archive-delete img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 767px) {
   .file-archive-toolbar {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .file-archive-select,
+  .file-archive-filter .filter-select-wrapper,
   .file-archive-search {
     width: 100%;
+  }
+
+  .file-archive-search {
+    order: -1;
+  }
+
+  .file-archive table {
+    min-width: 560px;
   }
 }

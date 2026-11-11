@@ -1,0 +1,346 @@
+
+@value input-label, input-control, input-element from "../../components/Input/Input.module.css";
+@value select-label, select-control, select-trigger from "../../components/Select/Select.module.css";
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: calc(1456px * var(--s));
+  min-height: min(calc(596px * var(--s)), calc(100dvh - 2 * var(--sp-24)));
+  max-width: calc(100vw - 2 * var(--sp-24));
+  max-height: calc(100dvh - 2 * var(--sp-24));
+  margin: auto;
+  padding: var(--sp-40);
+  border: 0;
+  border-radius: var(--r-16);
+  background: var(--color-white);
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 30%);
+}
+
+.add {
+  width: calc(1457px * var(--s));
+}
+
+.add .label,
+.add .field .input-label,
+.add .field .select-label {
+  white-space: nowrap;
+}
+
+.title {
+  margin: 0 0 var(--sp-32);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, calc(682px * var(--s))) minmax(
+      0,
+      calc(576px * var(--s))
+    );
+  justify-content: space-between;
+  gap: var(--sp-32);
+  margin: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+  align-items: start;
+}
+
+.column:nth-child(2) .field {
+  grid-template-columns: calc(118px * var(--s)) minmax(0, 1fr);
+}
+
+.add .column:nth-child(2) .field {
+  grid-template-columns: calc(140px * var(--s)) minmax(0, 1fr);
+}
+
+.label,
+.field .input-label,
+.field .select-label {
+  display: flex;
+  align-items: center;
+  flex: initial;
+  width: auto;
+  min-height: var(--sp-40);
+  padding-top: 0;
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: 1.25;
+}
+
+.field .input-control,
+.field .select-control {
+  flex: initial;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.field .input-element,
+.field .select-trigger {
+  border-radius: var(--r-08);
+}
+
+.field .select-trigger {
+  padding-right: var(--sp-12);
+}
+
+.automatic .input-element {
+  color: var(--color-gray-200);
+}
+
+.dateControl,
+.fileControl {
+  position: relative;
+  height: var(--sp-40);
+  border: var(--sp-01) solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background: var(--color-white);
+}
+
+.dateControl:focus-within,
+.fileControl:focus-within {
+  border-color: var(--color-orange-500);
+}
+
+.dateButton,
+.fileControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  width: 100%;
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+}
+
+.dateButton {
+  height: 100%;
+  border: 0;
+  color: var(--color-gray-500);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dateButton img,
+.fileControl svg {
+  flex-shrink: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.dateNative {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fileControl {
+  color: var(--color-orange-500);
+}
+
+.placeholder {
+  color: var(--color-gray-200);
+}
+
+.fileGroup,
+.fileList,
+.attachmentLinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+.fileList {
+  list-style: none;
+}
+
+.fileList li {
+  display: flex;
+  gap: var(--sp-08);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fileList li span,
+.attachmentLinks a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileList button {
+  flex-shrink: 0;
+  color: var(--color-orange-500);
+}
+
+.attachmentLink {
+  color: var(--color-orange-500);
+  text-decoration: underline;
+}
+
+.boxedLinks a,
+.emptyAttachment {
+  display: block;
+  min-height: var(--sp-40);
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border-radius: var(--r-08);
+}
+
+.boxedLinks {
+  gap: var(--sp-16);
+}
+
+.boxedLinks a,
+.emptyAttachment {
+  background: var(--color-gray-50);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+  margin-top: var(--sp-16);
+  padding-top: var(--sp-16);
+}
+
+.error {
+  margin-top: var(--sp-08);
+  color: var(--color-red-500);
+}
+
+.fieldError {
+  margin: var(--sp-08) 0 0 calc(224px * var(--s));
+  color: var(--color-red-500);
+}
+
+.required {
+  color: var(--color-red-500);
+  margin-left: var(--sp-04);
+}
+
+.invalid {
+  border-color: var(--color-red-500);
+}
+
+@media (min-width: 1101px) {
+  .add .column:nth-child(2) .field:has(> .fileGroup) {
+    grid-template-columns: calc(118px * var(--s)) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .column:nth-child(2) .field,
+  .add .column:nth-child(2) .field {
+    grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
+  }
+
+  .add .label,
+  .add .field .input-label,
+  .add .field .select-label {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 767px) {
+  .field .input-element {
+    font-size: 16px;
+  }
+
+  .dialog {
+    width: calc(100vw - 2 * var(--sp-12));
+    max-width: calc(100vw - 2 * var(--sp-12));
+    min-height: 0;
+    max-height: calc(100dvh - 2 * var(--sp-12));
+    padding: var(--sp-20);
+  }
+
+  .title {
+    margin-bottom: var(--sp-24);
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .field,
+  .column:nth-child(2) .field,
+  .add .column:nth-child(2) .field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-08);
+  }
+
+  .label,
+  .field .input-label,
+  .field .select-label {
+    min-height: 0;
+  }
+
+  .add .label,
+  .add .field .input-label,
+  .add .field .select-label {
+    white-space: normal;
+  }
+
+  .fieldError {
+    margin-left: 0;
+  }
+
+  .actions {
+    margin-top: var(--sp-16);
+    padding-top: var(--sp-16);
+  }
+
+  .fileList button {
+    min-width: var(--sp-36);
+    min-height: var(--sp-36);
+  }
+}

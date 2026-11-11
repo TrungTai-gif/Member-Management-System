@@ -1,0 +1,41 @@
+.dot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  font-family: var(--font);
+  font-weight: var(--fw-400);
+  line-height: 120%;
+  white-space: nowrap;
+}
+
+.dot-label__icon {
+  width: calc(8px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+.dot-label__text {
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Kích thước */
+.dot-label--md {
+  font-size: var(--fs-14);
+}
+.dot-label--sm {
+  font-size: var(--fs-12);
+  line-height: 120%;
+}
+
+/* Màu theo trạng thái */
+.dot-label--success {
+  color: var(--color-green);
+}
+.dot-label--warning {
+  color: var(--color-yellow);
+}
+.dot-label--error {
+  color: var(--color-red-status);
+}

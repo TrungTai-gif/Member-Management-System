@@ -1,0 +1,51 @@
+.time {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-10);
+  width: 100%;
+  font-family: var(--font);
+}
+
+/* Cùng kích thước nhãn với Input (label bên trái) */
+.time__label {
+  flex: 0 0 calc(15rem * var(--s));
+  width: calc(15rem * var(--s));
+  padding-top: calc(1.2rem * var(--s));
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+.time__inputs {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-08);
+  flex: 0 1 calc(45.8rem * var(--s));
+  min-width: 0;
+}
+
+.time__small {
+  flex: 1;
+  min-width: 0;
+}
+
+.time__date {
+  flex: 2;
+  min-width: 0;
+}
+
+.time__colon {
+  padding-top: calc(0.8rem * var(--s));
+  font-size: var(--fs-18);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-500);
+}
+
+.time__date input[type="date"]::-webkit-calendar-picker-indicator {
+  width: calc(2rem * var(--s));
+  height: calc(2rem * var(--s));
+  padding: 0;
+  background: url("../../../assets/icons/Calendar.svg") no-repeat center /
+    contain;
+  cursor: pointer;
+}

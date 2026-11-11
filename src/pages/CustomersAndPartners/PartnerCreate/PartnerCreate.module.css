@@ -78,7 +78,7 @@
   width: 100%;
   min-width: 0;
   padding: var(--sp-24);
-  border: 1px solid #dee1e2;
+  border: 1px solid var(--color-grey-3);
   border-radius: var(--r-16);
   background: var(--color-white);
 }
@@ -95,6 +95,8 @@
 
 /* Override chiều rộng control trong layout 2 cột của trang */
 .sectionCard :global(.input-control),
+.sectionCard :global(.radio-control),
+.typeSection :global(.radio-control),
 .typeSection :global(.radio-options),
 .sectionCard :global(.radio-options),
 .radioErrorWrapper :global(.radio-options) {
@@ -122,6 +124,8 @@
   width: auto;
   margin-top: var(--sp-04);
   margin-left: calc(36% + var(--sp-12));
+  color: var(--DC2626);
+  font-size: 12px;
 }
 
 /* Card lanh dao */
@@ -142,7 +146,7 @@
 /* Hang Radio */
 .fieldRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-16);
   width: 100%;
@@ -196,7 +200,6 @@
   margin-top: calc(40px * var(--s));
 }
 
-
 /* Nguoi phu trach bo sung */
 .additionalContact {
   display: flex;
@@ -205,7 +208,6 @@
   padding-top: var(--sp-16);
   border-top: 1px solid var(--color-gray-200);
 }
-
 
 /* Responsive */
 @media (max-width: 1400px) {
@@ -232,6 +234,13 @@
   }
 }
 
+/* Tablet trở xuống: không chừa khoảng trống bên phải */
+@media (max-width: 1199px) {
+  .container {
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 1024px) {
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -255,7 +264,6 @@
 
 @media (max-width: 600px) {
   .container {
-    margin-right: var(--sp-12);
     padding: var(--sp-12);
     border-radius: var(--r-08);
   }

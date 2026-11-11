@@ -5,9 +5,17 @@
   width: calc(291px * var(--s));
   min-height: 100vh;
   padding: var(--sp-24) var(--sp-23) var(--sp-40) var(--sp-16);
-  background: var(--white, #ffffff);
-  /* border-radius: var(--r-12) 0 0 var(--r-12); */
-  color: var(--text, #1e0d03);
+  background: var(--color-white, #fff);
+  color: var(--color-text, #1e0d03);
+}
+
+/* Header khu vực Logo & nút Đóng */
+.sidebar-top {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  margin-bottom: var(--sp-32);
 }
 
 /* Logo */
@@ -15,7 +23,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: var(--sp-32);
 }
 
 .sidebar-logo img {
@@ -23,6 +30,34 @@
   width: calc(80px * var(--s));
   height: auto;
   object-fit: contain;
+}
+
+/* Nút Đóng menu trên Drawer (chỉ hiện khi mobile/tablet) */
+.sidebar-close-btn {
+  display: none;
+  position: absolute;
+  right: 0;
+  width: calc(32px * var(--s));
+  height: calc(32px * var(--s));
+  min-width: 28px;
+  min-height: 28px;
+  background: var(--color-orange-50, #fff2e7);
+  border: 1px solid var(--color-orange-200, #ffc89b);
+  border-radius: var(--r-08);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-500, #ff7506);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sidebar-close-btn:hover {
+  background: var(--color-orange-500, #ff7506);
+  color: var(--color-white, #fff);
 }
 
 /* Menu chính */
@@ -39,21 +74,24 @@
   padding: var(--sp-18) var(--sp-16) var(--sp-18) var(--sp-24);
   border-radius: var(--r-08);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   color: inherit;
   opacity: 0.6;
 }
 
 .sidebar-link.active {
-  background: var(--orange-500, #ff7506);
-  color: var(--white, #fff);
+  background: var(--color-orange-500, #ff7506);
+  color: var(--color-white, #fff);
   opacity: 1;
   font-weight: var(--fw-500);
 }
+
 .sidebar-link:hover {
   opacity: 1;
-  background: var(--orange-100, #ffe3cd);
-  color: var(--orange-500, #ff7506);
+  background: var(--color-orange-100, #ffe3cd);
+  color: var(--color-orange-500, #ff7506);
   font-weight: var(--fw-500);
 }
 
@@ -66,20 +104,28 @@
   padding: var(--sp-18) var(--sp-16) var(--sp-18) var(--sp-24);
   border-radius: var(--r-08);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   opacity: 0.6;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
 }
 
 .sidebar-settings.active {
   opacity: 1;
-  background: var(--orange-500, #ff7506);
-  color: var(--white, #fff);
+  background: var(--color-orange-500, #ff7506);
+  color: var(--color-white, #fff);
   font-weight: var(--fw-500);
 }
+
 .sidebar-settings:hover {
   opacity: 1;
-  background: var(--orange-100, #ffe3cd);
-  color: var(--orange-500, #ff7506);
+  background: var(--color-orange-100, #ffe3cd);
+  color: var(--color-orange-500, #ff7506);
   font-weight: var(--fw-500);
 }
 
@@ -111,7 +157,9 @@
   padding: var(--sp-15) var(--sp-16) var(--sp-15) var(--sp-40);
   border-radius: var(--r-08);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   color: inherit;
   opacity: 0.6;
 }
@@ -126,10 +174,40 @@
 .sidebar-copyright {
   margin-top: auto;
   padding-top: var(--sp-40);
-  font-feature-settings: "liga" off, "clig" off;
+  font-feature-settings:
+    "liga" off,
+    "clig" off;
   font-family: var(--font);
   font-size: var(--fs-14);
   font-weight: var(--fw-300);
   line-height: 1.2;
   color: var(--color-gray-500, #666);
+}
+
+/* ==========================================================================
+  RESPONSIVE: DRAWER TRƯỢT TRÊN TABLET VÀ MOBILE (< 1200px)
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+    width: min(calc(280px * var(--s)), 85vw);
+    min-height: 100vh;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: var(--sp-04) 0 var(--sp-20) rgba(0, 0, 0, 0.25);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close-btn {
+    display: flex;
+  }
 }

@@ -1,0 +1,16 @@
+// Tao ID duy nhat, ho tro ca trinh duyet khong co randomUUID.
+const createId = (): string => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  return (
+  Date.now().toString() +
+  "-" +
+  Math.random().toString(36).slice(2) +
+  "-" +
+  Math.random().toString(36).slice(2)
+);
+};
+
+export default createId;

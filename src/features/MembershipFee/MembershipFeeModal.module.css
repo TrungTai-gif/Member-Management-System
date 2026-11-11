@@ -1,0 +1,561 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: calc(1080px * var(--s));
+  max-width: calc(100vw - 2 * var(--sp-24));
+  max-height: calc(100dvh - 2 * var(--sp-24));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-16);
+  background: var(--color-white);
+  color: var(--color-gray-700);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  line-height: 1.25;
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 30%);
+}
+
+.dialog *,
+.dialog *::before,
+.dialog *::after {
+  box-sizing: border-box;
+}
+
+.dialogContent {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: var(--sp-40);
+}
+
+.add {
+  height: calc(864px * var(--s));
+}
+
+.detail {
+  height: calc(608px * var(--s));
+}
+
+.title {
+  margin: 0 0 var(--sp-40);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+  padding-top: var(--sp-32);
+}
+
+.actions button {
+  border-radius: var(--r-08);
+}
+
+.detail .actions {
+  padding-top: var(--sp-16);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: calc(972px * var(--s));
+  margin: 0 auto;
+  gap: calc(56px * var(--s));
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+/* Điều chỉnh Input theo chiều rộng của cột */
+.column > div:not(.field) > div {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Điều chỉnh Select */
+.customerSelect {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-08);
+}
+
+.customerSelect > label {
+  flex: none;
+  width: 100%;
+  min-height: 0;
+}
+
+.customerSelect > div {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+}
+
+.customerSelect button {
+  border-radius: var(--r-08);
+}
+
+/* Input tự động */
+.automaticEmpty input:read-only {
+  color: var(--color-gray-200);
+}
+
+.label {
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+/* Khu vực hội phí */
+.fees {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-gray-900);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: 1.5;
+}
+
+.fees legend {
+  margin-bottom: var(--sp-12);
+}
+
+/* Căn checkbox và label ngang hàng */
+.fees > div > label,
+.debtYears > div > label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+/* Khung checkbox bên ngoài: 24x24px */
+.fees > div > label > span:first-child,
+.debtYears > div > label > span:first-child {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+
+/* Khung checkbox */
+.fees > div > label > span:first-child > input,
+.debtYears > div > label > span:first-child > input {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-gray-700);
+  border-radius: var(--r-04);
+  background: var(--color-white);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* Giữ nền trắng khi checkbox được chọn */
+.fees > div > label > span:first-child > input:checked,
+.debtYears > div > label > span:first-child > input:checked {
+  border-color: var(--color-gray-700);
+  background: var(--color-white);
+}
+
+/* Icon dấu tick bên trong: 18x18px */
+.fees > div > label > span:first-child > img,
+.debtYears > div > label > span:first-child > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: brightness(0);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Hiện dấu tick khi được chọn */
+.fees > div > label > span:first-child > input:checked + img,
+.debtYears > div > label > span:first-child > input:checked + img {
+  opacity: 1;
+}
+
+/* Ẩn dấu tick khi chưa chọn */
+.fees > div > label > span:first-child > input:not(:checked) + img,
+.debtYears > div > label > span:first-child > input:not(:checked) + img {
+  opacity: 0;
+}
+
+/* Giữ chữ label đúng kích thước */
+.fees > div > label > span:last-child,
+.debtYears > div > label > span:last-child {
+  line-height: normal;
+}
+
+/* Hiển thị dấu cấm trên cả checkbox và label khi disabled */
+.fees label:has(input:disabled) > span:first-child,
+.debtYears label:has(input:disabled) > span:first-child {
+  cursor: not-allowed;
+}
+
+.fees label:has(input:disabled) input,
+.debtYears label:has(input:disabled) input {
+  cursor: not-allowed !important;
+}
+
+/* Danh sách năm còn nợ */
+.debtYears {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  padding-left: var(--sp-40);
+}
+
+.debtYears:empty {
+  display: none;
+}
+
+.advance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-08);
+  padding-left: var(--sp-40);
+}
+
+.yearInput {
+  box-sizing: border-box;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  padding: 0;
+  border: 1px solid var(--color-gray-700);
+  border-radius: var(--r-04);
+  background: var(--color-white);
+  text-align: center;
+}
+
+.yearInput::-webkit-inner-spin-button,
+.yearInput::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.advanceAmount {
+  display: flex;
+  align-items: center;
+  flex-basis: 100%;
+  gap: var(--sp-16);
+  padding-left: calc(60px * var(--s));
+}
+
+.moneyValue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(88px * var(--s));
+  height: var(--sp-24);
+  padding: 0 var(--sp-02);
+  border: 1px solid var(--color-gray-400);
+  border-radius: calc(6px * var(--s));
+  background: var(--color-gray-100);
+  color: inherit;
+  font: inherit;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-16);
+  margin: var(--sp-08) 0 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-gray-400);
+}
+
+.error {
+  display: block;
+  color: var(--color-red-500);
+  font-size: var(--fs-16);
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+}
+
+.required {
+  color: var(--color-red-500);
+}
+
+.dateControl {
+  position: relative;
+}
+
+.dateButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  width: 100%;
+  height: var(--sp-40);
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background: var(--color-white);
+  color: var(--color-gray-500);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+  text-align: left;
+  cursor: pointer;
+}
+.dateControl:focus-within .dateButton {
+  border-color: var(--color-orange-500);
+}
+
+.dateControl .dateButton.dateError {
+  border-color: var(--DC2626);
+}
+
+.dateValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.datePlaceholder {
+  color: var(--color-gray-200);
+}
+
+.dateIcon {
+  flex-shrink: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.dateNative {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.attachmentControl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  height: var(--sp-40);
+  padding: var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  color: var(--color-orange-500);
+}
+
+.attachmentControl:focus-within {
+  outline: 1px solid var(--color-orange-500);
+}
+
+.attachmentControl svg {
+  flex-shrink: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.attachmentPlaceholder {
+  overflow: hidden;
+  color: var(--color-gray-200);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.addAttachment {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: flex-end;
+  gap: var(--sp-08);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-orange-600);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 1.2;
+  text-align: right;
+}
+
+.addAttachment img {
+  flex-shrink: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.attachmentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachmentList li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-08);
+  min-width: 0;
+}
+
+.attachmentList li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachmentList button {
+  flex-shrink: 0;
+  padding: var(--sp-04) var(--sp-08);
+  color: var(--color-red-500);
+}
+
+/* Bảng chi tiết */
+.detailTable th {
+  height: calc(64px * var(--s));
+  background: var(--color-white);
+  color: var(--color-orange-500);
+  font-family: var(--font);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-700);
+  line-height: normal;
+  letter-spacing: calc(-0.471px * var(--s));
+}
+
+.detailTable td {
+  height: calc(64px * var(--s));
+  border-bottom: 1px solid var(--color-gray-50);
+  line-height: 1.25;
+}
+
+.feeStatus {
+  border: 0;
+  border-radius: var(--r-24);
+}
+
+/* Giữ cỡ chữ badge theo tỷ lệ thiết kế */
+.feeStatus > span {
+  font-size: calc(14px * var(--s));
+}
+
+.dialog button:focus-visible,
+.yearInput:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .dialog {
+    width: calc(100vw - 2 * var(--sp-12));
+    max-width: calc(100vw - 2 * var(--sp-12));
+    max-height: calc(100dvh - 2 * var(--sp-12));
+  }
+
+  .dialogContent {
+    padding: var(--sp-20);
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+
+  .title {
+    margin-bottom: var(--sp-24);
+  }
+
+  .actions {
+    position: static;
+    flex-wrap: wrap;
+    margin-top: var(--sp-16);
+    padding: var(--sp-16) 0;
+    background: var(--color-white);
+  }
+
+  .detailTable th,
+  .detailTable td {
+    padding-left: var(--sp-04);
+    padding-right: var(--sp-04);
+  }
+
+  .feeStatus {
+    padding: var(--sp-04);
+    gap: var(--sp-04);
+  }
+
+  .addAttachment {
+    min-height: var(--sp-40);
+  }
+
+  .attachmentList button {
+    min-width: var(--sp-36);
+    min-height: var(--sp-36);
+  }
+}

@@ -182,6 +182,18 @@
   cursor: pointer;
 }
 
+/* Label phủ cả hàng để vùng đệm cũng chọn được checkbox đúng một lần. */
+.select-option.select-option-multiple {
+  width: 100%;
+  padding: 0;
+}
+
+.select-option.select-option-multiple > label {
+  width: 100%;
+  min-height: inherit;
+  padding: var(--sp-08) var(--sp-12);
+}
+
 /* HOVER / FOCUS OPTION */
 .select-option:hover,
 .select-option:focus-visible {

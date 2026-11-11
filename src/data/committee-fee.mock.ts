@@ -1,6 +1,8 @@
 import type { SelectOption } from "../components/Select/Select";
 import type { StatusType } from "../components/Status/Status";
 import { memberRecords } from "./committee.mock";
+import { getMembershipFeeSnapshot, membershipFeeStatusLabels } from "./membership-fee.mock";
+import type { MembershipFeeRecord } from "../types/typesMembershipFee";
 
 export type FeeStatus = { label: string; type: StatusType };
 
@@ -14,6 +16,7 @@ export type FeeRecord = {
   status: FeeStatus;
   note: string | null;
   attachmentUrl?: string;
+  attachments?: File[];
 };
 
 export type MemberSummary = {
@@ -21,47 +24,64 @@ export type MemberSummary = {
   email: string;
   activityStatus: FeeStatus;
   totalPaid: number;
+  code?: string;
+  loginCode?: string;
+  role?: string;
+  position?: string;
 };
 
-export const FEE_RECORDS: FeeRecord[] = [
-  { id: "fee-2022", year: "2022", paidDate: null, amount: null, content: null, recipient: null, status: { label: "Chưa hoàn thành", type: "warning" }, note: null },
-  { id: "fee-2021", year: "2021", paidDate: null, amount: null, content: null, recipient: null, status: { label: "Chưa hoàn thành", type: "warning" }, note: null },
-  { id: "fee-2020", year: "2020", paidDate: "14/01", amount: 50000000, content: "Hội phí năm 2020", recipient: "Người dùng 1", status: { label: "Hoàn thành", type: "success" }, note: "Xem file đính kèm" },
-  { id: "fee-2019", year: "2019", paidDate: "14/01", amount: 50000000, content: "Hội phí năm 2019", recipient: "Người dùng 2", status: { label: "Hoàn thành", type: "success" }, note: "Xem file đính kèm" },
-  { id: "fee-2018", year: "2018", paidDate: "14/01", amount: 50000000, content: "Hội phí năm 2018", recipient: "Người dùng 1", status: { label: "Hoàn thành", type: "success" }, note: "Xem file đính kèm" },
-  { id: "fee-2017", year: "2017", paidDate: "14/01", amount: 50000000, content: "Hội phí năm 2017", recipient: "Người dùng", status: { label: "Hoàn thành", type: "success" }, note: "Xem file đính kèm" },
-];
-
 export const YEAR_OPTIONS: SelectOption[] = [
-  { label: "Tất cả", value: "all" },
-  ...FEE_RECORDS.map(({ year }) => ({ label: year, value: year })),
+  { label: "Tất cả", value: "" },
+  ...[2022, 2021, 2020, 2019, 2018, 2017].map((year) => ({ label: String(year), value: String(year) })),
 ];
 
 /* Lấy lịch sử mẫu đúng hội viên; ID lạ không nhận dữ liệu của người khác. */
-export const getFeeHistoryForMember = (memberId?: string) => {
-  const member = memberRecords.find((record) => record.id === memberId);
+export const getFeeHistoryForMember = (
+  memberId?: string,
+  records: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
+): FeeRecord[] => {
+  const member = memberRecords.find(
+    (record) => record.id === memberId || record.loginCode === memberId
+  );
+  if (!memberId) return [];
 
-  if (!member) return [];
-
-  const seed = memberId?.length ?? 1;
-
-  return FEE_RECORDS.map((record, index) => ({
-    ...record,
-    id: `${member.id}-${record.id}`,
-    amount: index < 2 ? null : 3000000 + seed * 250000,
-    content: record.content ? `Hội phí ${record.year} - ${member.code}` : null,
-    recipient: record.recipient ? member.organisation : null,
-  }));
+  return records
+    .filter(
+      (record) =>
+        record.customerId === memberId ||
+        record.customerId === member?.id ||
+        record.customerId === member?.loginCode
+    )
+    .sort((left, right) => right.year - left.year)
+    .map((record) => ({
+      id: record.id,
+      year: String(record.year),
+      paidDate: record.paidDate ? record.paidDate.slice(8, 10) + "/" + record.paidDate.slice(5, 7) : null,
+      amount: record.amount,
+      content: record.content || null,
+      recipient: null,
+      status: {
+        label: membershipFeeStatusLabels[record.status],
+        type: record.status === "completed" ? "success" : "warning",
+      },
+      note: record.attachments?.length ? "Xem file đính kèm" : null,
+      attachments: record.attachments,
+    }));
 };
 
 /* Tính thông tin tóm tắt từ hội viên và lịch sử tương ứng. */
-export const getMemberSummaryForMember = (memberId?: string): MemberSummary | null => {
-  const member = memberRecords.find((record) => record.id === memberId);
+export const getMemberSummaryForMember = (
+  memberId?: string,
+  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
+): MemberSummary | null => {
+  const member = memberRecords.find(
+    (record) => record.id === memberId || record.loginCode === memberId
+  );
 
   if (!member) return null;
 
-  const records = getFeeHistoryForMember(memberId);
-  const totalPaid = records.reduce(
+  const records = getFeeHistoryForMember(memberId, feeRecords);
+  const totalPaid = records.filter((record) => record.status.type === "success").reduce(
     (total, record) => total + (record.amount ?? 0),
     0,
   );
@@ -69,6 +89,10 @@ export const getMemberSummaryForMember = (memberId?: string): MemberSummary | nu
   return {
     name: member.name,
     email: member.email,
+    code: member.loginCode,
+    loginCode: member.loginCode,
+    role: member.position,
+    position: member.position,
     activityStatus: {
       label: member.status === "active" ? "Đang hoạt động" : "Ngưng hoạt động",
       type: member.status === "active" ? "success" : "error",

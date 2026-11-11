@@ -3,15 +3,24 @@
   justify-content: flex-end;
   align-items: center;
   gap: var(--sp-12);
-
   cursor: pointer;
+  border-radius: var(--r-08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.user-profile:hover {
+  transform: translateY(calc(-3px * var(--s)));
+  box-shadow: var(--sp-10) rgba(0, 0, 0, 0.12);
+  z-index: 1;
 }
 
 /* Avatar */
 .user-avatar {
   width: calc(48px * var(--s));
   height: calc(48px * var(--s));
-  border-radius: 30px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -20,16 +29,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-
   gap: var(--sp-04);
 }
 
 /* Name */
 .user-name {
   margin: 0;
-
-  color: var(--orange-600, #BF5805);
-
+  color: var(--color-orange-600, #bf5805);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-style: normal;
@@ -40,12 +46,31 @@
 /* Role */
 .user-role {
   margin: 0;
-
-  color: var(--gray-gray-500, #666);
-
+  color: var(--color-gray-500, #666);
   font-family: var(--font);
   font-size: var(--fs-14);
   font-style: normal;
   font-weight: var(--fw-400);
-  line-height: 120%;
+  line-height: normal;
+}
+
+/* ==========================================================================
+  RESPONSIVE MOBILE (< 768px)
+  Thu gọn chỉ hiển thị Avatar trên Header Mobile
+  ========================================================================== */
+@media screen and (max-width: 767px) {
+  .user-info {
+    display: none;
+  }
+
+  .user-avatar {
+    width: calc(36px * var(--s));
+    height: calc(36px * var(--s));
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .user-profile {
+    gap: 0;
+  }
 }

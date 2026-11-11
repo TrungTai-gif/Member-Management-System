@@ -1,0 +1,100 @@
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-06);
+}
+
+.list-frame {
+  min-width: 0;
+}
+
+/* Khu vuc tim kiem */
+.toolbar-area {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.search-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  width: calc(350px * var(--s));
+}
+
+.search-label {
+  color: var(--color-orange-600, #bf5805);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(44px * var(--s));
+  box-sizing: border-box;
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  background: var(--color-white);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  color: var(--color-gray-700);
+}
+
+.search-input::placeholder {
+  color: var(--color-gray-200);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  font-style: italic;
+}
+
+.search-icon {
+  width: calc(20px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .list-frame {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+  }
+
+  .search-wrapper {
+    width: 100%;
+  }
+
+  .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+}

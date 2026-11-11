@@ -9,10 +9,11 @@ import { useOutletContext } from "react-router-dom";
 
 import Table, { TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
-import Select from "../../components/Select/Select";
+import Filter, { FilterOption } from "../../components/Filter/Filter";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
+import { usePermission } from "../../hooks/usePermission";
 import downloadIcon from "../../assets/icons/fi_download.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
@@ -31,8 +32,8 @@ const sampleFiles: ArchiveFile[] = [
   { id: 3, name: "Quy chế hoạt động", format: ".pdf" },
 ];
 
-const formatOptions = [
-  { label: "Tất cả", value: "all" },
+const formatOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
   { label: ".docx", value: ".docx" },
   { label: ".xlsx", value: ".xlsx" },
   { label: ".pdf", value: ".pdf" },
@@ -40,14 +41,15 @@ const formatOptions = [
 
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
 
   const [files, setFiles] = useState<ArchiveFile[]>(sampleFiles);
   const [keyword, setKeyword] = useState("");
-  const [format, setFormat] = useState("all");
+  const [format, setFormat] = useState("");
   const [deleteFile, setDeleteFile] = useState<ArchiveFile | null>(null);
 
   const fileUrls = useRef<string[]>([]);
-  //Thu hồi URL tạm khi component bị hủy
+  // Thu hồi URL tạm khi component bị hủy.
   useEffect(() => {
     const urls = fileUrls.current;
     return () => {
@@ -57,12 +59,12 @@ const FileArchive: React.FC = () => {
     };
   }, []);
 
-  // lọc file theo định dạng
+  // Lọc file theo từ khóa và định dạng.
   const filteredFiles = useMemo(() => {
     const searchedFiles = searchItems(files, keyword, (file) => [file.name]);
 
     return searchedFiles.filter(
-      (file) => format === "all" || file.format === format,
+      (file) => !format || file.format === format,
     );
   }, [files, keyword, format]);
   //Thêm file mới
@@ -84,18 +86,20 @@ const FileArchive: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    setActions([
-      {
+    const actions: PageAction[] = [];
+    if (hasPermission("1.5")) {
+      actions.push({
         type: "upload",
         text: "Thêm file mới",
         onFileSelect: handleAddFile,
-      },
-    ]);
+      });
+    }
+    setActions(actions);
 
     return () => {
       setActions([]);
     };
-  }, [setActions, handleAddFile]);
+  }, [setActions, handleAddFile, hasPermission]);
   // Tải file đã chọn
   const handleDownload = (file: ArchiveFile) => {
     if (!file.url) {
@@ -149,25 +153,29 @@ const FileArchive: React.FC = () => {
       width: "25%",
       render: (_, record) => (
         <div className={styles["file-archive-actions"]}>
-          <button
-            type="button"
-            className={styles["file-archive-download"]}
-            title="Tải xuống"
-            aria-label={`Tải ${record.name}`}
-            onClick={() => handleDownload(record)}
-          >
-            <img src={downloadIcon} alt="" />
-          </button>
+          {hasPermission("1.2") && (
+            <button
+              type="button"
+              className={styles["file-archive-download"]}
+              title="Tải xuống"
+              aria-label={`Tải ${record.name}`}
+              onClick={() => handleDownload(record)}
+            >
+              <img src={downloadIcon} alt="" />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={styles["file-archive-delete"]}
-            title="Xóa"
-            aria-label={`Xóa ${record.name}`}
-            onClick={() => setDeleteFile(record)}
-          >
-            <img src={deleteIcon} alt="" />
-          </button>
+          {hasPermission("1.3") && (
+            <button
+              type="button"
+              className={styles["file-archive-delete"]}
+              title="Xóa"
+              aria-label={`Xóa ${record.name}`}
+              onClick={() => setDeleteFile(record)}
+            >
+              <img src={deleteIcon} alt="" />
+            </button>
+          )}
         </div>
       ),
     },
@@ -176,16 +184,12 @@ const FileArchive: React.FC = () => {
   return (
     <div className={styles["file-archive"]}>
       <div className={styles["file-archive-toolbar"]}>
-        <Select
+        <Filter
           label="Định dạng"
           options={formatOptions}
           value={format}
-          onChange={(value) => {
-            if (typeof value === "string") {
-              setFormat(value);
-            }
-          }}
-          className={styles["file-archive-select"]}
+          onChange={setFormat}
+          className={styles["file-archive-filter"]}
         />
 
         <Search

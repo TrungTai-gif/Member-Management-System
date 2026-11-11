@@ -1,14 +1,54 @@
-import { useParams } from "react-router-dom";
-import { getCommitteeMember } from "../../../data/committee.mock";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
+import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 
-// Đọc hội viên theo ID và khởi tạo lại form khi chuyển sang hội viên khác.
+// Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
 const CommitteeEdit = () => {
-  const { id } = useParams();
-  const member = getCommitteeMember(id);
+  const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
+    location.state?.committee ?? null
+  );
 
+  useEffect(() => {
+    if (location.state?.committee) return;
+    const handleGetCommittee = async () => {
+      try {
+        if (id) {
+          const data = await getCommittee(id);
+          if (data && data.loginCode) {
+            setCommittee(data);
+          }
+        }
+      } catch (err) {
+        console.error("Lỗi lấy thông tin BCH để chỉnh sửa:", err);
+      }
+    };
+    handleGetCommittee();
+  }, [id, location.state]);
+
+  const hanldeEdit = async (
+    values: CommitteeMemberFormState,
+    avatarFile: File | null
+  ) => {
+    const updateData = await updateCommittee(values, avatarFile);
+    if (!updateData) return;
+    //
+    navigate(-1);
+  };
+  if (!committee) return <CustomerNotFound />;
   return (
-    <CommitteeForm key={id} mode="edit" id={id} initialValues={member} />
+    <CommitteeForm
+      key={id}
+      mode="edit"
+      id={id}
+      initialValues={committee}
+      onSubmit={hanldeEdit}
+    />
   );
 };
 

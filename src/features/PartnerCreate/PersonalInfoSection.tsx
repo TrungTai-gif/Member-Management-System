@@ -1,6 +1,6 @@
-
 import Input from "../../components/Input/Input";
 import Radio from "../../components/Radio/Radio";
+import { formatPhoneInput } from "../../utils/formatCustomer";
 import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
 const regionOptions = [
@@ -8,11 +8,17 @@ const regionOptions = [
   { label: "Quốc tế", value: "intl" },
 ];
 
+const genderOptions = [
+  { label: "Nam", value: "male" },
+  { label: "Nữ", value: "female" },
+];
+
 export type PersonalInfoValues = {
-  partnerCode: string;
+  loginCode: string;
   cardCode: string;
   fullName: string;
   position: string;
+  gender: string;
   phone: string;
   emailRegion: string;
   organization: string;
@@ -37,14 +43,14 @@ const PersonalInfoSection = ({
 }: Props) => (
   <div className={styles.sectionCard}>
     <Input
-      name="partnerCode"
+      name="loginCode"
       label="Mã đối tác"
-      value={values.partnerCode}
-      onChange={(value) => onChange("partnerCode", value)}
+      value={values.loginCode}
+      onChange={(value) => onChange("loginCode", value)}
       placeholder={readOnly ? undefined : "Nhập mã đối tác"}
       required
       readOnly={readOnly}
-      error={readOnly ? undefined : errors.partnerCode}
+      error={readOnly ? undefined : errors.loginCode}
     />
 
     <Input
@@ -76,38 +82,46 @@ const PersonalInfoSection = ({
       readOnly={readOnly}
     />
 
+    <div className={styles.fieldRow}>
+      <Radio
+        label="Giới tính"
+        required
+        name="personalGender"
+        options={genderOptions}
+        value={values.gender}
+        onChange={(value) => onChange("gender", value)}
+        readOnly={readOnly}
+        error={readOnly ? undefined : errors.gender}
+      />
+    </div>
+
     <Input
+      type="tel"
       name="phone"
       label="Số điện thoại"
       value={values.phone}
-      onChange={(value) => onChange("phone", value)}
+      onChange={(value) => onChange("phone", formatPhoneInput(value))}
       placeholder={readOnly ? undefined : "Nhập số điện thoại"}
       readOnly={readOnly}
-    />
- 
-<div className={styles.fieldRow}>
-  <div className={styles.radioErrorWrapper}>
-    <Radio
-      label="Email"
-      required
-      name="personalEmailRegion"
-      options={regionOptions}
-      value={values.emailRegion}
-      onChange={(value) => {
-        if (!readOnly) {
-          onChange("emailRegion", value);
-        }
-      }}
-      readOnly={readOnly}
+      error={readOnly ? undefined : errors.phone}
     />
 
-    {!readOnly && errors.emailRegion && (
-      <span className={styles.fieldError} role="alert">
-        {errors.emailRegion}
-      </span>
-    )}
-  </div>
-</div>
+    <div className={styles.fieldRow}>
+      <Radio
+        label="Phân loại"
+        required
+        name="personalEmailRegion"
+        options={regionOptions}
+        value={values.emailRegion}
+        onChange={(value) => {
+          if (!readOnly) {
+            onChange("emailRegion", value);
+          }
+        }}
+        readOnly={readOnly}
+        error={readOnly ? undefined : errors.emailRegion}
+      />
+    </div>
 
     <Input
       name="organization"

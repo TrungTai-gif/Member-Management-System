@@ -1,20 +1,11 @@
-import type { Option } from "../data/options.mock";
+import type { Option } from "../constants/options";
 
-export const ALL = "Tất cả";
+// Thêm lựa chọn Tất cả với giá trị rỗng vào đầu danh sách options.
+export const withAllOption = (
+  options: Option[],
+  allLabel = "Tất cả"
+): Option[] => [{ label: allLabel, value: "" }, ...options];
 
-export const filterList = (options: Option[]): string[] => [
-  ALL,
-  ...options.map((option) => option.label),
-];
-
+// Tìm nhãn hiển thị tương ứng với mã giá trị.
 export const labelOf = (options: Option[], value: string): string =>
   options.find((option) => option.value === value)?.label ?? "";
-
-export const valueOf = (options: Option[], label: string): string =>
-  options.find((option) => option.label === label.trim())?.value ?? "";
-
-export const valuesOf = (options: Option[], labels: string): string[] =>
-  labels
-    .split(",")
-    .map((label) => valueOf(options, label))
-    .filter(Boolean);

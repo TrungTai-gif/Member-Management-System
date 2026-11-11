@@ -1,17 +1,38 @@
-import React from "react";
-import { useParams } from "react-router-dom";
-import CustomerNotFound from "../../../features/customers/CustomerNotFound/CustomerNotFound";
-import { getIndividualValues } from "../../../data/customers.mock";
+import { useEffect, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
+import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
+import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
+import { IndividualFormValues } from "../../../types/typesCustomer";
 
-// Trang xem chi tiết khách hàng cá nhân theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
+// Trang xem chi tiết khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualDetail = () => {
-  const { id } = useParams();
-  const values = getIndividualValues(id);
+  const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const [customer, setCustomer] = useState<IndividualFormValues | null>(
+    location.state?.customer ?? null
+  );
 
-  if (!values) return <CustomerNotFound />;
+  useEffect(() => {
+    if (location.state?.customer) return;
+    const handleDetail = async () => {
+      try {
+        if (id) {
+          const data = await getIndividualCustomer(id);
+          if (!data) {
+            return;
+          }
+          setCustomer(data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+    handleDetail();
+  }, [id, location.state]);
 
-  return <IndividualForm key={id} mode="view" id={id} initialValues={values} />;
+  if (!customer) return <CustomerNotFound />;
+  return <IndividualForm key={id} mode="view" initialValues={customer} />;
 };
 
 export default IndividualDetail;

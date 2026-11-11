@@ -1,0 +1,406 @@
+@value input-field, input-position-left, input-label, input-control from "../../components/Input/Input.module.css";
+@value filter-select-wrapper from "../../components/Filter/Filter.module.css";
+@value select-label, select-control from "../../components/Select/Select.module.css";
+
+.page,
+.list,
+.industryForm,
+.formFields {
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  width: min(100%, calc(1484px * var(--s)));
+  min-width: 0;
+}
+
+/* Tiêu đề phải đọc đủ; cột hẹp được xuống dòng thay vì hiện dấu ba chấm. */
+.page th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.industryForm {
+  max-width: calc(1484px * var(--s));
+  gap: var(--sp-24);
+  min-height: calc(438px * var(--s));
+  border-radius: calc(var(--r-16) * var(--s));
+}
+
+.tabs {
+  overflow-x: auto;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+}
+
+.searchGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-08);
+  margin-block: var(--sp-24) var(--sp-16);
+}
+
+.searchLabel {
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.fieldToolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  margin-block: var(--sp-24) var(--sp-16);
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-08);
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-24);
+  height: var(--sp-32);
+}
+
+.iconButton img {
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+.iconButton:focus-visible,
+.addSubgroup:focus-visible {
+  outline: var(--sp-02) solid var(--color-orange-500);
+  outline-offset: var(--sp-02);
+}
+
+.pagination {
+  margin-top: auto;
+  padding-top: var(--sp-40);
+}
+
+.formColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-40);
+}
+
+.formFields {
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.industryForm .formFields input[type="text"] {
+  height: calc(40px * var(--s));
+}
+
+.industryForm .formFields input[type="text"],
+.industryForm .description,
+.fieldSelect button[aria-expanded] {
+  border-width: var(--sp-01);
+  border-radius: calc(var(--r-08) * var(--s));
+}
+
+.descriptionField {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-40);
+  min-width: 0;
+}
+
+.descriptionField > label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 0 calc(44px * var(--s));
+  height: var(--sp-37);
+}
+
+.description {
+  width: calc(458px * var(--s));
+  max-width: 100%;
+  min-width: 0;
+  height: calc(96px * var(--s));
+  resize: vertical;
+}
+
+.description:read-only {
+  resize: none;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-16);
+}
+
+.industryForm:not(.fieldForm) .formActions {
+  margin-top: auto;
+  padding-top: var(--sp-40);
+}
+
+.groupSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.subgroupsPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, calc(1380px * var(--s)));
+  min-height: calc(313px * var(--s));
+  padding: var(--sp-24);
+  border: var(--sp-01) solid var(--color-grey-3);
+  border-radius: calc(var(--r-16) * var(--s));
+  background: var(--FCF7F4);
+}
+
+.subgroupsRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.subgroupRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(76px * var(--s));
+  padding: 0 calc(46px * var(--s));
+}
+
+.subgroupRow + .subgroupRow {
+  border-top: var(--sp-01) solid var(--color-orange-200);
+}
+
+.subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-22);
+  min-width: 0;
+  max-width: calc(570px * var(--s));
+  padding: var(--sp-24) 0;
+}
+
+.subgroupRow::after {
+  content: "";
+  position: absolute;
+  top: var(--sp-24);
+  left: 50%;
+  width: var(--sp-01);
+  height: calc(143px * var(--s));
+  background: var(--color-orange-200);
+}
+
+.subgroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  min-height: var(--sp-24);
+}
+
+.subgroupHeader .iconButton {
+  height: var(--sp-24);
+}
+
+.subgroupTitle {
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.subgroupFields label {
+  font-weight: var(--fw-400);
+}
+
+.subgroupInput > div {
+  width: calc(410px * var(--s));
+}
+
+.subgroupActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: var(--sp-24);
+  border-top: var(--sp-01) solid var(--color-orange-200);
+}
+
+.addSubgroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-08);
+  color: var(--color-orange-600);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 1.2;
+  text-align: right;
+}
+
+.addSubgroup img {
+  width: var(--sp-24);
+  height: var(--sp-24);
+}
+
+/* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
+@media (max-width: 1199px) {
+  .page table {
+    min-width: 900px;
+  }
+
+  .formColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .subgroupRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+    padding-inline: 0;
+  }
+
+  .subgroupRow::after {
+    display: none;
+  }
+}
+
+/* Khi form còn nhãn ngang, Mô tả và Select dùng cùng cột nhãn với Input. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .industryForm {
+    width: calc(100% - var(--sp-24));
+  }
+
+  .descriptionField {
+    gap: var(--sp-10);
+  }
+
+  .descriptionField > label {
+    flex: 0 0 calc(150px * var(--s));
+    height: auto;
+    padding-top: var(--sp-12);
+  }
+
+  /* Select chung đổi bố cục ở 768px; giữ nhãn ngang đồng nhất với các ô tại tablet. */
+  .fieldSelect {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .fieldSelect .select-label {
+    flex: 0 0 calc(150px * var(--s));
+    width: calc(150px * var(--s));
+    min-height: var(--sp-40);
+  }
+
+  .fieldSelect .select-control {
+    flex: 0 1 calc(458px * var(--s));
+  }
+}
+
+@media (max-width: 767px) {
+  .page,
+  .industryForm {
+    margin-bottom: var(--sp-24);
+    overflow-wrap: anywhere;
+  }
+
+  .industryForm,
+  .subgroupsPanel {
+    min-height: 0;
+    border-radius: var(--r-16);
+  }
+
+  /* Input không có prop đổi vị trí theo breakpoint; chỉ đổi bố cục nhãn/control. */
+  .industryForm .input-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .industryForm .input-position-left > .input-label {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .industryForm .input-control {
+    width: 100%;
+  }
+
+  /* Lỗi nằm dưới ô nhập, không tính vào chiều cao của input. */
+  .industryForm .formFields input[type="text"] {
+    height: auto;
+  }
+
+  .descriptionField {
+    flex-direction: column;
+    gap: var(--sp-08);
+  }
+
+  .descriptionField > label {
+    flex: none;
+    height: auto;
+  }
+
+  .description {
+    width: 100%;
+  }
+
+  .subgroupRow {
+    gap: 0;
+  }
+
+  .subgroup {
+    max-width: 100%;
+  }
+
+  .subgroup + .subgroup {
+    border-top: var(--sp-01) solid var(--color-orange-200);
+  }
+
+  .searchGroup,
+  .fieldToolbar {
+    align-items: stretch;
+  }
+
+  .searchGroup .search,
+  .fieldToolbar .search,
+  .fieldToolbar .filter-select-wrapper {
+    width: 100%;
+  }
+
+  .fieldToolbar .search {
+    order: -1;
+  }
+
+  .fieldToolbar > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .iconButton {
+    width: 36px;
+    min-height: 36px;
+  }
+
+  .addSubgroup {
+    min-height: 36px;
+  }
+}
+

@@ -1,13 +1,9 @@
-import { getCustomersState } from "./customers.mock";
-
 export type CustomerType = "enterprise" | "individual";
 
 /* ----------------------------- Tồn tại? ----------------------------- */
 export const customerExists = (type: CustomerType, id?: string): boolean => {
   if (!id) return false;
-  const state = getCustomersState();
-  const list = type === "enterprise" ? state.enterprises : state.individuals;
-  return list.some((item) => item.id === id);
+  return true;
 };
 
 const seedOf = (id: string) =>
@@ -65,7 +61,7 @@ export type FeeRecord = {
 const YEARS = ["2020", "2019", "2018", "2017"];
 
 export const YEAR_OPTIONS = [
-  { label: "Tất cả", value: "all" },
+  { label: "Tất cả", value: "" },
   ...YEARS.map((y) => ({ label: y, value: y })),
 ];
 

@@ -1,472 +1,315 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-
-import Filter from "../../../../components/Filter/Filter";
-import Table, {
-  type TableColumn,
-} from "../../../../components/Table/Table";
 import Pagination from "../../../../components/Pagination/Pagination";
+import Filter, { FilterOption } from "../../../../components/Filter/Filter";
+import Status from "../../../../components/Status/Status";
+import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
+import type { TableColumn } from "../../../../components/Table/Table";
+import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
-import Status from "../../../../components/Status/Status";
-import ListToolbar from "../../../../features/customers/ListToolBar/ListToolBar";
-import Button from "../../../../components/Button/Button";
-
+import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { toast } from "../../../../utils/toast";
+import useTableParams from "../../../../hooks/useTableParams";
+import { usePermission } from "../../../../hooks/usePermission";
 import {
-  addPartner,
-  deletePartner,
-  getPartners,
-  subscribePartners,
-} from "../../../../data/partners.mock";
-
-import type { Partner as PartnerType } from "../../../../types/typesPartner";
-import type {
-  MainContext,
-  PageAction,
-} from "../../../../layouts/MainScreen/MainScreen";
-
-import { searchItems } from "../../../../utils/search";
-import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
-import { parseCsv } from "../../../../utils/parseCsvCustomer";
-
-import styles from "./Partner.module.css";
-
-import "../../../../styles/common.css";
+  getCountPartner,
+  getListPartner,
+} from "../../../../services/apiPartner";
+import { Partner as PartnerType } from "../../../../types/typesPartner";
 
 const PAGE_SIZE = 6;
 
-const PARTNER_TYPE_OPTIONS = [
-  "Tất cả",
-  "Đối tác cá nhân",
-  "Đối tác doanh nghiệp",
-];
-
-const PARTNER_CATEGORY_OPTIONS = [
-  "Tất cả",
-  "Việt Nam",
-  "Quốc tế",
-  "Không áp dụng",
-];
-
-const CSV_HEADERS = [
-  "STT",
-  "Mã đối tác",
-  "Mã thẻ",
-  "Tên đối tác",
-  "Loại đối tác",
-  "Phân loại",
-  "Tình trạng hoạt động",
-];
-
-type PartnerRow = PartnerType & {
-  categoryLabel: string;
-};
-
-type PartnerAction =
-  | "detail"
-  | "sponsor-history"
-  | "fee-history"
-  | "delete";
-
-type PartnerCategory = PartnerType["category"];
-
-type ImportedPartnerRow = {
-  partnerCode: string;
+type PartnerRow = {
+  loginCode: string;
   cardCode: string;
   name: string;
-  partnerType: PartnerType["partnerType"];
-  category: PartnerCategory;
+  partnerType: string;
+  category: string;
   isActive: boolean;
-  error?: string;
 };
 
-type CsvPartnerValues = {
-  partnerCode: string;
-  cardCode: string;
-  name: string;
-  partnerType: PartnerType["partnerType"] | null;
-  category: PartnerCategory | null;
-  isActive: boolean | null;
+const partnerTypeOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: "Đối tác cá nhân", value: "individual" },
+  { label: "Đối tác doanh nghiệp", value: "company" },
+];
+
+const partnerCategoryOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: "Việt Nam", value: "vn" },
+  { label: "Quốc tế", value: "intl" },
+];
+
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
+const statusText = (isActive: boolean) =>
+  isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+
+// Ánh xạ danh sách đối tác sang dữ liệu hiển thị trên bảng.
+const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
+  return partners.map((item) => ({
+    loginCode: item.loginCode,
+    cardCode: item.cardCode || "",
+    name: item.name,
+    partnerType:
+      item.partnerType === "individual"
+        ? "Đối tác cá nhân"
+        : "Đối tác doanh nghiệp",
+    category: item.category === "intl" ? "Quốc tế" : "Việt Nam",
+    isActive: Boolean(item.isActive),
+  }));
 };
 
-const getPartnerTypeLabel = (
-  partnerType: PartnerType["partnerType"],
-) =>
-  partnerType === "individual"
-    ? "Đối tác cá nhân"
-    : "Đối tác doanh nghiệp";
-
-const getCategoryLabel = (category: PartnerCategory) => {
-  if (category === "vn") return "Việt Nam";
-  if (category === "intl") return "Quốc tế";
-  return "";
-};
-
-const getPartnerType = (
-  value: string,
-): CsvPartnerValues["partnerType"] => {
-  if (value === "Đối tác cá nhân") return "individual";
-  if (value === "Đối tác doanh nghiệp") return "company";
-  return null;
-};
-
-const getPartnerCategory = (
-  value: string,
-): CsvPartnerValues["category"] => {
-  if (value === "Việt Nam") return "vn";
-  if (value === "Quốc tế") return "intl";
-  if (value === "Không áp dụng" || value === "") return "";
-  return null;
-};
-
-const getPartnerStatus = (value: string): boolean | null => {
-  if (value === "Đang hoạt động") return true;
-  if (value === "Ngưng hoạt động") return false;
-  return null;
-};
-
+// Trang danh sách đối tác: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
 const Partner = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const [partners, setPartners] = useState<PartnerType[]>([]);
+  const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const [total, setTotal] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
 
-  const partners = useSyncExternalStore(
-    subscribePartners,
-    getPartners,
-    getPartners,
-  );
-
-  const [keyword, setKeyword] = useState("");
-  const [typeFilter, setTypeFilter] = useState("Tất cả");
-  const [categoryFilter, setCategoryFilter] = useState("Tất cả");
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const [importedPartners, setImportedPartners] = useState<
-    ImportedPartnerRow[]
-  >([]);
-  const [showImportPreview, setShowImportPreview] = useState(false);
-
-  const [selectedPartner, setSelectedPartner] =
-    useState<PartnerType | null>(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-
-  // Tim kiem va loc doi tac
-  const filteredPartners = useMemo(() => {
-    const filtered = partners.filter((partner) => {
-      const matchesType =
-        typeFilter === "Tất cả" ||
-        (typeFilter === "Đối tác cá nhân" &&
-          partner.partnerType === "individual") ||
-        (typeFilter === "Đối tác doanh nghiệp" &&
-          partner.partnerType === "company");
-
-      const matchesCategory =
-        categoryFilter === "Tất cả" ||
-        (categoryFilter === "Việt Nam" &&
-          partner.category === "vn") ||
-        (categoryFilter === "Quốc tế" &&
-          partner.category === "intl") ||
-        (categoryFilter === "Không áp dụng" &&
-          partner.category === "");
-
-      return matchesType && matchesCategory;
-    });
-
-    return searchItems(filtered, keyword, (partner) => [
-      partner.partnerCode,
-      partner.cardCode,
-      partner.name,
-      getPartnerTypeLabel(partner.partnerType),
-      getCategoryLabel(partner.category) || "Không áp dụng",
-    ]);
-  }, [partners, keyword, typeFilter, categoryFilter]);
-
-  // Dua ve trang dau khi thay doi tim kiem hoac bo loc
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [keyword, typeFilter, categoryFilter]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredPartners.length / PAGE_SIZE),
-  );
-
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-
-  // Du lieu hien thi tren trang hien tai
-  const pagePartners = useMemo<PartnerRow[]>(() => {
-    const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
-
-    return filteredPartners
-      .slice(startIndex, startIndex + PAGE_SIZE)
-      .map((partner) => ({
-        ...partner,
-        categoryLabel: getCategoryLabel(partner.category),
-      }));
-  }, [filteredPartners, safeCurrentPage]);
-
-  // Xuat danh sach doi tac ra CSV
-  const handleExport = () => {
-    const rows = filteredPartners.map((partner, index) => [
-      String(index + 1),
-      partner.partnerCode,
-      partner.cardCode,
-      partner.name,
-      getPartnerTypeLabel(partner.partnerType),
-      getCategoryLabel(partner.category),
-      partner.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-    ]);
-
-    downloadCsv("danh-sach-doi-tac.csv", [CSV_HEADERS, ...rows]);
-  };
-
-  // Doc va kiem tra file CSV
-  const handleUpload = (file: File) => {
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      window.alert("Vui lòng chọn file CSV.");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      try {
-        const content = String(reader.result ?? "");
-        const rows = parseCsv(content);
-
-        if (rows.length < 2) {
-          window.alert("File CSV không có dữ liệu để nhập.");
-          return;
-        }
-
-        const headers = rows[0].map((header) =>
-          header.trim().toLowerCase(),
-        );
-
-        const requiredHeaders = [
-          "mã đối tác",
-          "mã thẻ",
-          "tên đối tác",
-          "loại đối tác",
-          "phân loại",
-          "tình trạng hoạt động",
-        ];
-
-        const missingHeaders = requiredHeaders.filter(
-          (header) => !headers.includes(header),
-        );
-
-        if (missingHeaders.length > 0) {
-          window.alert(
-            `File thiếu cột: ${missingHeaders.join(", ")}`,
-          );
-          return;
-        }
-
-        const headerIndexes = new Map(
-          headers.map((header, index) => [header, index]),
-        );
-
-        const getValue = (row: string[], header: string) => {
-          const index = headerIndexes.get(header);
-          return index === undefined ? "" : (row[index] ?? "").trim();
-        };
-
-        const currentCodes = new Set(
-          getPartners().map((partner) => partner.partnerCode),
-        );
-
-        // Chuyen tung dong CSV thanh du lieu doi tac
-        const parsedRows: CsvPartnerValues[] = rows
-          .slice(1)
-          .map((row) => ({
-            partnerCode: getValue(row, "mã đối tác"),
-            cardCode: getValue(row, "mã thẻ"),
-            name: getValue(row, "tên đối tác"),
-            partnerType: getPartnerType(
-              getValue(row, "loại đối tác"),
-            ),
-            category: getPartnerCategory(
-              getValue(row, "phân loại"),
-            ),
-            isActive: getPartnerStatus(
-              getValue(row, "tình trạng hoạt động"),
-            ),
-          }));
-
-        // Dem so lan xuat hien cua tung ma trong file
-        const codeCounts = new Map<string, number>();
-
-        parsedRows.forEach(({ partnerCode }) => {
-          if (partnerCode) {
-            codeCounts.set(
-              partnerCode,
-              (codeCounts.get(partnerCode) ?? 0) + 1,
-            );
-          }
-        });
-
-        const validatedRows: ImportedPartnerRow[] = parsedRows.map(
-          (row) => {
-            let error: string | undefined;
-
-            if (!row.partnerCode || !row.cardCode || !row.name) {
-              error = "Thiếu mã đối tác, mã thẻ hoặc tên đối tác.";
-            } else if (currentCodes.has(row.partnerCode)) {
-              error = "Mã đối tác đã tồn tại trong danh sách.";
-            } else if ((codeCounts.get(row.partnerCode) ?? 0) > 1) {
-              error = "Mã đối tác bị trùng trong file CSV.";
-            } else if (
-              row.partnerType === null ||
-              row.category === null ||
-              row.isActive === null
-            ) {
-              error =
-                "Loại đối tác, phân loại hoặc tình trạng không hợp lệ.";
-            }
-
-            return {
-              partnerCode: row.partnerCode,
-              cardCode: row.cardCode,
-              name: row.name,
-              partnerType: row.partnerType ?? "individual",
-              category: row.category ?? "",
-              isActive: row.isActive ?? true,
-              error,
-            };
-          },
-        );
-
-        setImportedPartners(validatedRows);
-        setShowImportPreview(true);
-      } catch {
-        window.alert(
-          "Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file.",
-        );
-      }
-    };
-
-    reader.onerror = () => {
-      window.alert("Không thể đọc file. Vui lòng thử lại.");
-    };
-
-    reader.readAsText(file, "UTF-8");
-  };
-
-  // Chi nhap cac dong hop le khi nguoi dung xac nhan
-  const handleConfirmImport = () => {
-    const validRows = importedPartners.filter((row) => !row.error);
-
-    if (validRows.length === 0) {
-      window.alert("Không có dòng dữ liệu hợp lệ để nhập.");
-      return;
-    }
-
-    // Kiem tra lai ma de tranh trung voi du lieu moi duoc them
-    const currentCodes = new Set(
-      getPartners().map((partner) => partner.partnerCode),
-    );
-
-    const rowsToImport = validRows.filter(
-      (row) => !currentCodes.has(row.partnerCode),
-    );
-
-    if (rowsToImport.length === 0) {
-      window.alert(
-        "Các mã đối tác hợp lệ đã tồn tại. Không có dòng nào được nhập.",
-      );
-      return;
-    }
-
-    rowsToImport.forEach((row) => {
-      addPartner({
-        partnerCode: row.partnerCode,
-        cardCode: row.cardCode,
-        name: row.name,
-        partnerType: row.partnerType,
-        category: row.category,
-        isActive: row.isActive,
-      });
-    });
-
-    setImportedPartners([]);
-    setShowImportPreview(false);
-    setCurrentPage(1);
-
-    window.alert(
-      `Đã nhập thành công ${rowsToImport.length}/${importedPartners.length} dòng.`,
-    );
-  };
-
-  // Cai dat cac nut hanh dong cua trang
-  useEffect(() => {
-    const actions: PageAction[] = [
+  // Tạo danh sách mục menu hành động cho đối tác.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
       {
-        type: "add",
-        onClick: () => navigate("/customers/partners/create"),
-      },
-      {
-        type: "upload",
-        onFileSelect: handleUpload,
-      },
-      {
-        type: "export",
-        onClick: handleExport,
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/partners/${loginCode}/detail`,
       },
     ];
+    if (hasPermission("6.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/partners/${loginCode}/edit`,
+      });
+    }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/partners/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/partners/${loginCode}/fee-history`,
+      }
+    );
+    if (hasPermission("6.2")) {
+      items.push({
+        key: "delete",
+        label: "Xóa",
+        danger: true,
+      });
+    }
+    return items;
+  };
 
-    setActions(actions);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      type: "",
+      category: "",
+    },
+  });
 
-    return () => setActions([]);
-  }, [setActions, navigate, filteredPartners]);
+  const rows = useMemo<PartnerRow[]>(() => {
+    return handleToPartnerRow(partners);
+  }, [partners]);
 
-  // Xu ly menu hanh dong
-  const handlePartnerAction = (
-    action: string,
-    partner: PartnerType,
-  ) => {
-    switch (action as PartnerAction) {
-      case "detail":
-        navigate(`/customers/partners/${partner.id}/detail`);
-        break;
+  // Tải danh sách trang hiện tại của đối tác từ API.
+  const fetchList = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      try {
+        const list = await getListPartner({
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+          isEnterprise: filters.type,
+          isInternational: filters.category,
+          searchText: search,
+          signal,
+        });
+        setPartners(list);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.error("Lỗi lấy danh sách đối tác:", err);
+        toast.error("Không thể tải danh sách đối tác. Vui lòng thử lại!");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, filters.type, filters.category, search]
+  );
 
-      case "sponsor-history":
-        navigate(`/customers/partners/${partner.id}/sponsor-history`);
-        break;
+  // Tải tổng số lượng đối tác theo bộ lọc từ API.
+  const fetchCount = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const count = await getCountPartner({
+          isEnterprise: filters.type,
+          isInternational: filters.category,
+          searchText: search,
+          signal,
+        });
+        setTotal(count);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.error("Lỗi lấy số lượng đối tác:", err);
+      }
+    },
+    [filters.type, filters.category, search]
+  );
 
-      case "fee-history":
-        navigate(`/customers/partners/${partner.id}/fee-history`);
-        break;
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchList(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchList]);
 
-      case "delete":
-        setSelectedPartner(partner);
-        setShowDeleteModal(true);
-        break;
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCount(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchCount]);
+
+  // Xóa đối tác theo mã đối tác.
+  const handleConfirmDelete = async () => {
+    if (!deleteCode) return;
+    try {
+      toast.warning("Chức năng xóa đối tác đang được cập nhật!");
+    } catch (err) {
+      console.error("Lỗi xóa đối tác:", err);
+      toast.error(`Xóa đối tác thất bại: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setDeleteCode(null);
     }
   };
 
-  // Xac nhan xoa doi tac
-  const handleConfirmDelete = () => {
-    if (!selectedPartner) return;
+  // Xuất file CSV danh sách đối tác.
+  const handleExportCsv = useCallback(async () => {
+    await exportTableCsv<PartnerType>({
+      filename: `danh-sach-doi-tac-${date}.csv`,
+      headers: [
+        "STT",
+        "Mã Đối tác",
+        "Tên đối tác",
+        "Loại đối tác",
+        "Phân loại",
+        "Tình trạng hoạt động",
+      ],
+      fetchData: async () => {
+        const totalCount = await getCountPartner({
+          isEnterprise: filters.type,
+          isInternational: filters.category,
+          searchText: search,
+        });
+        if (!totalCount) return [];
+        return getListPartner({
+          pageNumber: 1,
+          pageSize: totalCount,
+          isEnterprise: filters.type,
+          isInternational: filters.category,
+          searchText: search,
+        });
+      },
+      mapRow: (item, index) => {
+        const row = handleToPartnerRow([item])[0];
+        return [
+          String(index + 1),
+          row?.loginCode || "",
+          row?.name || "",
+          row?.partnerType || "",
+          row?.category || "",
+          statusText(row?.isActive),
+        ];
+      },
+    });
+  }, [filters.type, filters.category, search]);
 
-    deletePartner(selectedPartner.id);
-    setShowDeleteModal(false);
-    setSelectedPartner(null);
-  };
+  const handleExportCsvRef = useRef(handleExportCsv);
+  useEffect(() => {
+    handleExportCsvRef.current = handleExportCsv;
+  }, [handleExportCsv]);
 
-  // Cot cua bang danh sach doi tac
+  // Nhập dữ liệu từ file CSV.
+  const importCsv = useCallback(
+    async (_file: File) => {
+      toast.info("Tính năng tạm thời tắt");
+    },
+    []
+  );
+
+  const importCsvRef = useRef(importCsv);
+  useEffect(() => {
+    importCsvRef.current = importCsv;
+  }, [importCsv]);
+
+  useEffect(() => {
+    const actions: PageAction[] = [];
+
+    // Quyền 6.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("6.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/partners/create"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 6.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("6.1")) {
+      actions.push({
+        type: "export",
+        onClick: () => handleExportCsvRef.current(),
+      });
+    }
+
+    setActions(actions);
+    return () => setActions([]);
+  }, [setActions, navigate, hasPermission]);
+
   const columns: TableColumn<PartnerRow>[] = [
     {
-      key: "stt",
+      key: "index",
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) =>
-        (safeCurrentPage - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
     {
-      key: "partnerCode",
-      title: "Mã đối tác",
-      dataIndex: "partnerCode",
+      key: "code",
+      title: "Mã Đối tác",
+      dataIndex: "loginCode",
       width: "12%",
       align: "center",
     },
@@ -474,193 +317,93 @@ const Partner = () => {
       key: "name",
       title: "Tên đối tác",
       dataIndex: "name",
-      width: "23%",
+      width: "25%",
     },
     {
       key: "partnerType",
       title: "Loại đối tác",
+      dataIndex: "partnerType",
       width: "18%",
-      render: (_value, record) =>
-        getPartnerTypeLabel(record.partnerType),
     },
     {
-      key: "categoryLabel",
+      key: "category",
       title: "Phân loại",
-      width: "calc(120px * var(--s))",
-      dataIndex: "categoryLabel",
+      dataIndex: "category",
+      width: "10%",
     },
     {
-      key: "isActive",
+      key: "status",
       title: "Tình trạng hoạt động",
-      width: "21%",
+      width: "18%",
       render: (_value, record) => (
         <Status
-          text={
-            record.isActive
-              ? "Đang hoạt động"
-              : "Ngưng hoạt động"
-          }
           status={record.isActive ? "success" : "error"}
+          text={statusText(record.isActive)}
         />
       ),
     },
     {
       key: "actions",
       title: "Hành động",
-      width: "8%",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
           variant="secondary"
-          items={[
-            { key: "detail", label: "Chi tiết" },
-            {
-              key: "sponsor-history",
-              label: "Lịch sử tài trợ",
-            },
-            {
-              key: "fee-history",
-              label: "Lịch sử đóng hội phí",
-            },
-            {
-              key: "delete",
-              label: "Xóa",
-              danger: true,
-            },
-          ]}
-          onSelect={(action) =>
-            handlePartnerAction(action, record)
-          }
+          items={getMenuItems(record.loginCode)}
+          onSelect={(key) => {
+            if (key === "delete") {
+              setDeleteCode(record.loginCode);
+            }
+          }}
         />
       ),
     },
   ];
 
-  // Cot cua bang xem truoc CSV
-  const importColumns: TableColumn<ImportedPartnerRow>[] = [
-    {
-      key: "partnerCode",
-      title: "Mã đối tác",
-      dataIndex: "partnerCode",
-    },
-    {
-      key: "cardCode",
-      title: "Mã thẻ",
-      dataIndex: "cardCode",
-    },
-    {
-      key: "name",
-      title: "Tên đối tác",
-      dataIndex: "name",
-    },
-    {
-      key: "partnerType",
-      title: "Loại đối tác",
-      render: (_value, record) =>
-        getPartnerTypeLabel(record.partnerType),
-    },
-    {
-      key: "category",
-      title: "Phân loại",
-      render: (_value, record) =>
-        record.category === ""
-          ? "Không áp dụng"
-          : getCategoryLabel(record.category),
-    },
-    {
-      key: "isActive",
-      title: "Tình trạng hoạt động",
-      render: (_value, record) =>
-        record.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-    },
-    {
-      key: "error",
-      title: "Kiểm tra dữ liệu",
-      render: (_value, record) => record.error ?? "Hợp lệ",
-    },
-  ];
-
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
-          keyword={keyword}
-          onKeywordChange={setKeyword}
+          keyword={searchInput}
+          onKeywordChange={setSearchInput}
+          onKeyDown={(e) => e.key === "Enter" && flushSearch()}
         >
           <Filter
             label="Loại đối tác"
-            filters={PARTNER_TYPE_OPTIONS}
-            value={typeFilter}
-            onChange={setTypeFilter}
+            options={partnerTypeOptions}
+            value={filters.type}
+            onChange={(val) => setFilter("type", val)}
           />
-
           <Filter
             label="Phân loại"
-            filters={PARTNER_CATEGORY_OPTIONS}
-            value={categoryFilter}
-            onChange={setCategoryFilter}
+            options={partnerCategoryOptions}
+            value={filters.category}
+            onChange={(val) => setFilter("category", val)}
           />
         </ListToolbar>
-
-        {/* Bang danh sach doi tac */}
-        <div>
-          <Table
-            columns={columns}
-            data={pagePartners}
-            rowKey="id"
-          />
-        </div>
-
-        {/* Xem truoc du lieu CSV */}
-        {showImportPreview && (
-          <div className="common-import-preview">
-            <h3>Xem trước dữ liệu nhập từ file</h3>
-
-            <div>
-              <Table
-                columns={importColumns}
-                data={importedPartners}
-                rowKey="partnerCode"
-              />
-            </div>
-
-            <div className={styles.importActions}>
-              <Button
-                text="Hủy"
-                primary={false}
-                onClick={() => {
-                  setShowImportPreview(false);
-                  setImportedPartners([]);
-                }}
-              />
-
-              <Button
-                text="Xác nhận nhập"
-                primary={true}
-                onClick={handleConfirmImport}
-              />
-            </div>
-          </div>
-        )}
+        <Table<PartnerRow>
+          columns={columns}
+          data={rows}
+          rowKey="loginCode"
+          loading={loading}
+        />
       </div>
 
-      {/* Phan trang */}
-      <Pagination
-        total={filteredPartners.length}
-        currentPage={safeCurrentPage}
-        pageSize={PAGE_SIZE}
-        onChange={setCurrentPage}
-      />
+      <div>
+        <Pagination
+          total={total}
+          currentPage={page}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
+      </div>
 
-      {/* Modal xac nhan xoa */}
       <ConfirmModal
-        open={showDeleteModal}
-        type="warning"
-        message={`Bạn có chắc chắn muốn xóa đối tác "${selectedPartner?.name ?? ""}" không?`}
-        onCancel={() => {
-          setShowDeleteModal(false);
-          setSelectedPartner(null);
-        }}
+        open={Boolean(deleteCode)}
+        type="danger"
+        message={`Bạn có chắc chắn muốn xóa đối tác "${deleteCode}" không?`}
+        onCancel={() => setDeleteCode(null)}
         onConfirm={handleConfirmDelete}
       />
     </>

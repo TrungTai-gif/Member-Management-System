@@ -1,4 +1,3 @@
-
 import type {
   Partner,
   PartnerFormValues,
@@ -6,8 +5,7 @@ import type {
 
 const seedPartners: Partner[] = [
   {
-    id: "1",
-    partnerCode: "DT11",
+    loginCode: "DT11",
     cardCode: "CARD001",
     name: "Trần Văn A",
     partnerType: "individual",
@@ -15,8 +13,7 @@ const seedPartners: Partner[] = [
     isActive: true,
   },
   {
-    id: "2",
-    partnerCode: "DT71",
+    loginCode: "DT71",
     cardCode: "CARD002",
     name: "Công ty TNHH NH Nam San",
     partnerType: "company",
@@ -24,8 +21,7 @@ const seedPartners: Partner[] = [
     isActive: true,
   },
   {
-    id: "3",
-    partnerCode: "DT19",
+    loginCode: "DT19",
     cardCode: "CARD003",
     name: "Công ty CP A",
     partnerType: "company",
@@ -33,8 +29,7 @@ const seedPartners: Partner[] = [
     isActive: false,
   },
   {
-    id: "4",
-    partnerCode: "DT73",
+    loginCode: "DT73",
     cardCode: "CARD004",
     name: "Lê Thanh Dũng",
     partnerType: "individual",
@@ -42,8 +37,7 @@ const seedPartners: Partner[] = [
     isActive: true,
   },
   {
-    id: "5",
-    partnerCode: "DT50",
+    loginCode: "DT50",
     cardCode: "CARD005",
     name: "Phạm Chi Hiếu",
     partnerType: "individual",
@@ -51,8 +45,7 @@ const seedPartners: Partner[] = [
     isActive: false,
   },
   {
-    id: "6",
-    partnerCode: "DT73",
+    loginCode: "DT74",
     cardCode: "CARD006",
     name: "Công ty Đào Phước",
     partnerType: "company",
@@ -63,114 +56,92 @@ const seedPartners: Partner[] = [
 
 // Tao danh sach doi tac mau de kiem tra phan trang
 const createSeedPartners = (): Partner[] => {
-  const usedCodes = new Set(seedPartners.map((partner) => partner.partnerCode));
-  const usedIds = new Set(seedPartners.map((partner) => partner.id));
+  const usedCodes = new Set(seedPartners.map((partner) => partner.loginCode));
 
   return Array.from({ length: 60 }, (_, index) => {
     const source = seedPartners[index % seedPartners.length];
 
-    // Giu nguyen 6 doi tac goc
     if (index < seedPartners.length) {
       return { ...source };
     }
 
-    // Tao ma doi tac ngau nhien, tranh trung ma
-    // Tao ma doi tac ngau nhien tu DT10 den DT99, tranh trung ma
-    let partnerCode = "";
-
+    let loginCode = "";
     do {
-      partnerCode = `DT${Math.floor(10 + Math.random() * 90)}`;
-    } while (usedCodes.has(partnerCode));
+      loginCode = `DT${Math.floor(10 + Math.random() * 90)}`;
+    } while (usedCodes.has(loginCode));
 
-    usedCodes.add(partnerCode);
-
-    // Tao ID rieng cho tung doi tac
-    let id = `seed-${index + 1}`;
-
-    while (usedIds.has(id)) {
-      id = `seed-${index + 1}-${Math.floor(Math.random() * 1000)}`;
-    }
-
-    usedIds.add(id);
+    usedCodes.add(loginCode);
 
     return {
       ...source,
-      id,
-      partnerCode,
+      loginCode,
       cardCode: `CARD${String(index + 1).padStart(3, "0")}`,
     };
   });
 };
 
-// Khoi tao lai du lieu mau moi khi tai ung dung
 let partners: Partner[] = createSeedPartners();
 
 const listeners = new Set<() => void>();
 
-// Thong bao cac component dang theo doi du lieu
 const notify = () => {
   listeners.forEach((listener) => listener());
 };
 
-// Dang ky component nhan thong bao khi du lieu thay doi
 export const subscribePartners = (listener: () => void) => {
   listeners.add(listener);
-
   return () => {
     listeners.delete(listener);
   };
 };
 
-// Tra ve danh sach doi tac hien tai
 export const getPartners = (): Partner[] => partners;
 
-// Them doi tac moi vao danh sach hien tai
 export const addPartner = (values: PartnerFormValues): string => {
-  const id = `PT${Date.now()}`;
-
+  const loginCode = values.loginCode || `DT${Date.now()}`;
   const newPartner: Partner = {
     ...values,
-    id,
+    loginCode,
   };
 
   partners = [...partners, newPartner];
   notify();
 
-  return id;
+  return loginCode;
 };
 
-// Khoi phuc danh sach doi tac mau
 export const resetPartners = () => {
   partners = createSeedPartners();
   notify();
 };
 
-// Xoa doi tac khoi danh sach hien tai
-export const deletePartner = (id: string): void => {
-  partners = partners.filter((partner) => partner.id !== id);
+export const deletePartner = (loginCode: string): void => {
+  partners = partners.filter((partner) => partner.loginCode !== loginCode);
   notify();
 };
 
-// Cap nhat trang thai hoat dong cua doi tac
 export const updatePartnerStatus = (
-  id: string,
-  isActive: boolean,
+  loginCode: string,
+  isActive: boolean
 ): void => {
   partners = partners.map((partner) =>
-    partner.id === id ? { ...partner, isActive } : partner,
+    partner.loginCode === loginCode ? { ...partner, isActive } : partner
   );
-
   notify();
 };
 
-// Cap nhat thong tin doi tac
 export const updatePartner = (
-  id: string,
-  values: Partial<Omit<Partner, "id">>,
+  loginCode: string,
+  values: Partial<Partner>
 ): void => {
   partners = partners.map((partner) =>
-    partner.id === id ? { ...partner, ...values } : partner,
+    partner.loginCode === loginCode
+      ? {
+          ...partner,
+          ...values,
+          loginCode,
+        }
+      : partner
   );
-
   notify();
 };

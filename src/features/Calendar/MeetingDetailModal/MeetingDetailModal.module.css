@@ -1,0 +1,124 @@
+.detailModal.detailModal {
+  padding: var(--sp-24) var(--sp-32);
+  gap: var(--sp-16);
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-16) calc(112px * var(--s));
+  font-family: var(--font);
+  font-size: var(--fs-16);
+}
+
+.info__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.info__row {
+  display: grid;
+  grid-template-columns: calc(169px * var(--s)) 1fr;
+}
+
+.info__label {
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+.info__value {
+  color: var(--color-gray-500);
+}
+
+.section {
+  margin: 0 0 var(--sp-08);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-700);
+}
+
+@media (max-width: 767px) {
+  :global([class*="modal__close"]) {
+    top: var(--sp-08);
+    right: var(--sp-08);
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: var(--sp-10);
+  }
+
+  :global([class*="modal__modal"]) {
+    width: calc(100vw - var(--sp-32));
+    max-width: calc(100vw - var(--sp-32));
+    max-height: calc(100vh - var(--sp-32));
+    padding: var(--sp-24) var(--sp-16);
+    gap: var(--sp-16);
+    border-radius: var(--r-16);
+  }
+
+  .detailModal.detailModal {
+    padding: var(--sp-16);
+  }
+
+  :global([class*="modal__footer"]) button {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    min-width: calc(160px * var(--s));
+    white-space: nowrap;
+  }
+
+  .detailModal.detailModal
+    :global([class*="Table_cardField"]) {
+    min-width: 0;
+  }
+
+  .detailModal.detailModal
+    :global([class*="Table_cardValue"]) {
+    min-width: 0;
+  }
+
+  .detailModal.detailModal
+    :global([class*="Table_cardValue"])
+    :global([class*="Status_status"]) {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  .detailModal.detailModal
+    :global([class*="Table_cardValue"])
+    :global([class*="Status_status__text"]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  :global([class*="modal__modal"]) :global(.h1) {
+    padding-right: var(--sp-32);
+  }
+
+  .info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .info__col {
+    gap: var(--sp-12);
+  }
+
+  .info__row {
+    grid-template-columns: minmax(0, calc(145px * var(--s))) minmax(0, 1fr);
+    gap: var(--sp-08);
+  }
+
+  .info__value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .section {
+    margin-top: var(--sp-08);
+  }
+}

@@ -1,0 +1,76 @@
+.attendee {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.attendee :global([class*="Table_wrapper"]) {
+  border-bottom: 1px solid var(--color-orange-500);
+}
+
+/* Desktop (>= 1200px): tiêu đề cột xuống dòng thay vì bị cắt "..." (48px của bảng chung là chiều cao tối thiểu) */
+@media screen and (min-width: 1200px) {
+  .attendee th {
+    vertical-align: top; /* cột 1 dòng bám trên, không nằm giữa dọc khi cột khác xuống 2 dòng */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    line-height: 120%;
+  }
+}
+
+/*
+ * <= 1199px (tablet): bảng cuộn ngang nên tiêu đề + nội dung hiện đầy đủ, không xuống dòng, không "...".
+ * Cột tự giãn theo nội dung (table-layout: auto) thay vì chia theo width cố định.
+ */
+@media screen and (max-width: 1199px) {
+  .attendee table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .attendee th,
+  .attendee td {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+/* Vùng "Khác": viền cam ngăn với danh sách phía trên */
+.attendee__extra {
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  color: var(--color-gray-500);
+}
+
+.attendee__extra--view {
+  display: grid;
+  grid-template-columns: 60px repeat(8, minmax(0, 1fr)) 190px;
+  padding: var(--sp-12) 0;
+}
+
+/* Chữ "Khác": STT + Mã + Tên */
+.attendee__extra--view > span {
+  grid-column: 1 / 4;
+  padding-left: var(--sp-08); /* cùng padding với ô trong bảng */
+}
+
+/* Danh sách email: nằm trong đúng 1 cột Email, cùng padding với ô bảng */
+.attendee__extra--view > div {
+  grid-column: 4 / 5;
+  min-width: 0;
+  padding: 0 var(--sp-16) 0 var(--sp-08);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+}
+
+/* Email dài quá cột thì cắt và hiện "..." như các ô trong bảng */
+.attendee__extra--view > div > div {
+  overflow: visible;
+  white-space: nowrap;
+  text-overflow: clip;
+}

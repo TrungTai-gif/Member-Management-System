@@ -1,18 +1,23 @@
-
 import { useId, useState, useRef, useEffect } from "react";
 import styles from "./Filter.module.css";
 import Down from "../../assets/icons/Down.svg";
 
-interface FilterProps {
-  filters: string[];
+export interface FilterOption {
+  label: string;
+  value: string;
+}
+
+export interface FilterProps {
+  options: FilterOption[];
   value: string;
   onChange: (value: string) => void;
   label?: string;
   className?: string;
 }
 
+// Component bộ lọc dropdown lựa chọn theo FilterOption.
 const Filter = ({
-  filters,
+  options,
   value,
   onChange,
   label,
@@ -22,7 +27,12 @@ const Filter = ({
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const isActive = filters.length > 0 && value !== filters[0];
+  const selectedOption = options.find((o) => o.value === value);
+  const displayLabel = selectedOption?.label ?? options[0]?.label ?? "";
+
+  const isActive = Boolean(
+    value && (options.length === 0 || value !== options[0].value),
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -51,7 +61,9 @@ const Filter = ({
 
       <div
         ref={wrapperRef}
-        className={`${styles["filter-select-wrapper"]} ${isActive ? styles["is-active"] : ""} ${isOpen ? styles["is-open"] : ""}`}
+        className={`${styles["filter-select-wrapper"]} ${
+          isActive ? styles["is-active"] : ""
+        } ${isOpen ? styles["is-open"] : ""}`}
       >
         <button
           id={selectId}
@@ -61,7 +73,7 @@ const Filter = ({
           aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
         >
-          <span className={styles["filter-select-value"]}>{value}</span>
+          <span className={styles["filter-select-value"]}>{displayLabel}</span>
 
           <img
             src={Down}
@@ -73,19 +85,21 @@ const Filter = ({
 
         {isOpen && (
           <ul className={styles["filter-options"]} role="listbox">
-            {filters.map((filter) => (
-              <li key={filter} role="presentation">
+            {options.map((opt, index) => (
+              <li key={`${opt.value}-${opt.label}-${index}`} role="presentation">
                 <button
                   type="button"
                   role="option"
-                  aria-selected={value === filter}
-                  className={`${styles["filter-option"]} ${value === filter ? styles.selected : ""}`}
+                  aria-selected={value === opt.value}
+                  className={`${styles["filter-option"]} ${
+                    value === opt.value ? styles.selected : ""
+                  }`}
                   onClick={() => {
-                    onChange(filter);
+                    onChange(opt.value);
                     setIsOpen(false);
                   }}
                 >
-                  {filter}
+                  {opt.label}
                 </button>
               </li>
             ))}

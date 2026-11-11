@@ -11,9 +11,10 @@ import lockIcon from "../../assets/icons/Lock.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
-import loginApi from "../../services/loginApi";
+import loginApi from "../../services/apiLogin";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import Checkbox from "../../components/Checkbox/Checkbox";
+import { useAuth } from "../../context/AuthContext";
 
 const emailRegex =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
@@ -26,6 +27,7 @@ const LoginScreen = () => {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
 
   const navigate = useNavigate();
 
@@ -43,12 +45,13 @@ const LoginScreen = () => {
     setLoading(true);
     try {
       // await new Promise((resolve) => setTimeout(resolve, 2000));
-      const accessToken = await loginApi(email, password);
+      const authData = await loginApi(email, password);
       // console.log(accessToken);
-      if (!accessToken) {
+      if (!authData || !authData.token) {
         setError("Email hoặc mật khẩu không chính xác.");
         return;
       }
+      login(authData);
       navigate("/", { replace: true });
     } catch (err) {
       setError("Đăng nhập thất bại");
@@ -151,6 +154,7 @@ const LoginScreen = () => {
 
           <div className={styles.submitWrapper}>
             <Button
+              type="submit"
               text={loading ? "Đang đăng nhập..." : "Đăng nhập"}
               primary={true}
               hover={true}

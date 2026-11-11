@@ -2,17 +2,31 @@
   /* FONT */
   --font: "Roboto", sans-serif;
 
-  /* FONT SIZE */
-  --fs-12: 1.2rem;
-  --fs-14: 1.4rem;
-  --fs-16: 1.6rem;
-  --fs-18: 1.8rem;
-  --fs-20: 2rem;
-  --fs-22: 2.2rem;
-  --fs-24: 2.4rem;
-  --fs-28: 2.8rem;
-  --fs-48: 4.8rem;
-  --fs-32: 3.2rem;
+  /* SCALE (Mặc định cho Desktop > 1600px theo chuẩn Figma) */
+  --s: 1;
+
+  /* BREAKPOINTS */
+  --bp-320: 320px;
+  --bp-480: 480px;
+  --bp-768: 768px;
+  --bp-1024: 1024px;
+  --bp-1200: 1200px;
+  --bp-1366: 1366px;
+  --bp-1440: 1440px;
+  --bp-1600: 1600px;
+  --bp-1920: 1920px;
+
+  /* FONT SIZE  */
+  --fs-12: clamp(1rem, calc(1.2rem * var(--s)), 1.2rem);
+  --fs-14: clamp(1.2rem, calc(1.4rem * var(--s)), 1.4rem);
+  --fs-16: clamp(1.25rem, calc(1.6rem * var(--s)), 1.6rem);
+  --fs-18: clamp(1.35rem, calc(1.8rem * var(--s)), 1.8rem);
+  --fs-20: clamp(1.4rem, calc(2rem * var(--s)), 2rem);
+  --fs-22: clamp(1.5rem, calc(2.2rem * var(--s)), 2.2rem);
+  --fs-24: clamp(1.6rem, calc(2.4rem * var(--s)), 2.4rem);
+  --fs-28: clamp(1.8rem, calc(2.8rem * var(--s)), 2.8rem);
+  --fs-32: clamp(2rem, calc(3.2rem * var(--s)), 3.2rem);
+  --fs-48: clamp(2.4rem, calc(4.8rem * var(--s)), 4.8rem);
 
   /* FONT WEIGHT */
   --fw-300: 300;
@@ -22,57 +36,54 @@
   --fw-700: 700;
   --fw-800: 800;
 
-  /* SPACING */
-  --sp-01: 0.1rem;
-  --sp-02: 0.2rem;
-  --sp-03: 0.3rem;
-  --sp-04: 0.4rem;
-  --sp-05: 0.5rem;
-  --sp-06: 0.6rem;
-  --sp-07: 0.7rem;
-  --sp-08: 0.8rem;
-  --sp-09: 0.9rem;
-  --sp-10: 1rem;
-  --sp-11: 1.1rem;
-  --sp-12: 1.2rem;
-  --sp-13: 1.3rem;
-  --sp-14: 1.4rem;
-  --sp-15: 1.5rem;
-  --sp-16: 1.6rem;
-  --sp-17: 1.7rem;
-  --sp-18: 1.8rem;
-  --sp-19: 1.9rem;
-  --sp-20: 2rem;
-  --sp-21: 2.1rem;
-  --sp-22: 2.2rem;
-  --sp-23: 2.3rem;
-  --sp-24: 2.4rem;
-  --sp-25: 2.5rem;
-  --sp-26: 2.6rem;
-  --sp-27: 2.7rem;
-  --sp-28: 2.8rem;
-  --sp-29: 2.9rem;
-  --sp-30: 3rem;
-  --sp-31: 3.1rem;
-  --sp-32: 3.2rem;
-  --sp-33: 3.3rem;
-  --sp-34: 3.4rem;
-  --sp-35: 3.5rem;
-  --sp-36: 3.6rem;
-  --sp-37: 3.7rem;
-  --sp-38: 3.8rem;
-  --sp-39: 3.9rem;
-  --sp-40: 4rem;
+  /* SPACING (Tự động tính theo calc(... * var(--s))) */
+  --sp-01: calc(0.1rem * var(--s));
+  --sp-02: calc(0.2rem * var(--s));
+  --sp-03: calc(0.3rem * var(--s));
+  --sp-04: calc(0.4rem * var(--s));
+  --sp-05: calc(0.5rem * var(--s));
+  --sp-06: calc(0.6rem * var(--s));
+  --sp-07: calc(0.7rem * var(--s));
+  --sp-08: calc(0.8rem * var(--s));
+  --sp-09: calc(0.9rem * var(--s));
+  --sp-10: calc(1rem * var(--s));
+  --sp-11: calc(1.1rem * var(--s));
+  --sp-12: calc(1.2rem * var(--s));
+  --sp-13: calc(1.3rem * var(--s));
+  --sp-14: calc(1.4rem * var(--s));
+  --sp-15: calc(1.5rem * var(--s));
+  --sp-16: calc(1.6rem * var(--s));
+  --sp-17: calc(1.7rem * var(--s));
+  --sp-18: calc(1.8rem * var(--s));
+  --sp-19: calc(1.9rem * var(--s));
+  --sp-20: calc(2rem * var(--s));
+  --sp-21: calc(2.1rem * var(--s));
+  --sp-22: calc(2.2rem * var(--s));
+  --sp-23: calc(2.3rem * var(--s));
+  --sp-24: calc(2.4rem * var(--s));
+  --sp-25: calc(2.5rem * var(--s));
+  --sp-26: calc(2.6rem * var(--s));
+  --sp-27: calc(2.7rem * var(--s));
+  --sp-28: calc(2.8rem * var(--s));
+  --sp-29: calc(2.9rem * var(--s));
+  --sp-30: calc(3rem * var(--s));
+  --sp-31: calc(3.1rem * var(--s));
+  --sp-32: calc(3.2rem * var(--s));
+  --sp-33: calc(3.3rem * var(--s));
+  --sp-34: calc(3.4rem * var(--s));
+  --sp-35: calc(3.5rem * var(--s));
+  --sp-36: calc(3.6rem * var(--s));
+  --sp-37: calc(3.7rem * var(--s));
+  --sp-38: calc(3.8rem * var(--s));
+  --sp-39: calc(3.9rem * var(--s));
+  --sp-40: calc(4rem * var(--s));
 
   /* BORDER RADIUS */
-  --r-04: 0.4rem;
-  --r-08: 0.8rem;
-  --r-12: 1.2rem;
-  --r-16: 1.6rem;
-  --r-24: 2.4rem;
-
-  /* SCALE */
-  --s: 1;
+  --r-04: calc(0.4rem * var(--s));
+  --r-08: calc(0.8rem * var(--s));
+  --r-12: calc(1.2rem * var(--s));
+  --r-16: calc(1.6rem * var(--s));
+  --r-24: calc(2.4rem * var(--s));
 
   /* COLORS */
   --color-orange-50: #fff2e7;
@@ -95,6 +106,9 @@
   --color-gray-600: #4d4d4d;
   --color-gray-700: #333333;
   --color-gray-900: #0a0a0a;
+  /*them moi */
+  --color-gray-800: #5d5d5d;
+  --color-gray-900: #888;
 
   --color-text: #1e0d03;
   --color-grey-1: #c8c8c8;
@@ -106,6 +120,8 @@
   --color-red-500: #c1393e;
   /*them moi*/
   --color-red-600: #fd6161;
+  --color-red-700: #ff0000;
+  --color-red-900: #ec3740;
   --color-logout: #c93c45; /*nut logout*/
 
   --color-red-status: #fd5959;
@@ -132,74 +148,54 @@
   --DC2626: #dc2626;
   --E1FFE4: #e1ffe4;
   --FFEEDF: #ffeedf;
+  /*them moi*/
+  --FFE3CD: #ffe3cd;
   --FFE6E1: #ffe6e1;
+  --FEE7D5: #fee7d5;
+  --F6F6F6: #f6f6f6;
+  --FFB80070: #ffb80070;
+  --FFF8DD: #fff8dd;
+  --FCF7F4: #fcf7f4;
+  --E5E5E5: #e5e5e5;
+  --E66A00: #e66a00;
+  --E7E9F2: #e7e9f2;
 }
 
-/* Màn hình dưới 1600px */
-@media screen and (max-width: 1599px) {
+/* ==========================================================================
+  RESPONSIVE BREAKPOINTS & SCALE (DESKTOP > 1600, DESKTOP, TABLET, MOBILE)
+  ========================================================================== */
+
+/* 1. Màn hình Desktop lớn (> 1600px) - Chuẩn Figma */
+@media screen and (min-width: 1600px) {
   :root {
-    /* SCALE */
-    --s: 0.8;
-
-    /* FONT SIZE */
-    --fs-12: 1rem;
-    --fs-14: 1.2rem;
-    --fs-16: 1.28rem;
-    --fs-18: 1.44rem;
-    --fs-20: 1.6rem;
-    --fs-22: 1.76rem;
-    --fs-24: 1.92rem;
-    --fs-28: 2.24rem;
-    --fs-32: 2.56rem;
-    --fs-48: 3.84rem;
-
-    /* BORDER RADIUS */
-    /* --r-04: 0.32rem;
-    --r-08: 0.64rem;
-    --r-12: 0.96rem;
-    --r-16: 1.28rem;
-    --r-24: 1.92rem; */
-
-    /* SPACING: giảm còn 80% */
-    --sp-01: 0.08rem;
-    --sp-02: 0.16rem;
-    --sp-03: 0.24rem;
-    --sp-04: 0.32rem;
-    --sp-05: 0.4rem;
-    --sp-06: 0.48rem;
-    --sp-07: 0.56rem;
-    --sp-08: 0.64rem;
-    --sp-09: 0.72rem;
-    --sp-10: 0.8rem;
-    --sp-11: 0.88rem;
-    --sp-12: 0.96rem;
-    --sp-13: 1.04rem;
-    --sp-14: 1.12rem;
-    --sp-15: 1.2rem;
-    --sp-16: 1.28rem;
-    --sp-17: 1.36rem;
-    --sp-18: 1.44rem;
-    --sp-19: 1.52rem;
-    --sp-20: 1.6rem;
-    --sp-21: 1.68rem;
-    --sp-22: 1.76rem;
-    --sp-23: 1.84rem;
-    --sp-24: 1.92rem;
-    --sp-25: 2rem;
-    --sp-26: 2.08rem;
-    --sp-27: 2.16rem;
-    --sp-28: 2.24rem;
-    --sp-29: 2.32rem;
-    --sp-30: 2.4rem;
-    --sp-31: 2.48rem;
-    --sp-32: 2.56rem;
-    --sp-33: 2.64rem;
-    --sp-34: 2.72rem;
-    --sp-35: 2.8rem;
-    --sp-36: 2.88rem;
-    --sp-37: 2.96rem;
-    --sp-38: 3.04rem;
-    --sp-39: 3.12rem;
-    --sp-40: 3.2rem;
+    --s: 1;
   }
 }
+
+/* 2. Màn hình Desktop tiêu chuẩn (1200px - 1599px) */
+@media screen and (max-width: 1599px) {
+  :root {
+    --s: 0.8;
+  }
+}
+
+/* 3. Màn hình Tablet (768px - 1199px) */
+/* @media screen and (max-width: 1199px) {
+  :root {
+    --s: 0.72;
+  }
+} */
+
+/* 4. Màn hình Mobile (< 768px) */
+@media screen and (max-width: 767px) {
+  :root {
+    --s: 0.9;
+  }
+}
+
+/* 5. Màn hình Mobile nhỏ (< 480px / 320px) */
+/* @media screen and (max-width: 479px) {
+  :root {
+    --s: 0.58;
+  }
+} */

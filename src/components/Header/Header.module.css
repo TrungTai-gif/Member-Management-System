@@ -3,7 +3,68 @@
   height: calc(89px * var(--s));
   width: 100%;
   justify-content: space-between;
+  align-items: center;  
 }
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  min-width: 0;
+}
+
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-04);
+  width: calc(40px * var(--s));
+  height: calc(40px * var(--s));
+  min-width: 36px;
+  min-height: 36px;
+  background: var(--color-white, #fff);
+  border: 1px solid var(--color-orange-200, #ffc89b);
+  border-radius: var(--r-08);
+  cursor: pointer;
+  padding: var(--sp-06);
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.hamburger-btn:hover {
+  background: var(--color-orange-50, #fff2e7);
+  border-color: var(--color-orange-500, #ff7506);
+}
+
+.hamburger-line {
+  display: block;
+  width: calc(20px * var(--s));
+  min-width: 18px;
+  height: calc(2px * var(--s));
+  min-height: 2px;
+  background-color: var(--color-orange-500, #ff7506);
+  border-radius: var(--r-04);
+}
+
 .breadcrumb {
-  margin-top: var(--sp-12);
+  margin-top: 0;
+}
+
+/* ==========================================================================
+  RESPONSIVE: HIỂN THỊ NÚT HAMBURGER TRÊN TABLET VÀ MOBILE (< 1200px)
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .hamburger-btn {
+    display: flex;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .header {
+    height: calc(64px * var(--s));
+    min-height: 52px;
+  }
 }

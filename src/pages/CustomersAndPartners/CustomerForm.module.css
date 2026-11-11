@@ -1,0 +1,69 @@
+/*
+ * Dùng chung cho form Thêm mới / Chi tiết / Chỉnh sửa của: Ban chấp hành,
+ * Khách hàng doanh nghiệp, Khách hàng cá nhân, Đối tác.
+ *
+ * Mobile (<= 767px): label nằm TRÊN ô nhập, ô nhập / select / radio chiếm full width.
+ * Dùng selector theo [class*="..."] để override component chung mà không sửa component.
+ * Có tiền tố "form" + class để thắng độ ưu tiên của các rule trong CSS trang.
+ */
+@media screen and (max-width: 767px) {
+  /* Mỗi hàng: label trên, control dưới */
+  form.mobileLabelTop [class*="input-field"],
+  form.mobileLabelTop [class*="select-field"],
+  form.mobileLabelTop [class*="radio-field"],
+  form.mobileLabelTop [class*="statusRow"],
+  form.mobileLabelTop [class*="status-row"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--sp-08);
+  }
+
+  /* Label full width, bỏ độ rộng cố định và khoảng đệm trên */
+  form.mobileLabelTop [class*="input-field"] [class*="input-label"],
+  form.mobileLabelTop [class*="select-field"] [class*="select-label"],
+  form.mobileLabelTop [class*="radio-field"] [class*="radio-label"],
+  form.mobileLabelTop [class*="statusLabel"] {
+    flex: 0 0 auto;
+    float: none;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* Ô nhập / select / radio full width */
+  form.mobileLabelTop [class*="input-field"] [class*="input-control"],
+  form.mobileLabelTop [class*="select-field"] [class*="select-control"],
+  form.mobileLabelTop [class*="radio-field"] [class*="radio-control"],
+  form.mobileLabelTop [class*="radio-field"] [class*="radio-options"] {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Radio nằm dưới label: bỏ lề trái dành cho label */
+  form.mobileLabelTop [class*="boardRadio"] {
+    padding-left: 0;
+  }
+
+  form.mobileLabelTop [class*="fieldRow"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  form.mobileLabelTop [class*="fieldError"] {
+    margin-left: 0;
+  }
+}
+
+/*
+ * Tablet trở xuống (<= 1199px): khung form chiếm hết chiều ngang, không chừa
+ * khoảng trống bên phải (CustomerFormLayout đang trừ sẵn lề phải trong width).
+ */
+@media screen and (max-width: 1199px) {
+  form.mobileLabelTop [class*="CustomerFormLayout_page"] {
+    box-sizing: border-box;
+    width: 100%;
+  }
+}

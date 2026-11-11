@@ -1,0 +1,92 @@
+/* Dùng chung cho MeetingCreate và MeetingEdit */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+
+.page__card {
+  padding: var(--sp-24);
+  background: var(--color-white);
+  border-radius: var(--r-16);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-bottom: var(--sp-40);
+  }
+
+  .page__card {
+    padding: var(--sp-16);
+  }
+
+  .page__card :global(form) {
+    width: 100%;
+  }
+
+  .page__card :global(form) [class*="form__grid"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .page__card :global(form) [class*="form__col"] > [class*="field"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-08);
+    width: 100%;
+  }
+
+  .page__card :global(form) [class*="input-field"],
+  .page__card :global(form) [class*="time__"] {
+    flex-direction: column;
+    gap: var(--sp-08);
+  }
+
+  .page__card :global(form) [class*="field__label"],
+  .page__card :global(form) [class*="time__label"],
+  .page__card :global(form) [class*="field__textarea"],
+  .page__card :global(form) [class*="time__inputs"],
+  .page__card :global(form) [class*="input-control"] {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .page__card :global(form) [class*="field__label"] {
+    padding-top: 0;
+  }
+
+  .page__card :global(form) [class*="input-label"] {
+    flex: none;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .page__card :global(form) [class*="input-control"] {
+    flex: none;
+    height: auto;
+    min-height: 0;
+  }
+
+  .page__card :global(form) [class*="input-element"] {
+    height: auto;
+    min-height: calc(4rem * var(--s));
+  }
+
+  .page__card :global(form) [class*="input-error-message"] {
+    position: static;
+    display: block;
+    margin-top: var(--sp-04);
+    line-height: 1.5;
+  }
+
+  .page__card :global(form) [class*="time__inputs"] {
+    flex-direction: row;
+  }
+
+  .page__card :global(form) [class*="form__actions"] {
+    flex-wrap: wrap;
+  }
+
+}

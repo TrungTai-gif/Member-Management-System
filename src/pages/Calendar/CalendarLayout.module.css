@@ -1,0 +1,30 @@
+/* Thẻ trắng bao quanh tab và nội dung lịch */
+.calendar-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  padding: var(--sp-02) var(--sp-16) var(--sp-17);
+  background: var(--color-white);
+  border-radius: var(--r-16);
+  margin-bottom: var(--sp-15);
+}
+
+@media (max-width: 767px) {
+  .calendar-layout {
+    gap: var(--sp-12);
+    padding: var(--sp-08) var(--sp-10) var(--sp-16);
+  }
+
+  .calendar-layout > :first-child {
+    max-width: 100%;
+    overflow-x: visible;
+  }
+
+  .calendar-layout > :first-child > * {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+  }
+}

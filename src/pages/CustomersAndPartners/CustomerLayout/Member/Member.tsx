@@ -1,478 +1,363 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-
-import styles from "./Member.module.css";
-
-import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
-import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
-import Filter from "../../../../components/Filter/Filter";
 import Pagination from "../../../../components/Pagination/Pagination";
-import Button from "../../../../components/Button/Button";
-import ListToolbar from "../../../../features/customers/ListToolBar/ListToolBar";
+import Filter, { FilterOption } from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
-import Table, {
-  type TableColumn,
-} from "../../../../components/Table/Table";
-
+import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
+import type { TableColumn } from "../../../../components/Table/Table";
+import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
+import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
+import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
+import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
-  memberRecords,
-  memberStatusMap,
-  memberStatusOptions,
-  replaceCommitteeMembers,
-  removeCommitteeMembers,
-  type MemberRecord,
-} from "../../../../data/committee.mock";
+  getCountCommittee,
+  getListCommittee,
+} from "../../../../services/apiCommittee";
+import { CommitteeMemberFormState } from "../../../../types/typesCommittee";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import { toast } from "../../../../utils/toast";
+import useTableParams from "../../../../hooks/useTableParams";
+import { usePermission } from "../../../../hooks/usePermission";
 
-import { normalizeText } from "../../../../utils/search";
-import { parseCsv } from "../../../../utils/parseCsvCustomer";
+const PAGE_SIZE = 6;
 
-const pageSize = 6;
+type CommitteeRow = {
+  loginCode: string;
+  name: string;
+  email: string;
+  organisation: string;
+  position: string;
+  isActive: boolean;
+};
 
-const csvHeaders = [
-  "Mã",
-  "Họ và tên",
-  "Email",
-  "Tên đơn vị",
-  "Chức vụ",
-  "Tình trạng hoạt động",
+const statusFilterOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: "Đang hoạt động", value: "active" },
+  { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
-type PendingImport = {
-  fileName: string;
-  members: ImportRow[];
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
+const statusText = (isActive: boolean) =>
+  isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+
+// Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng.
+const handleToCommitteeRow = (
+  committees: CommitteeMemberFormState[]
+): CommitteeRow[] => {
+  return committees.map((item) => ({
+    loginCode: item.loginCode,
+    name: item.fullName,
+    email: item.email,
+    organisation: item.organisationName,
+    position: item.position,
+    isActive: item.activityStatus === "active",
+  }));
 };
 
-type ImportRow = MemberRecord & {
-  statusLabel: string;
-  error?: string;
-};
-
-// Đọc CSV theo tên cột và kiểm tra toàn bộ dữ liệu trước khi cho phép xác nhận.
-const readMembers = (rows: string[][]): ImportRow[] => {
-  if (rows.length < 2) {
-    throw new Error("File CSV không có dữ liệu để nhập.");
-  }
-
-  const headers = rows[0].map(normalizeText);
-  const missingHeaders = csvHeaders.filter(
-    (header) => !headers.includes(normalizeText(header)),
-  );
-
-  if (missingHeaders.length > 0) {
-    throw new Error(`File thiếu cột: ${missingHeaders.join(", ")}.`);
-  }
-
-  const indexes = csvHeaders.map((header) => headers.indexOf(normalizeText(header)));
-  const codes = new Map<string, number>();
-  rows.slice(1).forEach((row) => {
-    const code = normalizeText(row[indexes[0]] ?? "");
-    codes.set(code, (codes.get(code) ?? 0) + 1);
-  });
-  const currentCodes = new Set(memberRecords.map((member) => normalizeText(member.code)));
-  const importId = Date.now();
-
-  return rows.slice(1).map<ImportRow>((row, index) => {
-    const line = index + 2;
-    const errors: string[] = [];
-
-    if (indexes.some((column) => column >= row.length)) {
-      errors.push(`Dòng ${line} không đủ cột dữ liệu.`);
-    }
-
-    const values = indexes.map((column) => (row[column] ?? "").trim());
-    const missingValues = [0, 1, 2, 4]
-      .filter((column) => !values[column])
-      .map((column) => csvHeaders[column]);
-
-    if (missingValues.length > 0) {
-      errors.push(`Thiếu dữ liệu: ${missingValues.join(", ")}.`);
-    }
-
-    const status = normalizeText(values[5]);
-    if (
-      status !== normalizeText("Đang hoạt động") &&
-      status !== normalizeText("Ngưng hoạt động")
-    ) {
-      errors.push("Tình trạng hoạt động không hợp lệ.");
-    }
-
-    const code = normalizeText(values[0]);
-    if ((codes.get(code) ?? 0) > 1) {
-      errors.push("Mã bị trùng trong file CSV.");
-    }
-    if (currentCodes.has(code)) {
-      errors.push("Mã đã tồn tại trong danh sách.");
-    }
-
-    return {
-      id: `imported-${importId}-${index}`,
-      code: values[0],
-      name: values[1],
-      email: values[2],
-      organisation: values[3],
-      position: values[4],
-      status: status === normalizeText("Ngưng hoạt động") ? "inactive" : "active",
-      statusLabel: values[5],
-      error: errors.length > 0 ? errors.join(" ") : undefined,
-    };
-  });
-};
-
-
-const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
-
-type MemberAction =
-  | "detail"
-  | "edit"
-  | "sponsor-history"
-  | "fee-history";
-
+// Trang danh sách thành viên Ban Chấp Hành: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
 const Member = () => {
-  const { setActions } = useOutletContext<MainContext>();
   const navigate = useNavigate();
+  const { setActions } = useOutletContext<MainContext>();
+  const [committees, setCommittees] = useState<CommitteeMemberFormState[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
 
-  const [status, setStatus] = useState("Tất cả");
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
-  const [records, setRecords] = useState(memberRecords);
-  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      status: "",
+    },
+  });
 
-  const handleMemberAction = (
-    action: string,
-    member: MemberRecord,
-  ) => {
-    switch (action as MemberAction) {
-      case "detail":
-        navigate(`/customers/committee-members/${member.id}`);
-        break;
+  const rows = useMemo<CommitteeRow[]>(() => {
+    return handleToCommitteeRow(committees);
+  }, [committees]);
 
-      case "edit":
-        navigate(`/customers/committee-members/${member.id}/edit`);
-        break;
-
-      case "sponsor-history":
-        navigate(
-          `/customers/committee-members/${member.id}/sponsor-history`,
-        );
-        break;
-
-      case "fee-history":
-        navigate(
-          `/customers/committee-members/${member.id}/fee-history`,
-        );
-        break;
-
-      default:
-        break;
+  // Tạo danh sách mục menu hành động cho thành viên Ban Chấp Hành.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
+      {
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/committee-members/${loginCode}`,
+      },
+    ];
+    // Chỉ hiện nút Chỉnh sửa nếu có quyền 3.3
+    if (hasPermission("3.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/committee-members/${loginCode}/edit`,
+      });
     }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/committee-members/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/committee-members/${loginCode}/fee-history`,
+      }
+    );
+    return items;
   };
 
-  const filteredMembers = useMemo(() => {
-    const query = normalizeText(keyword);
+  // Tải danh sách trang hiện tại của Ban Chấp Hành từ API.
+  const fetchList = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      try {
+        const list = await getListCommittee({
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+          status: filters.status,
+          searchText: search,
+          signal,
+        });
+        setCommittees(list);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.error("Lỗi lấy danh sách ban chấp hành:", err);
+        toast.error("Không thể tải danh sách ban chấp hành. Vui lòng thử lại!");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, filters.status, search]
+  );
 
-    return records.filter((member) => {
-      const statusMatches =
-        status === "Tất cả" ||
-        memberStatusMap[member.status].label === status;
+  // Tải tổng số lượng Ban Chấp Hành theo bộ lọc từ API.
+  const fetchCount = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const count = await getCountCommittee({
+          status: filters.status,
+          searchText: search,
+          signal,
+        });
+        setTotal(count);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.error("Lỗi lấy số lượng ban chấp hành:", err);
+      }
+    },
+    [filters.status, search]
+  );
 
-      const keywordMatches =
-        !query ||
-        normalizeText(
-          [
-            member.code,
-            member.name,
-            member.email,
-            member.organisation,
-            member.position,
-          ].join(" "),
-        ).includes(query);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchList(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchList]);
 
-      return statusMatches && keywordMatches;
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCount(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchCount]);
+
+  // Xuất file CSV danh sách Ban Chấp Hành.
+  const handleExportCsv = useCallback(async () => {
+    await exportTableCsv<CommitteeMemberFormState>({
+      filename: `danh-sach-bch-${date}.csv`,
+      headers: [
+        "STT",
+        "Mã",
+        "Họ và tên",
+        "Email",
+        "Tên đơn vị",
+        "Chức vụ",
+        "Tình trạng hoạt động",
+      ],
+      fetchData: async () => {
+        const totalCount = await getCountCommittee({
+          status: filters.status,
+          searchText: search,
+        });
+        if (!totalCount) return [];
+        return getListCommittee({
+          pageNumber: 1,
+          pageSize: totalCount,
+          status: filters.status,
+          searchText: search,
+        });
+      },
+      mapRow: (item, index) => {
+        const row = handleToCommitteeRow([item])[0];
+        return [
+          String(index + 1),
+          row?.loginCode || "",
+          row?.name || "",
+          row?.email || "",
+          row?.organisation || "",
+          row?.position || "",
+          statusText(row?.isActive),
+        ];
+      },
     });
-  }, [keyword, records, status]);
+  }, [filters.status, search]);
 
-  const columns: TableColumn<MemberRecord>[] = [
+  const handleExportCsvRef = useRef(handleExportCsv);
+  useEffect(() => {
+    handleExportCsvRef.current = handleExportCsv;
+  }, [handleExportCsv]);
+
+  // Nhập dữ liệu từ file CSV.
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
+
+  const importCsvRef = useRef(importCsv);
+  useEffect(() => {
+    importCsvRef.current = importCsv;
+  }, [importCsv]);
+
+  useEffect(() => {
+    const actions: PageAction[] = [];
+
+    // Quyền 3.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("3.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/committee-members/create"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 3.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("3.1")) {
+      actions.push({
+        type: "export",
+        onClick: () => handleExportCsvRef.current(),
+      });
+    }
+
+    setActions(actions);
+    return () => setActions([]);
+  }, [setActions, navigate, hasPermission]);
+
+  const columns: TableColumn<CommitteeRow>[] = [
     {
-      key: "stt",
+      key: "index",
       title: "STT",
-      width: columnWidth(58),
+      width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
+      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
     {
       key: "code",
       title: "Mã",
-      dataIndex: "code",
-      width: columnWidth(124),
+      dataIndex: "loginCode",
+      width: "8%",
       align: "center",
     },
     {
       key: "name",
       title: "Họ và tên",
       dataIndex: "name",
+      width: "14%",
     },
     {
       key: "email",
       title: "Email",
       dataIndex: "email",
+      width: "17%",
     },
     {
       key: "organisation",
       title: "Tên đơn vị",
       dataIndex: "organisation",
+      width: "14%",
     },
     {
       key: "position",
       title: "Chức vụ",
       dataIndex: "position",
+      width: "10%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: columnWidth(190),
-      render: (_value, record) => {
-        const memberStatus = memberStatusMap[record.status];
-
-        return (
-          <Status
-            text={memberStatus.label}
-            status={memberStatus.type}
-          />
-        );
-      },
+      width: "18%",
+      render: (_value, record) => (
+        <Status
+          status={record.isActive ? "success" : "error"}
+          text={statusText(record.isActive)}
+        />
+      ),
     },
     {
       key: "actions",
       title: "Hành động",
-      width: columnWidth(158),
+      width: "11%",
       align: "center",
       render: (_value, record) => (
-        <div className="member-action-cell">
-          <ActionMenu
-            variant="secondary"
-            items={[
-              {
-                key: "detail",
-                label: "Chi tiết",
-              },
-              {
-                key: "edit",
-                label: "Chỉnh sửa",
-              },
-              {
-                key: "sponsor-history",
-                label: "Lịch sử tài trợ",
-              },
-              {
-                key: "fee-history",
-                label: "Lịch sử đóng hội phí",
-              },
-            ]}
-            onSelect={(action) =>
-              handleMemberAction(action, record)
-            }
-          />
-        </div>
+        <ActionMenu
+          variant="secondary"
+          items={getMenuItems(record.loginCode)}
+        />
       ),
     },
   ];
 
-  const importColumns: TableColumn<ImportRow>[] = [
-    { key: "stt", title: "STT", width: columnWidth(58), render: (_value, _row, index) => index + 1 },
-    ...csvHeaders.map((title, index) => ({
-      key: ["code", "name", "email", "organisation", "position", "statusLabel"][index],
-      title,
-      dataIndex: ["code", "name", "email", "organisation", "position", "statusLabel"][index] as keyof ImportRow,
-    })),
-    { key: "error", title: "Kiểm tra dữ liệu", render: (_value, row) => row.error ?? "Hợp lệ" },
-  ];
-
-  useEffect(() => {
-    const exportCsv = () => {
-      const rows = filteredMembers.map((member, index) => [
-        String(index + 1),
-        member.code,
-        member.name,
-        member.email,
-        member.organisation,
-        member.position,
-        memberStatusMap[member.status].label,
-      ]);
-
-      const csv = [["STT", ...csvHeaders], ...rows]
-        .map((row) =>
-          row
-            .map((cell) => `"${cell.replaceAll('"', '""')}"`)
-            .join(","),
-        )
-        .join("\r\n");
-
-      const url = URL.createObjectURL(
-        new Blob([`\uFEFF${csv}`], {
-          type: "text/csv;charset=utf-8",
-        }),
-      );
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "danh-sach-khach-hang.csv";
-      link.click();
-
-      URL.revokeObjectURL(url);
-    };
-
-    const importCsv = async (file: File) => {
-      setPendingImport(null);
-      const isCsv =
-        /\.csv$/i.test(file.name) &&
-        (!file.type ||
-          file.type === "text/csv" ||
-          file.type === "application/vnd.ms-excel");
-
-      if (!isCsv) {
-        window.alert("Vui lòng chọn file CSV hợp lệ.");
-        return;
-      }
-
-      try {
-        const imported = readMembers(parseCsv(await file.text()));
-        setPendingImport({ fileName: file.name, members: imported });
-      } catch (error) {
-        window.alert(
-          error instanceof Error
-            ? error.message
-            : "Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file.",
-        );
-      }
-    };
-
-    const deleteFiltered = () => {
-      if (filteredMembers.length === 0) return;
-
-      const confirmed = window.confirm(
-        "Bạn có chắc muốn xóa danh sách đang hiển thị không?",
-      );
-
-      if (!confirmed) return;
-
-      const deletedIds = new Set(
-        filteredMembers.map((member) => member.id),
-      );
-
-      removeCommitteeMembers(deletedIds);
-      setRecords([...memberRecords]);
-      setPage(1);
-    };
-
-    setActions([
-      {
-        type: "add",
-        onClick: () =>
-          navigate("/customers/committee-members/create"),
-      },
-      {
-        type: "upload",
-        onFileSelect: importCsv,
-      },
-      {
-        type: "export",
-        onClick: exportCsv,
-      },
-      {
-        type: "delete",
-        onClick: deleteFiltered,
-      },
-    ]);
-
-    return () => setActions([]);
-  }, [filteredMembers, navigate, setActions]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [keyword, status]);
-
-  const visibleMembers = filteredMembers.slice(
-    (page - 1) * pageSize,
-    page * pageSize,
-  );
-
-  // Chỉ thêm các dòng hợp lệ sau khi xem trước, kiểm tra lại mã tại thời điểm nhập.
-  const confirmImport = () => {
-    if (!pendingImport) return;
-
-    const codes = new Set(memberRecords.map((member) => normalizeText(member.code)));
-    const validMembers = pendingImport.members.filter((member) => !member.error);
-    if (validMembers.some((member) => codes.has(normalizeText(member.code)))) {
-      setPendingImport({
-        ...pendingImport,
-        members: pendingImport.members.map((member) => ({
-          ...member,
-          error: member.error ?? (codes.has(normalizeText(member.code)) ? "Mã đã tồn tại trong danh sách." : undefined),
-        })),
-      });
-      return;
-    }
-    if (validMembers.length === 0) return;
-
-    const imported = validMembers.map(({ statusLabel, error, ...member }) => member);
-    replaceCommitteeMembers([...memberRecords, ...imported]);
-    setRecords([...memberRecords]);
-    setKeyword("");
-    setStatus("Tất cả");
-    setPage(1);
-    setPendingImport(null);
-  };
-
   return (
     <>
-      <div className="frame">
-        <ListToolbar keyword={keyword} onKeywordChange={setKeyword}>
+      <div className={`frame ${styles.list} ${styles.toolbar560}`}>
+        <ListToolbar
+          keyword={searchInput}
+          onKeywordChange={setSearchInput}
+          onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+        >
           <Filter
             label="Tình trạng hoạt động"
-            filters={memberStatusOptions}
-            value={status}
-            onChange={setStatus}
+            options={statusFilterOptions}
+            value={filters.status}
+            onChange={(val) => setFilter("status", val)}
           />
         </ListToolbar>
-
-        <Table
-          className={styles["member-table"]}
+        <Table<CommitteeRow>
           columns={columns}
-          data={visibleMembers}
-          rowKey="id"
+          data={rows}
+          rowKey="loginCode"
+          loading={loading}
         />
-
-        {pendingImport && (
-          <section className={styles["member-import"]} aria-label="Xem trước dữ liệu nhập">
-            <h3>Xem trước dữ liệu nhập từ file</h3>
-            <p>
-              {pendingImport.fileName}: {pendingImport.members.filter((member) => !member.error).length}/{pendingImport.members.length} dòng hợp lệ.
-              Chỉ những dòng hợp lệ được thêm vào danh sách sau khi xác nhận.
-            </p>
-            <div className={styles["member-import-table"]}>
-              <Table columns={importColumns} data={pendingImport.members} rowKey="id" />
-            </div>
-            <div className={styles["member-import-actions"]}>
-              <Button text="Hủy" primary={false} onClick={() => setPendingImport(null)} />
-              {pendingImport.members.some((member) => !member.error) ? (
-                <Button text="Xác nhận nhập" onClick={confirmImport} />
-              ) : (
-                <p role="status">Không có dòng hợp lệ. Vui lòng kiểm tra lại file.</p>
-              )}
-            </div>
-          </section>
-        )}
       </div>
-
       <div>
         <Pagination
-          total={filteredMembers.length}
+          total={total}
           currentPage={page}
-          pageSize={pageSize}
+          pageSize={PAGE_SIZE}
           onChange={setPage}
         />
       </div>
-
     </>
   );
 };

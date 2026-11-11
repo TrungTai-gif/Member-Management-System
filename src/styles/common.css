@@ -1,5 +1,5 @@
 .h1 {
-  color: var(--orange-700, #803b03);
+  color: var(--color-orange-700, #803b03);
   font-size: var(--fs-32);
   font-style: normal;
   font-weight: var(--fw-700);
@@ -7,7 +7,7 @@
 }
 
 .h2 {
-  color: var(--orange-700, #803b03);
+  color: var(--color-orange-700, #803b03);
   font-family: Roboto;
   font-size: var(--fs-18);
   font-style: normal;
@@ -17,7 +17,7 @@
 
 .content {
   border-radius: var(--r-16);
-  background: #fff;
+  background: var(--color-white, #fff);
   width: 100%;
   min-height: calc(761px * var(--s));
   padding: var(--sp-24);
@@ -26,4 +26,9 @@
 .frame {
   height: 100%;
   min-height: calc(542px * var(--s));
+}
+@media screen and (max-width: 767px) {
+  .h1 {
+    font-size: var(--fs-24);
+  }
 }

@@ -13,7 +13,7 @@
 }
 
 .breadcrumb-link {
-  color: #5D5D5D;
+  color: var(--color-gray-800);
   font-family: var(--font);
   font-size: var(--fs-20);
   font-style: normal;
@@ -27,7 +27,7 @@
 }
 
 .breadcrumb-current {
-  color: var(--orange-500, #FF7506);
+  color: var(--color-orange-500);
   font-family: var(--font);
   font-size: var(--fs-24);
   font-style: normal;
@@ -40,4 +40,53 @@
   width: calc(24px * var(--s));
   height: calc(24px * var(--s));
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+  RESPONSIVE TABLET & MOBILE
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .breadcrumb-link {
+    font-size: var(--fs-16);
+  }
+  .breadcrumb-current {
+    font-size: var(--fs-18);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .breadcrumb {
+    max-width: calc(100vw - 120px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0;
+  }
+
+  .breadcrumb-item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Trên mobile thu gọn các cấp trước, chỉ ưu tiên hiển thị tên trang hiện tại */
+  .breadcrumb-item:not(:last-child) {
+    display: none;
+  }
+
+  /* Ẩn chevron ngăn cách nếu các cấp trước đã bị ẩn */
+  .breadcrumb-item:last-child .breadcrumb-icon {
+    display: none;
+  }
+
+  .breadcrumb-link {
+    font-size: var(--fs-14);
+  }
+
+  .breadcrumb-current {
+    font-size: var(--fs-16);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

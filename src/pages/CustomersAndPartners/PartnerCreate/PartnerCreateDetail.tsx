@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -24,25 +25,30 @@ import PartnerForm, {
   type FormValues,
 } from "./PartnerForm";
 
+import { validatePartner } from "../../../utils/validate/validatePartner";
+import { validateCommonField } from "../../../utils/validate/validateCommon";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { usePermission } from "../../../hooks/usePermission";
+
 import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
-const VALID_CATEGORIES = ["vn", "intl"];
 
-const getErrorMessage = (label: string) => `Vui lòng nhập ${label}`;
-
+/**
+ * Chuyen thong tin doi tac sang du lieu cua form.
+ */
 const mapPartnerToForm = (partner: Partner): FormValues => {
   const values = createEmptyValues();
 
   values.partnerType = partner.partnerType;
-  values.loginCode = partner.partnerCode;
+  values.loginCode = partner.loginCode;
   values.cardCode = partner.cardCode;
   values.companyNameVi = partner.name;
   values.category1 = partner.category;
 
   values.personalInfo = {
     ...values.personalInfo,
-    partnerCode: partner.partnerCode,
+    loginCode: partner.loginCode,
     cardCode: partner.cardCode,
     fullName: partner.name,
     emailRegion: partner.category,
@@ -51,16 +57,36 @@ const mapPartnerToForm = (partner: Partner): FormValues => {
   return values;
 };
 
+/**
+ * Sao chep gia tri form de luu trang thai ban dau.
+ */
 const cloneValues = (values: FormValues): FormValues => ({
   ...values,
   personalInfo: { ...values.personalInfo },
   industryInfo: { ...values.industryInfo },
 });
 
+/**
+ * Xoa loi cua mot truong.
+ */
+const clearError = (
+  setErrors: React.Dispatch<React.SetStateAction<Record<string, string>>>,
+  field: string
+) => {
+  setErrors((prev) => {
+    if (!prev[field]) return prev;
+
+    const next = { ...prev };
+    delete next[field];
+    return next;
+  });
+};
+
 const PartnerCreateDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
+  const { hasPermission } = usePermission();
 
   const isEditRoute = location.pathname.endsWith("/edit");
 
@@ -70,7 +96,7 @@ const PartnerCreateDetail = () => {
     getPartners
   );
 
-  const partner = partners.find((item) => item.id === id);
+  const partner = partners.find((item) => item.loginCode === id);
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [originalValues, setOriginalValues] =
@@ -98,36 +124,65 @@ const PartnerCreateDetail = () => {
     setIsEditing(location.pathname.endsWith("/edit"));
   }, [partner, location.pathname]);
 
-  const clearError = (field: string) => {
-    setErrors((prev) => {
-      if (!prev[field]) return prev;
+  /**
+   * Validate mot truong bang validateCommon.
+   */
+  const validateField = (field: string, value: string) => {
+    const error = validateCommonField(field, value);
 
-      const next = { ...prev };
-      delete next[field];
-      return next;
-    });
+    if (error) {
+      setErrors((prev) => ({ ...prev, [field]: error }));
+    } else {
+      clearError(setErrors, field);
+    }
   };
 
+  /**
+   * Cap nhat gia tri cua form.
+   */
   const updateValue = <K extends keyof FormValues>(
     key: K,
     value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    clearError(String(key));
+
+    validateField(String(key), String(value ?? ""));
   };
 
+  /**
+   * Cap nhat thong tin ca nhan.
+   */
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
     value: string
   ) => {
+    const normalizedValue =
+      field === "phone" ? formatPhoneInput(value) : value;
+
     setValues((prev) => ({
       ...prev,
-      personalInfo: { ...prev.personalInfo, [field]: value },
+      personalInfo: {
+        ...prev.personalInfo,
+        [field]: normalizedValue,
+      },
     }));
 
-    clearError(`personalInfo.${field}`);
+    const validateName =
+      field === "loginCode" ? "partnerCode" : String(field);
+
+    const error = validateCommonField(validateName, normalizedValue);
+    const key = `personalInfo.${field}`;
+
+    if (error) {
+      setErrors((prev) => ({ ...prev, [key]: error }));
+    } else {
+      clearError(setErrors, key);
+    }
   };
 
+  /**
+   * Cap nhat thong tin nganh va linh vuc.
+   */
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
     value: string | string[]
@@ -138,22 +193,39 @@ const PartnerCreateDetail = () => {
     }));
   };
 
+  /**
+   * Them nguoi phu trach moi.
+   */
   const handleAddContact = () => {
     setAdditionalContacts((prev) => [...prev, createEmptyContact()]);
   };
 
+  /**
+   * Cap nhat thong tin nguoi phu trach bo sung.
+   */
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
     value: string
   ) => {
+    const normalizedValue =
+      field === "phone" ? formatPhoneInput(value) : value;
+
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact
+        i === index
+          ? { ...contact, [field]: normalizedValue }
+          : contact
       )
     );
+
+    const key = `additionalContacts.${index}.${field}`;
+    validateField(key, normalizedValue);
   };
 
+  /**
+   * Chuyen form sang trang thai chinh sua.
+   */
   const handleEdit = () => {
     if (!id) return;
 
@@ -165,6 +237,9 @@ const PartnerCreateDetail = () => {
     navigate(`${LIST_PATH}/${id}/edit`);
   };
 
+  /**
+   * Huy chinh sua va khoi phuc du lieu ban dau.
+   */
   const handleCancel = () => {
     if (!isEditing) {
       navigate(LIST_PATH);
@@ -176,95 +251,50 @@ const PartnerCreateDetail = () => {
     setErrors({});
     setIsEditing(false);
 
-    navigate(`${LIST_PATH}/${id}/detail`);
+    navigate(`${LIST_PATH}/${id}`);
   };
 
+  /**
+   * Validate va luu thong tin doi tac.
+   */
   const handleSave = () => {
     if (!partner || !id) return;
 
-    const isIndividual = values.partnerType === "individual";
-    const nextErrors: Record<string, string> = {};
-
-    const requiredFields = isIndividual
-      ? [
-          {
-            key: "personalInfo.partnerCode",
-            value: values.personalInfo.partnerCode,
-            label: "Mã đối tác",
-          },
-          {
-            key: "personalInfo.fullName",
-            value: values.personalInfo.fullName,
-            label: "Họ và tên",
-          },
-        ]
-      : [
-          {
-            key: "loginCode",
-            value: values.loginCode,
-            label: "Mã đăng nhập",
-          },
-          {
-            key: "companyNameVi",
-            value: values.companyNameVi,
-            label: "Tên doanh nghiệp (Tiếng Việt)",
-          },
-          {
-            key: "headquartersAddress",
-            value: values.headquartersAddress,
-            label: "Địa chỉ trụ sở chính",
-          },
-          {
-            key: "leaderEmail",
-            value: values.leaderEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-          {
-            key: "contactEmail",
-            value: values.contactEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-        ];
-
-    requiredFields.forEach(({ key, value, label }) => {
-      if (!value.trim()) {
-        nextErrors[key] = getErrorMessage(label);
-      }
-    });
-
-    const categoryValue = isIndividual
-      ? values.personalInfo.emailRegion
-      : values.category1;
-
-    if (!isIndividual && !VALID_CATEGORIES.includes(categoryValue)) {
-      nextErrors.category1 = getErrorMessage("Phân loại");
-    }
-
+    const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
 
+    const isIndividual = values.partnerType === "individual";
+
+    const code = isIndividual
+      ? values.personalInfo.loginCode
+      : values.loginCode;
+
+    const name = isIndividual
+      ? values.personalInfo.fullName
+      : values.companyNameVi;
+
+    const category = isIndividual
+      ? values.personalInfo.emailRegion
+      : values.category1;
+
+    const cardCode = isIndividual
+      ? values.personalInfo.cardCode
+      : values.cardCode;
+
     updatePartner(id, {
-      partnerCode: (isIndividual
-        ? values.personalInfo.partnerCode
-        : values.loginCode
-      ).trim(),
-      cardCode: (isIndividual
-        ? values.personalInfo.cardCode
-        : values.cardCode
-      ).trim(),
-      name: (isIndividual
-        ? values.personalInfo.fullName
-        : values.companyNameVi
-      ).trim(),
+      loginCode: code.trim(),
+      cardCode: cardCode.trim(),
+      name: name.trim(),
       partnerType: (isIndividual ? "individual" : "company") as PartnerType,
-      category: categoryValue as PartnerCategory,
+      category: category as PartnerCategory,
       isActive: partner.isActive,
     });
 
     setErrors({});
     setIsEditing(false);
-    navigate(`${LIST_PATH}/${id}/detail`);
+    navigate(`${LIST_PATH}/${id}`);
   };
 
   if (!partner) {
@@ -277,7 +307,7 @@ const PartnerCreateDetail = () => {
             <Button
               text="Đóng"
               primary={false}
-              onClick={() => navigate(LIST_PATH)}
+              onClick={() => navigate(-1)}
             />
           </div>
         </div>
@@ -297,13 +327,7 @@ const PartnerCreateDetail = () => {
           errors={errors}
           readOnly={readOnly}
           additionalContacts={additionalContacts}
-          onValueChange={(key, value) => {
-            updateValue(key, value);
-
-            if (key === "partnerType") {
-              setErrors({});
-            }
-          }}
+          onValueChange={(key, value) => updateValue(key, value)}
           onPersonalInfoChange={handlePersonalInfoChange}
           onIndustryInfoChange={handleIndustryInfoChange}
           onAdditionalContactChange={handleAdditionalContactChange}
@@ -311,16 +335,22 @@ const PartnerCreateDetail = () => {
         />
 
         <div className={styles.actions}>
-          <Button
-            text={isEditing ? "Hủy" : "Đóng"}
-            primary={false}
-            onClick={handleCancel}
-          />
-
-          {isEditing ? (
-            <Button text="Lưu" onClick={handleSave} />
+          {readOnly ? (
+            <>
+              <Button
+                text="Đóng"
+                primary={false}
+                onClick={() => navigate(-1)}
+              />
+              {hasPermission("6.3") && (
+                <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
+              )}
+            </>
           ) : (
-            <Button text="Chỉnh sửa" onClick={handleEdit} />
+            <>
+              <Button text="Hủy" primary={false} onClick={handleCancel} />
+              <Button text="Lưu" primary={true} onClick={handleSave} />
+            </>
           )}
         </div>
       </div>

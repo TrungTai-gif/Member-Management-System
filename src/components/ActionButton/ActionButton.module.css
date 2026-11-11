@@ -10,6 +10,17 @@
   cursor: pointer;
   color: var(--color-orange-500);
   border-radius: var(--r-08) 0 0 var(--r-08);
+  border: 1px solid var(--color-white);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.action-button:hover {
+  transform: translateX(-3px);
+  box-shadow: 0 var(--sp-04) var(--sp-12) rgba(0 0 0 0.15);
+  border: 1px solid var(--color-orange-500, #ff7506);
+  z-index: 1;
 }
 
 .action-button-icon {
@@ -37,9 +48,46 @@
 .action-button-delete {
   color: var(--color-red-600);
 }
+
 .action-button-edit {
-  color: var(--color-orange-500);
+  color: var(--color-blue-500);
 }
+
 .action-button-logout {
   color: var(--color-logout);
+}
+
+/* ==========================================================================
+  RESPONSIVE MOBILE (< 768px)
+  Nút Action Button hiển thị vừa vặn trong Bottom Action Bar
+  ========================================================================== */
+@media screen and (max-width: 767px) {
+  .action-button {
+    width: auto;
+    flex: 1;
+    max-width: 120px;
+    padding: var(--sp-06) var(--sp-04);
+    border-radius: var(--r-08);
+    border: none;
+    gap: var(--sp-02);
+  }
+
+  .action-button:hover {
+    transform: none;
+    box-shadow: none;
+    border: none;
+  }
+
+  .action-button-icon {
+    width: calc(20px * var(--s));
+    min-width: 18px;
+  }
+
+  .action-button-text {
+    width: auto;
+    font-size: var(--fs-12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

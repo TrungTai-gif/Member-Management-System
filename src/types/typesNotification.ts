@@ -1,0 +1,37 @@
+/** Các kiểu dữ liệu của Thông báo */
+import type { AttendeeConfirm, ExtraEmail } from "./typesMeeting";
+
+export type NotificationChannel = "email" | "notification"; // Hình thức gửi
+export type NotificationStatus = "unsent" | "sent"; // Chưa gửi / Đã gửi
+export type SendMode = "now" | "custom"; // Ngay lập tức / Tùy chọn
+export type NotificationFormMode = "create" | "edit";
+
+/** Một thông báo */
+export interface NotificationItem {
+  id: string;
+  title: string;
+  programCode?: string; // Mã chương trình (không bắt buộc)
+  channel: NotificationChannel;
+  sendAt: string; // Thời gian gửi (ISO string)
+  content: string; // Nội dung (HTML từ trình soạn thảo)
+  recipientIds: string[]; // Id khách hàng nhận (dùng lại Attendee của Lịch)
+  extraEmails: string[]; // Email ngoài danh sách ("Khác")
+  confirms?: Record<string, AttendeeConfirm>; // Xác nhận tham gia theo id người nhận
+  creator: string; // Người tạo
+  createdAt: string; // Ngày tạo (ISO string)
+  status: NotificationStatus;
+}
+
+/** Dữ liệu form Thêm / Sửa thông báo */
+export interface NotificationFormValues {
+  title: string;
+  programCode: string;
+  channel: NotificationChannel;
+  sendMode: SendMode;
+  sendHour: string;
+  sendMinute: string;
+  sendDate: string; // yyyy-mm-dd
+  content: string; // HTML
+  recipientIds: string[];
+  extraEmails: ExtraEmail[];
+}

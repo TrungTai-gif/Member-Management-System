@@ -6,6 +6,7 @@ export interface PaginationProps {
   onChange: (page: number) => void;
   pageSize?: number;
   className?: string;
+  hideOnSinglePage?: boolean;
 }
 
 const ELLIPSIS = "...";
@@ -33,12 +34,16 @@ function Pagination({
   onChange,
   pageSize = 10,
   className,
+  hideOnSinglePage = true,
 }: PaginationProps) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const page = Math.min(Math.max(1, currentPage), totalPages);
+  const totalPages = Math.ceil(total / pageSize);
+  if (hideOnSinglePage && totalPages <= 1) return null;
+
+  const validTotalPages = Math.max(1, totalPages);
+  const page = Math.min(Math.max(1, currentPage), validTotalPages);
 
   const goTo = (target: number) => {
-    if (target < 1 || target > totalPages || target === page) return;
+    if (target < 1 || target > validTotalPages || target === page) return;
     onChange(target);
   };
 

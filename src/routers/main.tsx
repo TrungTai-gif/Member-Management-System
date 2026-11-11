@@ -1,4 +1,4 @@
-import { createBrowserRouter, redirect } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
@@ -18,15 +18,10 @@ import { calendarRoutes } from "./calendarRoutes";
 import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
-import authApi from "../services/authApi";
+import { contactRoutes } from "./contactRoutes";
+import Forbidden from "../pages/Forbidden/Forbidden";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
-const requireAuth = async () => {
-  // const res = await authApi();
-  // if (!res) {
-  //   throw redirect("/login");
-  // }
-  return null;
-};
 const guestOnly = async () => {
   // const res = await authApi();
   // if (res) {
@@ -47,11 +42,29 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <MainScreen />,
-    loader: requireAuth,
+    element: (
+      <ProtectedRoute>
+        <MainScreen />
+      </ProtectedRoute>
+    ),
     errorElement: <Oops />,
     children: [
       ...homeRoutes,
+      {
+        path: "/profile",
+        element: <Profile />,
+        errorElement: <Oops />,
+        handle: {
+          breadcrumbs: [
+            { label: "Trang chủ", to: "/" },
+            { label: "Thông tin cơ bản" },
+          ],
+        },
+      },
+      {
+        path: "/403",
+        element: <Forbidden />,
+      },
       ...clubRoutes,
       ...customerPartnerRoutes,
       ...activityRoutes,
@@ -62,19 +75,8 @@ export const router = createBrowserRouter([
       ...levelRoutes,
       ...userRoutes,
       ...categoryRoutes,
+      ...contactRoutes,
     ],
-  },
-  {
-    path: "/profile",
-    element: <Profile />,
-    loader: requireAuth,
-    errorElement: <Oops />,
-    handle: {
-      breadcrumbs: [
-        { label: "Trang chủ", to: "/" },
-        { label: "Thông tin cơ bản" },
-      ],
-    },
   },
   {
     path: "*",

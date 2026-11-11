@@ -3,9 +3,9 @@
 .page {
   position: relative;
   display: flex;
-  height: 100vh;
-  overflow: hidden;
-  background-color: #ffe3cd;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--FFE3CD);
   background-image: url("../../assets/images/BG.svg");
   background-position: center;
   background-size: cover;
@@ -16,7 +16,8 @@
 .left {
   position: relative;
   z-index: 1;
-  flex: 0 0 45%;
+  flex: 45 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,13 +39,13 @@
 .fields {
   overflow: hidden;
   border-radius: var(--r-08);
-  background: #ffffff;
+  background: var(--color-white);
   border: 2px solid transparent;
   transition: border-color 0.15s ease-in-out;
 }
 
 .fieldsError {
-  border-color: #ec3740;
+  border-color: var(--color-red-900);
 }
 
 .field {
@@ -56,7 +57,17 @@
 }
 
 .field + .field {
-  border-top: 2px solid #ffe3cd;
+  border-top: 2px solid var(--FFE3CD);
+}
+
+/* Ẩn nút hiện/ẩn mật khẩu mặc định của trình duyệt Edge/Chrome */
+.input-element::-ms-reveal {
+  display: none;
+}
+.input-element::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
 }
 
 .fieldIcon {
@@ -89,11 +100,11 @@
   background: transparent;
   font-size: var(--fs-16);
   font-family: var(--font);
-  color: #666666;
+  color: var(--color-gray-500);
 }
 
 .authInput :global(.input-element)::placeholder {
-  color: #c2c2c2;
+  color: var(--color-gray-200);
 }
 
 .eyeBtn {
@@ -112,7 +123,7 @@
   gap: var(--sp-08);
   margin-top: var(--sp-12);
   font-size: var(--fs-16);
-  color: #ec3740;
+  color: var(--color-red-800);
 }
 
 .errorIcon {
@@ -147,12 +158,12 @@
 }
 
 .forgot {
-  color: #bf5805;
+  color: var(--color-orange-600);
   text-decoration: underline;
 }
 
 .forgot:hover {
-  color: #ff7506;
+  color: var(--color-orange-500);
 }
 
 .submitWrapper {
@@ -171,7 +182,8 @@
 .right {
   position: relative;
   z-index: 1;
-  flex: 0 0 55%;
+  flex: 55 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   padding-right: calc(46px * var(--s));
@@ -193,24 +205,66 @@
   align-items: center;
   gap: var(--sp-06);
   font-size: var(--fs-14);
-  color: #333333;
+  color: var(--color-gray-700);
 }
 
 .copyIcon {
   font-size: var(--fs-14);
 }
 
-@media (max-width: 1086px) {
+@media (max-width: 1199px) {
+  .page {
+    flex-direction: column;
+    gap: var(--sp-24);
+  }
+
   .right {
     display: none;
   }
 
   .left {
-    flex: 1;
+    flex: 1 0 auto;
     width: 100%;
+    padding: var(--sp-32) var(--sp-24);
   }
 
-  .form {
-    width: 90%;
+  .copyright {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 var(--sp-24) var(--sp-24);
+    text-align: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .options {
+    flex-wrap: wrap;
+    gap: var(--sp-08) var(--sp-16);
+  }
+
+  .checkbox > label {
+    min-height: 40px;
+  }
+
+  .forgot {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .eyeBtn {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+  }
+
+  .eyeBtn img {
+    width: var(--sp-24);
+    height: auto;
+  }
+
+  .submit {
+    min-height: 40px;
   }
 }

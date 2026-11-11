@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
@@ -8,25 +8,41 @@ import Button from "../../../components/Button/Button";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import sponsorTotalIcon from "../../../assets/icons/sponsor-total.svg";
 import { normalizeText } from "../../../utils/search";
+import { useTableParams } from "../../../hooks/useTableParams";
 import {
   getFeeHistoryForMember,
-  getMemberSummaryForMember,
   YEAR_OPTIONS,
   type FeeRecord,
 } from "../../../data/committee-fee.mock";
 import {
   customerExists,
   getFeeRecords as getCustomerFeeRecords,
-  type CustomerType,
 } from "../../../data/customer-history.mock";
 import {
   partnerExists,
   getFeeRecords as getPartnerFeeRecords,
 } from "../../../data/partner-history.mock";
+import {
+  getMembershipFeeSnapshot,
+  subscribeMembershipFees,
+} from "../../../data/membership-fee.mock";
+import type { MembershipFeeRecord } from "../../../types/typesMembershipFee";
+
+import { getCommittee } from "../../../services/apiCommittee";
 
 type FeeRow = FeeRecord & { amountLabel: string | null };
 
-type MemberSummary = NonNullable<ReturnType<typeof getMemberSummaryForMember>>;
+type MemberSummary = {
+  name: string;
+  email: string;
+  activityStatus: { label: string; type: "success" | "error" };
+};
+
+type MemberRequest = {
+  id?: string;
+  status: "loading" | "ready" | "notFound" | "error";
+  member?: MemberSummary;
+};
 
 type FeeHistoryProps = {
   variant: "committee" | "enterprise" | "individual" | "partner";
@@ -54,6 +70,20 @@ const formatAmount = (value: number) => value.toLocaleString("vi-VN");
 
 /* Co giãn các cột cố định theo hệ số thiết kế. */
 const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
+
+const downloadFeeAttachment = (file: File) => {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  try {
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+};
 
 const columns: TableColumn<FeeRow>[] = [
   {
@@ -92,7 +122,24 @@ const columns: TableColumn<FeeRow>[] = [
     dataIndex: "note",
     width: columnWidth(224),
     render: (_value, record) =>
-      record.note ? (
+      record.attachments?.length ? (
+        <>
+          {record.attachments.map((file, index) => (
+            <React.Fragment
+              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+            >
+              {index > 0 && ", "}
+              <button
+                type="button"
+                className={styles.note}
+                onClick={() => downloadFeeAttachment(file)}
+              >
+                {file.name}
+              </button>
+            </React.Fragment>
+          ))}
+        </>
+      ) : record.note ? (
         <a
           className={styles.note}
           href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}
@@ -108,36 +155,38 @@ const columns: TableColumn<FeeRow>[] = [
 /* Lấy dữ liệu theo từng loại trang, trả về một cấu trúc chung. */
 const resolveFeeData = (
   variant: FeeHistoryProps["variant"],
-  id?: string,
+  loginCode?: string,
+  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
+  apiMember?: MemberSummary
 ): FeeData => {
   switch (variant) {
     case "committee": {
-      const member = getMemberSummaryForMember(id);
+      const member = apiMember;
       return {
         found: Boolean(member),
         member: member ?? undefined,
-        records: getFeeHistoryForMember(id),
+        records: getFeeHistoryForMember(loginCode, feeRecords),
         listPath: "/customers",
         notFoundText: "Không tìm thấy hội viên.",
       };
     }
     case "enterprise":
     case "individual": {
-      const found = customerExists(variant, id);
+      const found = customerExists(variant, loginCode);
       return {
         found,
-        records: found && id ? getCustomerFeeRecords(id) : [],
+        records: found && loginCode ? getCustomerFeeRecords(loginCode) : [],
         listPath: `/customers/${variant}`,
-        notFoundText: `Không tìm thấy khách hàng với mã "${id}".`,
+        notFoundText: `Không tìm thấy khách hàng với mã "${loginCode}".`,
       };
     }
     case "partner": {
-      const found = partnerExists(id);
+      const found = partnerExists(loginCode);
       return {
         found,
-        records: found && id ? getPartnerFeeRecords(id) : [],
+        records: found && loginCode ? getPartnerFeeRecords(loginCode) : [],
         listPath: "/customers/partners",
-        notFoundText: `Không tìm thấy đối tác với mã "${id}".`,
+        notFoundText: `Không tìm thấy đối tác với mã "${loginCode}".`,
       };
     }
   }
@@ -145,36 +194,100 @@ const resolveFeeData = (
 
 /* Trang lịch sử đóng hội phí dùng chung cho hội viên, khách hàng và đối tác. */
 const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isCommittee = variant === "committee";
 
-  const [selectedYear, setSelectedYear] = useState("all");
-  const [keyword, setKeyword] = useState("");
+  const {
+    search,
+    searchInput,
+    setSearchInput,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      year: "",
+    },
+  });
 
-  const data = useMemo(() => resolveFeeData(variant, id), [variant, id]);
+  const [memberRequest, setMemberRequest] = useState<MemberRequest>({ status: "loading" });
+  const [retry, setRetry] = useState(0);
 
-  // Filter hiển thị trực tiếp chuỗi nên dùng label, state vẫn giữ value.
-  const yearLabels = useMemo(() => YEAR_OPTIONS.map((o) => o.label), []);
-  const selectedYearLabel =
-    YEAR_OPTIONS.find((o) => o.value === selectedYear)?.label ?? yearLabels[0];
+  useEffect(() => {
+    if (!isCommittee) return;
+    let active = true;
+    setMemberRequest({ id, status: "loading" });
 
-  const handleYearChange = (label: string) => {
-    const option = YEAR_OPTIONS.find((o) => o.label === label);
-    setSelectedYear(option?.value ?? "all");
-  };
+    const loadMember = async () => {
+      if (!id) {
+        setMemberRequest({ id, status: "notFound" });
+        return;
+      }
+      try {
+        const member = await getCommittee(id);
+        if (!active) return;
+        if (!member.loginCode) {
+          setMemberRequest({ id, status: "notFound" });
+          return;
+        }
+        setMemberRequest({
+          id,
+          status: "ready",
+          member: {
+            name: member.fullName,
+            email: member.email,
+            activityStatus: {
+              label: member.activityStatus === "active" ? "Đang hoạt động" : "Ngưng hoạt động",
+              type: member.activityStatus === "active" ? "success" : "error",
+            },
+          },
+        });
+      } catch {
+        if (active) setMemberRequest({ id, status: "error" });
+      }
+    };
+
+    void loadMember();
+    return () => { active = false; };
+  }, [id, isCommittee, retry]);
+
+  const apiMember = memberRequest.id === id ? memberRequest.member : undefined;
+
+
+  const feeSnapshot = useSyncExternalStore(
+    subscribeMembershipFees,
+    getMembershipFeeSnapshot
+  );
+  const data = useMemo(
+    () => resolveFeeData(variant, id, feeSnapshot, apiMember),
+    [variant, id, feeSnapshot, apiMember]
+  );
+  const yearOptions = useMemo(
+    () =>
+      isCommittee
+        ? [
+            YEAR_OPTIONS[0],
+            ...Array.from(new Set(data.records.map((record) => record.year)))
+              .sort((left, right) => Number(right) - Number(left))
+              .map((year) => ({ label: year, value: year })),
+          ]
+        : YEAR_OPTIONS,
+    [isCommittee, data.records]
+  );
+  const activeYear = yearOptions.some((option) => option.value === filters.year)
+    ? filters.year
+    : "";
 
   const filteredRecords = useMemo<FeeRow[]>(() => {
-    const query = isCommittee ? normalizeText(keyword) : "";
+    const query = isCommittee ? normalizeText(search) : "";
 
     return data.records
       .filter((record) => {
-        const yearMatches =
-          selectedYear === "all" || record.year === selectedYear;
+        const yearMatches = !activeYear || record.year === activeYear;
         const keywordMatches =
           !query ||
           searchFields.some((field) =>
-            normalizeText(String(record[field] ?? "")).includes(query),
+            normalizeText(String(record[field] ?? "")).includes(query)
           );
 
         return yearMatches && keywordMatches;
@@ -184,61 +297,62 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         amountLabel:
           record.amount === null ? null : formatAmount(record.amount),
       }));
-  }, [data.records, keyword, selectedYear, isCommittee]);
+  }, [data.records, search, activeYear, isCommittee]);
 
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
     () =>
-      data.member?.totalPaid ??
       data.records
-        .filter((r) => r.status.type === "success")
-        .reduce((sum, r) => sum + (r.amount ?? 0), 0),
-    [data.member, data.records],
+        .filter((record) => record.status.type === "success")
+        .reduce((sum, record) => sum + (record.amount ?? 0), 0),
+    [data.records]
   );
 
-  if (!data.found) {
+  const memberLoading = isCommittee &&
+    (memberRequest.id !== id || memberRequest.status === "loading");
+  const memberFailed = isCommittee && memberRequest.id === id && memberRequest.status === "error";
+
+  if (memberLoading || memberFailed || !data.found) {
     return (
       <div className={styles.page}>
-        <div className={styles.card}>
+        <section className={styles.card} aria-busy={memberLoading}>
           <h1 className="h1">Lịch sử đóng hội phí</h1>
-          <p className={styles.empty}>{data.notFoundText}</p>
-          {data.listPath && (
+          <p className={styles.empty} role={memberFailed ? "alert" : "status"}>
+            {memberLoading ? "Đang tải thông tin hội viên…" : memberFailed
+              ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
+              : data.notFoundText}
+          </p>
+          {!memberLoading && (
             <div className={styles.actions}>
               <Button
-                text="Hủy"
-                primary={false}
-                hover
-                onClick={() => navigate(data.listPath!)}
+                text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
+                onClick={() => memberFailed ? setRetry((value) => value + 1) : navigate(data.listPath ?? "/customers")}
               />
             </div>
           )}
-        </div>
+        </section>
       </div>
     );
   }
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
+      <section className={styles.card}>
         <h1 className="h1">Lịch sử đóng hội phí</h1>
-
         {data.member ? (
           <section className={styles.member} aria-label="Thông tin hội viên">
             <div className={styles.memberRow}>
               <span>Tên thành viên</span>
-              <strong>{data.member.name}</strong>
+              <strong title={data.member.name}>{data.member.name || "-"}</strong>
             </div>
             <div className={styles.memberRow}>
               <span>Email</span>
-              <strong>{data.member.email}</strong>
+              <strong title={data.member.email}>{data.member.email || "-"}</strong>
             </div>
             <div className={`${styles.memberRow} ${styles.memberRowStatus}`}>
               <span>Tình trạng hoạt động</span>
               <div className={styles.memberStatusValue}>
-                <Status
-                  text={data.member.activityStatus.label}
-                  status={data.member.activityStatus.type}
-                />
+                <Status text={data.member.activityStatus.label} status={data.member.activityStatus.type} />
               </div>
             </div>
             <div className={styles.memberRow}>
@@ -260,16 +374,16 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           <Filter
             className={styles.year}
             label="Năm"
-            filters={yearLabels}
-            value={selectedYearLabel}
-            onChange={handleYearChange}
+            options={yearOptions}
+            value={activeYear}
+            onChange={(val) => setFilter("year", val)}
           />
 
           {isCommittee && (
             <Search
               className={styles.search}
-              value={keyword}
-              onChange={setKeyword}
+              value={searchInput}
+              onChange={setSearchInput}
               placeholder="Từ khóa"
             />
           )}
@@ -281,7 +395,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           data={filteredRecords}
           rowKey="id"
         />
-      </div>
+      </section>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 
 import CustomerLayout from "../pages/CustomersAndPartners/CustomerLayout/CustomerLayout";
 import Member from "../pages/CustomersAndPartners/CustomerLayout/Member/Member";
@@ -21,15 +21,42 @@ import PartnerCreate from "../pages/CustomersAndPartners/PartnerCreate/PartnerCr
 import PartnerCreateDetail from "../pages/CustomersAndPartners/PartnerCreate/PartnerCreateDetail";
 import SponsorHistory from "../pages/CustomersAndPartners/SponsorHistory/SponsorHistory";
 import FeeHistory from "../pages/CustomersAndPartners/FeeHistory/FeeHistory";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
+import { usePermission } from "../hooks/usePermission";
+
+// Component tự động chọn tab đầu tiên mà người dùng có quyền truy cập.
+const CustomerIndex = () => {
+  const { hasPermission, isLoading } = usePermission();
+  if (isLoading) {
+    return null;
+  }
+  if (hasPermission("3.1")) {
+    return <Member />;
+  }
+  if (hasPermission("4.1")) {
+    return <Navigate to="/customers/enterprise" replace />;
+  }
+  if (hasPermission("5.1")) {
+    return <Navigate to="/customers/individual" replace />;
+  }
+  if (hasPermission("6.1")) {
+    return <Navigate to="/customers/partners" replace />;
+  }
+  return <Navigate to="/403" replace />;
+};
 
 export const customerPartnerRoutes: RouteObject[] = [
   {
     path: "customers",
-    element: <CustomerLayout />,
+    element: (
+      <ProtectedRoute anyPermisions={["3.1", "4.1", "5.1", "6.1"]}>
+        <CustomerLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
-        element: <Member />,
+        element: <CustomerIndex />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -39,7 +66,11 @@ export const customerPartnerRoutes: RouteObject[] = [
       },
       {
         path: "enterprise",
-        element: <EnterpriseCustomer />,
+        element: (
+          <ProtectedRoute permision="4.1">
+            <EnterpriseCustomer />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -49,7 +80,11 @@ export const customerPartnerRoutes: RouteObject[] = [
       },
       {
         path: "individual",
-        element: <IndividualCustomer />,
+        element: (
+          <ProtectedRoute permision="5.1">
+            <IndividualCustomer />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -59,13 +94,21 @@ export const customerPartnerRoutes: RouteObject[] = [
       },
       {
         path: "partners",
-        element: <Partner />,
+        element: (
+          <ProtectedRoute permision="6.1">
+            <Partner />
+          </ProtectedRoute>
+        ),
       },
     ],
   },
   {
     path: "customers/committee-members/create",
-    element: <CommitteeCreate />,
+    element: (
+      <ProtectedRoute permision="3.4">
+        <CommitteeCreate />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -76,7 +119,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/committee-members/:id/sponsor-history",
-    element: <SponsorHistory type="committee" />,
+    element: (
+      <ProtectedRoute permision="3.1">
+        <SponsorHistory type="committee" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -87,7 +134,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/committee-members/:id/fee-history",
-    element: <FeeHistory variant="committee" />,
+    element: (
+      <ProtectedRoute permision="3.1">
+        <FeeHistory variant="committee" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -98,7 +149,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/committee-members/:id/edit",
-    element: <CommitteeEdit />,
+    element: (
+      <ProtectedRoute permision="3.3">
+        <CommitteeEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -109,7 +164,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/committee-members/:id",
-    element: <CommitteeDetail />,
+    element: (
+      <ProtectedRoute permision="3.1">
+        <CommitteeDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -120,11 +179,19 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/partners/create",
-    element: <PartnerCreate />,
+    element: (
+      <ProtectedRoute permision="6.4">
+        <PartnerCreate />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "customers/partners/:id/sponsor-history",
-    element: <SponsorHistory type="partner" />,
+    element: (
+      <ProtectedRoute permision="6.1">
+        <SponsorHistory type="partner" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -134,8 +201,27 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
+    path: "customers/partners/:id",
+    element: (
+      <ProtectedRoute permision="6.1">
+        <PartnerCreateDetail />
+      </ProtectedRoute>
+    ),
+    handle: {
+      breadcrumbs: [
+        { label: "Khách hàng và đối tác", to: "/customers" },
+        { label: "Đối tác", to: "/customers/partners" },
+        { label: "Chi tiết" },
+      ],
+    },
+  },
+  {
     path: "customers/partners/:id/detail",
-    element: <PartnerCreateDetail />,
+    element: (
+      <ProtectedRoute permision="6.1">
+        <PartnerCreateDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -146,7 +232,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/partners/:id/fee-history",
-    element: <FeeHistory variant="partner" />,
+    element: (
+      <ProtectedRoute permision="6.1">
+        <FeeHistory variant="partner" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -157,7 +247,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/partners/:id/edit",
-    element: <PartnerCreateDetail />,
+    element: (
+      <ProtectedRoute permision="6.3">
+        <PartnerCreateDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -168,7 +262,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/enterprise/new",
-    element: <EnterpriseCreate />,
+    element: (
+      <ProtectedRoute permision="4.4">
+        <EnterpriseCreate />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -182,7 +280,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/enterprise/:id",
-    element: <EnterpriseDetail />,
+    element: (
+      <ProtectedRoute permision="4.1">
+        <EnterpriseDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -196,7 +298,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/enterprise/:id/edit",
-    element: <EnterpriseEdit />,
+    element: (
+      <ProtectedRoute permision="4.3">
+        <EnterpriseEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -210,7 +316,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/enterprise/:id/sponsor-history",
-    element: <SponsorHistory type="enterprise" />,
+    element: (
+      <ProtectedRoute permision="4.1">
+        <SponsorHistory type="enterprise" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -224,7 +334,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/enterprise/:id/fee-history",
-    element: <FeeHistory variant="enterprise" />,
+    element: (
+      <ProtectedRoute permision="4.1">
+        <FeeHistory variant="enterprise" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -238,12 +352,16 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/individual/new",
-    element: <IndividualCreate />,
+    element: (
+      <ProtectedRoute permision="5.4">
+        <IndividualCreate />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
         {
-          label: "Khách hàng doanh nghiệp",
+          label: "Khách hàng cá nhân",
           to: "/customers/individual",
         },
         { label: "Thêm mới" },
@@ -252,7 +370,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/individual/:id",
-    element: <IndividualDetail />,
+    element: (
+      <ProtectedRoute permision="5.1">
+        <IndividualDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -263,7 +385,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/individual/:id/edit",
-    element: <IndividualEdit />,
+    element: (
+      <ProtectedRoute permision="5.3">
+        <IndividualEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -274,7 +400,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/individual/:id/sponsor-history",
-    element: <SponsorHistory type="individual" />,
+    element: (
+      <ProtectedRoute permision="5.1">
+        <SponsorHistory type="individual" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
@@ -285,7 +415,11 @@ export const customerPartnerRoutes: RouteObject[] = [
   },
   {
     path: "customers/individual/:id/fee-history",
-    element: <FeeHistory variant="individual" />,
+    element: (
+      <ProtectedRoute permision="5.1">
+        <FeeHistory variant="individual" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },

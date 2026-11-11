@@ -5,6 +5,7 @@ import avatar from "../../assets/images/avatar.png";
 import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
+import { validatePhone, validatePassword } from "../../utils/validate/validateCommon";
 
 type ProfileData = {
   name: string;
@@ -70,12 +71,16 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
     if (!formData.phone) {
       nextErrors.phone = "Vui lòng nhập số điện thoại.";
-    } else if (!/^[0-9]{10}$/.test(formData.phone)) {
-      nextErrors.phone = "Số điện thoại phải gồm đúng 10 chữ số.";
+    } else {
+      const phoneError = validatePhone(formData.phone);
+      if (phoneError) nextErrors.phone = phoneError;
     }
 
     if (!newPassword.trim()) {
       nextErrors.password = "Vui lòng nhập mật khẩu.";
+    } else {
+      const passwordError = validatePassword(newPassword, 8);
+      if (passwordError) nextErrors.password = passwordError;
     }
 
     setErrors(nextErrors);

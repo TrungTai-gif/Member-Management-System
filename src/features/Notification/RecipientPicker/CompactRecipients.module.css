@@ -1,0 +1,167 @@
+.wrap {
+  --col-check: 56px;
+  --cols: var(--col-check) 10% 18% 26% 26% minmax(0, 1fr); /* khớp với các nth-child bên dưới */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--font);
+}
+
+.table col:nth-child(1) {
+  width: 56px;
+}
+.table col:nth-child(2) {
+  width: 10%;
+}
+.table col:nth-child(3) {
+  width: 18%;
+}
+.table col:nth-child(4) {
+  width: 26%;
+}
+.table col:nth-child(5) {
+  width: 26%;
+}
+
+/* Desktop (>= 1200px): tiêu đề cột xuống dòng thay vì bị cắt "..." (48px của bảng chung là chiều cao tối thiểu) */
+@media screen and (min-width: 1200px) {
+  .table th {
+    vertical-align: top; /* cột 1 dòng bám trên, không nằm giữa dọc khi cột khác xuống 2 dòng */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    line-height: 120%;
+  }
+}
+
+/*
+ * <= 1199px (tablet): bảng cuộn ngang nên tiêu đề + nội dung hiện đầy đủ, không xuống dòng, không "...".
+ * Cột tự giãn theo nội dung (table-layout: auto) thay vì chia theo % cố định.
+ */
+@media screen and (max-width: 1199px) {
+  .table table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .table col:nth-child(n) {
+    width: auto;
+  }
+
+  .table th,
+  .table td {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+.table td {
+  border-bottom: 1px solid var(--color-gray-50);
+}
+
+.table {
+  border-bottom: 1px solid var(--color-orange-500);
+}
+
+/* Vùng "Khác": viền cam ngăn với danh sách phía trên */
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08) 0 var(--sp-16);
+  color: var(--color-gray-500);
+  font-size: var(--fs-16);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: start;
+}
+
+.check,
+.title {
+  display: flex;
+  align-items: center;
+  height: calc(4rem * var(--s));
+  padding-left: var(--sp-08);
+}
+
+.check {
+  grid-column: 1;
+}
+.title {
+  grid-column: 2 / 5;
+}
+
+.input {
+  grid-column: 5 / 6;
+  min-width: 0;
+  padding: 0 var(--sp-16) 0 0;
+}
+
+.full,
+.full > div {
+  width: 100%;
+}
+
+.input input {
+  border-color: transparent;
+  padding-left: var(--sp-08);
+}
+
+.add {
+  grid-column: 5 / 6;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  justify-self: start;
+  padding: 0 0 0 var(--sp-08);
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-orange-600);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--sp-08);
+  }
+
+  .check {
+    padding-left: 0;
+  }
+
+  .title {
+    grid-column: 2;
+    padding-left: 0;
+    white-space: nowrap;
+  }
+
+  .input {
+    grid-column: 3;
+    padding: 0;
+  }
+
+  .add {
+    grid-column: 2 / 4;
+    padding-left: 0;
+  }
+}

@@ -6,6 +6,7 @@ type SearchProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 };
 //Hiển thị ô tìm kiếm và cập nhật từ khóa
 const Search: React.FC<SearchProps> = ({
@@ -13,6 +14,7 @@ const Search: React.FC<SearchProps> = ({
   onChange,
   placeholder = "Từ khóa",
   className = "",
+  onKeyDown,
 }) => {
   return (
     <div className={`${styles.search} ${className}`}>
@@ -22,6 +24,7 @@ const Search: React.FC<SearchProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={styles["search-input"]}
+        onKeyDown={onKeyDown}
       />
       <img src={searchIcon} alt="" className={styles["search-icon"]} />
     </div>
