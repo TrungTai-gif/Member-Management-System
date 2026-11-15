@@ -1,7 +1,7 @@
 import React from "react";
 
 const test = () => {
-  return;
+  return "test";
 };
 
 export default test;
