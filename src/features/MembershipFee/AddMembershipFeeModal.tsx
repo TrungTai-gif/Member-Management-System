@@ -11,6 +11,7 @@ import type {
 } from "../../types/typesMembershipFee";
 import { getUnpaidFeeYears } from "../../services/apiPayment";
 import { search as searchMembers } from "../../services/apiSearch";
+import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
@@ -41,15 +42,12 @@ const AddMembershipFeeForm = ({
 
   const [members, setMembers] = useState<SearchMember[]>([]);
   const [isLoadingMembers, setIsLoadingMembers] = useState(false);
-  const [memberError, setMemberError] = useState("");
 
   const [unpaidYears, setUnpaidYears] = useState<UnpaidFeeYear[]>([]);
   const [isLoadingYears, setIsLoadingYears] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitError, setSubmitError] = useState("");
-  const [yearError, setYearError] = useState("");
 
   // Lấy thông tin thành viên đang được chọn.
   const customer = members.find((item) => item.loginCode === loginCode);
@@ -69,7 +67,6 @@ const AddMembershipFeeForm = ({
     const fetchMembers = async () => {
       try {
         setIsLoadingMembers(true);
-        setMemberError("");
 
         const data = await searchMembers({
           memberType: 1,
@@ -89,7 +86,7 @@ const AddMembershipFeeForm = ({
           return;
         }
 
-        setMemberError(
+        toast.error(
           error instanceof Error
             ? error.message
             : "Không thể tải danh sách thành viên.",
@@ -114,14 +111,12 @@ const AddMembershipFeeForm = ({
       if (!loginCode) {
         setUnpaidYears([]);
         setSelectedYears([]);
-        setYearError("");
         setIsLoadingYears(false);
         return;
       }
 
       try {
         setIsLoadingYears(true);
-        setYearError("");
         setUnpaidYears([]);
         setSelectedYears([]);
 
@@ -138,7 +133,7 @@ const AddMembershipFeeForm = ({
           return;
         }
 
-        setYearError(
+        toast.error(
           error instanceof Error
             ? error.message
             : "Không thể tải danh sách năm chưa đóng phí.",
@@ -155,13 +150,12 @@ const AddMembershipFeeForm = ({
     return () => controller.abort();
   }, [loginCode]);
 
-  // Xóa lỗi khi người dùng thay đổi thông tin.
+  // Xóa lỗi validation khi người dùng thay đổi thông tin.
   const clearError = (key: keyof FormErrors) => {
     setErrors((previous) => ({
       ...previous,
       [key]: undefined,
     }));
-    setSubmitError("");
   };
 
   // Mở bộ chọn ngày.
@@ -205,7 +199,6 @@ const AddMembershipFeeForm = ({
     }
 
     setErrors(nextErrors);
-    setSubmitError("");
 
     if (
       Object.keys(nextErrors).length > 0 ||
@@ -228,7 +221,7 @@ const AddMembershipFeeForm = ({
       setIsSubmitting(true);
       await onSubmit(payments);
     } catch (error) {
-      setSubmitError(
+      toast.error(
         error instanceof Error
           ? error.message
           : "Không thể thêm hội phí. Vui lòng thử lại.",
@@ -275,15 +268,8 @@ const AddMembershipFeeForm = ({
               onChange={(value) => {
                 setLoginCode(Array.isArray(value) ? (value[0] ?? "") : value);
                 setErrors({});
-                setSubmitError("");
               }}
             />
-
-            {memberError && (
-              <span role="alert" className={styles.error}>
-                {memberError}
-              </span>
-            )}
 
             {errors.customer && (
               <span role="alert" className={styles.error}>
@@ -319,14 +305,7 @@ const AddMembershipFeeForm = ({
               </p>
             )}
 
-            {yearError && (
-              <p role="alert" className={styles.error}>
-                {yearError}
-              </p>
-            )}
-
             {!isLoadingYears &&
-              !yearError &&
               unpaidYears.map((fee) => (
                 <Checkbox
                   key={fee.year}
@@ -338,14 +317,11 @@ const AddMembershipFeeForm = ({
                 />
               ))}
 
-            {customer &&
-              !isLoadingYears &&
-              !yearError &&
-              unpaidYears.length === 0 && (
-                <p className={styles.muted}>
-                  Thành viên không có hội phí chưa đóng.
-                </p>
-              )}
+            {customer && !isLoadingYears && unpaidYears.length === 0 && (
+              <p className={styles.muted}>
+                Thành viên không có hội phí chưa đóng.
+              </p>
+            )}
 
             {!customer && (
               <p className={styles.muted}>Vui lòng chọn thành viên.</p>
@@ -430,12 +406,6 @@ const AddMembershipFeeForm = ({
           />
         </div>
       </div>
-
-      {submitError && (
-        <p role="alert" className={styles.error}>
-          {submitError}
-        </p>
-      )}
     </MembershipFeeDialog>
   );
 };

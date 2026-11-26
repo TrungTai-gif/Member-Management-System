@@ -1,8 +1,9 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 
-import { BusinessCategoryContext } from "./BusinessCategoryLayout";
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { BusinessCategoryContextType } from "./BusinessCategoryLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
   CategoryErrors,
@@ -15,10 +16,6 @@ import {
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
 import { usePermission } from "../../../hooks/usePermission";
-import {
-  createBusinessCategory,
-  updateBusinessCategory,
-} from "../../../services/apiCategory";
 
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
@@ -38,16 +35,10 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
   const params = useParams();
   const recordId =
     params.businessCategoryId ?? params.enterpriseId ?? params.id;
-  const categoryContext = useContext(BusinessCategoryContext);
   const { hasPermission } = usePermission();
 
-  if (!categoryContext) {
-    throw new Error(
-      "BusinessCategoryForm phải nằm trong BusinessCategoryLayout",
-    );
-  }
-
-  const { businessCategories, setBusinessCategories } = categoryContext;
+  const { businessCategories, createItem, updateItem, submitting } =
+    useOutletContext<MainContext & BusinessCategoryContextType>();
 
   const currentCategory = businessCategories.find(
     (item) => item.id === recordId || item.code === recordId,
@@ -55,7 +46,6 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
-  const [submitting, setSubmitting] = useState(false);
 
   // Nạp dữ liệu khi mở trang chi tiết hoặc chỉnh sửa
   useEffect(() => {
@@ -69,7 +59,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       setValues({
         code: currentCategory.code,
         name: currentCategory.name,
-        description: currentCategory.description,
+        description: currentCategory.description || "",
       });
       setErrors({});
     }
@@ -218,46 +208,19 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       description: values.description.trim(),
     };
 
-    try {
-      setSubmitting(true);
+    let success = false;
 
-      if (mode === "edit" && currentCategory) {
-        const updated = await updateBusinessCategory(currentCategory.code, {
-          name: savedValues.name,
-          description: savedValues.description,
-        });
+    if (mode === "edit" && currentCategory) {
+      success = await updateItem(currentCategory.code, {
+        name: savedValues.name,
+        description: savedValues.description,
+      });
+    } else if (mode === "create") {
+      success = await createItem(savedValues);
+    }
 
-        setBusinessCategories((previous) =>
-          previous.map((item) =>
-            item.id === currentCategory.id || item.code === currentCategory.code
-              ? {
-                  ...item,
-                  code: updated.code ?? currentCategory.code,
-                  name: updated.name ?? savedValues.name,
-                  description: updated.description ?? savedValues.description,
-                }
-              : item,
-          ),
-        );
-      } else if (mode === "create") {
-        const created = await createBusinessCategory(savedValues);
-
-        setBusinessCategories((previous) => [
-          ...previous,
-          {
-            id: created.code,
-            code: created.code,
-            name: created.name,
-            description: created.description ?? "",
-          },
-        ]);
-      }
-
+    if (success) {
       navigate(BUSINESS_CATEGORY_PATH);
-    } catch {
-      // Lỗi đã được handleApiError trong apiCategory xử lý
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -290,6 +253,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       itemName="doanh nghiệp"
       values={values}
       errors={errors}
+      submitting={submitting}
       onChange={handleChange}
       onSubmit={handleSubmit}
       onCancel={handleCancel}

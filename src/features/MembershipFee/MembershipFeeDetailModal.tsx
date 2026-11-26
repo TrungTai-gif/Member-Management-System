@@ -5,6 +5,7 @@ import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
 import { getPaymentStatus } from "../../services/apiPayment";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
+import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
@@ -53,7 +54,6 @@ const MembershipFeeDetailModal = ({
 }: MembershipFeeDetailModalProps) => {
   const [fees, setFees] = useState<PaymentYearStatus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
   // Lấy trạng thái đóng hội phí theo mã thành viên.
   useEffect(() => {
@@ -67,7 +67,6 @@ const MembershipFeeDetailModal = ({
     const fetchFeeDetails = async () => {
       try {
         setIsLoading(true);
-        setError("");
 
         const data = await getPaymentStatus(loginCode, controller.signal);
 
@@ -82,7 +81,7 @@ const MembershipFeeDetailModal = ({
           return;
         }
 
-        setError(
+        toast.error(
           error instanceof Error
             ? error.message
             : "Không thể tải chi tiết hội phí.",
@@ -109,8 +108,6 @@ const MembershipFeeDetailModal = ({
     >
       {isLoading ? (
         <p>Đang tải dữ liệu...</p>
-      ) : error ? (
-        <p role="alert">{error}</p>
       ) : (
         <Table
           columns={columns}

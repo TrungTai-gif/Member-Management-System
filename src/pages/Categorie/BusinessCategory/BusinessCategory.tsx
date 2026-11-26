@@ -1,23 +1,27 @@
-import { useContext } from "react";
+import { useOutletContext } from "react-router-dom";
+
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { BusinessCategoryContextType } from "./BusinessCategoryLayout";
 import CategoryList from "../CategoryList/CategoryList";
-import { BusinessCategoryContext } from "./BusinessCategoryLayout";
 import { usePermission } from "../../../hooks/usePermission";
 
-// Hien thi danh sach danh muc doanh nghiep
+// Hiển thị danh sách danh mục doanh nghiệp
 function BusinessCategory() {
-  const categoryContext = useContext(BusinessCategoryContext);
+  const {
+    items,
+    loading,
+    error,
+    actionError,
+    submitting,
+    reload,
+    deleteItem,
+  } = useOutletContext<MainContext & BusinessCategoryContextType>();
+
   const { hasPermission } = usePermission();
-
-  if (!categoryContext) {
-    throw new Error("BusinessCategory phai nam trong BusinessCategoryLayout");
-  }
-
-  const { businessCategories, setBusinessCategories } = categoryContext;
 
   return (
     <CategoryList
-      items={businessCategories}
-      setItems={setBusinessCategories}
+      items={items}
       itemName="doanh nghiệp"
       addPath="/settings/categories/enterprises/create"
       detailPath={(id) => `/settings/categories/enterprises/${id}`}
@@ -28,6 +32,12 @@ function BusinessCategory() {
       canCreate={hasPermission("21.4")}
       canView={hasPermission("21.1")}
       canDelete={hasPermission("21.2")}
+      loading={loading}
+      error={error}
+      actionError={actionError}
+      submitting={submitting}
+      onRetry={reload}
+      onDelete={deleteItem}
     />
   );
 }

@@ -22,6 +22,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { useTableParams } from "../../hooks/useTableParams";
+import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import inputStyles from "../../components/Input/Input.module.css";
@@ -387,10 +388,8 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
 
 // Danh sách lĩnh vực thuộc ngành
 export const FieldList = () => {
-  const { industryResource, fieldResource, setActions } =
-    useOutletContext<IndustryContext>();
-
-  const { items: industries } = industryResource;
+  const { fieldResource, setActions } = useOutletContext<IndustryContext>();
+  const { industries } = useCategoryOptions({ industries: true });
 
   const {
     items: fields,
@@ -420,16 +419,14 @@ export const FieldList = () => {
     null,
   );
 
+  // industries trả về từ useCategoryOptions đã có sẵn dạng { label, value }
   const industryNames = new Map(
-    industries.map((record) => [record.code, record.name]),
+    industries.map((option) => [option.value, option.label]),
   );
 
   const industryOptions: FilterOption[] = [
     { label: "Tất cả", value: "" },
-    ...industries.map((record) => ({
-      label: record.name,
-      value: record.code,
-    })),
+    ...industries,
   ];
 
   const filteredRecords = searchItems(fields, search, (field) => [
@@ -606,10 +603,9 @@ const FieldForm = ({
   mode: CategoryFormMode;
   record?: FieldRecord;
 }) => {
-  const { industryResource, fieldResource } =
-    useOutletContext<IndustryContext>();
+  const { fieldResource } = useOutletContext<IndustryContext>();
+  const { industries } = useCategoryOptions({ industries: true });
 
-  const { items: industries } = industryResource;
   const {
     items: fields,
     submitting,
@@ -808,10 +804,7 @@ const FieldForm = ({
               placeholder="Chọn ngành"
               readOnly={readOnly || submitting}
               className={styles.fieldSelect}
-              options={industries.map((industry) => ({
-                label: industry.name,
-                value: industry.code,
-              }))}
+              options={industries}
               value={industryCode}
               onChange={(value) => {
                 setIndustryCode(typeof value === "string" ? value : "");
@@ -1299,7 +1292,7 @@ const Categorie = () => {
 
   const industryResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "ngành",
-    enabled: isIndustryRoute || isFieldRoute,
+    enabled: isIndustryRoute,
     list: listIndustries,
     mapItem: mapSimpleItem,
     create: createIndustry,
