@@ -91,6 +91,20 @@
   opacity: 1;
 }
 
+.input-readonly {
+  box-sizing: border-box;
+  height: auto;
+  min-height: calc(4rem * var(--s));
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-500);
+  border: 0;
+  cursor: not-allowed;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* Error */
 .input-element.input-error {
   border-color: var(--DC2626);

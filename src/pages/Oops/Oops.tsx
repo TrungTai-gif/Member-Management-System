@@ -19,7 +19,12 @@ const Oops: React.FC = () => {
 
   return (
     <main className={styles["oops-page"]}>
-      <img className={styles["oops-background"]} src={BG_404} alt="" aria-hidden="true" />
+      <img
+        className={styles["oops-background"]}
+        src={BG_404}
+        alt=""
+        aria-hidden="true"
+      />
 
       <header className={styles["oops-header"]}>
         <img className={styles["oops-logo"]} src={logo} alt="Alta Software" />
@@ -46,7 +51,9 @@ const Oops: React.FC = () => {
         />
       </section>
 
-      <footer className={styles["oops-footer"]}>Copyright © 2020 Alta Software</footer>
+      <footer className={styles["oops-footer"]}>
+        Copyright © 2020 Alta Software
+      </footer>
     </main>
   );
 };

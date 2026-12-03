@@ -1,5 +1,5 @@
 @value input-field, input-position-left, input-label, input-control, input-element from "../../components/Input/Input.module.css";
-@value radio-field, radio-label, radio-control, radio-options, radio-option from "../../components/Radio/Radio.module.css";
+@value radio-field, radio-label, radio-control, radio-options from "../../components/Radio/Radio.module.css";
 @value filter-select-wrapper, filter-options from "../../components/Filter/Filter.module.css";
 @value select-control from "../../components/Select/Select.module.css";
 
@@ -20,29 +20,10 @@
   gap: var(--sp-24);
 }
 
-.form-card {
-  max-width: calc(1556px * var(--s));
-}
-
 .club-form {
   min-height: calc(1142px * var(--s));
 }
-.board-form,
-.partner-individual {
-  min-height: calc(700px * var(--s));
-}
-.individual-form {
-  min-height: calc(922px * var(--s));
-}
-.enterprise-form {
-  min-height: calc(1722px * var(--s));
-}
-.partner-picker {
-  min-height: calc(955px * var(--s));
-}
-.partner-company {
-  min-height: calc(1101px * var(--s));
-}
+
 .list-body {
   flex: 1;
   gap: var(--sp-16);
@@ -64,22 +45,94 @@
   gap: var(--sp-16);
   min-width: 0;
 }
+.search-toolbar {
+  justify-content: flex-end;
+}
 .search-control {
   max-width: 100%;
 }
-.club-table {
-  min-width: calc(1050px * var(--s));
+.club-table,
+.member-table {
+  width: 100%;
 }
-.board-table {
-  min-width: calc(800px * var(--s));
-}
-.customer-table {
-  min-width: calc(1250px * var(--s));
+
+@media (min-width: 768px) and (max-width: 1599px) {
+  .table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .club-table table,
+  .member-table table {
+    table-layout: auto;
+    width: 100%;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+  .club-table th,
+  .member-table th {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .club-table td,
+  .member-table td {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
 }
 .pagination {
   display: flex;
   justify-content: center;
   margin-top: auto;
+}
+.mobile-selection {
+  display: none;
+}
+.selection-control {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.selection-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.selection-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-12);
+}
+.selected-count {
+  padding: var(--sp-08) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background: var(--color-gray-50);
+  color: var(--color-gray-500);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-600);
+}
+.selected-count-active {
+  border-color: var(--color-orange-100);
+  background: var(--color-orange-50);
+  color: var(--color-orange-700);
+}
+.csv-error {
+  color: var(--color-red-500);
 }
 .form-columns {
   display: grid;
@@ -96,35 +149,27 @@
   margin-top: auto;
   padding-top: calc(50px * var(--s));
 }
-/* Frame 1:7230 dùng khoảng cách 12px giữa các mục trái, 24px trước mục quy mô. */
-.enterprise-column {
-  gap: var(--sp-12);
-}
-.size-section {
-  margin-top: var(--sp-12);
-}
-.enterprise-form .form-footer {
-  padding-top: var(--sp-20);
-}
-.contact-group,
-.preview {
+
+.contact-group {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-16);
   min-width: 0;
 }
-.preview > h2 {
-  overflow-wrap: anywhere;
-}
+
 .contact-group + .contact-group,
 .contact-add {
   border-top: 1px solid var(--color-orange-500);
-  padding-top: var(--sp-24);
   margin-top: var(--sp-08);
 }
 .contact-add {
   display: flex;
   justify-content: flex-end;
+  padding-top: var(--sp-24);
+}
+.contact-group + .contact-group {
+  padding-top: var(--sp-36);
 }
 .add-contact {
   display: inline-flex;
@@ -144,36 +189,34 @@
   background-color: var(--color-orange-600);
   mask: url("../../assets/icons/Component1.svg") center / contain no-repeat;
 }
-.preview-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--sp-16);
-}
-.picker {
-  display: flex;
+
+.remove-contact-btn {
+  position: absolute;
+  top: var(--sp-08);
+  right: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-04);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding-top: var(--sp-20);
-}
-.partner-choice {
-  width: max-content;
-  max-width: 100%;
-}
-.choice-label {
-  padding-top: var(--sp-02);
-}
-.club-choice {
-  padding-top: var(--sp-10);
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.2s ease;
 }
 
-/* Giữ tiêu đề đọc được ở desktop nhỏ, kể cả đúng mốc 1200px. */
-@media (max-width: 1599px) {
-  .club-table {
-    min-width: 1050px;
-  }
+.remove-contact-btn:hover {
+  background-color: var(--FFE6E1);
+}
 
-  .customer-table {
-    min-width: 1120px;
-  }
+.remove-contact-btn img,
+.remove-contact-btn svg {
+  width: var(--sp-20);
+  height: var(--sp-20);
+  display: block;
 }
 
 /* Tablet dùng một cột; độ rộng tối thiểu chỉ đặt bên trong vùng cuộn bảng. */
@@ -191,25 +234,22 @@
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .size-section .radio-options {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--sp-16);
-  }
-
-  .size-section .radio-option {
-    min-width: 0;
-  }
-
-  .board-table,
-  .partner-table {
-    min-width: 800px;
-  }
-
 }
 
 @media (max-width: 767px) {
+  .selection-summary {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .selected-count {
+    margin-left: auto;
+  }
+
+  .mobile-selection {
+    display: flex;
+    align-items: center;
+  }
   .table-scroll {
     overflow-x: visible;
   }
@@ -236,15 +276,6 @@
     padding-inline: 0;
   }
 
-  /* Nhãn rỗng chỉ giữ chỗ khi căn ngang trên desktop. */
-  .form-card .choice-label[aria-hidden="true"] {
-    display: none;
-  }
-
-  .club-choice {
-    padding-top: 0;
-  }
-
   /* ContactFields không có prop đổi bố cục. Giới hạn rule trong form Club trên mobile. */
   .form-card .input-field,
   .form-card .radio-field {
@@ -254,7 +285,6 @@
 
   /* Bỏ flex-basis của nhãn ngang từ FormSection để nó không thành chiều cao trên mobile. */
   .form-card .input-field.input-position-left > .input-label,
-  .form-card .input-field > .radio-label,
   .form-card .radio-field > .radio-label {
     float: none;
     flex: 0 0 auto;
@@ -278,15 +308,6 @@
 
   .form-card .radio-options {
     flex-wrap: wrap;
-  }
-
-  .size-section .radio-options {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .partner-choice .radio-options {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   /* Chiều cao Input chỉ gồm ô nhập, không lấy thêm chiều cao thông báo lỗi. */
@@ -322,24 +343,6 @@
 
   .list-heading {
     min-width: 0;
-  }
-
-  .list-heading > nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .list-heading > nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .list-heading > nav > a {
-    flex: 0 0 auto;
-    width: max-content;
-  }
-
-  .preview-actions {
-    flex-wrap: wrap;
   }
 
   .add-contact {

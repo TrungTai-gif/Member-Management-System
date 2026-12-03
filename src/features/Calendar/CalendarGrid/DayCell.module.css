@@ -7,7 +7,9 @@
   border: 1px solid var(--F6F6F6);
   border-radius: var(--r-08);
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .cell:hover {
@@ -147,4 +149,3 @@
     border-radius: var(--r-04) var(--r-04) 0 0;
   }
 }
-

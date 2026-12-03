@@ -16,7 +16,9 @@ const statusIcon: Record<StatusType, string> = {
 };
 const Status: React.FC<StatusProps> = ({ text, status, className = "" }) => {
   return (
-    <div className={`${styles.status} ${styles[`status--${status}`]} ${className}`}>
+    <div
+      className={`${styles.status} ${styles[`status--${status}`]} ${className}`}
+    >
       <img src={statusIcon[status]} alt="" className={styles.status__icon} />
       <span className={styles.status__text}>{text}</span>
     </div>

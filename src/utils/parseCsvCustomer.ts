@@ -1,6 +1,30 @@
-export const parseCsv = (input: string): string[][] => {
+/**
+ * Nhận diện dấu phân cách theo dòng đầu tiên: Excel cài tiếng Việt lưu CSV bằng dấu ";".
+ * Chỉ đếm các ký tự nằm ngoài dấu ngoặc kép, mặc định là dấu ",".
+ */
+const detectDelimiter = (text: string): string => {
+  let inQuotes = false;
+  let commas = 0;
+  let semicolons = 0;
+  for (const ch of text) {
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && (ch === "\n" || ch === "\r")) break;
+    else if (!inQuotes && ch === ",") commas++;
+    else if (!inQuotes && ch === ";") semicolons++;
+  }
+  return semicolons > commas ? ";" : ",";
+};
+
+export type CsvRecord = { cells: string[]; line: number };
+
+/**
+ * Đọc CSV và giữ số thứ tự hàng gốc (bắt đầu từ 1, tính cả hàng trống đã bị bỏ)
+ * để báo lỗi đúng với số hàng người dùng thấy trong Excel.
+ */
+export const parseCsvRecords = (input: string): CsvRecord[] => {
   // 1. Loại bỏ BOM ở đầu file CSV nếu có
   const text = input.replace(/^\uFEFF/, "");
+  const delimiter = detectDelimiter(text);
   // 2. Khởi tạo dữ liệu
   const rows: string[][] = [];
   let row: string[] = [];
@@ -29,12 +53,13 @@ export const parseCsv = (input: string): string[][] => {
       }
     } else {
       // 5. Nếu đang ở bên ngoài dấu ngoặc kép
-      // 5.1. Gặp dấu ngoặc kép mở
-      if (ch === '"') {
+      // 5.1. Dấu ngoặc kép chỉ có nghĩa là mở vùng trích dẫn khi nằm ở đầu ô,
+      // dấu ngoặc kép nằm giữa dữ liệu thì được giữ lại như ký tự thường
+      if (ch === '"' && cell.trim() === "") {
         inQuotes = true;
       }
-      // 5.2. Gặp dấu phẩy, kết thúc ô hiện tại
-      else if (ch === ",") {
+      // 5.2. Gặp dấu phân cách, kết thúc ô hiện tại
+      else if (ch === delimiter) {
         row.push(cell);
         // Reset ô để đọc dữ liệu tiếp theo
         cell = "";
@@ -65,14 +90,18 @@ export const parseCsv = (input: string): string[][] => {
     row.push(cell);
     rows.push(row);
   }
-  // 7. Loại bỏ các hàng hoàn toàn trống
-  const nonEmptyRows = rows.filter((currentRow) => {
+  // 7. Loại bỏ các hàng hoàn toàn trống, vẫn giữ số hàng gốc của các hàng còn lại
+  const nonEmptyRows: CsvRecord[] = [];
+  rows.forEach((currentRow, index) => {
     // Kiểm tra xem hàng có ít nhất một ô chứa dữ liệu hay không
     const hasData = currentRow.some((currentCell) => {
       return currentCell.trim() !== "";
     });
-    return hasData;
+    if (hasData) nonEmptyRows.push({ cells: currentRow, line: index + 1 });
   });
   // 8. Trả về dữ liệu CSV đã parse
   return nonEmptyRows;
 };
+
+export const parseCsv = (input: string): string[][] =>
+  parseCsvRecords(input).map((record) => record.cells);

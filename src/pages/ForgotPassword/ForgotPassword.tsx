@@ -6,9 +6,10 @@ import {
   requestPasswordReset,
   resetPassword,
   verifyResetCode,
-} from "../../services/authService";
+} from "../../services/apiAuth";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
+import { ApiStatusError } from "../../services/apiHelper";
 
 import logo from "../../assets/images/Logo.svg";
 import illustration from "../../assets/images/Login-illustration.svg";
@@ -20,8 +21,9 @@ import alertCircle from "../../assets/icons/AlertCircle.svg";
 
 type Step = "email" | "code" | "reset" | "done";
 
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
 const CODE_LENGTH = 6;
+const SERVER_DOWN = "Không thể kết nối máy chủ. Vui lòng thử lại sau.";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ForgotPassword = () => {
@@ -50,7 +52,7 @@ const ForgotPassword = () => {
       await task();
       setStep(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Có lỗi xảy ra");
+      setError(err instanceof ApiStatusError ? err.message : SERVER_DOWN);
     } finally {
       setLoading(false);
     }
@@ -70,6 +72,8 @@ const ForgotPassword = () => {
 
     if (step === "code") {
       if (!code.trim()) return setError("Vui lòng nhập mã xác nhận");
+      if (code.trim().length < CODE_LENGTH)
+        return setError(`Mã xác nhận gồm ${CODE_LENGTH} chữ số`);
       run(() => verifyResetCode(email, code), "reset");
       return;
     }
@@ -88,9 +92,9 @@ const ForgotPassword = () => {
   };
 
   const buttonText = {
-    email: loading ? "Đang gửi mã..." : "Tiếp theo",
-    code: loading ? "Đang kiểm tra..." : "Tiếp theo",
-    reset: loading ? "Đang lưu..." : "Lưu",
+    email: "Tiếp theo",
+    code: "Tiếp theo",
+    reset: "Lưu",
     done: "",
   }[step];
 
@@ -183,6 +187,7 @@ const ForgotPassword = () => {
                         className={`${styles.authInput} ${
                           showNewPassword ? "" : styles.masked
                         }`}
+                        type={showNewPassword ? "text" : "password"}
                         value={newPassword}
                         onChange={setNewPassword}
                         placeholder="Mật khẩu mới"
@@ -217,6 +222,7 @@ const ForgotPassword = () => {
                         className={`${styles.authInput} ${
                           showConfirmPassword ? "" : styles.masked
                         }`}
+                        type={showConfirmPassword ? "text" : "password"}
                         value={confirmPassword}
                         onChange={setConfirmPassword}
                         placeholder="Nhập lại mật khẩu mới"
@@ -240,18 +246,22 @@ const ForgotPassword = () => {
               </>
             )}
 
-            {error && (
-              <p className={styles.error} role="alert">
-                <img src={alertCircle} alt="" className={styles.errorIcon} />
-                <span>{error}</span>
-              </p>
-            )}
+            <div className={extra.errorSlot}>
+              {error && (
+                <p className={extra.error} role="alert">
+                  <img src={alertCircle} alt="" className={styles.errorIcon} />
+                  <span>{error}</span>
+                </p>
+              )}
+            </div>
 
             <div className={extra.actions}>
               <Button
+                type="submit"
                 text={buttonText}
                 primary={true}
                 hover={true}
+                loading={loading}
                 className={extra.actionBtn}
               />
             </div>

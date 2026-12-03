@@ -16,16 +16,21 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
+  deletePartnerApi,
   getCountPartner,
   getListPartner,
 } from "../../../../services/apiPartner";
-import { Partner as PartnerType } from "../../../../types/typesPartner";
+import { Partner as PartnerType, PartnerType as PartnerKind } from "../../../../types/typesPartner";
 
 const PAGE_SIZE = 6;
 
@@ -34,6 +39,7 @@ type PartnerRow = {
   cardCode: string;
   name: string;
   partnerType: string;
+  partnerTypeCode: PartnerKind;
   category: string;
   isActive: boolean;
 };
@@ -51,11 +57,14 @@ const partnerCategoryOptions: FilterOption[] = [
 ];
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
-const statusText = (isActive: boolean) =>
-  isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+const statusText = (isActive: boolean) => {
+  // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
+  return isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+};
 
 // Ánh xạ danh sách đối tác sang dữ liệu hiển thị trên bảng.
 const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
+  // Ánh xạ danh sách đối tác sang dữ liệu hiển thị trên bảng.
   return partners.map((item) => ({
     loginCode: item.loginCode,
     cardCode: item.cardCode || "",
@@ -64,6 +73,7 @@ const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
       item.partnerType === "individual"
         ? "Đối tác cá nhân"
         : "Đối tác doanh nghiệp",
+    partnerTypeCode: item.partnerType,
     category: item.category === "intl" ? "Quốc tế" : "Việt Nam",
     isActive: Boolean(item.isActive),
   }));
@@ -71,21 +81,27 @@ const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
 
 // Trang danh sách đối tác: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
 const Partner = () => {
+  // Trang danh sách đối tác: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [partners, setPartners] = useState<PartnerType[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho đối tác.
-  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+  const getMenuItems = (
+    loginCode: string,
+    partnerType: PartnerKind,
+  ): ActionMenuOption[] => {
     const items: ActionMenuOption[] = [
       {
         key: "detail",
         label: "Chi tiết",
         path: `/customers/partners/${loginCode}/detail`,
+        state: { partnerType },
       },
     ];
     if (hasPermission("6.3")) {
@@ -93,6 +109,7 @@ const Partner = () => {
         key: "edit",
         label: "Chỉnh sửa",
         path: `/customers/partners/${loginCode}/edit`,
+        state: { partnerType },
       });
     }
     items.push(
@@ -105,7 +122,7 @@ const Partner = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/partners/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("6.2")) {
       items.push({
@@ -141,6 +158,7 @@ const Partner = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListPartner({
           pageNumber: page,
@@ -150,16 +168,21 @@ const Partner = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setPartners(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
+        setPartners([]);
+        setError(true);
         console.error("Lỗi lấy danh sách đối tác:", err);
         toast.error("Không thể tải danh sách đối tác. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
-    [page, filters.type, filters.category, search]
+    [page, filters.type, filters.category, search],
   );
 
   // Tải tổng số lượng đối tác theo bộ lọc từ API.
@@ -172,13 +195,14 @@ const Partner = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng đối tác:", err);
       }
     },
-    [filters.type, filters.category, search]
+    [filters.type, filters.category, search],
   );
 
   useEffect(() => {
@@ -199,12 +223,16 @@ const Partner = () => {
 
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
+    // Xóa đối tác theo mã đối tác và tải lại danh sách.
     if (!deleteCode) return;
+    const targetPartner = partners.find((p) => p.loginCode === deleteCode);
     try {
-      toast.warning("Chức năng xóa đối tác đang được cập nhật!");
+      const deleted = await deletePartnerApi(deleteCode, targetPartner?.partnerType);
+      if (deleted) {
+        await Promise.all([fetchList(), fetchCount()]);
+      }
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
-      toast.error(`Xóa đối tác thất bại: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeleteCode(null);
     }
@@ -257,12 +285,9 @@ const Partner = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -282,7 +307,7 @@ const Partner = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 
@@ -350,7 +375,7 @@ const Partner = () => {
       render: (_value, record) => (
         <ActionMenu
           variant="secondary"
-          items={getMenuItems(record.loginCode)}
+          items={getMenuItems(record.loginCode, record.partnerTypeCode)}
           onSelect={(key) => {
             if (key === "delete") {
               setDeleteCode(record.loginCode);
@@ -384,9 +409,10 @@ const Partner = () => {
         </ListToolbar>
         <Table<PartnerRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
 

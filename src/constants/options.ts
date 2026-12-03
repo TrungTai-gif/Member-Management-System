@@ -15,6 +15,14 @@ export const activeOptions: Option[] = [
   { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
+export const memberTypeOptions: Option[] = [
+  { value: "1", label: "Ban chấp hành" },
+  { value: "2", label: "Khách hàng doanh nghiệp" },
+  { value: "3", label: "Khách hàng cá nhân" },
+  { value: "4", label: "Đối tác doanh nghiệp" },
+  { value: "5", label: "Đối tác cá nhân" },
+];
+
 export const sizeOptions: Option[] = [
   { label: "50 - 100 người", value: "50-100" },
   { label: "100 - 200 người", value: "100-200" },
@@ -62,13 +70,6 @@ export const certificateOptions: Option[] = [
   { label: "CMMI", value: "cmmi" },
 ];
 
-export const clubOptions: Option[] = [
-  { label: "Câu lạc bộ Công nghệ", value: "tech" },
-  { label: "Câu lạc bộ Khởi nghiệp", value: "startup" },
-  { label: "Câu lạc bộ Chuyển đổi số", value: "digital" },
-  { label: "Câu lạc bộ Doanh nhân trẻ", value: "young" },
-];
-
 export const boardTitleOptions: Option[] = [
   { label: "Chủ tịch", value: "chairman" },
   { label: "Phó chủ tịch", value: "vice-chairman" },
@@ -82,12 +83,74 @@ export const boardTermOptions: Option[] = [
   { label: "Nhiệm kỳ 3", value: "term-3" },
 ];
 
+const PROVINCE_NAMES = [
+  "An Giang",
+  "Bà Rịa - Vũng Tàu",
+  "Bắc Giang",
+  "Bắc Kạn",
+  "Bạc Liêu",
+  "Bắc Ninh",
+  "Bến Tre",
+  "Bình Định",
+  "Bình Dương",
+  "Bình Phước",
+  "Bình Thuận",
+  "Cà Mau",
+  "Cao Bằng",
+  "Đắk Lắk",
+  "Đắk Nông",
+  "Điện Biên",
+  "Đồng Nai",
+  "Đồng Tháp",
+  "Gia Lai",
+  "Hà Giang",
+  "Hà Nam",
+  "Hà Tĩnh",
+  "Hải Dương",
+  "Hậu Giang",
+  "Hòa Bình",
+  "Hưng Yên",
+  "Khánh Hòa",
+  "Kiên Giang",
+  "Kon Tum",
+  "Lai Châu",
+  "Lâm Đồng",
+  "Lạng Sơn",
+  "Lào Cai",
+  "Long An",
+  "Nam Định",
+  "Nghệ An",
+  "Ninh Bình",
+  "Ninh Thuận",
+  "Phú Thọ",
+  "Phú Yên",
+  "Quảng Bình",
+  "Quảng Nam",
+  "Quảng Ngãi",
+  "Quảng Ninh",
+  "Quảng Trị",
+  "Sóc Trăng",
+  "Sơn La",
+  "Tây Ninh",
+  "Thái Bình",
+  "Thái Nguyên",
+  "Thanh Hóa",
+  "Thừa Thiên Huế",
+  "Tiền Giang",
+  "Trà Vinh",
+  "Tuyên Quang",
+  "Vĩnh Long",
+  "Vĩnh Phúc",
+  "Yên Bái",
+];
+
 export const addressOptions: Option[] = [
   { label: "Hà Nội", value: "Hà Nội" },
   { label: "TP. Hồ Chí Minh", value: "TP.HCM" },
   { label: "Đà Nẵng", value: "Đà Nẵng" },
   { label: "Cần Thơ", value: "Cần Thơ" },
   { label: "Hải Phòng", value: "Hải Phòng" },
+  ...PROVINCE_NAMES.map((name) => ({ label: name, value: name })),
 ];
 
 export const committeeMemberTermOptions: Option[] = Array.from(
@@ -112,5 +175,3 @@ export const yearOptions: Option[] = [
     value: String(year),
   })),
 ];
-
-

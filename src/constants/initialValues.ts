@@ -1,14 +1,10 @@
 import type {
   Contact,
   EnterpriseFormValues,
-  IndividualFormValues,
+  IndividualFormState,
 } from "../types/typesCustomer";
 import type { CommitteeMemberFormState } from "../types/typesCommittee";
-import type {
-  BoardValues,
-  ClubCustomerValues,
-  ClubValues,
-} from "../types/typesClub";
+import type { ClubValues } from "../types/typesClub";
 
 // Tạo thông tin liên hệ mặc định cho form.
 export const emptyContact = (): Contact => ({
@@ -53,7 +49,7 @@ export const emptyEnterprise = (): EnterpriseFormValues => ({
 });
 
 // Tạo dữ liệu khách hàng cá nhân mặc định cho form thêm mới.
-export const emptyIndividual = (): IndividualFormValues => ({
+export const emptyIndividual = (): IndividualFormState => ({
   loginCode: "",
   cardCode: "",
   fullName: "",
@@ -78,7 +74,7 @@ export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
   cardCode: "",
   fullName: "",
   dateOfBirth: "",
-  gender: "male",
+  gender: "",
   phone: "",
   email: "",
   password: "",
@@ -110,35 +106,5 @@ export const emptyClub = (): ClubValues => ({
   market: "",
   contacts: [emptyContact()],
   isActive: true,
-});
-
-// Tạo dữ liệu ban điều hành CLB mặc định cho form thêm mới.
-export const emptyBoard = (): BoardValues => ({
-  code: "",
-  fullName: "",
-  gender: "",
-  birthday: "",
-  phone: "",
-  unit: "",
-  position: "",
-  clubTitle: "",
-  terms: "",
-});
-
-// Tạo dữ liệu khách hàng thuộc CLB mặc định cho form thêm mới.
-export const emptyClubCustomer = (clubId: string): ClubCustomerValues => ({
-  ...emptyEnterprise(),
-  fullName: "",
-  position: "",
-  birthday: "",
-  gender: "",
-  unit: "",
-  category: "",
-  customerType: "unit",
-  emailRegion: "",
-  organisationType: "",
-  organisationId: "",
-  hasClub: "yes",
-  clubs: [clubId],
 });
 

@@ -20,7 +20,12 @@ const dotIcon: Record<StatusType, string> = {
 };
 
 /** Chấm màu + chữ, không viền, không nền */
-const DotLabel: React.FC<DotLabelProps> = ({ text, status, size = "md", className = "" }) => {
+const DotLabel: React.FC<DotLabelProps> = ({
+  text,
+  status,
+  size = "md",
+  className = "",
+}) => {
   return (
     <div
       className={`${styles["dot-label"]} ${styles[`dot-label--${status}`]} ${styles[`dot-label--${size}`]} ${className}`}

@@ -138,11 +138,15 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   const transformSelection = (transform: (text: string) => string) => {
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed)
+      return;
     const range = selection.getRangeAt(0);
     if (!editorRef.current?.contains(range.commonAncestorContainer)) return;
 
-    const walker = document.createTreeWalker(editorRef.current, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(
+      editorRef.current,
+      NodeFilter.SHOW_TEXT,
+    );
     const textNodes: Text[] = [];
     let node = walker.nextNode();
     while (node) {
@@ -152,7 +156,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
     textNodes.forEach((textNode) => {
       const start = textNode === range.startContainer ? range.startOffset : 0;
-      const end = textNode === range.endContainer ? range.endOffset : textNode.data.length;
+      const end =
+        textNode === range.endContainer
+          ? range.endOffset
+          : textNode.data.length;
       textNode.data =
         textNode.data.slice(0, start) +
         transform(textNode.data.slice(start, end)) +
@@ -204,7 +211,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   return (
     <div className={`${styles.editor} ${error ? styles["editor--error"] : ""}`}>
-      <div className={styles.toolbar} ref={toolbarRef} role="toolbar" aria-label="Định dạng nội dung">
+      <div
+        className={styles.toolbar}
+        ref={toolbarRef}
+        role="toolbar"
+        aria-label="Định dạng nội dung"
+      >
         <ToolButton
           label="In đậm"
           active={activeCommands.has("bold")}
@@ -286,11 +298,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             onMouseDown={keepSelection}
             onClick={() => setMenu((m) => (m === "case" ? null : "case"))}
           >
-            <img
-              src={letterCaseIcon}
-              alt=""
-              className={styles.caseIcon}
-            />
+            <img src={letterCaseIcon} alt="" className={styles.caseIcon} />
           </button>
           {menu === "case" && (
             <div className={styles.menu}>

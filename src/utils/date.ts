@@ -1,8 +1,10 @@
 /** Các hàm xử lý ngày giờ dùng chung */
 
-type DateInput = Date | string;
+type DateInput = Date | string | number;
 
 const toDate = (d: DateInput): Date => (d instanceof Date ? d : new Date(d));
+
+const isValidDate = (x: Date): boolean => !Number.isNaN(x.getTime());
 
 /** Thêm số 0 phía trước: 5 -> "05" */
 export const pad2 = (n: number | string): string => String(n).padStart(2, "0");
@@ -10,28 +12,42 @@ export const pad2 = (n: number | string): string => String(n).padStart(2, "0");
 /** 14/08/2022 */
 export const formatDate = (d: DateInput): string => {
   const x = toDate(d);
+  if (!isValidDate(x)) return "";
   return `${pad2(x.getDate())}/${pad2(x.getMonth() + 1)}/${x.getFullYear()}`;
 };
 
 /** 09:32 */
 export const formatTime = (d: DateInput): string => {
   const x = toDate(d);
+  if (!isValidDate(x)) return "";
   return `${pad2(x.getHours())}:${pad2(x.getMinutes())}`;
 };
 
 /** 09:32 - 14/08/2022 */
 export const formatDateTime = (d: DateInput): string =>
-  `${formatTime(d)} - ${formatDate(d)}`;
+  isValidDate(toDate(d)) ? `${formatTime(d)} - ${formatDate(d)}` : "";
+
+// Chuyển đổi ngày giờ về múi giờ Việt Nam theo định dạng toLocaleString vi-VN.
+export const formatVietnamDateTime = (d?: DateInput | null): string => {
+  if (!d) return "";
+  if (typeof d === "string" && /^\d{2}\/\d{2}\/\d{4}/.test(d)) return d;
+  const date = d instanceof Date ? d : new Date(d);
+  if (!isValidDate(date)) return d instanceof Date ? "" : String(d);
+  return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+};
 
 /** yyyy-mm-dd (giờ local) - dùng làm key gom sự kiện và value của input date */
 export const toDateKey = (d: DateInput): string => {
   const x = toDate(d);
+  if (!isValidDate(x)) return "";
   return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
 };
 
 /** So sánh 2 ngày có cùng ngày/tháng/năm không */
-export const isSameDay = (a: DateInput, b: DateInput): boolean =>
-  toDateKey(a) === toDateKey(b);
+export const isSameDay = (a: DateInput, b: DateInput): boolean => {
+  const keyA = toDateKey(a);
+  return keyA !== "" && keyA === toDateKey(b);
+};
 
 /**
  * Sinh lưới lịch của tháng: 6 tuần x 7 ngày, bắt đầu từ Thứ 2.
@@ -58,7 +74,10 @@ export const buildDateTime = (
   minute: string,
 ): Date => {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d, Number(hour) || 0, Number(minute) || 0);
+  const h = Number(hour) || 0;
+  const min = Number(minute) || 0;
+  if (h < 0 || h > 23 || min < 0 || min > 59) return new Date(NaN);
+  return new Date(y, m - 1, d, h, min);
 };
 
 /** Tách Date thành ngày (yyyy-mm-dd), giờ, phút để đổ vào form */
@@ -89,6 +108,7 @@ export const isDayInRange = (
 ): boolean => {
   const k = toDateKey(d);
   const s = toDateKey(start);
-  const e = end ? toDateKey(end) : s;
+  if (!k || !s) return false;
+  const e = end ? toDateKey(end) || s : s;
   return k >= s && k <= (e < s ? s : e);
 };

@@ -3,66 +3,46 @@ import type {
   EnterpriseFormValues,
   Errors,
   FormMode,
-  IndividualFormValues,
+  IndividualFormState,
 } from "../../types/typesCustomer";
 import {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
   checkRequired,
   checkEmail,
   checkPhone,
   checkLoginCode,
   checkDate,
-  checkPassword,
   validateCommonField,
 } from "./validateCommon";
-
-// Re-export để đảm bảo tương thích ngược cho các component đang import từ validateCustomer
-export {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
-  checkRequired,
-  checkEmail,
-  checkPhone,
-  checkLoginCode,
-  checkDate,
-  checkPassword,
-  validateCommonField,
-};
 
 export const validateContact = (
   errors: Errors,
   prefix: string,
   contact: Contact,
-  required: Array<keyof Contact>
+  required: Array<keyof Contact>,
 ) => {
+  const data: Partial<Contact> = contact ?? {};
   const messages: Partial<Record<keyof Contact, string>> = {
     fullName: "Vui lòng nhập họ và tên",
     position: "Vui lòng nhập chức vụ",
     phone: "Vui lòng nhập số điện thoại",
     email: "Vui lòng nhập email",
     gender: "Vui lòng chọn giới tính",
+    birthday: "Vui lòng nhập ngày sinh",
   };
 
   required.forEach((field) => {
     const message = messages[field];
     if (message)
-      checkRequired(errors, `${prefix}.${field}`, contact[field], message);
+      checkRequired(errors, `${prefix}.${field}`, data[field], message);
   });
 
-  checkPhone(errors, `${prefix}.phone`, contact.phone);
-  checkEmail(errors, `${prefix}.email`, contact.email);
+  checkPhone(errors, `${prefix}.phone`, data.phone);
+  checkEmail(errors, `${prefix}.email`, data.email);
   checkDate(
     errors,
     `${prefix}.birthday`,
-    contact.birthday,
-    "Ngày sinh không được lớn hơn ngày hiện tại"
+    data.birthday,
+    "Ngày sinh không được lớn hơn ngày hiện tại",
   );
 };
 
@@ -72,7 +52,7 @@ export const validateContact = (
 export const validateEnterpriseField = (
   key: keyof EnterpriseFormValues,
   value: any,
-  _mode: FormMode = "create"
+  _mode: FormMode = "create",
 ): string | undefined => {
   return validateCommonField(key as string, value);
 };
@@ -82,7 +62,7 @@ export const validateEnterpriseField = (
  */
 export const validateContactField = (
   field: keyof Contact,
-  value: any
+  value: any,
 ): string | undefined => {
   return validateCommonField(field as string, value);
 };
@@ -91,9 +71,9 @@ export const validateContactField = (
  * Validate regex cho từng trường của cá nhân khi người dùng đang nhập liệu (Real-time).
  */
 export const validateIndividualField = (
-  key: keyof IndividualFormValues,
+  key: keyof IndividualFormState,
   value: any,
-  _mode: FormMode = "create"
+  _mode: FormMode = "create",
 ): string | undefined => {
   return validateCommonField(key as string, value);
 };
@@ -103,7 +83,7 @@ export const validateIndividualField = (
  */
 export const validateEnterprise = (
   values: EnterpriseFormValues,
-  mode: FormMode = "create"
+  mode: FormMode = "create",
 ): Errors => {
   const errors: Errors = {};
 
@@ -111,19 +91,19 @@ export const validateEnterprise = (
     errors,
     "loginCode",
     values.loginCode,
-    "Vui lòng nhập mã đăng nhập"
+    "Vui lòng nhập mã đăng nhập",
   );
   checkRequired(
     errors,
     "nameVi",
     values.nameVi,
-    "Vui lòng nhập tên doanh nghiệp"
+    "Vui lòng nhập tên doanh nghiệp",
   );
   checkRequired(
     errors,
     "headOffice",
     values.headOffice,
-    "Vui lòng nhập địa chỉ trụ sở chính"
+    "Vui lòng nhập địa chỉ trụ sở chính",
   );
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
@@ -135,17 +115,18 @@ export const validateEnterprise = (
     errors,
     "foundedDate",
     values.foundedDate,
-    "Ngày thành lập không được lớn hơn ngày hiện tại"
+    "Ngày thành lập không được lớn hơn ngày hiện tại",
   );
 
   validateContact(errors, "leader", values.leader, ["email"]);
-  values.contacts.forEach((contact, index) =>
+  (values.contacts ?? []).forEach((contact, index) =>
     validateContact(errors, `contacts.${index}`, contact, [
       "fullName",
       "position",
       "phone",
       "gender",
-    ])
+      "email",
+    ]),
   );
 
   return errors;
@@ -155,8 +136,8 @@ export const validateEnterprise = (
  * Validate form cá nhân khi submit.
  */
 export const validateIndividual = (
-  values: IndividualFormValues,
-  mode: FormMode = "create"
+  values: IndividualFormState,
+  mode: FormMode = "create",
 ): Errors => {
   const errors: Errors = {};
 
@@ -164,7 +145,7 @@ export const validateIndividual = (
     errors,
     "loginCode",
     values.loginCode,
-    "Vui lòng nhập mã đăng nhập"
+    "Vui lòng nhập mã đăng nhập",
   );
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
   checkRequired(errors, "birthday", values.birthday, "Vui lòng nhập ngày sinh");
@@ -179,7 +160,7 @@ export const validateIndividual = (
     errors,
     "birthday",
     values.birthday,
-    "Ngày sinh không được lớn hơn ngày hiện tại"
+    "Ngày sinh không được lớn hơn ngày hiện tại",
   );
 
   if (values.isBoard === "yes") {
@@ -187,13 +168,13 @@ export const validateIndividual = (
       errors,
       "boardTitle",
       values.boardTitle,
-      "Vui lòng chọn chức danh"
+      "Vui lòng chọn chức danh",
     );
     checkRequired(
       errors,
       "boardTerm",
       values.boardTerm,
-      "Vui lòng chọn nhiệm kỳ"
+      "Vui lòng chọn nhiệm kỳ",
     );
   }
 

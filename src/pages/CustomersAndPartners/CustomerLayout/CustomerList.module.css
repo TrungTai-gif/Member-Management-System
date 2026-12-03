@@ -6,16 +6,22 @@
 
   .list :global([class*="Table_wrapper"]) table {
     table-layout: auto;
-    width: max-content;
-    min-width: 100%;
-    max-width: none;
+    width: 100%;
   }
 
-  .list :global([class*="Table_wrapper"]) table th,
-  .list :global([class*="Table_wrapper"]) table td {
+  .list :global([class*="Table_wrapper"]) table th {
+    padding-inline: var(--sp-06);
     white-space: nowrap;
     overflow: visible;
     text-overflow: clip;
+  }
+
+  .list :global([class*="Table_wrapper"]) table td {
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
   }
 }
 
@@ -30,7 +36,7 @@
 }
 
 .list :global([class*="ListToolBar_searchWrapper"]) {
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .enterpriseTable :global([class*="Table_table"]) th:nth-child(2),

@@ -126,6 +126,15 @@
   color: var(--color-red-800);
 }
 
+.options .error {
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-16);
+  line-height: var(--sp-24);
+}
+
 .errorIcon {
   width: var(--sp-24);
   height: var(--sp-24);
@@ -134,30 +143,19 @@
 
 .options {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin: var(--sp-12) 0 var(--sp-24);
+  gap: var(--sp-12);
+  min-height: calc(48px * var(--s));
+  margin: var(--sp-12) 0;
   font-size: var(--fs-16);
 }
 
-.remember {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-08);
-  cursor: pointer;
-  user-select: none;
-}
-
-.checkbox > input {
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
-}
-
-.checkbox:checked::after {
-  transform: scale(1);
-}
-
 .forgot {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  line-height: var(--sp-24);
   color: var(--color-orange-600);
   text-decoration: underline;
 }
@@ -238,21 +236,6 @@
 }
 
 @media (max-width: 767px) {
-  .options {
-    flex-wrap: wrap;
-    gap: var(--sp-08) var(--sp-16);
-  }
-
-  .checkbox > label {
-    min-height: 40px;
-  }
-
-  .forgot {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-  }
-
   .eyeBtn {
     flex-shrink: 0;
     width: 40px;

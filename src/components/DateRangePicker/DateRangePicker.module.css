@@ -206,11 +206,19 @@
 }
 
 .dayInRange[data-range-start] {
-  background: linear-gradient(to right, transparent 50%, var(--color-blue-50) 50%);
+  background: linear-gradient(
+    to right,
+    transparent 50%,
+    var(--color-blue-50) 50%
+  );
 }
 
 .dayInRange[data-range-end] {
-  background: linear-gradient(to right, var(--color-blue-50) 50%, transparent 50%);
+  background: linear-gradient(
+    to right,
+    var(--color-blue-50) 50%,
+    transparent 50%
+  );
 }
 
 .dayInRange[data-range-start][data-range-end] {
@@ -233,6 +241,14 @@
   color: var(--color-white);
 }
 
+.clearButton {
+  min-height: var(--sp-36);
+  margin-top: var(--sp-08);
+  color: var(--color-blue-500);
+  font-size: var(--fs-14);
+}
+
+.clearButton:focus-visible,
 .day:focus-visible,
 .monthButton:focus-visible {
   outline: var(--sp-02) solid var(--color-blue-600);

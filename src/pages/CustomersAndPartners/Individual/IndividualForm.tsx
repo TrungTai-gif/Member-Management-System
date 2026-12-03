@@ -10,10 +10,8 @@ import { emptyIndividual } from "../../../constants/initialValues";
 import type { Option } from "../../../constants/options";
 import {
   activeOptions,
-  boardTermOptions,
   boardTitleOptions,
-  fieldOptions,
-  industryOptions,
+  committeeMemberTermOptions,
   yesNoOptions,
 } from "../../../constants/options";
 import {
@@ -21,9 +19,13 @@ import {
   type Errors,
   type FormMode,
   type Gender,
-  type IndividualFormValues,
+  type IndividualFormState,
 } from "../../../types/typesCustomer";
-import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
+import {
+  asArray,
+  asString,
+  formatPhoneInput,
+} from "../../../utils/formatCustomer";
 import {
   validateIndividual,
   validateIndividualField,
@@ -31,6 +33,8 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./IndividualForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -57,13 +61,19 @@ const TITLES: Record<FormMode, string> = {
 
 type IndividualFormProps = {
   mode: FormMode;
-  initialValues?: IndividualFormValues;
-  onSubmit?: (values: IndividualFormValues) => Promise<void>;
+  title?: string;
+  onClose?: () => void;
+  canEdit?: boolean;
+  initialValues?: IndividualFormState;
+  onSubmit?: (values: IndividualFormState) => Promise<void>;
 };
 
 // Form khách hàng cá nhân (KHCN) dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const IndividualForm = ({
   mode,
+  title,
+  onClose,
+  canEdit = true,
   initialValues,
   onSubmit,
 }: IndividualFormProps) => {
@@ -71,16 +81,32 @@ const IndividualForm = ({
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
 
-  const [values, setValues] = useState<IndividualFormValues>(
+  const [values, setValues] = useState<IndividualFormState>(
     () => initialValues ?? emptyIndividual(),
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
+  const { industries, fields } = useCategoryOptions({
+    industries: true,
+    fields: true,
+    industryCode: values.industry,
+    freshness: mode === "view" ? "cache-first" : "swr",
+  });
+
+  const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
+    fields,
+    industry: values.industry,
+    field: values.field,
+    readOnly,
+    onIndustryChange: (v) => set("industry", v),
+    onFieldChange: (v) => set("field", v),
+  });
+
   // Cập nhật giá trị một trường của form và validate regex realtime.
-  const set = <K extends keyof IndividualFormValues>(
+  const set = <K extends keyof IndividualFormState>(
     key: K,
-    value: IndividualFormValues[K],
+    value: IndividualFormState[K],
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     const error = validateIndividualField(key, value, mode);
@@ -189,9 +215,9 @@ const IndividualForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(-1)}
+          onClick={onClose ?? (() => navigate(-1))}
         />
-        {hasPermission("5.3") && (
+        {canEdit && hasPermission("5.3") && (
           <Button
             text="Chỉnh sửa"
             loading={loading}
@@ -210,7 +236,6 @@ const IndividualForm = ({
         <Button
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
-          onClick={handleSubmit}
           loading={loading}
         />
       </>
@@ -227,7 +252,7 @@ const IndividualForm = ({
       }}
     >
       <CustomerFormLayout
-        title={TITLES[mode]}
+        title={title ?? TITLES[mode]}
         locked={readOnly}
         footer={footer}
       >
@@ -275,17 +300,17 @@ const IndividualForm = ({
               <Select
                 label="Ngành"
                 placeholder={"Chọn ngành"}
-                options={industryOptions}
+                options={industries}
                 value={values.industry}
-                onChange={(v) => set("industry", asString(v))}
+                onChange={handleIndustryChange}
                 readOnly={readOnly}
               />
               <Select
                 label="Lĩnh vực"
                 placeholder={"Chọn lĩnh vực"}
-                options={fieldOptions}
+                options={fields}
                 value={values.field}
-                onChange={(v) => set("field", asString(v))}
+                onChange={handleFieldChange}
                 readOnly={readOnly}
               />
             </FormSection>
@@ -309,12 +334,28 @@ const IndividualForm = ({
                     "Chọn chức danh",
                     boardTitleOptions,
                   )}
-                  {boardSelect(
-                    "boardTerm",
-                    "Nhiệm kỳ",
-                    "Chọn nhiệm kỳ",
-                    boardTermOptions,
-                  )}
+                  <div>
+                    <Select
+                      required
+                      multiple
+                      label="Nhiệm kỳ"
+                      placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
+                      options={committeeMemberTermOptions}
+                      value={values.boardTerm
+                        .split(/[;,]/)
+                        .map((term) => term.trim())
+                        .filter(Boolean)}
+                      onChange={(v) => set("boardTerm", asArray(v).join("; "))}
+                      readOnly={readOnly}
+                    />
+                    {errors.boardTerm && (
+                      <div className={styles.boardRadio}>
+                        <span className={inputStyles["input-error-message"]}>
+                          {errors.boardTerm}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </FormSection>

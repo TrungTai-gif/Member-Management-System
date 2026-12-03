@@ -37,7 +37,7 @@ function CustomerLayout() {
   };
 
   const visibleTabs = customerTabs.filter((tab) =>
-    hasPermission(tab.permision)
+    hasPermission(tab.permision),
   );
 
   return (

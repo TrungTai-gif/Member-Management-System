@@ -47,7 +47,8 @@ export interface CalendarEvent {
 }
 
 /** Các cột dùng để lọc người tham dự */
-export type FilterKey = "memberType" | "field" | "market" | "targetCustomer" | "scale";
+export type FilterKey =
+  "memberType" | "field" | "market" | "targetCustomer" | "scale";
 export type AttendeeFilters = Record<FilterKey, string>;
 
 /** Email ngoài danh sách trong form (checked = có mời) */

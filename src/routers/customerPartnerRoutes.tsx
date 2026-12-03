@@ -17,8 +17,9 @@ import CommitteeDetail from "../pages/CustomersAndPartners/Committee/CommitteeDe
 import CommitteeCreate from "../pages/CustomersAndPartners/Committee/CommitteeCreate";
 import CommitteeEdit from "../pages/CustomersAndPartners/Committee/CommitteeEdit";
 
-import PartnerCreate from "../pages/CustomersAndPartners/PartnerCreate/PartnerCreate";
-import PartnerCreateDetail from "../pages/CustomersAndPartners/PartnerCreate/PartnerCreateDetail";
+import PartnerCreate from "../pages/CustomersAndPartners/Partner/PartnerCreate";
+import PartnerDetail from "../pages/CustomersAndPartners/Partner/PartnerDetail";
+import PartnerEdit from "../pages/CustomersAndPartners/Partner/PartnerEdit";
 import SponsorHistory from "../pages/CustomersAndPartners/SponsorHistory/SponsorHistory";
 import FeeHistory from "../pages/CustomersAndPartners/FeeHistory/FeeHistory";
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
@@ -204,7 +205,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     path: "customers/partners/:id",
     element: (
       <ProtectedRoute permision="6.1">
-        <PartnerCreateDetail />
+        <PartnerDetail />
       </ProtectedRoute>
     ),
     handle: {
@@ -219,7 +220,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     path: "customers/partners/:id/detail",
     element: (
       <ProtectedRoute permision="6.1">
-        <PartnerCreateDetail />
+        <PartnerDetail />
       </ProtectedRoute>
     ),
     handle: {
@@ -249,7 +250,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     path: "customers/partners/:id/edit",
     element: (
       <ProtectedRoute permision="6.3">
-        <PartnerCreateDetail />
+        <PartnerEdit />
       </ProtectedRoute>
     ),
     handle: {

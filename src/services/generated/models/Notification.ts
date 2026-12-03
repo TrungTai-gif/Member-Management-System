@@ -1,0 +1,17 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type Notification = {
+    id: number;
+    title: string;
+    programCode?: string | null;
+    channel: string;
+    sendAt?: string;
+    content: string;
+    recipientIds?: Array<string> | null;
+    creator: string;
+    createdAt?: string;
+    status: string;
+};
+

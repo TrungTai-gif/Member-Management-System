@@ -1,9 +1,4 @@
-import React, {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import React, { useId, useRef } from "react";
 import styles from "./Input.module.css";
 import CalendarIcon from "../../assets/icons/Calendar.svg";
 
@@ -14,6 +9,7 @@ export type InputProps = {
   name?: string;
   id?: string;
   label?: string;
+  "aria-labelledby"?: string;
   placeholder?: string;
   required?: boolean;
   readOnly?: boolean;
@@ -36,69 +32,6 @@ const formatDateToDisplay = (value: string): string => {
   return value;
 };
 
-// Kiểm tra tính hợp lệ của ngày và trả về chuỗi YYYY-MM-DD
-// const isValidDate = (day: string, month: string, year: string): string => {
-//   const d = Number(day);
-//   const m = Number(month);
-//   const y = Number(year);
-//   if (y < 1000 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) return "";
-//   const dateObj = new Date(0);
-//   dateObj.setFullYear(y, m - 1, d);
-//   if (
-//     dateObj.getFullYear() !== y ||
-//     dateObj.getMonth() !== m - 1 ||
-//     dateObj.getDate() !== d
-//   ) {
-//     return "";
-//   }
-//   return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-// };
-
-// Phân tích chuỗi người dùng nhập sang YYYY-MM-DD
-// const parseDisplayToIso = (value: string): string => {
-//   // Dạng dd/mm/yyyy hoặc d/m/yyyy
-//   const match = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-//   if (match) {
-//     return isValidDate(match[1], match[2], match[3]);
-//   }
-//   // Dạng 8 chữ số liền nhau: ddmmyyyy
-//   const digitsOnly = value.replace(/\D/g, "");
-//   if (digitsOnly.length === 8) {
-//     return isValidDate(
-//       digitsOnly.slice(0, 2),
-//       digitsOnly.slice(2, 4),
-//       digitsOnly.slice(4, 8)
-//     );
-//   }
-//   return "";
-// };
-
-// Tự động chuẩn hóa khi người dùng rời khỏi ô nhập (onBlur)
-// const formatOnBlur = (raw: string): { display: string; iso: string } => {
-//   if (!raw.trim()) return { display: "", iso: "" };
-//   const digitsOnly = raw.replace(/\D/g, "");
-//   if (digitsOnly.length === 8) {
-//     const d = digitsOnly.slice(0, 2);
-//     const m = digitsOnly.slice(2, 4);
-//     const y = digitsOnly.slice(4, 8);
-//     const iso = isValidDate(d, m, y);
-//     if (iso) {
-//       return { display: `${d}/${m}/${y}`, iso };
-//     }
-//   }
-//   const match = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-//   if (match) {
-//     const d = match[1].padStart(2, "0");
-//     const m = match[2].padStart(2, "0");
-//     const y = match[3];
-//     const iso = isValidDate(d, m, y);
-//     if (iso) {
-//       return { display: `${d}/${m}/${y}`, iso };
-//     }
-//   }
-//   return { display: raw, iso: parseDisplayToIso(raw) };
-// };
-
 /* Hiển thị ô nhập có nhãn liên kết truy cập được và giữ API onChange hiện có. */
 const Input = ({
   value,
@@ -107,6 +40,7 @@ const Input = ({
   name,
   id,
   label,
+  "aria-labelledby": ariaLabelledBy,
   placeholder,
   required = false,
   readOnly = false,
@@ -119,50 +53,15 @@ const Input = ({
 }: InputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const labelId = `${inputId}-label`;
+  const labelledBy = ariaLabelledBy ?? (label ? labelId : undefined);
+  const errorId = error ? `${inputId}-error` : undefined;
 
   const isDate = type === "date";
   const strValue = String(value ?? "");
 
-  const [displayText, setDisplayText] = useState(() =>
-    isDate ? formatDateToDisplay(strValue) : ""
-  );
+  const displayText = isDate ? formatDateToDisplay(strValue) : "";
   const nativeDateRef = useRef<HTMLInputElement>(null);
-  const lastEmittedIso = useRef(strValue);
-
-  // Chỉ đồng bộ khi prop value từ bên ngoài thay đổi (load API, form reset)
-  useEffect(() => {
-    if (isDate) {
-      if (strValue !== lastEmittedIso.current) {
-        setDisplayText(formatDateToDisplay(strValue));
-        lastEmittedIso.current = strValue;
-      }
-    }
-  }, [strValue, isDate]);
-
-  // Xử lý khi người dùng gõ vào ô text:
-  // KHÔNG tự động chèn dấu "/" giữa chừng để tránh xung đột với Unikey/bộ gõ tiếng Việt
-  // const handleDateTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const raw = e.target.value;
-  //   const sanitized = raw.replace(/[^0-9/]/g, "").slice(0, 10);
-  //   setDisplayText(sanitized);
-
-  //   const isoDate = parseDisplayToIso(sanitized);
-  //   lastEmittedIso.current = isoDate;
-  //   onChange(isoDate);
-  // };
-
-  // Chuẩn hóa định dạng khi người dùng click ra ngoài ô nhập
-  // const handleBlur = () => {
-  //   if (!isDate) return;
-  //   const { display, iso } = formatOnBlur(displayText);
-  //   if (display !== displayText) {
-  //     setDisplayText(display);
-  //   }
-  //   if (iso !== lastEmittedIso.current) {
-  //     lastEmittedIso.current = iso;
-  //     onChange(iso);
-  //   }
-  // };
 
   const handleOpenPicker = () => {
     if (readOnly || !nativeDateRef.current) return;
@@ -180,13 +79,30 @@ const Input = ({
     }
   };
 
+  // Giữ callback của caller và các phím điều hướng/copy mặc định.
+  const handleDateKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (event) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || readOnly || event.nativeEvent.isComposing) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      onChange("");
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleOpenPicker();
+    } else if (event.key.length === 1) {
+      event.preventDefault();
+    }
+  };
+
   return (
     <div
-      className={`${styles["input-field"]} ${styles[`input-position-${position}`]
-        } ${className}`}
+      className={`${styles["input-field"]} ${
+        styles[`input-position-${position}`]
+      } ${className}`}
     >
       {label && (
-        <label className={styles["input-label"]} htmlFor={inputId}>
+        <label id={labelId} className={styles["input-label"]} htmlFor={inputId}>
           {label}
           {required && <span className={styles["input-required"]}> *</span>}
         </label>
@@ -203,53 +119,36 @@ const Input = ({
               value={strValue}
               max={max}
               disabled={readOnly}
+              aria-labelledby={labelledBy}
+              aria-label={labelledBy ? undefined : placeholder || "Chọn ngày"}
+              aria-describedby={errorId}
+              aria-invalid={Boolean(error)}
               className={styles["input-native-date"]}
-              onChange={(e) => {
-                const date = e.target.value;
-                if (date) {
-                  const display = formatDateToDisplay(date);
-                  setDisplayText(display);
-                  lastEmittedIso.current = date;
-                  onChange(date);
-                }
-              }}
+              onChange={(event) => onChange(event.target.value)}
             />
 
-            {/* Input hiển thị dd/mm/yyyy - gõ số tự do, không bị Unikey can thiệp */}
+            {/* Ô hiển thị DD/MM/YYYY; giá trị do form cha quản lý. */}
             <input
               id={inputId}
               type="text"
               name={name}
-              value={readOnly && !displayText ? "-" : displayText}
+              value={displayText}
               placeholder={readOnly ? "-" : placeholder || "dd/mm/yyyy"}
               required={required}
               readOnly={readOnly}
+              aria-labelledby={labelledBy}
               aria-invalid={Boolean(error)}
+              aria-describedby={errorId}
               inputMode="none"
               autoComplete="off"
-              className={`${styles["input-element"]} ${styles["input-element-date"]
-                } ${error ? styles["input-error"] : ""} ${displayText ? styles["input-filled"] : ""
-                }`}
+              className={`${styles["input-element"]} ${
+                styles["input-element-date"]
+              } ${error ? styles["input-error"] : ""} ${
+                displayText ? styles["input-filled"] : ""
+              }`}
               onClick={handleOpenPicker}
-              onChange={() => { }}
-              onKeyDown={(e) => {
-                if (readOnly) return;
-                if (e.key === "Backspace" || e.key === "Delete") {
-                  setDisplayText("");
-                  lastEmittedIso.current = "";
-                  onChange("");
-                  return;
-                }
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleOpenPicker();
-                  return;
-                }
-                if (e.key !== "Tab" && e.key !== "Escape") {
-                  e.preventDefault();
-                }
-                if (onKeyDown) onKeyDown(e);
-              }}
+              onChange={() => {}}
+              onKeyDown={handleDateKeyDown}
             />
 
             {!readOnly && (
@@ -264,10 +163,24 @@ const Input = ({
               </button>
             )}
           </div>
+        ) : readOnly && type !== "password" ? (
+          <div
+            id={inputId}
+            role="textbox"
+            tabIndex={0}
+            aria-readonly="true"
+            aria-labelledby={labelledBy}
+            className={`${styles["input-element"]} ${styles["input-readonly"]} ${
+              error ? styles["input-error"] : ""
+            } ${strValue ? styles["input-filled"] : ""}`}
+          >
+            {strValue || "-"}
+          </div>
         ) : (
           <input
-            className={`${styles["input-element"]} ${error ? styles["input-error"] : ""
-              } ${value ? styles["input-filled"] : ""}`}
+            className={`${styles["input-element"]} ${
+              error ? styles["input-error"] : ""
+            } ${value ? styles["input-filled"] : ""}`}
             id={inputId}
             type={type}
             name={name}
@@ -275,7 +188,9 @@ const Input = ({
             placeholder={readOnly ? "-" : placeholder}
             required={required}
             readOnly={readOnly}
+            aria-labelledby={labelledBy}
             aria-invalid={Boolean(error)}
+            aria-describedby={errorId}
             onChange={(event) => onChange(event.target.value)}
             spellCheck={false}
             onKeyDown={onKeyDown}
@@ -285,7 +200,7 @@ const Input = ({
         )}
 
         {error && (
-          <span className={styles["input-error-message"]}>{error}</span>
+          <span id={errorId} className={styles["input-error-message"]} role="alert">{error}</span>
         )}
       </div>
     </div>

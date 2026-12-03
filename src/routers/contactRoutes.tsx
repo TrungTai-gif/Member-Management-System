@@ -14,7 +14,7 @@ export const contactRoutes: RouteObject[] = [
     ),
     handle: {
       breadcrumbs: [
-        { label: "Cài đặt", to: "/settings" },
+        { label: "Cài đặt", to: "/settings/categories" },
         { label: "Liên hệ", to: "/settings/contact" },
       ],
     },
@@ -28,7 +28,7 @@ export const contactRoutes: RouteObject[] = [
     ),
     handle: {
       breadcrumbs: [
-        { label: "Cài đặt", to: "/settings" },
+        { label: "Cài đặt", to: "/settings/categories" },
         { label: "Liên hệ", to: "/settings/contact" },
         { label: "Chỉnh sửa" },
       ],

@@ -1,0 +1,49 @@
+name: Member Management CI
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    branches:
+      - develop
+      - main
+
+# Hủy bỏ các lần chạy cũ nếu dev tiếp tục push commit mới lên cùng PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Code Quality & Build Check
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Kéo mã nguồn
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      # 2. Cài đặt môi trường Node.js (tận dụng cache package của npm)
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: "npm"
+      # 3. Cài đặt dependencies chuẩn xác theo package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      # 4. Kiểm tra kiểu dữ liệu (TypeScript)
+      - name: Type checking
+        run: npm run type-check
+      # 5. Kiểm tra quy chuẩn mã nguồn (ESLint)
+      - name: Linting
+        run: npm run lint
+      # 6. Chạy kiểm thử (Unit & Integration Test)
+      - name: Run tests
+        run: npm run test:ci
+      # 7. Kiểm tra đóng gói Production
+      - name: Build project
+        env:
+          # Coi mọi warning ESLint/webpack là lỗi khi build để đảm bảo code sạch warning
+          CI: true
+        run: npm run build

@@ -1,31 +1,32 @@
-
 import { useEffect, useRef, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from "react-router-dom";
+import { useMatches, useNavigate, useParams } from "react-router-dom";
 import type { ChangeEvent } from "react";
 
-import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
+import type { Role } from "../../../types/typesRole";
+import type { FormMode, UserRouteHandle } from "../../../routers/userRoutes";
+import { getRole } from "../../../services/apiRole";
+import { isAbortError } from "../../../services/apiHelper";
+import {
+  addAdminAccount,
+  getAdminAccountByUsername,
+  updateAdminAccount,
+} from "../../../services/apiAdminAccount";
+import { toast } from "../../../utils/toast";
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
-  checkRequired,
-  checkEmail,
-  checkPhone,
-  checkPassword,
-  validateEmail,
-  validatePhone,
-  validatePassword,
-  type Errors,
-} from "../../../utils/validate/validateCommon";
+  validateAdminAccount,
+  validateAdminAccountField,
+  type AdminAccountFormValues as FormValues,
+} from "../../../utils/validate/validateAdminAccount";
+import type { Errors as FormErrors } from "../../../utils/validate/validateCommon";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
+import noAvatar from "../../../assets/images/noAvatar.jpg";
+import { formatVietnamDateTime } from "../../../utils/date";
 
 import Input from "../../../components/Input/Input";
 import Select from "../../../components/Select/Select";
@@ -44,19 +45,6 @@ const STATUS_OPTIONS = [
   { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
-type FormValues = {
-  username: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  password: string;
-  confirmPassword: string;
-  roleId: string;
-  status: string;
-};
-
-type FormErrors = Errors;
-
 const INITIAL_VALUES: FormValues = {
   username: "",
   fullName: "",
@@ -68,12 +56,16 @@ const INITIAL_VALUES: FormValues = {
   status: "",
 };
 
-// Tao gia tri ban dau tu tai khoan.
+type AdminFormProps = {
+  mode?: FormMode;
+};
+
+// Tạo giá trị ban đầu cho form từ tài khoản.
 function getInitialValues(account: AdminAccountModel): FormValues {
   return {
     username: account.username ?? "",
     fullName: account.fullName ?? "",
-    email: account.email ?? "",
+    email: account.email ?? account.username ?? "",
     phone: account.phone ?? "",
     password: "",
     confirmPassword: "",
@@ -82,158 +74,144 @@ function getInitialValues(account: AdminAccountModel): FormValues {
   };
 }
 
-function AdminForm() {
+// Component biểu mẫu thêm mới, xem chi tiết và chỉnh sửa tài khoản quản trị.
+function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
-  const location = useLocation();
   const { id } = useParams();
+  const decodedId = id ? decodeURIComponent(id) : undefined;
 
-  const { roles, accounts, setAccounts } =
-    useOutletContext<UserPageContext>();
+  const matches = useMatches();
+  const currentRoute = matches[matches.length - 1];
+  const handle = currentRoute?.handle as UserRouteHandle | undefined;
+  const mode: FormMode =
+    modeProp ?? handle?.mode ?? (decodedId ? "view" : "create");
+
+  const isCreate = mode === "create";
+  const isView = mode === "view";
+  const isEdit = mode === "edit";
+
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [account, setAccount] = useState<AdminAccountModel | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Xac dinh che do them, chi tiet hoac chinh sua.
-  const creating = !id;
-  const editing = creating || location.pathname.endsWith("/edit");
-
-  // Tim tai khoan theo ID tren URL.
-  const account = id
-    ? accounts.find((item) => item.id === Number(id))
-    : undefined;
-
+  const [loading, setLoading] = useState(!isCreate);
+  const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [savedValues, setSavedValues] = useState<FormValues>(INITIAL_VALUES);
   const [avatar, setAvatar] = useState("");
   const [savedAvatar, setSavedAvatar] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | undefined>();
   const [errors, setErrors] = useState<FormErrors>({});
 
-  // Tao danh sach vai tro theo ID.
+  // Tải danh sách vai trò từ API qua AbortController.
+  useEffect(() => {
+    const controller = new AbortController();
+    getRole(controller.signal)
+      .then(setRoles)
+      .catch((err) => {
+        if (isAbortError(err)) return;
+        console.error("Lỗi lấy danh sách vai trò:", err);
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Tải thông tin tài khoản chi tiết từ API khi xem hoặc chỉnh sửa.
+  useEffect(() => {
+    if (isCreate) {
+      setLoading(false);
+      return;
+    }
+    if (!decodedId) return;
+
+    const controller = new AbortController();
+    setLoading(true);
+
+    getAdminAccountByUsername(decodedId, controller.signal)
+      .then((data) => {
+        const initialAvatar = data.avatar ?? "";
+        const acc: AdminAccountModel = {
+          id: data.username,
+          username: data.username,
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          roleId: data.role,
+          isActive: data.isActive,
+          lastAccess: formatVietnamDateTime(data.lastAccess),
+          avatar: initialAvatar || undefined,
+        };
+
+        setAccount(acc);
+        const initialValues = getInitialValues(acc);
+
+        setValues(initialValues);
+        setSavedValues(initialValues);
+        setAvatar(initialAvatar);
+        setSavedAvatar(initialAvatar);
+        setErrors({});
+      })
+      .catch((err) => {
+        if (isAbortError(err)) return;
+        console.error("Lỗi lấy thông tin tài khoản:", err);
+        toast.error("Không thể tải thông tin tài khoản");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [decodedId, isCreate]);
+
+  // Tạo danh sách vai trò theo ID.
   const roleOptions = roles.map((item) => ({
     label: item.name,
     value: String(item.id),
   }));
 
-  // Dong bo du lieu khi mo tai khoan can xem hoac chinh sua.
-  useEffect(() => {
-    if (creating || !account) return;
-
-    const initialValues = getInitialValues(account);
-
-    setValues(initialValues);
-    setSavedValues(initialValues);
-    setAvatar(account.avatar ?? "");
-    setSavedAvatar(account.avatar ?? "");
-    setErrors({});
-  }, [account, creating]);
-
-  // Cap nhat truong va kiem tra loi lien quan.
+  // Cập nhật trường và kiểm tra lỗi liên quan qua helper validate dùng chung.
   const updateField = (field: keyof FormValues, rawValue: string) => {
-    const value =
-      field === "phone" ? formatPhoneInput(rawValue) : rawValue;
+    const value = field === "phone" ? formatPhoneInput(rawValue) : rawValue;
+    const nextValues = { ...values, [field]: value };
+    setValues(nextValues);
 
-    setValues((current) => {
-      const nextValues = { ...current, [field]: value };
-
-      setErrors((currentErrors) => {
-        const next = { ...currentErrors };
-
-        if (field === "username" || field === "fullName") {
-          if (value.trim()) {
-            delete next[field];
-          } else if (creating) {
-            next[field] =
-              field === "username"
-                ? "Vui lòng nhập tên đăng nhập."
-                : "Vui lòng nhập tên người dùng.";
-          }
-        }
-
-        if (field === "email") {
-          if (!value.trim()) {
-            next.email = "Vui lòng nhập email người dùng.";
-          } else {
-            const error = validateEmail(value);
-
-            if (error) next.email = error;
-            else delete next.email;
-          }
-        }
-
-        if (field === "phone") {
-          if (!value.trim()) {
-            next.phone = "Vui lòng nhập số điện thoại.";
-          } else {
-            const error = validatePhone(value);
-
-            if (error) next.phone = error;
-            else delete next.phone;
-          }
-        }
-
-        if (field === "password" || field === "confirmPassword") {
-          if (!nextValues.password.trim()) {
-            next.password = creating
-              ? "Vui lòng nhập mật khẩu."
-              : "Vui lòng nhập mật khẩu mới.";
-          } else {
-            const error = validatePassword(nextValues.password, 8);
-
-            if (error) next.password = error;
-            else delete next.password;
-          }
-
-          if (!nextValues.confirmPassword.trim()) {
-            next.confirmPassword = creating
-              ? "Vui lòng xác nhận mật khẩu."
-              : "Vui lòng nhập lại mật khẩu mới.";
-          } else if (
-            nextValues.password !== nextValues.confirmPassword
-          ) {
-            next.confirmPassword = creating
-              ? "Mật khẩu xác nhận không khớp."
-              : "Mật khẩu nhập lại không khớp.";
-          } else {
-            delete next.confirmPassword;
-          }
-        }
-
-        if (field === "roleId" && value) {
-          delete next.roleId;
-        }
-
-        if (field === "status" && value) {
-          delete next.status;
-        }
-
-        return next;
-      });
-
-      return nextValues;
+    const error = validateAdminAccountField(field, value, nextValues, isCreate);
+    setErrors((current) => {
+      const next = { ...current };
+      if (error) {
+        next[field] = error;
+      } else {
+        delete next[field];
+      }
+      return next;
     });
   };
 
-  // Kiem tra va doc anh dai dien duoc chon.
+  // Kiểm tra và đọc ảnh đại diện được chọn.
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
-    if (!file) return;
+    if (!file) {
+      setAvatarFile(undefined);
+      return;
+    }
 
     if (!file.type.startsWith("image/")) {
       setErrors((current) => ({
         ...current,
-        avatar: "Vui lòng chọn file hình ảnh.",
+        avatar: "Vui lòng chọn tệp hình ảnh hợp lệ.",
       }));
-
-      event.target.value = "";
       return;
     }
 
+    setAvatarFile(file);
     const reader = new FileReader();
 
-    reader.onload = () => {
-      setAvatar(String(reader.result ?? ""));
-
+    reader.onloadend = () => {
+      setAvatar(reader.result as string);
       setErrors((current) => {
         const next = { ...current };
         delete next.avatar;
@@ -244,22 +222,20 @@ function AdminForm() {
     reader.onerror = () => {
       setErrors((current) => ({
         ...current,
-        avatar: "Không thể đọc file hình ảnh.",
+        avatar: "Không thể đọc file ảnh. Vui lòng thử lại.",
       }));
     };
 
     reader.readAsDataURL(file);
-    event.target.value = "";
   };
 
-  // Xoa anh dai dien da chon.
+  // Xóa ảnh đại diện đã chọn.
   const handleAvatarRemove = () => {
     setAvatar("");
-
+    setAvatarFile(undefined);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-
     setErrors((current) => {
       const next = { ...current };
       delete next.avatar;
@@ -267,228 +243,146 @@ function AdminForm() {
     });
   };
 
-  // Kiem tra du lieu truoc khi luu.
+  // Kiểm tra toàn bộ dữ liệu trước khi lưu qua helper validateAdminAccount.
   const validate = () => {
-    const nextErrors: FormErrors = {};
-
-    if (creating) {
-      checkRequired(
-        nextErrors,
-        "username",
-        values.username,
-        "Vui lòng nhập tên đăng nhập."
-      );
-
-      checkRequired(
-        nextErrors,
-        "fullName",
-        values.fullName,
-        "Vui lòng nhập tên người dùng."
-      );
-    }
-
-    checkRequired(
-      nextErrors,
-      "email",
-      values.email,
-      "Vui lòng nhập email người dùng."
-    );
-
-    checkRequired(
-      nextErrors,
-      "phone",
-      values.phone,
-      "Vui lòng nhập số điện thoại."
-    );
-
-    checkRequired(
-      nextErrors,
-      "password",
-      values.password,
-      creating ? "Vui lòng nhập mật khẩu." : "Vui lòng nhập mật khẩu mới."
-    );
-
-    checkRequired(
-      nextErrors,
-      "confirmPassword",
-      values.confirmPassword,
-      creating
-        ? "Vui lòng xác nhận mật khẩu."
-        : "Vui lòng nhập lại mật khẩu mới."
-    );
-
-    checkRequired(
-      nextErrors,
-      "roleId",
-      values.roleId,
-      "Vui lòng chọn vai trò."
-    );
-
-    checkRequired(
-      nextErrors,
-      "status",
-      values.status,
-      "Vui lòng chọn trạng thái."
-    );
-
-    if (!nextErrors.email) {
-      checkEmail(nextErrors, "email", values.email);
-    }
-
-    if (!nextErrors.phone) {
-      checkPhone(nextErrors, "phone", values.phone);
-    }
-
-    if (!nextErrors.password) {
-      checkPassword(nextErrors, "password", values.password, 8);
-    }
-
-    if (
-      !nextErrors.confirmPassword &&
-      values.password !== values.confirmPassword
-    ) {
-      nextErrors.confirmPassword = creating
-        ? "Mật khẩu xác nhận không khớp."
-        : "Mật khẩu nhập lại không khớp.";
-    }
-
+    const nextErrors = validateAdminAccount(values, isCreate);
     setErrors(nextErrors);
-
     return Object.keys(nextErrors).length === 0;
   };
 
-  // Kiem tra mot truong khi di chuyen bang Enter.
+  // Kiểm tra một trường khi di chuyển bằng Enter qua helper validateAdminAccountField.
   const validateField = (field: string, input: HTMLInputElement) => {
     if (input.readOnly || input.disabled) return true;
-
-    let error = "";
-
-    if (field === "username" && creating && !values.username.trim()) {
-      error = "Vui lòng nhập tên đăng nhập.";
-    } else if (
-      field === "fullName" &&
-      creating &&
-      !values.fullName.trim()
-    ) {
-      error = "Vui lòng nhập tên người dùng.";
-    } else if (field === "email") {
-      error = !values.email.trim()
-        ? "Vui lòng nhập email người dùng."
-        : validateEmail(values.email) ?? "";
-    } else if (field === "phone") {
-      error = !values.phone.trim()
-        ? "Vui lòng nhập số điện thoại."
-        : validatePhone(values.phone) ?? "";
-    } else if (field === "password") {
-      error = !values.password.trim()
-        ? creating
-          ? "Vui lòng nhập mật khẩu."
-          : "Vui lòng nhập mật khẩu mới."
-        : validatePassword(values.password, 8) ?? "";
-    } else if (field === "confirmPassword") {
-      if (!values.confirmPassword.trim()) {
-        error = creating
-          ? "Vui lòng xác nhận mật khẩu."
-          : "Vui lòng nhập lại mật khẩu mới.";
-      } else if (values.confirmPassword !== values.password) {
-        error = creating
-          ? "Mật khẩu xác nhận không khớp."
-          : "Mật khẩu nhập lại không khớp.";
-      }
-    }
+    const value = values[field as keyof FormValues] ?? "";
+    const error = validateAdminAccountField(field, value, values, isCreate);
 
     setErrors((current) => {
       const next = { ...current };
-
       if (error) {
         next[field] = error;
       } else {
         delete next[field];
       }
-
       return next;
     });
 
     return !error;
   };
 
-  // Xu ly Enter va phim mui ten theo helper dung chung.
+  // Xử lý Enter và phím mũi tên theo helper dùng chung.
   const handleKeyDown = createFormKeyDown({
     validateField,
   });
 
-  // Bat dau chinh sua va luu du lieu de co the huy.
+  // Bắt đầu chỉnh sửa và lưu dữ liệu để có thể hủy.
   const handleEdit = () => {
     setSavedValues({ ...values });
     setSavedAvatar(avatar);
     setErrors({});
-    navigate(`${ACCOUNT_PATH}/${id}/edit`);
+    navigate(
+      `${ACCOUNT_PATH}/${encodeURIComponent(
+        account?.username ?? decodedId ?? "",
+      )}/edit`,
+    );
   };
 
-  // Huy chinh sua va khoi phuc du lieu ban dau.
+  // Hủy chỉnh sửa và khôi phục dữ liệu ban đầu.
   const handleCancelEdit = () => {
     setValues({ ...savedValues });
     setAvatar(savedAvatar);
     setErrors({});
-    navigate(`${ACCOUNT_PATH}/${id}`);
+    navigate(
+      `${ACCOUNT_PATH}/${encodeURIComponent(
+        account?.username ?? decodedId ?? "",
+      )}`,
+    );
   };
 
-  // Luu tai khoan moi hoac cap nhat tai khoan hien tai.
-  const handleSave = () => {
-    if (!validate()) return;
+  // Lưu tài khoản mới qua API hoặc cập nhật tài khoản hiện tại.
+  const handleSave = async () => {
+    if (!validate() || submitting) return;
 
-    if (creating) {
-      const nextId =
-        Math.max(0, ...accounts.map((item) => item.id)) + 1;
-
-      const newAccount: AdminAccountModel = {
-        id: nextId,
-        username: values.username.trim(),
-        fullName: values.fullName.trim(),
-        email: values.email.trim(),
-        phone: values.phone,
-        roleId: Number(values.roleId),
-        isActive: values.status === "active",
-        lastAccess: "",
-        avatar,
-      };
-
-      setAccounts((current) => [...current, newAccount]);
-      navigate(ACCOUNT_PATH);
+    if (isCreate) {
+      setSubmitting(true);
+      try {
+        await addAdminAccount({
+          username: values.username.trim(),
+          password: values.password.trim(),
+          fullName: values.fullName.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          roleId: Number(values.roleId),
+          isActive: values.status === "active",
+          avatarImage: avatarFile,
+        });
+        navigate(ACCOUNT_PATH);
+      } catch (err) {
+        console.error("Lỗi thêm tài khoản:", err);
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
 
     if (!account) return;
 
-    setAccounts((current) =>
-      current.map((item) =>
-        item.id === account.id
-          ? {
-              ...item,
-              email: values.email.trim(),
-              phone: values.phone,
-              roleId: Number(values.roleId),
-              isActive: values.status === "active",
-              avatar,
-            }
-          : item
-      )
-    );
+    setSubmitting(true);
+    try {
+      const trimmedPassword = values.password.trim();
+      const updated = await updateAdminAccount(account.username, {
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        phone: values.phone.trim(),
+        roleId: Number(values.roleId),
+        isActive: values.status === "active",
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
+        ...(avatarFile ? { avatarImage: avatarFile } : {}),
+      });
 
-    const nextValues = {
-      ...values,
-      password: "",
-      confirmPassword: "",
-    };
+      const updatedAvatar = updated.avatar ?? "";
+      const updatedAccount: AdminAccountModel = {
+        id: updated.username || account.username,
+        username: updated.username || account.username,
+        fullName: updated.fullName || values.fullName.trim(),
+        email: updated.email ?? values.email.trim(),
+        phone: updated.phone ?? values.phone.trim(),
+        roleId: updated.role ?? Number(values.roleId),
+        isActive: updated.isActive ?? values.status === "active",
+        lastAccess:
+          formatVietnamDateTime(updated.lastAccess) || account.lastAccess,
+        avatar: updatedAvatar || undefined,
+      };
 
-    setValues(nextValues);
-    setSavedValues(nextValues);
-    setSavedAvatar(avatar);
-    setErrors({});
-    navigate(`${ACCOUNT_PATH}/${id}`);
+      const nextValues = {
+        ...getInitialValues(updatedAccount),
+        password: "",
+        confirmPassword: "",
+      };
+
+      setAccount(updatedAccount);
+      setValues(nextValues);
+      setSavedValues(nextValues);
+      setAvatar(updatedAvatar);
+      setSavedAvatar(updatedAvatar);
+      setAvatarFile(undefined);
+      setErrors({});
+      navigate(
+        `${ACCOUNT_PATH}/${encodeURIComponent(updatedAccount.username)}`,
+      );
+    } catch (err) {
+      console.error("Lỗi cập nhật tài khoản:", err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  if (!creating && !account) {
+  if (loading) {
+    return (
+      <div className={styles.notFound}>Đang tải thông tin tài khoản...</div>
+    );
+  }
+
+  if (!isCreate && !account) {
     return (
       <div className={styles.notFound}>
         Không tìm thấy tài khoản.
@@ -513,27 +407,27 @@ function AdminForm() {
         }}
       >
         <div className={styles.formGrid}>
-          {/* Cot thong tin tai khoan */}
+          {/* Cột thông tin tài khoản */}
           <div className={styles.formColumn}>
             <Input
               name="username"
               label="Tên đăng nhập"
-              value={creating ? values.username : account?.username ?? ""}
+              value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
-              placeholder={creating ? "Nhập tên đăng nhập" : ""}
-              error={creating ? errors.username : undefined}
-              readOnly={!creating}
+              placeholder={isCreate ? "Nhập tên đăng nhập" : ""}
+              error={isCreate ? errors.username : undefined}
+              readOnly={!isCreate}
               position="left"
             />
 
             <Input
               name="fullName"
               label="Tên người dùng"
-              value={creating ? values.fullName : account?.fullName ?? ""}
+              value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
-              placeholder={creating ? "Nhập tên người dùng" : ""}
-              error={creating ? errors.fullName : undefined}
-              readOnly={!creating}
+              placeholder={!isView ? "Nhập tên người dùng" : ""}
+              error={!isView ? errors.fullName : undefined}
+              readOnly={isView}
               position="left"
             />
 
@@ -543,36 +437,32 @@ function AdminForm() {
               type="email"
               value={values.email}
               onChange={(value) => updateField("email", value)}
-              placeholder={editing ? "Nhập email người dùng" : ""}
-              error={editing ? errors.email : undefined}
-              readOnly={!editing}
+              placeholder={!isView ? "Nhập email người dùng" : ""}
+              error={!isView ? errors.email : undefined}
+              readOnly={isView}
               position="left"
             />
 
-            {editing && (
+            {!isView && (
               <>
                 <AdminPassword
                   id="admin-password"
                   name="password"
-                  label={creating ? "Mật khẩu" : "Mật khẩu mới"}
+                  label={isCreate ? "Mật khẩu" : "Mật khẩu mới"}
                   value={values.password}
                   onChange={(value) => updateField("password", value)}
-                  placeholder={
-                    creating ? "Nhập mật khẩu" : "Nhập mật khẩu mới"
-                  }
+                  placeholder={isCreate ? "Nhập mật khẩu" : "Nhập mật khẩu mới"}
                   error={errors.password}
                 />
 
                 <AdminPassword
                   id="admin-confirm-password"
                   name="confirmPassword"
-                  label={creating ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
+                  label={isCreate ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
                   value={values.confirmPassword}
-                  onChange={(value) =>
-                    updateField("confirmPassword", value)
-                  }
+                  onChange={(value) => updateField("confirmPassword", value)}
                   placeholder={
-                    creating
+                    isCreate
                       ? "Vui lòng xác nhận mật khẩu"
                       : "Nhập lại mật khẩu mới"
                   }
@@ -582,7 +472,7 @@ function AdminForm() {
             )}
           </div>
 
-          {/* Cot thong tin bo sung */}
+          {/* Cột thông tin bổ sung */}
           <div className={styles.formColumn}>
             <Input
               name="phone"
@@ -590,14 +480,14 @@ function AdminForm() {
               type="tel"
               value={values.phone}
               onChange={(value) => updateField("phone", value)}
-              placeholder={editing ? "Vui lòng nhập số điện thoại" : ""}
-              error={editing ? errors.phone : undefined}
-              readOnly={!editing}
+              placeholder={!isView ? "Vui lòng nhập số điện thoại" : ""}
+              error={!isView ? errors.phone : undefined}
+              readOnly={isView}
               position="left"
             />
 
             <div className={styles.selectGroup}>
-              {editing ? (
+              {!isView ? (
                 <Select
                   label="Vai trò"
                   options={roleOptions}
@@ -612,9 +502,8 @@ function AdminForm() {
                 <Input
                   label="Vai trò"
                   value={
-                    roles.find(
-                      (item) => item.id === Number(values.roleId)
-                    )?.name ?? "-"
+                    roles.find((item) => item.id === Number(values.roleId))
+                      ?.name ?? "-"
                   }
                   onChange={() => {}}
                   readOnly
@@ -622,7 +511,7 @@ function AdminForm() {
                 />
               )}
 
-              {editing && errors.roleId && (
+              {!isView && errors.roleId && (
                 <span className={styles.roleError} role="alert">
                   {errors.roleId}
                 </span>
@@ -630,7 +519,7 @@ function AdminForm() {
             </div>
 
             <div className={styles.statusGroup}>
-              {editing ? (
+              {!isView ? (
                 <>
                   <Radio
                     label="Trạng thái"
@@ -664,16 +553,17 @@ function AdminForm() {
               )}
             </div>
 
-            {/* Anh dai dien */}
+            {/* Ảnh đại diện */}
             <div className={styles.avatarRow}>
               <span className={styles.formLabel}>Ảnh đại diện</span>
 
               <div className={styles.uploaderField}>
-                {editing ? (
+                {!isView ? (
                   <div className={styles.uploader}>
                     <input
                       ref={fileInputRef}
                       id="admin-avatar"
+                      aria-label="Chọn ảnh đại diện"
                       className={styles.uploaderInput}
                       type="file"
                       accept="image/*"
@@ -722,19 +612,17 @@ function AdminForm() {
                       </button>
                     )}
                   </div>
-                ) : avatar ? (
+                ) : (
                   <div className={styles.uploader}>
                     <img
                       className={styles.uploaderPreview}
-                      src={avatar}
+                      src={avatar || noAvatar}
                       alt="Ảnh đại diện"
                     />
                   </div>
-                ) : (
-                  <span>-</span>
                 )}
 
-                {editing && errors.avatar && (
+                {!isView && errors.avatar && (
                   <span className={styles.selectError} role="alert">
                     {errors.avatar}
                   </span>
@@ -746,25 +634,37 @@ function AdminForm() {
       </form>
 
       <div className={styles.formActions}>
-        {creating ? (
+        {isCreate ? (
           <>
             <Button
               text="Hủy"
               primary={false}
               hover
+              disabled={submitting}
               onClick={() => navigate(ACCOUNT_PATH)}
             />
-            <Button text="Thêm" hover onClick={handleSave} />
+            <Button
+              text={submitting ? "Đang thêm..." : "Thêm"}
+              hover
+              disabled={submitting}
+              onClick={handleSave}
+            />
           </>
-        ) : editing ? (
+        ) : isEdit ? (
           <>
             <Button
               text="Hủy"
               primary={false}
               hover
+              disabled={submitting}
               onClick={handleCancelEdit}
             />
-            <Button text="Lưu" hover onClick={handleSave} />
+            <Button
+              text={submitting ? "Đang lưu..." : "Lưu"}
+              hover
+              disabled={submitting}
+              onClick={handleSave}
+            />
           </>
         ) : (
           <>

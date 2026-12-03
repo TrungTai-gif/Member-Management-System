@@ -1,6 +1,9 @@
 @value filter-select-wrapper from "../../components/Filter/Filter.module.css";
 
 .file-archive {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   position: static;
   width: 100%;
   min-width: 0;
@@ -57,6 +60,42 @@
   display: block;
   width: var(--sp-24);
   height: var(--sp-24);
+}
+
+.file-archive-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: var(--sp-24);
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .file-archive :global([class*="Table_wrapper"]) {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .file-archive :global([class*="Table_wrapper"]) table {
+    table-layout: auto;
+    width: 100%;
+  }
+
+  .file-archive :global([class*="Table_wrapper"]) table th {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .file-archive :global([class*="Table_wrapper"]) table td {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+  }
 }
 
 @media (max-width: 1199px) {

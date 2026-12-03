@@ -13,79 +13,65 @@ type ToastListener = (toast: ToastItem) => void;
 // Danh sách listener đăng ký theo mô hình Pub-Sub
 const listeners = new Set<ToastListener>();
 
+const TOAST_DEFAULTS: Record<ToastType, { title: string; duration: number }> = {
+  success: { title: "Thành công", duration: 3000 },
+  error: { title: "Thất bại", duration: 3500 },
+  warning: { title: "Cảnh báo", duration: 3000 },
+  info: { title: "Thông tin", duration: 3000 },
+};
+
+let sequence = 0;
+
+const createId = () =>
+  `${Date.now()}_${Math.random().toString(36).substring(2, 7)}_${(sequence++).toString(36)}`;
+
+const toMessage = (message: unknown): string => {
+  if (typeof message === "string") return message;
+  if (message === null || message === undefined) return "";
+  if (message instanceof Error) return message.message;
+  return String(message);
+};
+
+const isValidDuration = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+const createToast =
+  (type: ToastType) =>
+  (message: string, titleOrDuration?: string | number, duration?: number) => {
+    let title = TOAST_DEFAULTS[type].title;
+    let dur = TOAST_DEFAULTS[type].duration;
+    if (typeof titleOrDuration === "number") {
+      if (isValidDuration(titleOrDuration)) dur = titleOrDuration;
+    } else {
+      if (typeof titleOrDuration === "string" && titleOrDuration.trim()) {
+        title = titleOrDuration;
+      }
+      if (isValidDuration(duration)) dur = duration;
+    }
+    emit({
+      id: createId(),
+      title,
+      message: toMessage(message),
+      type,
+      duration: dur,
+    });
+  };
+
 export const toast = {
-  success: (message: string, titleOrDuration?: string | number, duration?: number) => {
-    let title = "Thành công";
-    let dur = 3000;
-    if (typeof titleOrDuration === "number") {
-      dur = titleOrDuration;
-    } else if (typeof titleOrDuration === "string") {
-      title = titleOrDuration;
-      if (typeof duration === "number") dur = duration;
-    }
-    emit({
-      id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      title,
-      message,
-      type: "success",
-      duration: dur,
-    });
-  },
-  error: (message: string, titleOrDuration?: string | number, duration?: number) => {
-    let title = "Thất bại";
-    let dur = 3500;
-    if (typeof titleOrDuration === "number") {
-      dur = titleOrDuration;
-    } else if (typeof titleOrDuration === "string") {
-      title = titleOrDuration;
-      if (typeof duration === "number") dur = duration;
-    }
-    emit({
-      id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      title,
-      message,
-      type: "error",
-      duration: dur,
-    });
-  },
-  warning: (message: string, titleOrDuration?: string | number, duration?: number) => {
-    let title = "Cảnh báo";
-    let dur = 3000;
-    if (typeof titleOrDuration === "number") {
-      dur = titleOrDuration;
-    } else if (typeof titleOrDuration === "string") {
-      title = titleOrDuration;
-      if (typeof duration === "number") dur = duration;
-    }
-    emit({
-      id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      title,
-      message,
-      type: "warning",
-      duration: dur,
-    });
-  },
-  info: (message: string, titleOrDuration?: string | number, duration?: number) => {
-    let title = "Thông tin";
-    let dur = 3000;
-    if (typeof titleOrDuration === "number") {
-      dur = titleOrDuration;
-    } else if (typeof titleOrDuration === "string") {
-      title = titleOrDuration;
-      if (typeof duration === "number") dur = duration;
-    }
-    emit({
-      id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      title,
-      message,
-      type: "info",
-      duration: dur,
-    });
-  },
+  success: createToast("success"),
+  error: createToast("error"),
+  warning: createToast("warning"),
+  info: createToast("info"),
 };
 
 const emit = (item: ToastItem) => {
-  listeners.forEach((listener) => listener(item));
+  Array.from(listeners).forEach((listener) => {
+    try {
+      listener(item);
+    } catch (error) {
+      console.error("Toast listener error:", error);
+    }
+  });
 };
 
 export const subscribeToast = (listener: ToastListener) => {

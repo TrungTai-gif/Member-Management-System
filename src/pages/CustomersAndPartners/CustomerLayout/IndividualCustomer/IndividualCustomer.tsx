@@ -16,23 +16,27 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
+import { boardTitleOptions } from "../../../../constants/options";
 import {
-  boardTitleOptions,
-  fieldOptions,
-  industryOptions,
-} from "../../../../constants/options";
-import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+  buildFilterMeta,
+  FilterMeta,
+} from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   deleteIndividualCustomer,
   getCountIndividual,
   getListIndividual,
 } from "../../../../services/apiIndividualCustomer";
-import { IndividualFormValues } from "../../../../types/typesCustomer";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import { IndividualFormState } from "../../../../types/typesCustomer";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
 
 const PAGE_SIZE = 6;
 
@@ -46,28 +50,31 @@ type IndividualRow = {
   isActive: boolean;
 };
 
-const industryFilterOptions = withAllOption(industryOptions);
-const fieldFilterOptions = withAllOption(fieldOptions);
-const boardTitleFilterOptions = withAllOption(boardTitleOptions);
+type IndividualCategoryMeta = {
+  industry: FilterMeta;
+  field: FilterMeta;
+};
+
+const boardTitleMeta = buildFilterMeta(boardTitleOptions);
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng.
+// Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng qua getLabel.
 const handleToIndividualRow = (
-  individuals: IndividualFormValues[]
+  individuals: IndividualFormState[],
+  { field }: IndividualCategoryMeta,
 ): IndividualRow[] => {
+  // Ánh xạ dữ liệu cá nhân sang dòng hiển thị trên bảng với hàm getLabel O(1).
   return individuals.map((item) => ({
     loginCode: item.loginCode,
     name: item.fullName,
     position: item.position,
     unit: item.unit,
-    field: labelOf(fieldOptions, item.field) || item.field || "",
+    field: field.getLabel(item.field),
     boardTitle:
-      item.isBoard === "yes"
-        ? labelOf(boardTitleOptions, item.boardTitle) || item.boardTitle || ""
-        : "",
+      item.isBoard === "yes" ? boardTitleMeta.getLabel(item.boardTitle) : "",
     isActive: Boolean(item.isActive),
   }));
 };
@@ -76,10 +83,11 @@ const handleToIndividualRow = (
 const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-  const [individuals, setIndividuals] = useState<IndividualFormValues[]>([]);
+  const [individuals, setIndividuals] = useState<IndividualFormState[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
@@ -108,7 +116,7 @@ const IndividualCustomer = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/individual/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("5.2")) {
       items.push({
@@ -137,14 +145,28 @@ const IndividualCustomer = () => {
     },
   });
 
+  const { industries, fields } = useCategoryOptions({
+    industries: true,
+    fields: true,
+  });
+
+  const categoryMeta = useMemo<IndividualCategoryMeta>(
+    () => ({
+      industry: buildFilterMeta(industries),
+      field: buildFilterMeta(fields),
+    }),
+    [industries, fields],
+  );
+
   const rows = useMemo<IndividualRow[]>(() => {
-    return handleToIndividualRow(individuals);
-  }, [individuals]);
+    return handleToIndividualRow(individuals, categoryMeta);
+  }, [individuals, categoryMeta]);
 
   // Tải danh sách trang hiện tại của khách hàng cá nhân từ API.
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListIndividual({
           pageNumber: page,
@@ -155,16 +177,21 @@ const IndividualCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setIndividuals(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
+        setIndividuals([]);
+        setError(true);
         console.error("Lỗi lấy danh sách cá nhân:", err);
         toast.error("Không thể tải danh sách cá nhân. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
-    [page, filters.industry, filters.field, filters.boardTitle, search]
+    [page, filters.industry, filters.field, filters.boardTitle, search],
   );
 
   // Tải tổng số lượng khách hàng cá nhân theo bộ lọc từ API.
@@ -178,13 +205,14 @@ const IndividualCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng cá nhân:", err);
       }
     },
-    [filters.industry, filters.field, filters.boardTitle, search]
+    [filters.industry, filters.field, filters.boardTitle, search],
   );
 
   useEffect(() => {
@@ -208,7 +236,6 @@ const IndividualCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteIndividualCustomer(deleteCode);
-      toast.success(`Đã xóa khách hàng cá nhân ${deleteCode} thành công!`);
       const isLastItemOnPage = individuals.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
@@ -217,7 +244,6 @@ const IndividualCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
-      toast.error(`Xóa khách hàng cá nhân thất bại: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeleteCode(null);
     }
@@ -225,7 +251,7 @@ const IndividualCustomer = () => {
 
   // Xuất toàn bộ dữ liệu khách hàng cá nhân theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<IndividualFormValues>({
+    await exportTableCsv<IndividualFormState>({
       filename: `danh-sach-ca-nhan-${date}.csv`,
       headers: [
         "STT",
@@ -255,7 +281,7 @@ const IndividualCustomer = () => {
         });
       },
       mapRow: (item, index) => {
-        const row = handleToIndividualRow([item])[0];
+        const row = handleToIndividualRow([item], categoryMeta)[0];
         return [
           String(index + 1),
           row?.loginCode || "",
@@ -268,7 +294,7 @@ const IndividualCustomer = () => {
         ];
       },
     });
-  }, [filters, search]);
+  }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
@@ -276,12 +302,9 @@ const IndividualCustomer = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu khách hàng từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -301,7 +324,7 @@ const IndividualCustomer = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 
@@ -402,28 +425,29 @@ const IndividualCustomer = () => {
         >
           <Filter
             label="Ngành nghề"
-            options={industryFilterOptions}
+            options={categoryMeta.industry.filterOptions}
             value={filters.industry}
             onChange={(val) => setFilter("industry", val)}
           />
           <Filter
             label="Lĩnh vực"
-            options={fieldFilterOptions}
+            options={categoryMeta.field.filterOptions}
             value={filters.field}
             onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Chức danh BCH"
-            options={boardTitleFilterOptions}
+            options={boardTitleMeta.filterOptions}
             value={filters.boardTitle}
             onChange={(val) => setFilter("boardTitle", val)}
           />
         </ListToolbar>
         <Table<IndividualRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
 

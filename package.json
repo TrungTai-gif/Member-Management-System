@@ -10,10 +10,10 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^13.5.0",
     "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.126",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "lodash": "^4.18.1",
+    "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4",
@@ -25,7 +25,12 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "test:ci": "react-scripts test --watchAll=false --passWithNoTests",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
+    "codegen": "node scripts/generate-api.js",
+    "serve:build": "node scripts/serve-build.js"
   },
   "eslintConfig": {
     "extends": [
@@ -46,6 +51,27 @@
     ]
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.27"
+    "@types/lodash": "^4.17.27",
+    "@types/node": "^22.20.7",
+    "@types/qrcode": "^1.5.6",
+    "msw": "2.8.7",
+    "openapi-typescript-codegen": "^0.31.0",
+    "undici": "^5.29.0",
+    "yaml": "2.9.1"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(msw|@mswjs|rettime|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
+    ],
+    "moduleNameMapper": {
+      "^@bundled-es-modules/(.*)$": "<rootDir>/node_modules/@bundled-es-modules/$1/index-cjs.cjs",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
+      "^react-router-dom$": "<rootDir>/node_modules/react-router"
+    }
   }
 }

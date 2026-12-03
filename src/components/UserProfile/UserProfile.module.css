@@ -1,4 +1,7 @@
 .user-profile {
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: inline-flex;
   justify-content: flex-end;
   align-items: center;

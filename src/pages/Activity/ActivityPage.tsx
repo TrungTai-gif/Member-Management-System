@@ -1,41 +1,99 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { toast } from "../../utils/toast";
 import {
-  addActivity,
-  emptyActivity,
-  getActivity,
-  updateActivity,
-} from "../../data/activities.mock";
-import type { ActivityMode, ActivityValues } from "../../types/typesActivity";
+  createActivity,
+  editActivity,
+  getActivityById,
+} from "../../services/apiActivity";
+import type {
+  ActivityMode,
+  ActivityRecord,
+  ActivityValues,
+} from "../../types/typesActivity";
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
-import { getStatus } from "./helpers";
+import { emptyActivity, getStatus } from "./helpers";
+import styles from "./Activity.module.css";
 
-// Cấp dữ liệu theo ID cho form chung của ba màn hình Activity.
+// Cấp dữ liệu theo ID cho form chung của ba màn hình Activity (tải từ API).
 const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
-  const { id } = useParams();
+  const { id = "" } = useParams();
   const navigate = useNavigate();
-  const activity = useMemo(
-    () => (mode === "create" ? undefined : getActivity(id)),
-    [id, mode],
-  );
+  const { user } = useAuth();
+  const [activity, setActivity] = useState<ActivityRecord | null>(null);
+  const [loading, setLoading] = useState(mode !== "create");
 
-  // Chỉ báo thành công sau khi ghi được đúng bản ghi; không gọi API giả.
-  const handleSave = (values: ActivityValues): string | undefined => {
+  // Xem / sửa: tải hoạt động theo ID
+  useEffect(() => {
     if (mode === "create") {
-      navigate(`/activities/${addActivity(values)}`, { replace: true });
-      return undefined;
+      setLoading(false);
+      return;
     }
-    const current = getActivity(id);
-    if (!current) return "Hoạt động không còn tồn tại.";
-    if (getStatus(current) !== "upcoming")
-      return "Chỉ có thể cập nhật hoạt động chưa diễn ra.";
-    if (!updateActivity(current.id, values))
-      return "Không thể cập nhật hoạt động này.";
-    navigate(`/activities/${current.id}`, { replace: true });
+    const controller = new AbortController();
+    setLoading(true);
+    getActivityById(id, controller.signal)
+      .then(setActivity)
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setActivity(null);
+        const isNetworkError =
+          err instanceof TypeError ||
+          (err instanceof Error &&
+            /failed to fetch|networkerror|load failed/i.test(err.message));
+        const message =
+          !isNetworkError && err instanceof Error && err.message.trim()
+            ? err.message
+            : "Không thể tải thông tin hoạt động. Vui lòng thử lại.";
+        toast.error(message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [id, mode]);
+
+  // Gọi API thêm / cập nhật; trả lỗi (nếu có) để form hiển thị
+  const handleSave = async (
+    values: ActivityValues,
+  ): Promise<string | undefined> => {
+    try {
+      if (mode === "create") {
+        await createActivity(values, user?.fullName ?? "");
+      } else {
+        if (!activity) {
+          const message = "Hoạt động không còn tồn tại.";
+          toast.error(message);
+          return message;
+        }
+        if (getStatus(activity) !== "upcoming") {
+          const message = "Chỉ có thể cập nhật hoạt động chưa diễn ra.";
+          toast.error(message);
+          return message;
+        }
+        await editActivity(activity, values);
+      }
+    } catch (error) {
+      return (error as Error).message; // apiActivity đã hiện toast lỗi
+    }
+    navigate("/activities", { replace: true });
     return undefined;
   };
 
+  if (loading) {
+    return (
+      <section
+        className={`content ${styles.card} ${styles["notice-card"]}`}
+        aria-busy="true"
+      >
+        <h1 className="h1">
+          {mode === "edit" ? "Cập nhật hoạt động" : "Chi tiết hoạt động"}
+        </h1>
+        <p role="status">Đang tải thông tin hoạt động...</p>
+      </section>
+    );
+  }
   if (mode !== "create" && !activity) return <ActivityNotice />;
   if (mode === "edit" && activity && getStatus(activity) !== "upcoming") {
     return (
@@ -49,7 +107,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
 
   return (
     <ActivityForm
-      key={`${id ?? "new"}-${mode}`}
+      key={`${id || "new"}-${mode}`}
       mode={mode}
       initialValues={activity ?? emptyActivity()}
       onSave={handleSave}

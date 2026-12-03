@@ -8,12 +8,7 @@ import deleteIcon from "../../assets/icons/material-symbols_delete-outline.svg";
 import logoutIcon from "../../assets/icons/Component3.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
 export type ActionType =
-  | "add"
-  | "upload"
-  | "export"
-  | "delete"
-  | "edit"
-  | "logout";
+  "add" | "upload" | "export" | "delete" | "edit" | "logout";
 
 type ActionButtonProps = {
   type: ActionType;
@@ -92,8 +87,14 @@ const ActionButton: React.FC<ActionButtonProps> = ({
         className={`${styles["action-button"]} ${styles[`action-button-${type}`]} ${className}`}
         onClick={handleClick}
       >
-        <img src={action.icon} alt="" className={styles["action-button-icon"]} />
-        <span className={styles["action-button-text"]}>{text ?? action.text}</span>
+        <img
+          src={action.icon}
+          alt=""
+          className={styles["action-button-icon"]}
+        />
+        <span className={styles["action-button-text"]}>
+          {text ?? action.text}
+        </span>
       </button>
       {type === "upload" && (
         <input

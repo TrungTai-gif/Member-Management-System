@@ -10,15 +10,13 @@ interface UserProfileProps {
   className?: string;
 }
 
-const UserProfile = ({
-  user,
-  onProfileClick,
-  className,
-}: UserProfileProps) => {
+const UserProfile = ({ user, onProfileClick, className }: UserProfileProps) => {
   return (
-    <div
+    <button
+      type="button"
       className={`${styles["user-profile"]} ${className ?? ""}`}
       onClick={onProfileClick}
+      aria-label={`Mở hồ sơ ${user.name}`}
     >
       <img
         src={user.avatar}
@@ -26,16 +24,12 @@ const UserProfile = ({
         className={styles["user-avatar"]}
       />
 
-      <div className={styles["user-info"]}>
-        <p className={styles["user-name"]}>
-          {user.name}
-        </p>
+      <span className={styles["user-info"]}>
+        <span className={styles["user-name"]}>{user.name}</span>
 
-        <p className={styles["user-role"]}>
-          {user.role}
-        </p>
-      </div>
-    </div>
+        <span className={styles["user-role"]}>{user.role}</span>
+      </span>
+    </button>
   );
 };
 

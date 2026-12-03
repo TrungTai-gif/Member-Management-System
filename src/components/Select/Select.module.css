@@ -1,7 +1,7 @@
 /* SELECT CONTAINER */
 .select-field {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
   min-width: 0;
   gap: var(--sp-10);
@@ -76,10 +76,22 @@
 
 /* READONLY */
 .select-trigger[aria-disabled="true"] {
+  height: auto;
+  min-height: var(--sp-40);
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
   background: var(--color-gray-50);
   color: var(--color-gray-500);
   border-color: var(--color-gray-50);
   cursor: not-allowed;
+}
+
+.select-trigger[aria-disabled="true"] .select-value {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.5;
 }
 
 /* PLACEHOLDER KHI READONLY */

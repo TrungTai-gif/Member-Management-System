@@ -1,3 +1,4 @@
+import usePaginationHold from "../../hooks/usePaginationHold";
 import styles from "./Pagination.module.css";
 
 export interface PaginationProps {
@@ -7,6 +8,7 @@ export interface PaginationProps {
   pageSize?: number;
   className?: string;
   hideOnSinglePage?: boolean;
+  holdToRepeat?: boolean;
 }
 
 const ELLIPSIS = "...";
@@ -35,14 +37,23 @@ function Pagination({
   pageSize = 10,
   className,
   hideOnSinglePage = true,
+  holdToRepeat = true,
 }: PaginationProps) {
   const totalPages = Math.ceil(total / pageSize);
-  if (hideOnSinglePage && totalPages <= 1) return null;
 
   const validTotalPages = Math.max(1, totalPages);
   const page = Math.min(Math.max(1, currentPage), validTotalPages);
 
+  const { startHold, stopHold, clickArrow } = usePaginationHold({
+    page,
+    totalPages: validTotalPages,
+    onChange,
+    enabled: holdToRepeat && totalPages > 1,
+  });
+  if (hideOnSinglePage && totalPages <= 1) return null;
+
   const goTo = (target: number) => {
+    stopHold();
     if (target < 1 || target > validTotalPages || target === page) return;
     onChange(target);
   };
@@ -55,7 +66,12 @@ function Pagination({
       <button
         type="button"
         className={`${styles.button} ${styles.arrow}`}
-        onClick={() => goTo(page - 1)}
+        onPointerDown={(event) => startHold(event, -1)}
+        onPointerUp={stopHold}
+        onPointerLeave={stopHold}
+        onPointerCancel={stopHold}
+        onLostPointerCapture={stopHold}
+        onClick={(event) => clickArrow(event, -1)}
         disabled={page <= 1}
         aria-label="Trang trước"
       >
@@ -102,7 +118,12 @@ function Pagination({
       <button
         type="button"
         className={`${styles.button} ${styles.arrow}`}
-        onClick={() => goTo(page + 1)}
+        onPointerDown={(event) => startHold(event, 1)}
+        onPointerUp={stopHold}
+        onPointerLeave={stopHold}
+        onPointerCancel={stopHold}
+        onLostPointerCapture={stopHold}
+        onClick={(event) => clickArrow(event, 1)}
         disabled={page >= totalPages}
         aria-label="Trang sau"
       >

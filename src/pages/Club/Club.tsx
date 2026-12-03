@@ -1,19 +1,15 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import Status from "../../components/Status/Status";
-import {
-  addClub,
-  emptyClub,
-  getClubSnapshot,
-  removeClub,
-  subscribeClubs,
-} from "../../data/clubs.mock";
-import { fieldOptions, marketOptions, industryOptions } from "../../constants/options";
+import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import type { ClubRecord } from "../../types/typesClub";
-import { clubLabel, validateClub } from "../../utils/club";
-import { normalizeText } from "../../utils/search";
+import { clubLabel } from "../../utils/club";
 import { withAllOption } from "../../utils/optionsCustomer";
 import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
+import { deleteClub } from "../../services/apiClub";
 import ClubList from "./ClubList";
+import ClubImport from "./ClubImport";
+import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
 const csvHeaders = [
@@ -24,49 +20,47 @@ const csvHeaders = [
   "Thị trường",
   "Tình trạng hoạt động",
 ];
-// Chấp nhận mã hoặc nhãn option trong CSV, không tự chọn giá trị không tồn tại.
-const optionValue = (options: typeof fieldOptions, label: string) =>
-  options.find((item) =>
-    [normalizeText(item.label), normalizeText(item.value)].includes(normalizeText(label)),
-  )?.value ?? "";
-// Kiểm tra toàn bộ file trước khi tạo bất kỳ bản ghi nào.
-const prepareImport = (rows: Record<string, string>[]) => {
-  const codes = new Set(getClubSnapshot().clubs.map((item) => normalizeText(item.code)));
-  const records = rows.map((row, index) => {
-    const values = {
-      ...emptyClub(),
-      code: row[csvHeaders[0]],
-      nameVi: row[csvHeaders[1]],
-      industry: optionValue(industryOptions, row[csvHeaders[2]]),
-      field: optionValue(fieldOptions, row[csvHeaders[3]]),
-      market: optionValue(marketOptions, row[csvHeaders[4]]),
-      isActive: row[csvHeaders[5]] === "Đang hoạt động",
-    };
-    const errors = validateClub(values);
-    const code = normalizeText(values.code);
-    if (codes.has(code)) errors.code = "Mã câu lạc bộ bị trùng.";
-    if (!["Đang hoạt động", "Ngưng hoạt động"].includes(row[csvHeaders[5]]))
-      errors.isActive = "Tình trạng hoạt động không hợp lệ.";
-    if (Object.keys(errors).length)
-      throw new Error(`Dòng ${index + 2}: ${Object.values(errors).join(" ")}`);
-    codes.add(code);
-    return values;
-  });
-  return () => records.forEach(addClub);
-};
-// Danh sách theo frame 1:9389, cùng nguồn dữ liệu với các form Club.
+// Tìm kiếm và phân trang trên toàn bộ danh sách Club do backend trả về.
 const Club = () => {
-  const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  const { hasPermission } = usePermission();
-  // Đếm một lần để bảng và tìm kiếm dùng cùng số thành viên của từng Club.
-  const memberCounts = new Map<string, number>();
-  for (const customer of snapshot.customers) {
-    memberCounts.set(customer.clubId, (memberCounts.get(customer.clubId) ?? 0) + 1);
-  }
+  const { hasPermission, hasAllPermissions } = usePermission();
+  const canView = hasPermission("2.1");
+  const canCreate = hasAllPermissions(["2.1", "2.5"]);
+  const canDelete = hasAllPermissions(["2.1", "2.2"]);
+  const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const { clubs, loading, error, reload } = useClubs(canView);
+  const { industries: industryOptions, fields: fieldOptions, markets: marketOptions, loading: categoriesLoading } =
+    useCategoryOptions({ industries: true, fields: true, markets: true });
+
+  // Đóng bước xem trước mà không gửi dữ liệu lên backend.
+  const closeImport = useCallback(() => setCsvFile(null), []);
+  // Tải lại dữ liệu sau lần nhập; giữ các dòng lỗi để người dùng kiểm tra.
+  const finishImport = useCallback((complete: boolean) => {
+    reload();
+    if (complete) setCsvFile(null);
+  }, [reload]);
+  // Chỉ nhận CSV và kiểm tra mã trùng khi dữ liệu Club, danh mục đã tải xong.
+  const uploadCsv = (file: File) => {
+    if (!canCreate) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
+    if (!/\.csv$/i.test(file.name)) { toast.error("Vui lòng chọn file .csv."); return; }
+    if (loading || categoriesLoading) { toast.info("Vui lòng chờ tải dữ liệu câu lạc bộ và danh mục."); return; }
+    if (error) { toast.error("Chưa tải được câu lạc bộ để kiểm tra mã trùng."); return; }
+    setCsvFile(file);
+  };
+
+  if (csvFile) return <ClubImport
+    file={csvFile}
+    categories={{ industries: industryOptions, fields: fieldOptions, markets: marketOptions }}
+    existingCodes={clubs.map((club) => club.code)}
+    onClose={closeImport}
+    onSaved={finishImport}
+  />;
   return (
     <ClubList
       title="Danh sách câu lạc bộ"
-      records={snapshot.clubs}
+      records={clubs}
+      loading={loading}
+      error={error}
       columns={[
         { key: "nameVi", title: "Tên câu lạc bộ", dataIndex: "nameVi" },
         {
@@ -85,8 +79,7 @@ const Club = () => {
           title: "Số lượng thành viên",
           width: "max(152px, calc(190px * var(--s)))",
           align: "center",
-          render: (_value, club) =>
-            memberCounts.get(club.id) ?? 0,
+          render: (_value, club) => club.members?.length ?? 0,
         },
         {
           key: "isActive",
@@ -105,7 +98,7 @@ const Club = () => {
         club.nameVi,
         clubLabel(fieldOptions, club.field),
         clubLabel(marketOptions, club.market),
-        memberCounts.get(club.id) ?? 0,
+        club.members?.length ?? 0,
         club.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
       ]}
       filters={[
@@ -123,22 +116,38 @@ const Club = () => {
         },
       ]}
       menu={(club) => [
-        { key: "detail", label: "Chi tiết câu lạc bộ", path: `/clubs/${club.id}` },
-        { key: "committee", label: "Ban điều hành", path: `/clubs/${club.id}/committee` },
-        {
-          key: "customers",
-          label: "Danh sách khách hàng",
-          path: `/clubs/${club.id}/customers/enterprise`,
-        },
-        ...(hasPermission("2.2")
+        ...(canView
+          ? [{
+            key: "detail",
+            label: "Chi tiết câu lạc bộ",
+            path: `/clubs/${encodeURIComponent(club.id)}`,
+          }]
+          : []),
+        ...(canManageMembers
+          ? [{
+            key: "members",
+            label: "Danh sách thành viên",
+            path: `/clubs/${encodeURIComponent(club.id)}/members`,
+          }]
+          : []),
+        ...(canDelete
           ? [{ key: "delete", label: "Xóa", danger: true }]
           : []),
       ]}
       addPath="/clubs/new"
-      canCreate={hasPermission("2.5")}
-      canExport={hasPermission("2.1")}
+      canCreate={canCreate}
+      onUpload={uploadCsv}
+      canExport={canView}
       deleteMessage="Bạn có muốn xóa câu lạc bộ này?"
-      onDelete={(club) => removeClub(club.id)}
+      onDelete={async (club) => {
+        if (!canDelete) throw new Error("Bạn không có quyền xóa câu lạc bộ.");
+        const deleted = await deleteClub(club.code);
+        if (deleted) {
+          toast.success("Đã xóa câu lạc bộ thành công.");
+          reload();
+        }
+        return deleted;
+      }}
       csvHeaders={csvHeaders}
       csvRow={(club) => [
         club.code,
@@ -148,7 +157,6 @@ const Club = () => {
         clubLabel(marketOptions, club.market),
         club.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
       ]}
-      prepareImport={prepareImport}
       tableClass={styles["club-table"]}
     />
   );

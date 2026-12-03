@@ -7,7 +7,10 @@ import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Search from "../../../components/Search/Search";
 
-import type { MainContext, PageAction } from "../../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
@@ -24,7 +27,13 @@ export type CategoryItem = {
 
 type CategoryListProps = {
   items: CategoryItem[];
-  setItems: React.Dispatch<React.SetStateAction<CategoryItem[]>>;
+  setItems?: React.Dispatch<React.SetStateAction<CategoryItem[]>>;
+  loading?: boolean;
+  error?: string | null;
+  actionError?: string | null;
+  submitting?: boolean;
+  onRetry?: () => void;
+  onDelete?: (code: string) => Promise<boolean>;
   itemName: string;
   addPath: string;
   detailPath: (id: string) => string;
@@ -40,13 +49,17 @@ type CategoryListProps = {
 function CategoryList({
   items,
   setItems,
+  loading = false,
+  error = null,
+  submitting = false,
+  onDelete,
   itemName,
   addPath,
   detailPath,
   searchPlaceholder,
   codeTitle,
   nameTitle,
-  pageSize = 4,
+  pageSize = 6,
   canCreate = true,
   canView = true,
   canDelete = true,
@@ -59,10 +72,13 @@ function CategoryList({
   const [selectedItem, setSelectedItem] = useState<CategoryItem | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  // Dang ky nut them moi theo tung danh muc
+  const allowCreate = canCreate;
+  const allowView = canView;
+  const allowDelete = canDelete;
+
   useEffect(() => {
     const actions: PageAction[] = [];
-    if (canCreate) {
+    if (allowCreate) {
       actions.push({
         type: "add",
         text: `Thêm ${itemName}`,
@@ -74,9 +90,8 @@ function CategoryList({
     return () => {
       setActions([]);
     };
-  }, [setActions, navigate, addPath, itemName, canCreate]);
+  }, [setActions, navigate, addPath, itemName, allowCreate]);
 
-  // Tim kiem theo ma, ten va mo ta
   const filteredItems = useMemo(
     () =>
       searchItems(items, keyword, (item) => [
@@ -88,46 +103,51 @@ function CategoryList({
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
-
   const safePage = Math.min(currentPage, totalPages);
 
-  // Lay du lieu cua trang hien tai
   const paginatedItems = useMemo(() => {
     const startIndex = (safePage - 1) * pageSize;
     return filteredItems.slice(startIndex, startIndex + pageSize);
   }, [filteredItems, safePage, pageSize]);
 
-  // Cap nhat tu khoa va quay ve trang dau
   const handleSearch = (value: string) => {
     setKeyword(value);
     setCurrentPage(1);
   };
 
-  // Mo hop thoai xac nhan xoa
   const handleDeleteClick = (item: CategoryItem) => {
     setSelectedItem(item);
     setShowDeleteModal(true);
   };
 
-  // Xoa du lieu va cap nhat trang hien tai
-  const handleDeleteConfirm = () => {
-    if (!selectedItem) return;
+  const handleDeleteConfirm = async () => {
+    if (!selectedItem || submitting) return;
 
-    const selectedId = selectedItem.id;
+    if (onDelete) {
+      const ok = await onDelete(selectedItem.code);
+      if (ok) {
+        const remainingCount = filteredItems.length - 1;
+        const nextTotalPages = Math.max(
+          1,
+          Math.ceil(remainingCount / pageSize),
+        );
+        setCurrentPage((page) => Math.min(page, nextTotalPages));
+      }
+      setShowDeleteModal(false);
+      setSelectedItem(null);
+      return;
+    }
 
-    setItems((currentItems) =>
-      currentItems.filter((item) => item.id !== selectedId),
-    );
-
-    const remainingCount = filteredItems.length - 1;
-    const nextTotalPages = Math.max(1, Math.ceil(remainingCount / pageSize));
-
-    setCurrentPage((page) => Math.min(page, nextTotalPages));
+    if (setItems) {
+      const selectedId = selectedItem.id;
+      setItems((currentItems) =>
+        currentItems.filter((item) => item.id !== selectedId),
+      );
+    }
     setShowDeleteModal(false);
     setSelectedItem(null);
   };
 
-  // Khai bao cac cot bang dung chung
   const columns: TableColumn<CategoryItem>[] = [
     {
       key: "index",
@@ -163,22 +183,23 @@ function CategoryList({
       align: "center",
       render: (_value, item) => (
         <div className={styles.actions}>
-          {canView && (
+          {allowView && (
             <button
               type="button"
               className={styles["icon-button"]}
               aria-label={`Xem ${itemName} ${item.name}`}
               title="Chi tiết"
-              onClick={() => navigate(detailPath(item.id))}
+              onClick={() => navigate(detailPath(item.code))}
             >
               <img src={infoIcon} alt="" />
             </button>
           )}
 
-          {canDelete && (
+          {allowDelete && (
             <button
               type="button"
               className={styles["icon-button"]}
+              disabled={submitting}
               aria-label={`Xóa ${itemName} ${item.name}`}
               title="Xóa"
               onClick={() => handleDeleteClick(item)}
@@ -208,8 +229,10 @@ function CategoryList({
 
         <Table<CategoryItem>
           columns={columns}
-          data={paginatedItems}
-          rowKey="id"
+          data={loading ? [] : paginatedItems}
+          rowKey="code"
+          loading={loading}
+          error={Boolean(error)}
         />
       </div>
 
@@ -227,8 +250,10 @@ function CategoryList({
           selectedItem?.name ?? ""
         }" không?`}
         onCancel={() => {
-          setShowDeleteModal(false);
-          setSelectedItem(null);
+          if (!submitting) {
+            setShowDeleteModal(false);
+            setSelectedItem(null);
+          }
         }}
         onConfirm={handleDeleteConfirm}
       />

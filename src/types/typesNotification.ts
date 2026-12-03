@@ -1,6 +1,20 @@
 /** Các kiểu dữ liệu của Thông báo */
 import type { AttendeeConfirm, ExtraEmail } from "./typesMeeting";
 
+//khai báo cấu trúc dữ liệu BE
+export interface NotificationDto {
+  id: number;
+  title: string;
+  programCode: string | null;
+  channel: NotificationChannel;
+  sendAt: string;
+  content: string;
+  recipientIds: string[] | null;
+  creator: string;
+  createdAt: string;
+  status: string;
+}
+
 export type NotificationChannel = "email" | "notification"; // Hình thức gửi
 export type NotificationStatus = "unsent" | "sent"; // Chưa gửi / Đã gửi
 export type SendMode = "now" | "custom"; // Ngay lập tức / Tùy chọn

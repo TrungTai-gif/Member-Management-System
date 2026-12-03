@@ -157,6 +157,16 @@
   outline: none;
   overflow-wrap: anywhere;
 }
+/*Khôi phục in đậm và in nghiêng */
+.content b,
+.content strong {
+  font-weight: 700;
+}
+
+.content i,
+.content em {
+  font-style: italic;
+}
 
 .content ul,
 .content ol {

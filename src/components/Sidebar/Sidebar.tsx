@@ -11,7 +11,7 @@ const menuItems = [
   {
     label: "Khách hàng & Đối tác",
     path: "/customers",
-    anyPermisions: ["4.1", "5.1", "6.1"],
+    anyPermisions: ["3.1", "4.1", "5.1", "6.1"],
   },
   { label: "Hoạt động", path: "/activities", permision: "7.1" },
   { label: "Hội phí", path: "/membership-fees", permision: "8.1" },
@@ -21,11 +21,6 @@ const menuItems = [
 ];
 const settingItems = [
   {
-    label: "Hạng thành viên",
-    path: "/settings/membership-levels",
-    permision: "12.1",
-  },
-  {
     label: "Quản lý người dùng",
     path: "/settings/users",
     anyPermisions: ["13.1", "14.1"],
@@ -33,15 +28,7 @@ const settingItems = [
   {
     label: "Danh mục",
     path: "/settings/categories",
-    anyPermisions: [
-      "15.1",
-      "16.1",
-      "17.1",
-      "18.1",
-      "19.1",
-      "20.1",
-      "21.1",
-    ],
+    anyPermisions: ["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"],
   },
   { label: "Liên hệ", path: "/settings/contact", permision: "22.1" },
 ];
@@ -66,8 +53,8 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
     item.permision
       ? hasPermission(item.permision)
       : item.anyPermisions
-      ? hasAnyPermission(item.anyPermisions)
-      : true
+        ? hasAnyPermission(item.anyPermisions)
+        : true,
   );
 
   // Lọc menu con Cài đặt được phép hiển thị
@@ -75,8 +62,8 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
     item.permision
       ? hasPermission(item.permision)
       : item.anyPermisions
-      ? hasAnyPermission(item.anyPermisions)
-      : true
+        ? hasAnyPermission(item.anyPermisions)
+        : true,
   );
 
   // Dong bo trang thai menu khi chuyen trang
@@ -165,7 +152,7 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
             </button>
             {settingsOpen && (
               <div className={styles["sidebar-nav"]}>
-                {settingItems.map((item) => (
+                {visibleSettingItems.map((item) => (
                   <NavLink
                     key={item.path}
                     to={item.path}

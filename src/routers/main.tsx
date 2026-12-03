@@ -15,26 +15,16 @@ import { membershipFeeRoutes } from "./membershipFeeRoutes";
 import { sponsorRoutes } from "./sponsorRoutes";
 import { notificationRoutes } from "./notificationRoutes";
 import { calendarRoutes } from "./calendarRoutes";
-import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
 import Forbidden from "../pages/Forbidden/Forbidden";
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
-const guestOnly = async () => {
-  // const res = await authApi();
-  // if (res) {
-  //   throw redirect("/");
-  // }
-  return null;
-};
-
 export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginScreen />,
-    loader: guestOnly,
   },
   {
     path: "/forgot-password",
@@ -72,7 +62,6 @@ export const router = createBrowserRouter([
       ...sponsorRoutes,
       ...notificationRoutes,
       ...calendarRoutes,
-      ...levelRoutes,
       ...userRoutes,
       ...categoryRoutes,
       ...contactRoutes,

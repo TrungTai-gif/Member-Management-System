@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
@@ -12,31 +6,33 @@ import Filter, { FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
-import AddMembershipFeeModal from "../../features/MembershipFee/AddMembershipFeeModal";
-import MembershipFeeDetailModal from "../../features/MembershipFee/MembershipFeeDetailModal";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import AddMembershipFeeModal from "../../features/MembershipFee/AddMembershipFeeModal";
+import MembershipFeeDetailModal from "../../features/MembershipFee/MembershipFeeDetailModal";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
+import { useTableParams } from "../../hooks/useTableParams";
 import {
   formatMembershipFeeAmount,
   membershipFeeStatusLabels,
-  addMembershipFeePayment,
-  getMembershipFeeCustomers,
-  getMembershipFeeSnapshot,
-  subscribeMembershipFees,
-} from "../../data/membership-fee.mock";
+} from "../../utils/membershipFee";
 import type {
-  MembershipFeePayment,
-  MembershipFeeRecord,
+  PaymentRequest,
+  PaymentSummary,
 } from "../../types/typesMembershipFee";
+import { getPayments, createPayment } from "../../services/apiPayment";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
-import { searchItems } from "../../utils/search";
-import { useTableParams } from "../../hooks/useTableParams";
+import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
 const MEMBERSHIP_FEE_PAGE_SIZE = 6;
+
 const statusOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
   { label: membershipFeeStatusLabels.pending, value: "pending" },
@@ -44,13 +40,18 @@ const statusOptions: FilterOption[] = [
 ];
 
 type ListRow =
-  | { kind: "fee"; fee: MembershipFeeRecord }
+  | { kind: "fee"; fee: PaymentSummary }
   | { kind: "total"; amount: number };
+
+// Lấy trạng thái hội phí theo số tiền còn phải thu.
+const getPaymentStatus = (amount: number): "pending" | "completed" =>
+  amount > 0 ? "pending" : "completed";
 
 // Màn hình quản lý thu hội phí thành viên.
 const MembershipFee = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+
   const {
     page,
     setPage,
@@ -67,66 +68,95 @@ const MembershipFee = () => {
     },
   });
 
-  const dateRange: DateRangeValue = useMemo(
-    () => ({
-      startDate: filters.startDate,
-      endDate: filters.endDate,
-    }),
-    [filters.startDate, filters.endDate],
-  );
-
-  const snapshot = useSyncExternalStore(
-    subscribeMembershipFees,
-    getMembershipFeeSnapshot,
-  );
-  const records = useMemo(() => {
-    const names = new Map(
-      getMembershipFeeCustomers().map((customer) => [
-        customer.id,
-        customer.name,
-      ]),
-    );
-    return snapshot.map((record) => ({
-      ...record,
-      customerName: names.get(record.customerId) ?? record.customerName,
-    }));
-  }, [snapshot]);
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(
-    null,
-  );
-  const [notice, setNotice] = useState("");
-
-  const filteredRecords = useMemo(() => {
-    const searched = searchItems(records, search, (record) => [
-      record.customerName,
-      record.year,
-      record.amount,
-      formatMembershipFeeAmount(record.amount),
-      membershipFeeStatusLabels[record.status],
-    ]);
-    return searched.filter(
-      (record) =>
-        (!filters.status || record.status === filters.status) &&
-        (!dateRange.startDate || record.recordedDate >= dateRange.startDate) &&
-        (!dateRange.endDate || record.recordedDate <= dateRange.endDate),
-    );
-  }, [records, search, filters.status, dateRange]);
-
-  const handleAddMembershipFee = (payment: MembershipFeePayment) => {
-    addMembershipFeePayment(payment);
-    setIsAddOpen(false);
-    setNotice("Đã thêm hội phí thành công.");
+  const dateRange: DateRangeValue = {
+    startDate: filters.startDate,
+    endDate: filters.endDate,
   };
 
+  const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [selectedLoginCode, setSelectedLoginCode] = useState<string | null>(
+    null,
+  );
+
+  // Lấy toàn bộ danh sách hội phí.
+  const fetchPayments = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setIsLoading(true);
+      setLoadError(false);
+
+      const paymentData = await getPayments(signal);
+
+      if (signal?.aborted) return;
+
+      setPaymentRecords(paymentData);
+    } catch (error) {
+      if (
+        signal?.aborted ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        return;
+      }
+
+      setPaymentRecords([]);
+      setLoadError(true);
+      toast.error(
+        getErrorMessage(
+          error,
+          "Không thể tải danh sách hội phí. Vui lòng thử lại!",
+        ),
+      );
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
+    }
+  }, []);
+
+  // Tải lại danh sách khi component được khởi tạo.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchPayments(controller.signal);
+
+    return () => controller.abort();
+  }, [fetchPayments]);
+
+  // Lọc và tìm kiếm hội phí trên toàn bộ dữ liệu.
+  const filteredRecords = useMemo(() => {
+    const keyword = search.trim().toLocaleLowerCase();
+
+    return paymentRecords.filter((record) => {
+      const status = getPaymentStatus(record.haveToPay);
+
+      const matchesStatus = !filters.status || status === filters.status;
+
+      const matchesSearch =
+        !keyword ||
+        [
+          record.loginCode,
+          record.fullName,
+          record.email,
+          record.phoneNumber,
+        ].some((value) => value?.toLocaleLowerCase().includes(keyword));
+
+      return matchesStatus && matchesSearch;
+    });
+  }, [paymentRecords, filters.status, search]);
+
+  // Tính tổng số tiền còn phải thu.
   const total = useMemo(
-    () => filteredRecords.reduce((sum, record) => sum + record.amount, 0),
+    () => filteredRecords.reduce((sum, record) => sum + record.haveToPay, 0),
     [filteredRecords],
   );
+
   const currentPage = Math.min(
     page,
     Math.max(1, Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE)),
   );
+
   const tableRows: ListRow[] =
     filteredRecords.length > 0
       ? [
@@ -140,29 +170,91 @@ const MembershipFee = () => {
         ]
       : [];
 
+  // Gửi nhiều khoản thanh toán và tải lại danh sách.
+  const handleAddMembershipFee = async (payments: PaymentRequest[]) => {
+    const results = await Promise.allSettled(
+      payments.map((payment) => createPayment(payment)),
+    );
+
+    const succeededYears: number[] = [];
+    let firstFailure: unknown = null;
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        succeededYears.push(payments[index].year);
+      } else if (firstFailure === null) {
+        firstFailure = result.reason;
+      }
+    });
+
+    if (succeededYears.length > 0) {
+      await fetchPayments();
+    }
+
+    if (firstFailure !== null) {
+      const error =
+        firstFailure instanceof Error
+          ? firstFailure
+          : new Error(
+              getErrorMessage(
+                firstFailure,
+                "Không thể thêm hội phí. Vui lòng thử lại!",
+              ),
+            );
+      (error as Error & { succeededYears?: number[] }).succeededYears =
+        succeededYears;
+      throw error;
+    }
+
+    setIsAddOpen(false);
+    toast.success("Đã thêm hội phí thành công.");
+  };
+
+  // Xuất toàn bộ kết quả hội phí sau khi tìm kiếm và lọc.
   const handleExport = useCallback(() => {
     downloadCsv("quan-ly-hoi-phi.csv", [
-      ["STT", "Tên Khách hàng", "Năm", "Số tiền phải thu", "Trạng thái"],
+      [
+        "STT",
+        "Mã thành viên",
+        "Tên thành viên",
+        "Số điện thoại",
+        "Số tiền phải thu",
+        "Trạng thái",
+      ],
       ...filteredRecords.map((record, index) => [
         String(index + 1),
-        record.customerName,
-        String(record.year),
-        String(record.amount),
-        membershipFeeStatusLabels[record.status],
+        record.loginCode,
+        record.fullName,
+        record.phoneNumber,
+        String(record.haveToPay),
+        membershipFeeStatusLabels[getPaymentStatus(record.haveToPay)],
       ]),
-      ["", "Tổng cộng", "", String(total), ""],
+      ["", "", "Tổng cộng", "", String(total), ""],
     ]);
   }, [filteredRecords, total]);
 
+  // Cập nhật các hành động theo quyền của người dùng.
   useEffect(() => {
     const actions: PageAction[] = [];
+
     if (hasPermission("8.2")) {
-      actions.push({ type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) });
+      actions.push({
+        type: "add",
+        text: "Thêm mới",
+        onClick: () => setIsAddOpen(true),
+      });
     }
+
     if (hasPermission("8.1")) {
-      actions.push({ type: "export", text: "Xuất file (.csv)", onClick: handleExport });
+      actions.push({
+        type: "export",
+        text: "Xuất file (.csv)",
+        onClick: handleExport,
+      });
     }
+
     setActions(actions);
+
     return () => setActions([]);
   }, [setActions, handleExport, hasPermission]);
 
@@ -181,15 +273,13 @@ const MembershipFee = () => {
       key: "name",
       title: "Tên Khách hàng",
       width: "23.5%",
-      render: (_, row) =>
-        row.kind === "fee" ? row.fee.customerName : "Tổng cộng",
+      render: (_, row) => (row.kind === "fee" ? row.fee.fullName : "Tổng cộng"),
     },
     {
-      key: "year",
-      title: "Năm",
-      width: "8.5%",
-      align: "center",
-      render: (_, row) => (row.kind === "fee" ? row.fee.year : ""),
+      key: "phone",
+      title: "Số điện thoại",
+      width: "15%",
+      render: (_, row) => (row.kind === "fee" ? row.fee.phoneNumber : ""),
     },
     {
       key: "amount",
@@ -198,18 +288,20 @@ const MembershipFee = () => {
       align: "right",
       render: (_, row) =>
         formatMembershipFeeAmount(
-          row.kind === "fee" ? row.fee.amount : row.amount,
+          row.kind === "fee" ? row.fee.haveToPay : row.amount,
         ),
     },
     {
       key: "status",
       title: "Trạng thái",
-      width: "23%",
+      width: "20%",
       render: (_, row) =>
         row.kind === "fee" ? (
           <Status
-            text={membershipFeeStatusLabels[row.fee.status]}
-            status={row.fee.status === "pending" ? "error" : "success"}
+            text={
+              membershipFeeStatusLabels[getPaymentStatus(row.fee.haveToPay)]
+            }
+            status={row.fee.haveToPay > 0 ? "error" : "success"}
             className={styles.feeStatus}
           />
         ) : (
@@ -219,21 +311,24 @@ const MembershipFee = () => {
     {
       key: "action",
       title: "Hành động",
-      width: "20%",
+      width: "16.5%",
       align: "center",
-      render: (_, row) =>
-        row.kind === "fee" && hasPermission("8.1") ? (
+      render: (_, row) => {
+        if (row.kind !== "fee" || !hasPermission("8.1")) {
+          return "";
+        }
+
+        return (
           <button
             type="button"
             className={styles.infoButton}
-            aria-label={`Chi tiết hội phí của ${row.fee.customerName}`}
-            onClick={() => setSelectedCustomerId(row.fee.customerId)}
+            aria-label={`Chi tiết hội phí của ${row.fee.fullName}`}
+            onClick={() => setSelectedLoginCode(row.fee.loginCode)}
           >
             <img className={styles.infoIcon} src={infoIcon} alt="" />
           </button>
-        ) : (
-          ""
-        ),
+        );
+      },
     },
   ];
 
@@ -245,6 +340,7 @@ const MembershipFee = () => {
       <h1 id="membership-fee-title" className="h1">
         Quản lý hội phí
       </h1>
+
       <div className={styles.toolbar}>
         <div className={styles.filters}>
           <DateRangePicker
@@ -255,6 +351,7 @@ const MembershipFee = () => {
               setFilter("endDate", val.endDate);
             }}
           />
+
           <Filter
             label="Trạng thái"
             options={statusOptions}
@@ -263,6 +360,7 @@ const MembershipFee = () => {
             onChange={(val) => setFilter("status", val)}
           />
         </div>
+
         <Search
           value={searchInput}
           placeholder="Từ khóa"
@@ -270,18 +368,17 @@ const MembershipFee = () => {
           onChange={setSearchInput}
         />
       </div>
-      {notice && (
-        <p role="status" className={styles.notice}>
-          {notice}
-        </p>
-      )}
+
       <Table
         columns={columns}
-        data={tableRows}
-        rowKey={(row) => (row.kind === "fee" ? row.fee.id : "total")}
+        data={isLoading ? [] : tableRows}
+        rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
         className={styles.table}
-        hasTotalRow
+        hasTotalRow={tableRows.length > 0}
+        loading={isLoading}
+        error={loadError}
       />
+
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
@@ -289,17 +386,17 @@ const MembershipFee = () => {
         pageSize={MEMBERSHIP_FEE_PAGE_SIZE}
         className={styles.pagination}
       />
+
       <AddMembershipFeeModal
         open={isAddOpen}
-        records={records}
         onClose={() => setIsAddOpen(false)}
         onSubmit={handleAddMembershipFee}
       />
+
       <MembershipFeeDetailModal
-        open={selectedCustomerId !== null}
-        customerId={selectedCustomerId}
-        records={records}
-        onClose={() => setSelectedCustomerId(null)}
+        open={selectedLoginCode !== null}
+        loginCode={selectedLoginCode}
+        onClose={() => setSelectedLoginCode(null)}
       />
     </section>
   );

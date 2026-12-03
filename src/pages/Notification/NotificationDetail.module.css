@@ -44,6 +44,16 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/*Giữ định dạng văn bản*/
+.content b,
+.content strong {
+  font-weight: 700;
+}
+
+.content i,
+.content em {
+  font-style: italic;
+}
 
 .content ul,
 .content ol {
@@ -77,6 +87,19 @@
   display: flex;
   justify-content: center;
   margin-top: var(--sp-32);
+}
+
+.stateMessage {
+  margin: var(--sp-16) 0 0;
+  color: var(--color-gray-500);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.stateActions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-24);
 }
 
 @media (max-width: 767px) {

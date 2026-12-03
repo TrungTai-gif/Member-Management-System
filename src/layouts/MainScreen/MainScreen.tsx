@@ -28,7 +28,10 @@ const MainScreen = () => {
   const setActions = useCallback((nextActions: PageAction[]) => {
     setActionsState(nextActions);
   }, []);
-  const outletContext = useMemo<MainContext>(() => ({ setActions }), [setActions]);
+  const outletContext = useMemo<MainContext>(
+    () => ({ setActions }),
+    [setActions],
+  );
   const { user } = useAuth();
 
   // Tự động đóng sidebar khi chuyển trang

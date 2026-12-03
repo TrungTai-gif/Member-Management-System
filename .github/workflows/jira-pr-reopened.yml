@@ -1,0 +1,65 @@
+name: Jira - PR Reopened
+
+on:
+  pull_request:
+    types: [reopened]
+    branches:
+      - develop
+
+jobs:
+  update-jira:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Jira issue key
+        id: issue
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$BRANCH_NAME" =~ (MBA-[0-9]+) ]]; then
+            ISSUE_KEY="${BASH_REMATCH[1]}"
+          elif [[ "$PR_TITLE" =~ (MBA-[0-9]+) ]]; then
+            ISSUE_KEY="${BASH_REMATCH[1]}"
+          else
+            echo "Không tìm thấy Jira issue key"
+            exit 1
+          fi
+          echo "key=$ISSUE_KEY" >> "$GITHUB_OUTPUT"
+          echo "Jira issue: $ISSUE_KEY"
+      - name: Get available Jira transitions
+        id: transitions
+        env:
+          JIRA_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          ISSUE_KEY: ${{ steps.issue.outputs.key }}
+        run: |
+          RESPONSE=$(curl -fsS \
+            -u "$JIRA_EMAIL:$JIRA_TOKEN" \
+            -H "Accept: application/json" \
+            "$JIRA_URL/rest/api/3/issue/$ISSUE_KEY/transitions")
+          echo "$RESPONSE" > transitions.json
+          TRANSITION_ID=$(jq -r \
+            '.transitions[] | select(.to.name == "In Review") | .id' \
+            transitions.json | head -n 1)
+          if [ -z "$TRANSITION_ID" ]; then
+            echo "Không tìm thấy transition đến In Review"
+            cat transitions.json
+            exit 1
+          fi
+          echo "id=$TRANSITION_ID" >> "$GITHUB_OUTPUT"
+      - name: Move Jira issue to In Review
+        env:
+          JIRA_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          ISSUE_KEY: ${{ steps.issue.outputs.key }}
+          TRANSITION_ID: ${{ steps.transitions.outputs.id }}
+        run: |
+          curl -fsS -X POST \
+            -u "$JIRA_EMAIL:$JIRA_TOKEN" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            --data "{\"transition\":{\"id\":\"$TRANSITION_ID\"}}" \
+            "$JIRA_URL/rest/api/3/issue/$ISSUE_KEY/transitions"
+          echo "Đã chuyển $ISSUE_KEY sang In Review"

@@ -1,22 +1,38 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
-import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
-import EmailList from "../../Calendar/MeetingForm/EmailList";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
 import { recipientFilterFields } from "../../../constants/notification";
-import { filterAttendees, getOptions } from "../../../utils/meeting";
+import Pagination from "../../../components/Pagination/Pagination";
+import useTableParams from "../../../hooks/useTableParams";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { toast } from "../../../utils/toast";
+import {
+  getNotificationRecipientPage,
+  getNotificationRecipientCount,
+} from "../../../services/apiNotificationRecipient";
+import { getErrorMessage } from "../../../utils/errorMessage";
+import {
+  notificationRecipientQuery,
+  recipientFilterCode,
+  filterNotificationRecipients,
+  getRecipientFilterOptions,
+  mapRecipientLabels,
+} from "../../../utils/notificationRecipients";
 import type {
   Attendee,
-  AttendeeFilters,
   ExtraEmail,
   FilterKey,
 } from "../../../types/typesMeeting";
 
+const RECIPIENT_PAGE_SIZE = 10;
+
 type RecipientPickerProps = {
   attendees: Attendee[];
+  serverPagination?: boolean; // phân trang bằng dữ liệu từ BE.
+  onRecipientsLoaded?: (items: Attendee[]) => void;
   selectedIds: string[];
   onSelectedChange: (ids: string[]) => void;
   extraEmails: ExtraEmail[];
@@ -29,6 +45,8 @@ type RecipientPickerProps = {
 // Component chọn người nhận thông báo gồm các bộ lọc và danh sách người nhận.
 const RecipientPicker: React.FC<RecipientPickerProps> = ({
   attendees,
+  serverPagination = false,
+  onRecipientsLoaded,
   selectedIds,
   onSelectedChange,
   extraEmails,
@@ -37,83 +55,224 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-  const [filters, setFilters] = useState<AttendeeFilters>(emptyFilters);
+  const { filters, setFilter, page, setPage } = useTableParams({
+    defaultFilters: emptyFilters,
+  });
 
-  const shown = useMemo(
-    () => filterAttendees(attendees, filters, ""),
-    [attendees, filters]
+  const { fields, markets, targetCustomers } = useCategoryOptions({
+    fields: true,
+    markets: true,
+    targetCustomers: true,
+  });
+
+  const categoryCatalogs = useMemo<Partial<Record<FilterKey, FilterOption[]>>>(
+    () => ({
+      field: fields,
+      market: markets,
+      targetCustomer: targetCustomers,
+    }),
+    [fields, markets, targetCustomers],
   );
 
-  const handleFilter = (key: FilterKey, value: string) =>
-    setFilters((prev) => ({ ...prev, [key]: value }));
+  const shown = useMemo(
+    () => filterNotificationRecipients(attendees, filters, categoryCatalogs),
+    [attendees, filters, categoryCatalogs],
+  );
+  // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
+  const query = useMemo(
+    () => notificationRecipientQuery(filters, "", page, RECIPIENT_PAGE_SIZE),
+    [filters, page],
+  );
+  const queryKey = JSON.stringify(query);
+  const criteriaKey = JSON.stringify(
+    query ? { ...query, pageNumber: 1 } : null,
+  );
+  const countCache = useRef(new Map<string, number>());
+  const [result, setResult] = useState<{
+    key: string;
+    items: Attendee[];
+    total: number;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    if (!serverPagination) return;
+    if (!query) {
+      setResult({ key: queryKey, items: [], total: 0 });
+      setLoadError("");
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError("");
+    const load = async () => {
+      try {
+        const cachedCount = countCache.current.get(criteriaKey);
+        const [items, total] = await Promise.all([
+          getNotificationRecipientPage(query, controller.signal),
+          cachedCount === undefined
+            ? getNotificationRecipientCount(query, controller.signal)
+            : Promise.resolve(cachedCount),
+        ]);
+        if (controller.signal.aborted) return;
+        countCache.current.set(criteriaKey, total);
+        const lastPage = Math.max(1, Math.ceil(total / RECIPIENT_PAGE_SIZE));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setResult({ key: queryKey, items, total });
+        onRecipientsLoaded?.(items);
+      } catch (reason) {
+        if (!controller.signal.aborted) {
+          const message = getErrorMessage(
+            reason,
+            "Không thể tải danh sách người nhận. Vui lòng thử lại!",
+          );
+          setResult(null);
+          setLoadError(message);
+          toast.error(message);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [
+    serverPagination,
+    query,
+    queryKey,
+    criteriaKey,
+    page,
+    setPage,
+    onRecipientsLoaded,
+  ]);
+
+  const remoteMode = serverPagination;
+  const pending =
+    remoteMode && (loading || (!loadError && result?.key !== queryKey));
+  const totalRecipients = remoteMode
+    ? (countCache.current.get(criteriaKey) ??
+      (result?.key === queryKey ? result.total : 0))
+    : shown.length;
+  const currentPage = remoteMode
+    ? page
+    : Math.min(
+        page,
+        Math.max(1, Math.ceil(shown.length / RECIPIENT_PAGE_SIZE)),
+      );
+  const startIndex = (currentPage - 1) * RECIPIENT_PAGE_SIZE;
+  // Đổi điều kiện của pageRecipients sang !loadError && result ? result.items : [] để giữ dữ liệu cũ trong lúc chuyển trang
+  const pageRecipients = useMemo(
+    () =>
+      remoteMode
+        ? !loadError && result
+          ? result.items
+          : []
+        : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE),
+    [remoteMode, loadError, result, shown, startIndex],
+  );
+
+  // đổi sang tên cho 3 cột field, market, targetCustomer bằng fields, markets, targetCustomers lấy từ useCategoryOptions, rồi truyền attendees={displayedRecipients} vào <CompactRecipients> và <AttendeeTable>.
+  const displayedRecipients = useMemo(
+    () =>
+      pageRecipients.map((recipient) => ({
+        ...recipient,
+        field: mapRecipientLabels(recipient.field, "field", fields),
+        market: mapRecipientLabels(recipient.market, "market", markets),
+        targetCustomer: mapRecipientLabels(
+          recipient.targetCustomer,
+          "targetCustomer",
+          targetCustomers,
+        ),
+      })),
+    [pageRecipients, fields, markets, targetCustomers],
+  );
+
+  const handleFilter = (key: FilterKey, value: string) => setFilter(key, value);
 
   const toggle = (id: string) =>
     onSelectedChange(
       selectedIds.includes(id)
         ? selectedIds.filter((x) => x !== id)
-        : [...selectedIds, id]
+        : [...selectedIds, id],
     );
 
-  const toggleAll = (checked: boolean) => {
-    const ids = shown.map((a) => a.id);
+  const toggleCurrentPage = (checked: boolean) => {
+    const ids = pageRecipients.map((recipient) => recipient.id);
     onSelectedChange(
       checked
         ? Array.from(new Set([...selectedIds, ...ids]))
-        : selectedIds.filter((id) => !ids.includes(id))
+        : selectedIds.filter((id) => !ids.includes(id)),
     );
   };
 
   return (
     <div className={styles.picker}>
-      <div className={styles.filters}>
-        {recipientFilterFields.map(({ key, label }) => {
-          const options: FilterOption[] = [
-            { label: "Tất cả", value: "" },
-            ...getOptions(attendees, key),
-          ];
-          return (
-            <Filter
-              key={key}
-              label={label}
-              options={options}
-              value={filters[key] || ""}
-              onChange={(value) => handleFilter(key, value)}
-            />
-          );
-        })}
+      <div className={styles.toolbar}>
+        <div className={styles.filters}>
+          {recipientFilterFields.map(({ key, label }) => {
+            const catalog = categoryCatalogs[key];
+            const options: FilterOption[] = [
+              { label: "Tất cả", value: "" },
+              ...getRecipientFilterOptions(
+                attendees,
+                key,
+                filters[key],
+                catalog,
+              ),
+            ];
+            return (
+              <Filter
+                key={key}
+                label={label}
+                options={options}
+                value={recipientFilterCode(filters[key] || "", key, catalog)}
+                onChange={(value) => handleFilter(key, value)}
+              />
+            );
+          })}
+        </div>
       </div>
 
       {compact ? (
         <CompactRecipients
-          attendees={shown}
+          attendees={displayedRecipients}
+          loading={pending}
+          startIndex={startIndex}
           selectedIds={selectedIds}
           onToggle={toggle}
-          onToggleAll={toggleAll}
+          onToggleAll={toggleCurrentPage}
           emails={extraEmails}
           onEmailsChange={onExtraEmailsChange}
           emailError={extraError}
+          allowExtraEmails={false}
         />
       ) : (
         <AttendeeTable
           mode="select"
-          attendees={shown}
+          attendees={displayedRecipients}
+          loading={pending}
+          startIndex={startIndex}
           selectedIds={selectedIds}
           onToggle={toggle}
-          onToggleAll={toggleAll}
-          extra={
-            <EmailList
-              emails={extraEmails}
-              error={extraError}
-              isValid={isValidNotificationEmail}
-              onChange={onExtraEmailsChange}
-            />
-          }
+          onToggleAll={toggleCurrentPage}
         />
       )}
 
-      {error && (
+      <Pagination
+        total={totalRecipients}
+        currentPage={currentPage}
+        pageSize={RECIPIENT_PAGE_SIZE}
+        onChange={setPage}
+      />
+
+      {(error || extraError) && (
         <span className={styles.error} role="alert">
-          {error}
+          {error || extraError}
         </span>
       )}
     </div>

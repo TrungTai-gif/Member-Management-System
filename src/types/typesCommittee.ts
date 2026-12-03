@@ -3,7 +3,6 @@ export const committeeMemberGenderOptions = [
   { label: "Nữ", value: "female" },
 ];
 
-
 export type CommitteeMemberFormState = {
   loginCode: string;
   cardCode: string;
@@ -22,7 +21,6 @@ export type CommitteeMemberFormState = {
   avatar: string;
 };
 
-
 export type CommitteeApi = {
   // 4 trường bắt buộc
   loginCode: string;
@@ -31,8 +29,8 @@ export type CommitteeApi = {
   phone: string;
   // Các trường Backend C# chuyển sang dạng mặc định khi không truyền
   dateOfBirth?: string | null; // ISO string, "0001-01-01T07:00:00+07:00" hoặc null
-  gender?: boolean; //false 
-  operationStatus?: boolean; //false 
+  gender?: boolean; //false
+  operationStatus?: boolean; //false
   incumbency?: string | null; //chuỗi rỗng ""
   // Các trường Backend giữ nguyên null khi không truyền
   cardCode?: string | null;

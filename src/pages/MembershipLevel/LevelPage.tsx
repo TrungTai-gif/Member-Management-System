@@ -1,31 +1,141 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
-import { getLevel, updateLevel } from "../../data/levels.mock";
-import type { LevelValues } from "../../types/typesLevel";
+import {
+  isAbortError,
+  isNotFoundError,
+} from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
+import {
+  getMembershipLevelById,
+  updateMembershipLevel,
+} from "../../services/membershipLevelService";
+import type { Level, LevelValues } from "../../types/typesLevel";
+import { toast } from "../../utils/toast";
 import LevelForm from "./LevelForm";
 import styles from "./LevelForm.module.css";
 
 const listPath = "/settings/membership-levels";
 
+type LevelRequestState = {
+  id?: string;
+  status: "loading" | "ready" | "notFound" | "error";
+  level?: Level;
+  errorMessage?: string;
+};
+
 // Đọc ID từ route và dùng chung trang cho chi tiết hoặc chỉnh sửa.
 const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const level = getLevel(id);
+  const [requestState, setRequestState] = useState<LevelRequestState>({
+    status: "loading",
+  });
+  const [retryCount, setRetryCount] = useState(0);
 
-  // Chỉ điều hướng sau khi cập nhật được bản ghi đang chỉnh sửa.
-  const handleSave = (values: LevelValues) => {
-    if (id && updateLevel(id, values)) navigate(`${listPath}/${id}`);
+  // Tải chi tiết hạng thành viên từ API / MSW
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    if (!id) {
+      setRequestState({ id, status: "notFound" });
+      return () => {
+        active = false;
+        controller.abort();
+      };
+    }
+
+    setRequestState({ id, status: "loading" });
+
+    getMembershipLevelById(id, controller.signal)
+      .then((data) => {
+        if (!active || controller.signal.aborted) return;
+        if (!data) {
+          setRequestState({ id, status: "notFound" });
+          return;
+        }
+        setRequestState({ id, status: "ready", level: data });
+      })
+      .catch((err) => {
+        if (!active || controller.signal.aborted || isAbortError(err)) return;
+        if (isNotFoundError(err)) {
+          setRequestState({ id, status: "notFound" });
+          return;
+        }
+        setRequestState({
+          id,
+          status: "error",
+          errorMessage:
+            err instanceof Error
+              ? err.message
+              : "Không thể tải thông tin hạng thành viên.",
+        });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [id, retryCount]);
+
+  // Chỉ điều hướng sau khi cập nhật thành công trên API / MSW.
+  const handleSave = async (values: LevelValues) => {
+    if (!id) return;
+    try {
+      const updated = await updateMembershipLevel(id, values);
+      setRequestState({ id, status: "ready", level: updated });
+      toast.success("Đã cập nhật hạng thành viên.");
+      navigate(`${listPath}/${id}`);
+    } catch (err) {
+      toast.error(
+        getErrorMessage(
+          err,
+          "Cập nhật hạng thành viên thất bại. Vui lòng thử lại!",
+        ),
+      );
+    }
   };
 
-  if (!level) {
+  const isLoading =
+    requestState.id !== id || requestState.status === "loading";
+  const isError = requestState.id === id && requestState.status === "error";
+  const level = requestState.level;
+
+  if (isLoading || isError || !level) {
     return (
-      <section className={`content ${styles.card}`}>
-        <h1 className="h1">Không tìm thấy hạng thành viên</h1>
-        <p>Hạng thành viên này không tồn tại.</p>
-        <div className={styles.footer}>
-          <Button text="Đóng" primary={false} onClick={() => navigate(listPath)} />
-        </div>
+      <section className={`content ${styles.card}`} aria-busy={isLoading}>
+        <h1 className="h1">
+          {isLoading
+            ? "Đang tải hạng thành viên…"
+            : isError
+              ? "Không thể tải hạng thành viên"
+              : "Không tìm thấy hạng thành viên"}
+        </h1>
+        {!isLoading && (
+          <>
+            <p role={isError ? "alert" : "status"}>
+              {isError
+                ? requestState.errorMessage ||
+                  "Không thể tải thông tin hạng thành viên. Vui lòng thử lại."
+                : "Hạng thành viên này không tồn tại."}
+            </p>
+            <div className={styles.footer}>
+              {isError ? (
+                <Button
+                  text="Thử lại"
+                  onClick={() => setRetryCount((value) => value + 1)}
+                />
+              ) : (
+                <Button
+                  text="Đóng"
+                  primary={false}
+                  onClick={() => navigate(listPath)}
+                />
+              )}
+            </div>
+          </>
+        )}
       </section>
     );
   }
@@ -36,7 +146,9 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
       mode={mode}
       initialValues={level}
       onSave={handleSave}
-      onClose={() => navigate(mode === "edit" ? `${listPath}/${level.id}` : listPath)}
+      onClose={() =>
+        navigate(mode === "edit" ? `${listPath}/${level.id}` : listPath)
+      }
       onEdit={() => navigate(`${listPath}/${level.id}/edit`)}
     />
   );

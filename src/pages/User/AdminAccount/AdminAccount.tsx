@@ -1,8 +1,16 @@
-import { useCallback, useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
+import type { Role } from "../../../types/typesRole";
+import { isAbortError } from "../../../services/apiHelper";
+import { getRole } from "../../../services/apiRole";
+import {
+  deleteAdminAccount,
+  getListAdminAccount,
+} from "../../../services/apiAdminAccount";
+import { toast } from "../../../utils/toast";
+import { formatVietnamDateTime } from "../../../utils/date";
 
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
@@ -29,17 +37,24 @@ const STATUS_OPTIONS: FilterOption[] = [
   { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
-// Them truong role de hien thi ten vai tro tren bang.
+// Thêm trường role để hiển thị tên vai trò trên bảng.
 type AdminAccountRow = AdminAccountModel & {
   role?: string;
 };
 
-// Component quan ly danh sach tai khoan quan tri.
+// Component quản lý danh sách tài khoản quản trị.
 function AdminAccount() {
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
 
-  const { roles, accounts, setAccounts } = useOutletContext<UserPageContext>();
+  const [accounts, setAccounts] = useState<AdminAccountModel[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [selectedAccount, setSelectedAccount] =
+    useState<AdminAccountModel | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const {
     page,
@@ -56,12 +71,59 @@ function AdminAccount() {
     },
   });
 
-  const [selectedAccount, setSelectedAccount] =
-    useState<AdminAccountModel | null>(null);
+  // Tải danh sách tài khoản quản trị và vai trò từ API qua AbortController.
+  const fetchAccounts = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError(false);
+    try {
+      const [accountList, roleList] = await Promise.all([
+        getListAdminAccount({ signal }),
+        getRole(signal).catch((err) => {
+          if (signal?.aborted || isAbortError(err)) throw err;
+          console.error("Lỗi lấy danh sách vai trò:", err);
+          toast.error("Không thể tải danh sách vai trò.");
+          return [];
+        }),
+      ]);
+      if (signal?.aborted) return;
+      setAccounts(
+        accountList.map((acc) => ({
+          id: acc.username,
+          username: acc.username,
+          fullName: acc.fullName,
+          email: acc.email,
+          phone: acc.phone,
+          roleId: acc.role,
+          isActive: acc.isActive,
+          lastAccess: acc.lastAccess ?? "",
+          avatar: acc.avatar ?? undefined,
+        })),
+      );
+      if (roleList.length > 0) {
+        setRoles(roleList);
+      }
+    } catch (err) {
+      if (signal?.aborted || isAbortError(err)) return;
+      setAccounts([]);
+      setError(true);
+      console.error("Lỗi lấy danh sách tài khoản:", err);
+      toast.error("Không thể tải danh sách tài khoản. Vui lòng thử lại!");
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
 
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAccounts(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchAccounts]);
 
-  // Tao danh sach ten vai tro de loc tai khoan.
+  // Tạo danh sách tên vai trò để lọc tài khoản.
   const roleOptions: FilterOption[] = useMemo(
     () => [
       { label: "Tất cả", value: "" },
@@ -70,16 +132,16 @@ function AdminAccount() {
         value: name,
       })),
     ],
-    [roles]
+    [roles],
   );
 
-  // Tim ten vai tro theo ID cua tai khoan.
+  // Tìm tên vai trò theo ID của tài khoản.
   const getRoleName = useCallback(
     (roleId: number | null) => roles.find((role) => role.id === roleId)?.name,
-    [roles]
+    [roles],
   );
 
-  // Loc tai khoan theo tu khoa, trang thai va vai tro.
+  // Lọc tài khoản theo từ khóa, trạng thái và vai trò.
   const filteredAccounts = useMemo(() => {
     const searchedAccounts = searchItems(accounts, search, (account) => [
       account.username,
@@ -87,16 +149,13 @@ function AdminAccount() {
       account.phone,
       getRoleName(account.roleId),
     ]);
-
     return searchedAccounts.filter((account) => {
       const matchesStatus =
         !filters.status ||
         (filters.status === "active" && account.isActive) ||
         (filters.status === "inactive" && !account.isActive);
-
       const matchesRole =
         !filters.role || getRoleName(account.roleId) === filters.role;
-
       return matchesStatus && matchesRole;
     });
   }, [accounts, search, filters.status, filters.role, getRoleName]);
@@ -105,17 +164,14 @@ function AdminAccount() {
     1,
     Math.ceil(filteredAccounts.length / PAGE_SIZE),
   );
-
   const safePage = Math.min(page, totalPages);
-
-  // Lay danh sach tai khoan theo trang hien tai.
+  // Lấy danh sách tài khoản theo trang hiện tại.
   const paginatedAccounts = useMemo(() => {
     const startIndex = (safePage - 1) * PAGE_SIZE;
-
     return filteredAccounts.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredAccounts, safePage]);
 
-  // Tao du lieu hien thi ten vai tro tren bang.
+  // Tạo dữ liệu hiển thị tên vai trò trên bảng.
   const tableAccounts = useMemo<AdminAccountRow[]>(
     () =>
       paginatedAccounts.map((account) => ({
@@ -125,38 +181,41 @@ function AdminAccount() {
     [paginatedAccounts, getRoleName],
   );
 
-  // Mo hop thoai xac nhan xoa tai khoan.
+  // Mở hộp thoại xác nhận xóa tài khoản.
   const handleDeleteClick = (account: AdminAccountModel) => {
     setSelectedAccount(account);
     setShowDeleteModal(true);
   };
 
-  // Dong hop thoai va bo tai khoan dang chon.
+  // Đóng hộp thoại và bỏ tài khoản đang chọn.
   const handleDeleteCancel = () => {
     setShowDeleteModal(false);
     setSelectedAccount(null);
   };
 
-  // Xoa tai khoan va cap nhat trang hien tai.
-  const handleDeleteConfirm = () => {
-    if (!selectedAccount) return;
-
-    const deletedId = selectedAccount.id;
-
-    setAccounts((currentAccounts) =>
-      currentAccounts.filter((account) => account.id !== deletedId),
-    );
-
-    setShowDeleteModal(false);
-    setSelectedAccount(null);
-
-    const remainingCount = filteredAccounts.filter(
-      (account) => account.id !== deletedId,
-    ).length;
-
-    const nextTotalPages = Math.max(1, Math.ceil(remainingCount / PAGE_SIZE));
-
-    setPage(Math.min(page, nextTotalPages));
+  // Xóa tài khoản qua API (dùng MSW khi BE chưa mở endpoint) và cập nhật trang hiện tại.
+  const handleDeleteConfirm = async () => {
+    if (!selectedAccount || deleting) return;
+    setDeleting(true);
+    const deletedUsername = selectedAccount.username;
+    try {
+      await deleteAdminAccount(deletedUsername);
+      setAccounts((currentAccounts) =>
+        currentAccounts.filter(
+          (account) => account.username !== deletedUsername,
+        ),
+      );
+      const isLastItemOnPage = paginatedAccounts.length === 1 && page > 1;
+      if (isLastItemOnPage) {
+        setPage(page - 1);
+      }
+    } catch (err) {
+      console.error("Lỗi xóa tài khoản:", err);
+    } finally {
+      setDeleting(false);
+      setShowDeleteModal(false);
+      setSelectedAccount(null);
+    }
   };
 
   const columns: TableColumn<AdminAccountRow>[] = [
@@ -166,7 +225,7 @@ function AdminAccount() {
       width: "6%",
       align: "center",
       render: (_value, _account, index) =>
-        (safePage - 1) * PAGE_SIZE + index + 1,
+        (safePage - 1) * PAGE_SIZE + (index ?? 0) + 1,
     },
     {
       key: "username",
@@ -208,6 +267,9 @@ function AdminAccount() {
       title: "Truy cập lần cuối",
       dataIndex: "lastAccess",
       width: "15%",
+      render: (val) =>
+        (typeof val === "string" ? formatVietnamDateTime(val) : undefined) ||
+        "Chưa có",
     },
     {
       key: "actions",
@@ -222,7 +284,13 @@ function AdminAccount() {
               className={styles.iconButton}
               aria-label={`Xem tài khoản ${account.username}`}
               title="Chi tiết"
-              onClick={() => navigate(`/settings/users/accounts/${account.id}`)}
+              onClick={() =>
+                navigate(
+                  `/settings/users/accounts/${encodeURIComponent(
+                    account.username,
+                  )}`,
+                )
+              }
             >
               <img src={infoIcon} alt="" />
             </button>
@@ -277,8 +345,10 @@ function AdminAccount() {
 
         <Table<AdminAccountRow>
           columns={columns}
-          data={tableAccounts}
-          rowKey="id"
+          data={loading ? [] : tableAccounts}
+          rowKey="username"
+          loading={loading}
+          error={error}
           className={styles.table}
         />
       </div>
@@ -298,6 +368,7 @@ function AdminAccount() {
         }" không?`}
         onCancel={handleDeleteCancel}
         onConfirm={handleDeleteConfirm}
+        loading={deleting}
       />
     </>
   );

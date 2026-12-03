@@ -1,4 +1,3 @@
-
 import { isBlank } from "./validateCommon";
 import type { Errors } from "./validateCommon";
 
@@ -10,7 +9,7 @@ import type { Errors } from "./validateCommon";
 /** Kiểm tra tên danh mục */
 export const validateCategoryName = (
   value?: string | null,
-  label: string = "Tên danh mục"
+  label: string = "Tên danh mục",
 ): string | undefined => {
   if (isBlank(value)) {
     return `Vui lòng nhập ${label.toLowerCase()}`;
@@ -22,10 +21,14 @@ export const validateCategoryName = (
 /** Kiểm tra mã danh mục */
 export const validateCategoryCode = (
   value?: string | null,
-  label: string = "Mã danh mục"
+  label: string = "Mã danh mục",
 ): string | undefined => {
   if (isBlank(value)) {
     return `Vui lòng nhập ${label.toLowerCase()}`;
+  }
+
+  if (typeof value === "string" && /\s/.test(value.trim())) {
+    return `${label} không được chứa khoảng trắng`;
   }
 
   return undefined;
@@ -35,7 +38,7 @@ export const validateCategoryCode = (
 export const validateCategoryField = (
   fieldName: string,
   value?: string | null,
-  itemName: string = "danh mục"
+  itemName: string = "danh mục",
 ): string | undefined => {
   if (fieldName === "name") {
     return validateCategoryName(value, `Tên ${itemName}`);
@@ -57,7 +60,7 @@ export const checkCategoryName = (
   errors: Errors,
   key: string,
   value?: string | null,
-  label: string = "Tên danh mục"
+  label: string = "Tên danh mục",
 ) => {
   const err = validateCategoryName(value, label);
   if (err) errors[key] = err;
@@ -68,7 +71,7 @@ export const checkCategoryCode = (
   errors: Errors,
   key: string,
   value?: string | null,
-  label: string = "Mã danh mục"
+  label: string = "Mã danh mục",
 ) => {
   const err = validateCategoryCode(value, label);
   if (err) errors[key] = err;
@@ -81,19 +84,9 @@ export const checkCategoryRequired = (
     name: string;
     code: string;
   },
-  itemName: string = "danh mục"
+  itemName: string = "danh mục",
 ) => {
-  checkCategoryName(
-    errors,
-    "name",
-    values.name,
-    `Tên ${itemName}`
-  );
+  checkCategoryName(errors, "name", values.name, `Tên ${itemName}`);
 
-  checkCategoryCode(
-    errors,
-    "code",
-    values.code,
-    `Mã ${itemName}`
-  );
+  checkCategoryCode(errors, "code", values.code, `Mã ${itemName}`);
 };

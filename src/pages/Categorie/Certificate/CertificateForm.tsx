@@ -1,11 +1,11 @@
 
-import { useContext, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
 
-import { CertificateContext } from "./CertificateLayout";
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { CertificateContextType } from "./CertificateLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
-import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -32,20 +32,21 @@ const EMPTY_VALUES: CategoryValues = {
 function CertificateForm({ mode }: CertificateFormProps) {
   const navigate = useNavigate();
   const { certificateId } = useParams();
-  const certificateContext = useContext(CertificateContext);
   const { hasPermission } = usePermission();
+
+  const {
+    certificates,
+    loading,
+    createItem,
+    updateItem,
+    submitting,
+  } = useOutletContext<MainContext & CertificateContextType>();
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
 
-  if (!certificateContext) {
-    throw new Error("CertificateContext chua duoc khoi tao");
-  }
-
-  const { certificates, setCertificates } = certificateContext;
-
   const certificate = certificates.find(
-    (item) => item.id === certificateId
+    (item) => item.id === certificateId,
   );
 
   // Nap du lieu chung chi khi mo trang chi tiet hoac chinh sua
@@ -60,7 +61,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       setValues({
         code: certificate.code,
         name: certificate.name,
-        description: certificate.description,
+        description: certificate.description || "",
       });
       setErrors({});
     }
@@ -86,7 +87,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
     return certificates.some(
       (item) =>
         item.id !== certificateId &&
-        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+        item.code.trim().toLowerCase() === code.trim().toLowerCase(),
     );
   };
 
@@ -121,11 +122,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     // Kiem tra ten chung chi truoc khi chuyen sang ma
     if (fieldName === "name") {
-      const nameError = validateCategoryField(
-        "name",
-        value,
-        "chứng chỉ"
-      );
+      const nameError = validateCategoryField("name", value, "chứng chỉ");
 
       setErrors((currentErrors) => ({
         ...currentErrors,
@@ -136,8 +133,15 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
       const codeInput = event.currentTarget.elements.namedItem("code");
 
-      if (codeInput instanceof HTMLInputElement) {
+      if (codeInput instanceof HTMLInputElement && !codeInput.readOnly) {
         codeInput.focus();
+      } else {
+        const descriptionInput = event.currentTarget.querySelector(
+          'textarea[name="description"]',
+        );
+        if (descriptionInput instanceof HTMLTextAreaElement) {
+          descriptionInput.focus();
+        }
       }
 
       return;
@@ -145,11 +149,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     // Kiem tra ma chung chi truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      const codeError = validateCategoryField(
-        "code",
-        value,
-        "chứng chỉ"
-      );
+      const codeError = validateCategoryField("code", value, "chứng chỉ");
 
       if (codeError) {
         setErrors((currentErrors) => ({
@@ -173,7 +173,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       }));
 
       const descriptionInput = event.currentTarget.querySelector(
-        'textarea[name="description"]'
+        'textarea[name="description"]',
       );
 
       if (descriptionInput instanceof HTMLTextAreaElement) {
@@ -183,48 +183,48 @@ function CertificateForm({ mode }: CertificateFormProps) {
   };
 
   // Luu chung chi moi hoac cap nhat chung chi hien tai
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!validateForm()) return;
+    if (!validateForm() || submitting) return;
 
-    if (mode === "edit" && certificate) {
-      setCertificates((currentCertificates) =>
-        currentCertificates.map((item) =>
-          item.id === certificate.id
-            ? {
-                ...item,
-                code: values.code.trim(),
-                name: values.name.trim(),
-                description: values.description.trim(),
-              }
-            : item
-        )
-      );
-
-      navigate(CERTIFICATE_PATH);
-      return;
-    }
-
-    const newCertificate = {
-      id: createCategoryId(),
+    const payload = {
       code: values.code.trim(),
       name: values.name.trim(),
       description: values.description.trim(),
     };
 
-    setCertificates((currentCertificates) => [
-      ...currentCertificates,
-      newCertificate,
-    ]);
+    let success = false;
 
-    navigate(CERTIFICATE_PATH);
+    if (mode === "edit" && certificate) {
+      success = await updateItem(certificate.code, {
+        name: payload.name,
+        description: payload.description,
+      });
+    } else if (mode === "create") {
+      success = await createItem(payload);
+    }
+
+    if (success) {
+      navigate(CERTIFICATE_PATH);
+    }
   };
 
   // Huy thao tac va quay ve danh sach chung chi
   const handleCancel = () => {
     navigate(CERTIFICATE_PATH);
   };
+
+  if (mode !== "create" && loading && !certificate) {
+    return (
+      <section className="content">
+        <h1 className="h1">
+          {mode === "detail" ? "Chi tiết chứng chỉ" : "Chỉnh sửa chứng chỉ"}
+        </h1>
+        <p role="status">Đang tải thông tin chứng chỉ...</p>
+      </section>
+    );
+  }
 
   // Hien thi thong bao neu khong tim thay chung chi
   if (mode !== "create" && !certificate) {
@@ -251,11 +251,14 @@ function CertificateForm({ mode }: CertificateFormProps) {
       itemName="chứng chỉ"
       values={values}
       errors={errors}
+      submitting={submitting}
       onChange={handleChange}
       onSubmit={handleSave}
       onCancel={handleCancel}
       onEdit={() =>
-        navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)
+        navigate(
+          `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId ?? "")}/edit`,
+        )
       }
       canEdit={hasPermission("19.3")}
       onKeyDown={handleKeyDown}

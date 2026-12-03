@@ -6,37 +6,59 @@ import {
   splitDateTime,
   toDateKey,
 } from "./date";
-import { isValidNotificationEmail } from "./validate/validateNotification";
-import { validateExtraEmails } from "./validate/validateCalendar";
 import { hasHtmlText } from "./sanitizeHtml";
+import { isBlank } from "./validate/validateCommon";
 import type { ExtraEmail } from "../types/typesMeeting";
 import type {
   NotificationFormMode,
   NotificationFormValues,
+  NotificationDto,
   NotificationItem,
+  NotificationStatus,
   SendMode,
 } from "../types/typesNotification";
 
 /** 10:00  24/06/2022 (giờ trước, ngày sau, cách nhau 2 khoảng trắng như thiết kế) */
-export const formatSendTime = (d: Date | string): string =>
-  `${formatTime(d)}  ${formatDate(d)}`;
+export const formatSendTime = (d: Date | string): string => {
+  const time = formatTime(d);
+  const date = formatDate(d);
+  return time && date ? `${time}  ${date}` : "";
+};
 
 /** Tổng số người nhận = khách hàng được chọn + email ngoài danh sách */
 export const getRecipientCount = (n: NotificationItem): number =>
-  n.recipientIds.length + n.extraEmails.length;
+  (n.recipientIds?.length ?? 0) + (n.extraEmails?.length ?? 0);
 
-const isValidTime = (h: string, m: string) => {
-  const hh = Number(h);
-  const mm = Number(m);
+export const getNotificationDisplayStatus = (
+  notification: NotificationItem,
+  now: number,
+): NotificationStatus => {
+  if (notification.status === "sent") return "sent";
+  const sendTime = Date.parse(notification.sendAt);
+  return Number.isFinite(sendTime) && now > sendTime ? "sent" : "unsent";
+};
+
+/** Giờ và phút chỉ gồm 1-2 chữ số, không nhận khoảng trắng hay cách viết số khác (0x10, 1e1, +5) */
+const TIME_PART_REGEX = /^\d{1,2}$/;
+
+const isInRange = (value: string, max: number): boolean =>
+  TIME_PART_REGEX.test(value) && Number(value) <= max;
+
+const isValidTime = (h: string, m: string) =>
+  isInRange(h, 23) && isInRange(m, 59);
+
+/** Ngày yyyy-mm-dd có thật trên lịch (không nhận 30/02, tháng 13...) */
+const isRealDate = (value: string): boolean => {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
   return (
-    h !== "" &&
-    m !== "" &&
-    Number.isInteger(hh) &&
-    hh >= 0 &&
-    hh <= 23 &&
-    Number.isInteger(mm) &&
-    mm >= 0 &&
-    mm <= 59
+    year > 0 &&
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
   );
 };
 
@@ -45,12 +67,9 @@ export const validateTimePart = (
   part: "hour" | "minute",
   value: string,
 ): string => {
-  const n = Number(value);
   const max = part === "hour" ? 23 : 59;
   const label = part === "hour" ? "giờ (0-23)" : "phút (0-59)";
-  return value !== "" && Number.isInteger(n) && n >= 0 && n <= max
-    ? ""
-    : `Vui lòng nhập ${label}`;
+  return isInRange(value, max) ? "" : `Vui lòng nhập ${label}`;
 };
 
 /** Giờ / phút / ngày của thời điểm hiện tại (dùng khi chọn "Ngay lập tức") */
@@ -71,25 +90,26 @@ export const createEmptyNotificationForm = (): NotificationFormValues => ({
   extraEmails: [{ value: "", checked: false }],
 });
 
-/** Đổi NotificationItem thành giá trị form Sửa */
-export const formFromNotification = (
-  n: NotificationItem,
+/** Chuyển thông báo hiện có sang giá trị khởi tạo cho form Chỉnh sửa */
+export const toNotificationFormValues = (
+  item: NotificationItem,
 ): NotificationFormValues => {
-  const s = splitDateTime(n.sendAt);
+  const { date, hour, minute } = splitDateTime(item.sendAt);
+  const nowParts = getNowParts();
   return {
-    title: n.title,
-    programCode: n.programCode ?? "",
-    channel: n.channel,
+    title: item.title,
+    programCode: item.programCode ?? "",
+    channel: item.channel,
     sendMode: "custom",
-    sendHour: s.hour,
-    sendMinute: s.minute,
-    sendDate: s.date,
-    content: n.content,
-    recipientIds: n.recipientIds,
-    extraEmails: [
-      ...n.extraEmails.map((value) => ({ value, checked: true })),
-      { value: "", checked: false },
-    ],
+    sendDate: date || nowParts.sendDate,
+    sendHour: hour || nowParts.sendHour,
+    sendMinute: minute || nowParts.sendMinute,
+    content: item.content,
+    recipientIds: [...(item.recipientIds ?? [])],
+    extraEmails:
+      item.extraEmails && item.extraEmails.length > 0
+        ? item.extraEmails.map((email) => ({ value: email, checked: true }))
+        : [{ value: "", checked: false }],
   };
 };
 
@@ -110,7 +130,9 @@ export const applySendMode = (
 
 /** Các email "Khác" đã tick và có nhập */
 export const getCheckedEmails = (emails: ExtraEmail[]): string[] =>
-  emails.filter((e) => e.checked && e.value.trim()).map((e) => e.value.trim());
+  emails
+    .filter((e) => e.checked && typeof e.value === "string" && e.value.trim())
+    .map((e) => e.value.trim());
 
 /** Kiểm tra form, trả về object lỗi theo tên field (rỗng = hợp lệ) */
 export const validateNotificationForm = (
@@ -119,12 +141,18 @@ export const validateNotificationForm = (
 ): Record<string, string> => {
   const errors: Record<string, string> = {};
 
-  if (!v.title.trim()) errors.title = "Vui lòng nhập tiêu đề thông báo";
+  if (isBlank(v.title)) errors.title = "Vui lòng nhập tiêu đề thông báo";
+  else if (v.title.trim().length > 120)
+    errors.title = "Tiêu đề không được vượt quá 120 ký tự.";
   if (!v.programCode.trim())
     errors.programCode = "Vui lòng chọn/nhập mã chương trình";
 
   if (v.sendMode === "custom") {
-    if (!v.sendDate || !isValidTime(v.sendHour, v.sendMinute)) {
+    if (
+      !v.sendDate ||
+      !isValidTime(v.sendHour, v.sendMinute) ||
+      !isRealDate(v.sendDate)
+    ) {
       errors.sendTime =
         "Vui lòng nhập giờ (0-23), phút (0-59) và ngày gửi hợp lệ";
     } else {
@@ -140,31 +168,22 @@ export const validateNotificationForm = (
   if (!hasHtmlText(v.content))
     errors.content = "Vui lòng nhập nội dung thông báo";
 
-  const extraEmailError = validateExtraEmails(
-    v.extraEmails,
-    isValidNotificationEmail,
-  );
-  if (extraEmailError) {
-    errors.extraEmails = extraEmailError;
-  } else if (
-    v.recipientIds.length === 0 &&
-    getCheckedEmails(v.extraEmails).length === 0
-  ) {
+  if (getCheckedEmails(v.extraEmails).length > 0) {
+    errors.extraEmails =
+      "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.";
+  }
+  if (v.recipientIds.length === 0) {
     errors.recipients = "Vui lòng chọn ít nhất một người nhận";
   }
 
   return errors;
 };
 
-/**
- * Đổi dữ liệu form thành NotificationItem (dùng khi lưu).
- * prev = thông báo cũ khi sửa: giữ người tạo, ngày tạo.
- */
-export const notificationFromForm = (
+export const buildNotificationPayload = (
   v: NotificationFormValues,
-  id: string,
-  prev?: NotificationItem,
-): NotificationItem => {
+  creator: string,
+  id = 0,
+): NotificationDto => {
   const now = new Date();
   const immediate = v.sendMode === "now";
   const sendAt = immediate
@@ -172,18 +191,17 @@ export const notificationFromForm = (
     : buildDateTime(v.sendDate, v.sendHour, v.sendMinute);
 
   return {
-    ...prev,
     id,
     title: v.title.trim(),
-    programCode: v.programCode.trim() || undefined,
+    programCode: v.programCode.trim() || null,
     channel: v.channel,
     sendAt: sendAt.toISOString(),
     content: v.content,
-    recipientIds: v.recipientIds,
-    extraEmails: getCheckedEmails(v.extraEmails),
-    creator: prev?.creator ?? "Người dùng 1",
-    createdAt: prev?.createdAt ?? now.toISOString(),
-    // Gửi ngay -> Đã gửi; hẹn giờ -> Chưa gửi
-    status: immediate ? "sent" : "unsent",
+    recipientIds: Array.from(
+      new Set(v.recipientIds.map((id) => id.trim()).filter(Boolean)),
+    ),
+    creator: creator.trim(),
+    createdAt: now.toISOString(),
+    status: "Pending",
   };
 };

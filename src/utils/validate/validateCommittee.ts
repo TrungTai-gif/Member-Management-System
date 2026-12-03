@@ -1,35 +1,18 @@
 import type { CommitteeMemberFormState } from "../../types/typesCommittee";
 import type { FormMode, Errors } from "../../types/typesCustomer";
 import {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
   isBlank,
   checkRequired,
   checkEmail,
   checkPhone,
   checkLoginCode,
   checkDate,
-  checkPassword,
   validateCommonField,
 } from "./validateCommon";
 
-// Re-export để đảm bảo tương thích ngược
-export {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
-  checkRequired,
-  checkEmail,
-  checkPhone,
-  checkLoginCode,
-  checkDate,
-  checkPassword,
-  validateCommonField,
-};
+const hasTerm = (terms: unknown): boolean =>
+  Array.isArray(terms) &&
+  terms.some((term) => typeof term === "string" && !isBlank(term));
 
 /**
  * Validate regex cho từng trường Ban Chấp Hành khi nhập liệu (Real-time).
@@ -37,17 +20,15 @@ export {
 export const validateCommitteeField = (
   key: keyof CommitteeMemberFormState,
   value: any,
-  _mode: FormMode = "create"
+  _mode: FormMode = "create",
 ): string | undefined => {
   // 1. Kiểm tra các trường dùng chung (phone, email, loginCode, password, dateOfBirth)
   const commonError = validateCommonField(key as string, value);
   if (commonError) return commonError;
 
   // 2. Kiểm tra trường riêng của Ban Chấp Hành
-  if (key === "terms" && Array.isArray(value)) {
-    if (value.length === 0) {
-      return "Vui lòng chọn nhiệm kỳ";
-    }
+  if (key === "terms" && !hasTerm(value)) {
+    return "Vui lòng chọn nhiệm kỳ";
   }
 
   return undefined;
@@ -58,7 +39,7 @@ export const validateCommitteeField = (
  */
 export const validateCommittee = (
   values: CommitteeMemberFormState,
-  mode: FormMode = "create"
+  mode: FormMode = "create",
 ): Errors => {
   const errors: Errors = {};
 
@@ -67,9 +48,15 @@ export const validateCommittee = (
     errors,
     "loginCode",
     values.loginCode,
-    "Vui lòng nhập mã đăng nhập"
+    "Vui lòng nhập mã đăng nhập",
   );
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
+  checkRequired(
+    errors,
+    "dateOfBirth",
+    values.dateOfBirth,
+    "Vui lòng nhập ngày sinh",
+  );
   checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
   checkRequired(errors, "email", values.email, "Vui lòng nhập địa chỉ email");
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
@@ -77,10 +64,10 @@ export const validateCommittee = (
     errors,
     "position",
     values.position,
-    mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ"
+    mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ",
   );
 
-  if (!values.terms || values.terms.length === 0) {
+  if (!hasTerm(values.terms)) {
     errors.terms = "Vui lòng chọn nhiệm kỳ";
   }
 
@@ -92,7 +79,7 @@ export const validateCommittee = (
     errors,
     "dateOfBirth",
     values.dateOfBirth,
-    "Ngày sinh không được lớn hơn ngày hiện tại"
+    "Ngày sinh không được lớn hơn ngày hiện tại",
   );
 
   return errors;

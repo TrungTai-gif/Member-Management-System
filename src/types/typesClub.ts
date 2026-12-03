@@ -1,8 +1,15 @@
-import type { Contact, EnterpriseFormValues, FormMode, Gender } from "./typesCustomer";
+import type {
+  Contact,
+  FormMode,
+  Errors,
+} from "./typesCustomer";
+import type { Club as ApiClub } from "../services/generated";
+import type { SearchMemberDto } from "../services/apiMeeting";
 
 export type ClubMode = FormMode;
-export type CustomerKind = "enterprise" | "individual" | "partner";
-export type PartnerKind = "" | "company" | "individual";
+export type MemberKind = "enterprise" | "individual" | "partner";
+export type ClubMemberDto = Omit<SearchMemberDto, "market"> & { market: string | null };
+export type ClubMember = string | ClubMemberDto;
 
 export interface ClubValues {
   code: string;
@@ -26,48 +33,19 @@ export interface ClubValues {
 
 export interface ClubRecord extends ClubValues {
   id: string;
+  members?: ClubMember[];
 }
 
-export interface BoardValues {
-  code: string;
-  fullName: string;
-  gender: Gender;
-  birthday: string;
-  phone: string;
-  unit: string;
-  position: string;
-  clubTitle: string;
-  terms: string;
-}
+export type ClubDto = Omit<ApiClub, "members"> & { members?: ClubMember[] | null };
 
-export interface BoardRecord extends BoardValues {
-  id: string;
-  clubId: string;
-}
+// Swagger nhận các loginCode khi ghi Club; response có thể chứa đầy đủ hồ sơ thành viên.
+export type ClubPayload = Omit<ApiClub, "memberCount">;
 
-export interface ClubCustomerValues extends EnterpriseFormValues {
-  fullName: string;
-  position: string;
-  birthday: string;
-  gender: Gender;
-  unit: string;
-  category: string;
-  customerType: string;
-  emailRegion: string;
-  organisationType: string;
-  organisationId: string;
-  hasClub: string;
-}
+export type ClubCsvRow = {
+  line: number;
+  values: ClubValues;
+  errors: Errors;
+  saved?: boolean;
+  requestError?: string;
+};
 
-export interface ClubCustomer extends ClubCustomerValues {
-  id: string;
-  clubId: string;
-  kind: CustomerKind;
-  partnerType: PartnerKind;
-}
-
-export interface ClubSnapshot {
-  clubs: ClubRecord[];
-  boards: BoardRecord[];
-  customers: ClubCustomer[];
-}

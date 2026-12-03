@@ -59,7 +59,7 @@ export interface EnterpriseFormValues {
 export type EnterpriseCustomer = EnterpriseFormValues;
 
 /** Dữ liệu của form Khách hàng cá nhân (KHCN) */
-export interface IndividualFormValues {
+export interface IndividualFormState {
   loginCode: string;
   cardCode: string;
   fullName: string;
@@ -77,5 +77,3 @@ export interface IndividualFormValues {
   boardTerm: string;
   isActive: boolean;
 }
-
-export type IndividualCustomer = IndividualFormValues;

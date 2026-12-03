@@ -53,7 +53,9 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
         {weekdays.map((w, index) => (
           <div key={w} className={styles.grid__weekday}>
             <span className={styles.weekday__full}>{w}</span>
-            <span className={styles.weekday__short}>{weekdaysShort[index]}</span>
+            <span className={styles.weekday__short}>
+              {weekdaysShort[index]}
+            </span>
           </div>
         ))}
       </div>

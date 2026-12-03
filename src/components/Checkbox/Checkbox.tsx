@@ -1,4 +1,3 @@
-
 import { useEffect, useId, useRef, type ChangeEvent } from "react";
 import styles from "./Checkbox.module.css";
 import Check from "../../assets/icons/u_check.svg";
@@ -39,11 +38,12 @@ function Checkbox({
   const inputId = id ?? generatedId;
   const errorId = error ? `${generatedErrorId}-error` : undefined;
 
+  // Native click tự xóa mixed state; đồng bộ lại theo prop ở mỗi lần render.
   useEffect(() => {
     if (inputRef.current) {
       inputRef.current.indeterminate = indeterminate;
     }
-  }, [indeterminate]);
+  });
 
   const checkboxClassName = [
     styles.checkbox,
@@ -54,10 +54,7 @@ function Checkbox({
     .filter(Boolean)
     .join(" ");
 
-  const fieldClassName = [
-    styles["checkbox-field"],
-    className,
-  ]
+  const fieldClassName = [styles["checkbox-field"], className]
     .filter(Boolean)
     .join(" ");
 
@@ -73,9 +70,7 @@ function Checkbox({
             name={name}
             value={value}
             checked={checked}
-            defaultChecked={
-              checked === undefined ? defaultChecked : undefined
-            }
+            defaultChecked={checked === undefined ? defaultChecked : undefined}
             disabled={disabled}
             required={required}
             onChange={onChange}
@@ -90,25 +85,14 @@ function Checkbox({
             aria-hidden="true"
           />
 
-          <span
-            className={styles.checkbox__indeterminate}
-            aria-hidden="true"
-          />
+          <span className={styles.checkbox__indeterminate} aria-hidden="true" />
         </span>
 
-        {label && (
-          <span className={styles.checkbox__label}>
-            {label}
-          </span>
-        )}
+        {label && <span className={styles.checkbox__label}>{label}</span>}
       </label>
 
       {error && (
-        <span
-          id={errorId}
-          className={styles.checkbox__error}
-          role="alert"
-        >
+        <span id={errorId} className={styles.checkbox__error} role="alert">
           {error}
         </span>
       )}

@@ -1,6 +1,12 @@
 export type ActivityMode = "create" | "view" | "edit";
 export type ActivityStatus = "upcoming" | "ongoing" | "ended";
-export type Audience = "committee" | "unit" | "linked" | "individual" | "business-partner" | "individual-partner";
+export type Audience =
+  | "committee"
+  | "unit"
+  | "linked"
+  | "individual"
+  | "business-partner"
+  | "individual-partner";
 
 export interface ActivityFile {
   name: string;
@@ -36,6 +42,7 @@ export interface ActivityValues {
 
 export interface ActivityRecord extends ActivityValues {
   id: string;
+  organizer?: string; // Người tổ chức (eventOrganizer), gửi lại khi cập nhật
   participants: ActivityParticipant[];
 }
 

@@ -23,25 +23,37 @@ import {
 import {
   deleteNotification,
   getNotifications,
-} from "../../services/notificationService";
+} from "../../services/apiNotification";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { toDateKey } from "../../utils/date";
-import { formatSendTime, getRecipientCount } from "../../utils/notification";
+import {
+  formatSendTime,
+  getNotificationDisplayStatus,
+  getRecipientCount,
+} from "../../utils/notification";
 import { searchItems } from "../../utils/search";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
 import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
-// Trang Danh sách thông báo: lọc theo hình thức + thời gian gửi + từ khóa, phân trang, sửa / xem / xóa.
 const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
 
+  const [now, setNow] = useState(Date.now);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const {
     page,
@@ -51,6 +63,7 @@ const Notification: React.FC = () => {
     setSearchInput,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       channel: "",
@@ -59,18 +72,49 @@ const Notification: React.FC = () => {
     },
   });
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    const refreshTime = () => setNow(Date.now());
+    window.addEventListener("focus", refreshTime);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshTime);
+    };
+  }, []);
+
   const dateRange: DateRangeValue = useMemo(
     () => ({
       startDate: filters.startDate,
       endDate: filters.endDate,
     }),
-    [filters.startDate, filters.endDate]
+    [filters.startDate, filters.endDate],
   );
 
-  const loadItems = useCallback(() => getNotifications().then(setItems), []);
+  const loadItems = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const next = await getNotifications(signal);
+      if (!signal?.aborted) setItems(next);
+    } catch (reason) {
+      if (!signal?.aborted) {
+        const message = getErrorMessage(
+          reason,
+          "Không thể tải danh sách thông báo. Vui lòng thử lại!",
+        );
+        setItems([]);
+        setLoadError(message);
+        toast.error(message);
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    loadItems();
+    const controller = new AbortController();
+    void loadItems(controller.signal);
+    return () => controller.abort();
   }, [loadItems]);
 
   // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
@@ -93,8 +137,7 @@ const Notification: React.FC = () => {
       searchItems(items, search, (n) => [n.title, n.creator]).filter(
         (n) =>
           (!filters.channel || n.channel === filters.channel) &&
-          (!filters.startDate ||
-            toDateKey(n.sendAt) >= filters.startDate) &&
+          (!filters.startDate || toDateKey(n.sendAt) >= filters.startDate) &&
           (!filters.endDate || toDateKey(n.sendAt) <= filters.endDate),
       ),
     [items, search, filters.channel, filters.startDate, filters.endDate],
@@ -110,10 +153,20 @@ const Notification: React.FC = () => {
   );
 
   const handleDelete = async () => {
-    if (!deleteId) return;
-    await deleteNotification(deleteId);
-    setDeleteId(null);
-    await loadItems();
+    if (!deleteId || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteNotification(deleteId);
+      setDeleteId(null);
+      toast.success("Đã xóa thông báo.");
+      await loadItems();
+    } catch (reason) {
+      toast.error(
+        getErrorMessage(reason, "Không thể xóa thông báo. Vui lòng thử lại!"),
+      );
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const columns: TableColumn<NotificationItem>[] = [
@@ -158,8 +211,8 @@ const Notification: React.FC = () => {
       width: "13%",
       render: (_v, n) => (
         <Status
-          text={notificationStatusLabel[n.status]}
-          status={notificationStatusType[n.status]}
+          text={notificationStatusLabel[getNotificationDisplayStatus(n, now)]}
+          status={notificationStatusType[getNotificationDisplayStatus(n, now)]}
         />
       ),
     },
@@ -170,8 +223,7 @@ const Notification: React.FC = () => {
       align: "center",
       render: (_v, n) => (
         <div className={styles.rowActions}>
-          {/* Chưa gửi: sửa được; đã gửi: chỉ xem chi tiết */}
-          {n.status === "unsent" ? (
+          {getNotificationDisplayStatus(n, now) === "unsent" &&
             hasPermission("10.3") && (
               <button
                 type="button"
@@ -181,8 +233,8 @@ const Notification: React.FC = () => {
               >
                 <img src={editIcon} alt="" />
               </button>
-            )
-          ) : (
+            )}
+          {getNotificationDisplayStatus(n, now) === "sent" &&
             hasPermission("10.1") && (
               <button
                 type="button"
@@ -192,8 +244,7 @@ const Notification: React.FC = () => {
               >
                 <img src={infoIcon} alt="" />
               </button>
-            )
-          )}
+            )}
           {hasPermission("10.2") && (
             <button
               type="button"
@@ -210,12 +261,15 @@ const Notification: React.FC = () => {
   ];
 
   return (
-    <section className={`content ${styles.page}`} aria-labelledby="notification-title">
+    <section
+      className={`content ${styles.page}`}
+      aria-labelledby="notification-title"
+    >
       <h1 id="notification-title" className="h1">
         Danh sách thông báo
       </h1>
 
-      <div className="frame">
+      <div className="frame" aria-busy={loading}>
         <div className={styles.toolbar}>
           <div className={styles.filters}>
             <Filter
@@ -227,10 +281,12 @@ const Notification: React.FC = () => {
             <DateRangePicker
               label="Thời gian gửi"
               value={dateRange}
-              onChange={(value) => {
-                setFilter("startDate", value.startDate);
-                setFilter("endDate", value.endDate);
-              }}
+              onChange={(value) =>
+                setMultipleFilters({
+                  startDate: value.startDate,
+                  endDate: value.endDate,
+                })
+              }
             />
           </div>
           <Search
@@ -239,7 +295,13 @@ const Notification: React.FC = () => {
             onChange={setSearchInput}
           />
         </div>
-        <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />
+        <Table<NotificationItem>
+          columns={columns}
+          data={loading ? [] : rows}
+          rowKey="id"
+          loading={loading}
+          error={Boolean(loadError)}
+        />
       </div>
 
       <Pagination
@@ -253,6 +315,7 @@ const Notification: React.FC = () => {
       {createPortal(
         <ConfirmModal
           open={deleteId !== null}
+          loading={deleting}
           message="Bạn chắc chắn muốn xóa thông báo này?"
           onCancel={() => setDeleteId(null)}
           onConfirm={handleDelete}

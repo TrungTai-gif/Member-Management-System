@@ -20,9 +20,8 @@ export const systemPermissionGroups: PermissionGroup[] = [
     id: 2,
     name: "Chức năng câu lạc bộ",
     permissions: [
-      { id: "2.1", title: "Xem danh sách" },
+      { id: "2.1", title: "Xem danh sách câu lạc bộ" },
       { id: "2.2", title: "Xóa câu lạc bộ" },
-      { id: "2.3", title: "Cập nhật câu lạc bộ" },
       { id: "2.4", title: "Quản lý thành viên" },
       { id: "2.5", title: "Thêm câu lạc bộ" },
     ],
@@ -133,16 +132,6 @@ export const systemPermissionGroups: PermissionGroup[] = [
     ],
   },
 
-  // 12. Hang thanh vien
-  {
-    id: 12,
-    name: "Chức năng cài đặt - Hạng thành viên",
-    permissions: [
-      { id: "12.1", title: "Xem danh sách hạng thành viên" },
-      { id: "12.2", title: "Cập nhật hạng thành viên" },
-    ],
-  },
-
   // 13. Quan ly vai tro
   {
     id: 13,
@@ -227,30 +216,6 @@ export const systemPermissionGroups: PermissionGroup[] = [
     ],
   },
 
-  // 20. To chuc
-  {
-    id: 20,
-    name: "Chức năng cài đặt - Danh mục tổ chức",
-    permissions: [
-      { id: "20.1", title: "Xem danh sách tổ chức" },
-      { id: "20.2", title: "Xóa tổ chức" },
-      { id: "20.3", title: "Cập nhật tổ chức" },
-      { id: "20.4", title: "Thêm tổ chức" },
-    ],
-  },
-
-  // 21. Doanh nghiep
-  {
-    id: 21,
-    name: "Chức năng cài đặt - Danh mục doanh nghiệp",
-    permissions: [
-      { id: "21.1", title: "Xem danh sách doanh nghiệp" },
-      { id: "21.2", title: "Xóa doanh nghiệp" },
-      { id: "21.3", title: "Cập nhật doanh nghiệp" },
-      { id: "21.4", title: "Thêm doanh nghiệp" },
-    ],
-  },
-
   // 22. Lien he
   {
     id: 22,
@@ -281,4 +246,3 @@ export const viewPerms = (groupIds: number[]): string[] =>
         .filter((p) => p.title.startsWith("Xem"))
         .map((p) => p.id),
     );
-

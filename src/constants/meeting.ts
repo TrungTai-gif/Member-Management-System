@@ -42,7 +42,15 @@ export const eventTypeStatus: Record<EventType, StatusType> = {
   event: "warning",
 };
 
-export const weekdays = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+export const weekdays = [
+  "Thứ 2",
+  "Thứ 3",
+  "Thứ 4",
+  "Thứ 5",
+  "Thứ 6",
+  "Thứ 7",
+  "Chủ nhật",
+];
 export const weekdaysShort = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 export const monthOptions: Option[] = Array.from({ length: 12 }, (_, i) => {
@@ -68,7 +76,10 @@ export const emptyFilters: AttendeeFilters = {
   scale: "",
 };
 
-export const attendeeColumns: { key: "code" | "name" | "email" | FilterKey; label: string }[] = [
+export const attendeeColumns: {
+  key: "code" | "name" | "email" | FilterKey;
+  label: string;
+}[] = [
   { key: "code", label: "Mã Khách hàng" },
   { key: "name", label: "Tên Khách hàng" },
   { key: "email", label: "Email" },
@@ -124,4 +135,3 @@ export const calendarRoutes = {
     edit: (id: string) => `/calendar/events/${id}/edit`,
   },
 };
-

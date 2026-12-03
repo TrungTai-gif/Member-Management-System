@@ -153,7 +153,7 @@
   white-space: nowrap;
 }
 
-.uploaderInput:focus-visible + .uploaderFrame {
+.uploaderInput:focus-visible+.uploaderFrame {
   outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
@@ -229,8 +229,7 @@
   border: 1px solid var(--color-gray-100, #e0e0e0);
   border-radius: 50%;
   background: var(--color-white, #fff);
-  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s))
-    var(--00000033, rgb(0 0 0 / 20%));
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033, rgb(0 0 0 / 20%));
   cursor: pointer;
 }
 
@@ -255,7 +254,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap; /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
+  flex-wrap: nowrap;
+  /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
   gap: var(--sp-16);
   width: 100%;
   min-width: 0;
@@ -278,7 +278,7 @@
   .form {
     margin-top: var(--sp-24);
   }
-  
+
   .formGrid {
     padding: var(--sp-12) 0;
   }

@@ -1,42 +1,24 @@
 import { CommitteeMemberFormState } from "../../types/typesCommittee";
+import { ExecutiveCommitee } from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
 
-export type CommitteeBackendDto = {
-  loginCode?: string | null;
-  cardCode?: string | null;
-  fullName?: string | null;
-  dateOfBirth?: string | null;
-  gender?: boolean | number | string | null;
-  phone?: string | null;
-  email?: string | null;
-  organisationName?: string | null;
-  organisationRole?: string | null;
-  leaderPosition?: string | null;
-  position?: string | null;
-  incumbency?: string | null;
-  period?: string | null;
-  operationStatus?: boolean | null;
-  avatarUrl?: string | null;
-};
-
-// Chuyển dữ liệu form ban chấp hành sang payload gửi API.
 export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
-  const handleGender = (gender?: string | null): boolean | null => {
+  // Chuyển dữ liệu form ban chấp hành sang payload API
+  const handleGender = (gender?: string | null): boolean | undefined => {
+    // Chuyển đổi giá trị giới tính form sang boolean API
     if (gender === "male") return true;
     if (gender === "female") return false;
-    return null;
+    return undefined;
   };
-  const handleTime = (value?: string | null) => {
-    if (!value || value.startsWith("0001-01-01")) return null;
-    return new Date(value).toISOString();
+  const handleTime = (value?: string | null): string | undefined => {
+    // Định dạng chuỗi ngày tháng sang chuẩn ISO nếu hợp lệ
+    if (!value || value.startsWith("0001-01-01")) return undefined;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
   };
-  const handleTerms = (terms?: string[] | null): string | null => {
-    return terms && terms.length > 0 ? terms.join("; ") : null;
-  };
-  const handleOperationStatus = (status?: string | null): boolean | null => {
-    if (status === "active") return true;
-    if (status === "inactive") return false;
-    return true;
+  const handleOperationStatus = (status?: string | null): boolean => {
+    // Chuyển đổi trạng thái hoạt động từ chuỗi sang boolean
+    return status !== "inactive";
   };
   return {
     loginCode: dataFe.loginCode?.trim() ?? "",
@@ -50,16 +32,17 @@ export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
     organisationName: dataFe.organisationName?.trim() || null,
     organisationRole: dataFe.organisationRole?.trim() || null,
     leaderPosition: dataFe.position?.trim() || null,
-    incumbency: handleTerms(dataFe.terms),
+    incumbency:
+      dataFe.terms && dataFe.terms.length > 0 ? dataFe.terms.join("; ") : null,
     operationStatus: handleOperationStatus(dataFe.activityStatus),
     avatarUrl: dataFe.avatar?.startsWith("data:") ? dataFe.avatar : null,
   };
 };
 
-// Chuyển dữ liệu phản hồi API ban chấp hành sang dữ liệu form.
 export const mapApiToFormCommittee = (
-  dataBe: CommitteeBackendDto
+  dataBe: ExecutiveCommitee,
 ): CommitteeMemberFormState => {
+  // Chuyển dữ liệu phản hồi API ExecutiveCommitee sang dữ liệu form
   const handleGender = (gender?: boolean | number | string | null): string => {
     if (gender === true || gender === 0 || gender === "male") return "male";
     if (gender === false || gender === 1 || gender === "female")
@@ -70,12 +53,19 @@ export const mapApiToFormCommittee = (
     if (!value || value.startsWith("0001-01-01")) return "";
     return formatDateForInput(value);
   };
-  const handleTerms = (terms?: string | null): string[] => {
-    if (!terms || !terms.trim()) return [];
-    return terms
-      .split(/[;,]/)
-      .map((term) => term.trim())
-      .filter(Boolean);
+  const handleTerms = (
+    terms?: Array<string> | string | null,
+    period?: string | null,
+  ): string[] => {
+    if (Array.isArray(terms)) return terms.filter(Boolean);
+    if (typeof terms === "string" && terms.trim()) {
+      return terms
+        .split(/[;,]/)
+        .map((term) => term.trim())
+        .filter(Boolean);
+    }
+    if (period) return [period];
+    return [];
   };
   return {
     loginCode: dataBe.loginCode ?? "",
@@ -89,31 +79,17 @@ export const mapApiToFormCommittee = (
     organisationName: dataBe.organisationName ?? "",
     organisationRole: dataBe.organisationRole ?? "",
     position: dataBe.leaderPosition ?? dataBe.position ?? "",
-    terms: handleTerms(dataBe.incumbency ?? dataBe.period),
+    terms: handleTerms(dataBe.incumbency, dataBe.period),
     attendanceRight: "no",
     activityStatus: dataBe.operationStatus === true ? "active" : "inactive",
     avatar: dataBe.avatarUrl ?? "",
   };
 };
 
-// Chuyển đổi trạng thái hoạt động sang mã số gửi API (1: hoạt động, 2: ngưng, 0: tất cả).
 export const getStatusNumber = (status?: number | string): number => {
+  // Chuyển đổi trạng thái hoạt động sang mã số gửi API (1: hoạt động, 2: ngưng, 0: tất cả)
   if (typeof status === "number") return status;
   if (status === "active" || status === "1") return 1;
   if (status === "inactive" || status === "2") return 2;
   return 0;
-};
-
-export const appendFormData = (
-  formData: FormData,
-  data: Record<string, any>
-) => {
-  Object.entries(data).forEach(([key, value]) => {
-    if (value === null || value === undefined || value === "") return;
-    if (Array.isArray(value)) {
-      formData.append(key, value.join("; "));
-      return;
-    }
-    formData.append(key, String(value));
-  });
 };

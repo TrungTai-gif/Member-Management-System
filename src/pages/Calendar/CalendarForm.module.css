@@ -88,5 +88,4 @@
   .page__card :global(form) [class*="form__actions"] {
     flex-wrap: wrap;
   }
-
 }

@@ -8,7 +8,8 @@ export const date = [
 ].join("-");
 
 export const downloadCsv = (filename: string, rows: string[][]): void => {
-  const escape = (cell: string) => `"${cell.replace(/"/g, '""')}"`;
+  const escape = (cell: unknown) =>
+    `"${String(cell ?? "").replace(/"/g, '""')}"`;
   const content =
     "﻿" + rows.map((row) => row.map(escape).join(",")).join("\r\n");
 
@@ -50,6 +51,14 @@ export const exportTableCsv = async <T>({
     toast.success("Xuất file CSV thành công!");
   } catch (err) {
     console.error("Lỗi xuất file CSV:", err);
-    toast.error(`Xuất file thất bại: ${err instanceof Error ? err.message : String(err)}`);
+    const detail =
+      err instanceof TypeError ||
+      (err instanceof Error &&
+        /failed to fetch|networkerror|load failed/i.test(err.message))
+        ? "Không thể kết nối đến máy chủ. Vui lòng thử lại!"
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    toast.error(`Xuất file thất bại: ${detail}`);
   }
 };

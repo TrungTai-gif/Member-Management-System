@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import styles from "./Radio.module.css";
 
 export type RadioOption = {
@@ -29,6 +29,8 @@ const Radio = ({
   error,
   className = "",
 }: RadioProps) => {
+  const groupId = useId();
+  const errorId = error ? `${groupId}-error` : undefined;
   const handleChange = (optionValue: string) => {
     if (readOnly) return;
     onChange(optionValue);
@@ -41,11 +43,9 @@ const Radio = ({
       } ${className}`}
     >
       {label && (
-        <legend className={styles["radio-label"]}>
+        <legend id={`${groupId}-label`} className={styles["radio-label"]}>
           {label}
-          {required && (
-            <span className={styles["radio-required"]}> *</span>
-          )}
+          {required && <span className={styles["radio-required"]}> *</span>}
         </legend>
       )}
 
@@ -53,6 +53,8 @@ const Radio = ({
         <div
           className={styles["radio-options"]}
           role="radiogroup"
+          aria-labelledby={label ? `${groupId}-label` : undefined}
+          aria-describedby={errorId}
           aria-readonly={readOnly || undefined}
           aria-invalid={Boolean(error)}
         >
@@ -70,16 +72,14 @@ const Radio = ({
                 value={option.value}
                 checked={value === option.value}
                 required={required}
+                aria-describedby={errorId}
                 onClick={(e) => {
                   if (readOnly) e.preventDefault();
                 }}
                 onChange={() => handleChange(option.value)}
               />
 
-              <span
-                className={styles["radio-circle"]}
-                aria-hidden="true"
-              />
+              <span className={styles["radio-circle"]} aria-hidden="true" />
 
               <span className={styles["radio-option-label"]}>
                 {option.label}
@@ -89,7 +89,7 @@ const Radio = ({
         </div>
 
         {error && (
-          <span className={styles["radio-error"]} role="alert">
+          <span id={errorId} className={styles["radio-error"]} role="alert">
             {error}
           </span>
         )}

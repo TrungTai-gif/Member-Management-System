@@ -21,7 +21,7 @@
 
 .filters {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--sp-16);
   flex-wrap: wrap;
 }
@@ -78,10 +78,23 @@
   }
 
   .page :global([class*="Table_wrapper"]) table {
-    width: max-content;
-    min-width: 1280px;
-    max-width: none;
     table-layout: auto;
+    width: 100%;
+  }
+
+  .page :global([class*="Table_th"]) {
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .page :global([class*="Table_td"]) {
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
   }
 }
 

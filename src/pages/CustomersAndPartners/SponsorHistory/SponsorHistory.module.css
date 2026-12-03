@@ -1,8 +1,6 @@
-
 .container {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(1556px * var(--s));
   min-width: 0;
   min-height: 100%;
   margin: 0;
@@ -99,6 +97,35 @@
 .donationTable {
   width: 100%;
   min-width: calc(1000px * var(--s));
+}
+
+.statusMessage {
+  margin: var(--sp-16) 0 0;
+  color: var(--color-gray-700);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.statusActions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-24);
+}
+
+.statusActions > button {
+  width: auto;
+  min-width: calc(132px * var(--s));
+}
+
+.pagination {
+  margin-top: var(--sp-24);
+}
+
+.attachmentList {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-04) var(--sp-08);
+  max-width: 100%;
 }
 
 .donationTable :global(table) {

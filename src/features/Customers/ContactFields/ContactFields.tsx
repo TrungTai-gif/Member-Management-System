@@ -8,7 +8,7 @@ import {
   type Gender,
 } from "../../../types/typesCustomer";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
-import { TODAY } from "../../../utils/validate/validateCustomer";
+import { TODAY } from "../../../utils/validate/validateCommon";
 
 type ContactFieldsProps = {
   value: Contact;

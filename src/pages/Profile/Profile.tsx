@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import ProfileForm from "../../features/ProfileForm/ProfileForm";
+import { useAuth } from "../../context/AuthContext";
 
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import styles from "./Profile.module.css";
@@ -10,9 +11,19 @@ import styles from "./Profile.module.css";
 const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { logout } = useAuth();
 
   const [isEditing, setIsEditing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleCancelEdit = () => {
     setIsEditing(false);
@@ -24,16 +35,25 @@ const Profile: React.FC = () => {
 
   // HỦY ĐĂNG XUẤT
   const handleCancelLogout = () => {
+    if (isLoggingOut) return;
     setShowLogoutConfirm(false);
   };
 
-  // XÁC NHẬN ĐĂNG XUẤT
-  const handleConfirmLogout = () => {
-    setShowLogoutConfirm(false);
-    localStorage.removeItem("accessToken");
-    navigate("/login", { replace: true });
-    // const token = localStorage.getItem("accessToken")
-    // console.log(token);
+  // XÁC NHẬN ĐĂNG XUẤT (chờ API xóa HttpOnly Cookie xong rồi mới về /login)
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } catch {
+      // Lỗi mạng khi gọi logout API vẫn tiếp tục thoát phiên cục bộ về /login.
+    } finally {
+      if (isMountedRef.current) {
+        setShowLogoutConfirm(false);
+        setIsLoggingOut(false);
+        navigate("/login", { replace: true });
+      }
+    }
   };
 
   useEffect(() => {
@@ -63,6 +83,7 @@ const Profile: React.FC = () => {
         open={showLogoutConfirm}
         message="Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?"
         type="warning"
+        loading={isLoggingOut}
         onConfirm={handleConfirmLogout}
         onCancel={handleCancelLogout}
       />

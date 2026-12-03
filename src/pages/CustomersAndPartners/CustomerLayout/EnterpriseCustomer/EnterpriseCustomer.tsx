@@ -16,17 +16,19 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
+import { addressOptions } from "../../../../constants/options";
 import {
-  addressOptions,
-  fieldOptions,
-  marketOptions,
-  targetCustomerOptions,
-} from "../../../../constants/options";
-import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+  buildFilterMeta,
+  FilterMeta,
+} from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   deleteEnterpriseCustomer,
   getCountEnterprise,
@@ -34,6 +36,7 @@ import {
 } from "../../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import { usePermission } from "../../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
 
 const PAGE_SIZE = 6;
 
@@ -46,29 +49,30 @@ type EnterpriseRow = {
   isActive: boolean;
 };
 
-const fieldFilterOptions = withAllOption(fieldOptions);
-const marketFilterOptions = withAllOption(marketOptions);
-const targetFilterOptions = withAllOption(targetCustomerOptions);
-const addressFilterOptions = withAllOption(addressOptions);
+type EnterpriseCategoryMeta = {
+  field: FilterMeta;
+  market: FilterMeta;
+  target: FilterMeta;
+};
+
+const addressFilterOptions = buildFilterMeta(addressOptions).filterOptions;
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng.
+// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng qua getLabel.
 const handleToEnterpriseRow = (
-  enterprises: EnterpriseFormValues[]
+  enterprises: EnterpriseFormValues[],
+  { field, market, target }: EnterpriseCategoryMeta,
 ): EnterpriseRow[] => {
+  // Ánh xạ dữ liệu doanh nghiệp sang dòng hiển thị với hàm tra cứu getLabel O(1).
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
     nameVi: item.nameVi,
-    field: labelOf(fieldOptions, item.field) || item.field || "",
-    markets: (item.markets || [])
-      .map((value) => labelOf(marketOptions, value) || value)
-      .join(", "),
-    targetCustomers: (item.targetCustomers || [])
-      .map((value) => labelOf(targetCustomerOptions, value) || value)
-      .join(", "),
+    field: field.getLabel(item.field),
+    markets: market.getLabel(item.markets),
+    targetCustomers: target.getLabel(item.targetCustomers),
     isActive: Boolean(item.isActive),
   }));
 };
@@ -80,7 +84,8 @@ const EnterpriseCustomer = () => {
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
@@ -109,7 +114,7 @@ const EnterpriseCustomer = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/enterprise/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("4.2")) {
       items.push({
@@ -139,14 +144,30 @@ const EnterpriseCustomer = () => {
     },
   });
 
+  const { fields, markets, targetCustomers } = useCategoryOptions({
+    fields: true,
+    markets: true,
+    targetCustomers: true,
+  });
+
+  const categoryMeta = useMemo<EnterpriseCategoryMeta>(
+    () => ({
+      field: buildFilterMeta(fields),
+      market: buildFilterMeta(markets),
+      target: buildFilterMeta(targetCustomers),
+    }),
+    [fields, markets, targetCustomers],
+  );
+
   const rows = useMemo<EnterpriseRow[]>(() => {
-    return handleToEnterpriseRow(enterprises);
-  }, [enterprises]);
+    return handleToEnterpriseRow(enterprises, categoryMeta);
+  }, [enterprises, categoryMeta]);
 
   // Tải danh sách trang hiện tại của khách hàng doanh nghiệp từ API.
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListEnterprise({
           pageNumber: page,
@@ -158,16 +179,28 @@ const EnterpriseCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setEnterprises(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
+        setEnterprises([]);
+        setError(true);
         console.error("Lỗi lấy danh sách doanh nghiệp:", err);
         toast.error("Không thể tải danh sách doanh nghiệp. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
-    [page, filters.field, filters.market, filters.target, filters.address, search]
+    [
+      page,
+      filters.field,
+      filters.market,
+      filters.target,
+      filters.address,
+      search,
+    ],
   );
 
   // Tải tổng số lượng khách hàng doanh nghiệp theo bộ lọc từ API.
@@ -182,13 +215,14 @@ const EnterpriseCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng doanh nghiệp:", err);
       }
     },
-    [filters.field, filters.market, filters.target, filters.address, search]
+    [filters.field, filters.market, filters.target, filters.address, search],
   );
 
   useEffect(() => {
@@ -212,7 +246,6 @@ const EnterpriseCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
-      toast.success(`Đã xóa khách hàng doanh nghiệp ${deleteCode} thành công!`);
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
@@ -221,7 +254,6 @@ const EnterpriseCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
-      toast.error(`Xóa khách hàng doanh nghiệp thất bại: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeleteCode(null);
     }
@@ -260,7 +292,7 @@ const EnterpriseCustomer = () => {
         });
       },
       mapRow: (item, index) => {
-        const row = handleToEnterpriseRow([item])[0];
+        const row = handleToEnterpriseRow([item], categoryMeta)[0];
         return [
           String(index + 1),
           row?.loginCode || "",
@@ -272,7 +304,7 @@ const EnterpriseCustomer = () => {
         ];
       },
     });
-  }, [filters, search]);
+  }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
@@ -280,12 +312,9 @@ const EnterpriseCustomer = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu khách hàng từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng đang phát triển");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -294,7 +323,6 @@ const EnterpriseCustomer = () => {
 
   useEffect(() => {
     const actions: PageAction[] = [];
-
     // Quyền 4.4: Thêm mới và Nhập file CSV (Import)
     if (hasPermission("4.4")) {
       actions.push(
@@ -305,10 +333,9 @@ const EnterpriseCustomer = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
-
     // Quyền 4.1: Xem danh sách và Xuất file CSV (Export)
     if (hasPermission("4.1")) {
       actions.push({
@@ -316,7 +343,6 @@ const EnterpriseCustomer = () => {
         onClick: () => handleExportCsvRef.current(),
       });
     }
-
     setActions(actions);
     return () => setActions([]);
   }, [setActions, navigate, hasPermission]);
@@ -400,19 +426,19 @@ const EnterpriseCustomer = () => {
         >
           <Filter
             label="Lĩnh vực"
-            options={fieldFilterOptions}
+            options={categoryMeta.field.filterOptions}
             value={filters.field}
             onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Thị trường"
-            options={marketFilterOptions}
+            options={categoryMeta.market.filterOptions}
             value={filters.market}
             onChange={(val) => setFilter("market", val)}
           />
           <Filter
             label="Khách hàng mục tiêu"
-            options={targetFilterOptions}
+            options={categoryMeta.target.filterOptions}
             value={filters.target}
             onChange={(val) => setFilter("target", val)}
           />
@@ -425,9 +451,10 @@ const EnterpriseCustomer = () => {
         </ListToolbar>
         <Table<EnterpriseRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
           className={styles.enterpriseTable}
         />
       </div>

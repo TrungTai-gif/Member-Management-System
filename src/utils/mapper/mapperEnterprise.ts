@@ -1,103 +1,95 @@
-import { EnterpriseFormValues, Gender } from "../../types/typesCustomer";
+import {
+  EnterpriseFormValues,
+  Gender as FormGender,
+} from "../../types/typesCustomer";
+import {
+  EnterpriseCustomer,
+  Contact as ApiContact,
+  Gender as ApiGender,
+} from "../../services/generated";
 import {
   formatDateForInput,
   formatMoneyInput,
   unformatMoneyInput,
 } from "../formatCustomer";
 
-export type EnterpriseContactBackendDto = {
-  fullName?: string | null;
-  position?: string | null;
-  phone?: string | null;
-  gender?: number | string | null;
-  email?: string | null;
-  birthday?: string | null;
-};
+export type EnterpriseBackendDto = EnterpriseCustomer;
 
-export type EnterpriseBackendDto = {
-  loginCode?: string | null;
-  cardCode?: string | null;
-  nameVi?: string | null;
-  nameEn?: string | null;
-  shortName?: string | null;
-  headOffice?: string | null;
-  transactionOffice?: string | null;
-  taxCode?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  fanpage?: string | null;
-  industry?: string | null;
-  field?: string | null;
-  size?: string | null;
-  certificate?: string | null;
-  award?: string | null;
-  commendation?: string | null;
-  email?: string | null;
-  password?: string | null;
-  isActive?: boolean | null;
-  markets?: string[] | null;
-  targetCustomers?: string[] | null;
-  clubs?: string[] | null;
-  charterCapital?: number | string | null;
-  revenue2021?: number | string | null;
-  foundedDate?: string | null;
-  contacts?: EnterpriseContactBackendDto[] | null;
-  leader?: EnterpriseContactBackendDto | null;
-};
-
-// Chuyển dữ liệu form doanh nghiệp sang payload gửi API.
-export const mapFormToApi = (dataFe: EnterpriseFormValues) => {
+export const mapFormToApi = (
+  dataFe: EnterpriseFormValues,
+): EnterpriseCustomer => {
+  // Chuyển dữ liệu form doanh nghiệp sang payload API EnterpriseCustomer
   const { password, ...rest } = dataFe;
-  const handleGender = (gender: Gender): number | null => {
-    if (!gender) return null;
-    if (gender === "male") return 0;
-    if (gender === "female") return 1;
-    return null;
+  const handleGender = (gender: FormGender): ApiGender | undefined => {
+    if (gender === "male") return ApiGender._0;
+    if (gender === "female") return ApiGender._1;
+    return undefined;
   };
-  const handleTime = (value?: string | null) => {
-    return value ? new Date(value).toISOString() : null;
+  const handleTime = (value?: string | null): string | null => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
   };
+
+  const leaderContact: ApiContact | undefined =
+    dataFe.leader && (dataFe.leader.fullName || dataFe.leader.email)
+      ? {
+          fullName: dataFe.leader.fullName,
+          email: dataFe.leader.email,
+          phone: dataFe.leader.phone,
+          position: dataFe.leader.position,
+          birthday: handleTime(dataFe.leader.birthday),
+          gender: handleGender(dataFe.leader.gender),
+        }
+      : undefined;
+
+  const contactsList: ApiContact[] = (dataFe.contacts ?? [])
+    .filter((contact) => contact && (contact.fullName || contact.email))
+    .map((contact) => ({
+      fullName: contact.fullName,
+      email: contact.email,
+      phone: contact.phone,
+      position: contact.position,
+      birthday: handleTime(contact.birthday),
+      gender: handleGender(contact.gender),
+    }));
+
   return {
     ...rest,
+    loginCode: dataFe.loginCode?.trim() ?? "",
+    nameVi: dataFe.nameVi?.trim() ?? "",
+    headOffice: dataFe.headOffice?.trim() ?? "",
+    phone: dataFe.phone?.trim() ?? "",
+    email: dataFe.email?.trim() ?? "",
     charterCapital: dataFe.charterCapital
-      ? unformatMoneyInput(dataFe.charterCapital)
+      ? Number(unformatMoneyInput(dataFe.charterCapital))
       : null,
     revenue2021: dataFe.revenue2021
-      ? unformatMoneyInput(dataFe.revenue2021)
+      ? Number(unformatMoneyInput(dataFe.revenue2021))
       : null,
     foundedDate: handleTime(dataFe.foundedDate),
-    contacts: (dataFe.contacts ?? [])
-      .filter((contact) => contact && (contact.fullName || contact.email))
-      .map((contact) => {
-        return {
-          ...contact,
-          birthday: handleTime(contact.birthday),
-          gender: handleGender(contact.gender),
-        };
-      }),
-    leader:
-      dataFe.leader && (dataFe.leader.fullName || dataFe.leader.email)
-        ? {
-            ...dataFe.leader,
-            birthday: handleTime(dataFe.leader.birthday),
-            gender: handleGender(dataFe.leader.gender),
-          }
-        : null,
+    contacts: contactsList,
+    leader: leaderContact,
+    markets: Array.isArray(dataFe.markets) ? dataFe.markets : [],
+    targetCustomers: Array.isArray(dataFe.targetCustomers)
+      ? dataFe.targetCustomers
+      : [],
+    clubs: Array.isArray(dataFe.clubs) ? dataFe.clubs : [],
+    isActive: Boolean(dataFe.isActive),
   };
 };
 
-// Chuyển dữ liệu phản hồi API doanh nghiệp sang dữ liệu form.
-export const mapApiToForm = (dataBe: EnterpriseBackendDto): EnterpriseFormValues => {
-  const handleGender = (gender?: number | string | null): Gender => {
-    if (gender === null || gender === undefined) return "";
-    if (gender === 0 || gender === "0" || gender === "male") return "male";
-    if (gender === 1 || gender === "1" || gender === "female") return "female";
+export const mapApiToForm = (
+  dataBe: EnterpriseCustomer,
+): EnterpriseFormValues => {
+  // Chuyển dữ liệu phản hồi API EnterpriseCustomer sang dữ liệu form
+  const handleGender = (gender?: ApiGender | number | null): FormGender => {
+    if (gender === ApiGender._0 || gender === 0) return "male";
+    if (gender === ApiGender._1 || gender === 1) return "female";
     return "";
   };
   const handleTime = (value?: string | null): string => {
-    return value !== null && value !== undefined
-      ? formatDateForInput(value)
-      : "";
+    return value ? formatDateForInput(value) : "";
   };
   return {
     ...dataBe,
@@ -147,16 +139,14 @@ export const mapApiToForm = (dataBe: EnterpriseBackendDto): EnterpriseFormValues
         }
         return true;
       })
-      .map((contact) => {
-        return {
-          fullName: contact.fullName ?? "",
-          position: contact.position ?? "",
-          phone: contact.phone ?? "",
-          email: contact.email ?? "",
-          birthday: handleTime(contact.birthday),
-          gender: handleGender(contact.gender),
-        };
-      }),
+      .map((contact) => ({
+        fullName: contact.fullName ?? "",
+        position: contact.position ?? "",
+        phone: contact.phone ?? "",
+        email: contact.email ?? "",
+        birthday: handleTime(contact.birthday),
+        gender: handleGender(contact.gender),
+      })),
     leader: dataBe.leader
       ? {
           fullName: dataBe.leader.fullName ?? "",

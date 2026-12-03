@@ -77,6 +77,44 @@
   font-weight: var(--fw-500);
 }
 
+.contact,
+.contactDivided {
+  position: relative;
+}
+
+.contactDivided {
+  padding-top: var(--sp-36);
+}
+
+.removeContactBtn {
+  position: absolute;
+  top: var(--sp-08);
+  right: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-04);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.2s ease;
+}
+
+.removeContactBtn:hover {
+  background-color: var(--FFE6E1);
+}
+
+.removeContactBtn img,
+.removeContactBtn svg {
+  width: var(--sp-20);
+  height: var(--sp-20);
+  display: block;
+}
+
 @media (max-width: 1000px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);

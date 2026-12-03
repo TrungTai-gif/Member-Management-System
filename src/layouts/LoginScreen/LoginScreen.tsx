@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import styles from "./LoginScreen.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
@@ -12,49 +12,55 @@ import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
 import loginApi from "../../services/apiLogin";
+import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
-import Checkbox from "../../components/Checkbox/Checkbox";
+import { AuthLoading } from "../../components/Guard/ProtectedRoute";
 import { useAuth } from "../../context/AuthContext";
-
-const emailRegex =
-  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [allowShowPassword, setAllowShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
 
   const navigate = useNavigate();
+
+  if (authLoading) {
+    return <AuthLoading />;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleLogin = async (e: any) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError("Vui lòng nhập email và mật khẩu");
-      return;
-    }
-    if (!emailRegex.test(email.trim())) {
-      setError("Địa chỉ email không đúng định dạng.");
+      setError("Vui lòng nhập tên đăng nhập và mật khẩu.");
       return;
     }
     setError("");
     setLoading(true);
     try {
-      // await new Promise((resolve) => setTimeout(resolve, 2000));
-      const authData = await loginApi(email, password);
-      // console.log(accessToken);
-      if (!authData || !authData.token) {
-        setError("Email hoặc mật khẩu không chính xác.");
+      const authData = await loginApi(email.trim(), password);
+      if (!authData) {
+        setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
         return;
       }
       login(authData);
       navigate("/", { replace: true });
     } catch (err) {
-      setError("Đăng nhập thất bại");
+      if (
+        err instanceof ApiStatusError &&
+        (err.status === 401 || err.status === 400)
+      ) {
+        setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
+        return;
+      }
+      setError("Không thể kết nối máy chủ. Vui lòng thử lại sau.");
     } finally {
       setLoading(false);
     }
@@ -92,8 +98,8 @@ const LoginScreen = () => {
                 className={styles.authInput}
                 value={email}
                 onChange={setEmail}
-                placeholder="Email"
-                type="email"
+                placeholder="Tên đăng nhập"
+                type="text"
               />
             </div>
 
@@ -124,29 +130,13 @@ const LoginScreen = () => {
             </div>
           </div>
 
-          {error && (
-            <p className={styles.error} role="alert">
-              <img src={alertCircle} alt="" className={styles.errorIcon} />
-              <span>{error}</span>
-            </p>
-          )}
-
           <div className={styles.options}>
-            {/* <label className={styles.remember}>
-              <input
-                type="checkbox"
-                className={styles.checkbox}
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              <span>Ghi nhớ mật khẩu</span>
-            </label> */}
-            <Checkbox
-              className={styles.checkbox}
-              label="Ghi nhớ mật khẩu"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
+            {error && (
+              <p className={styles.error} role="alert">
+                <img src={alertCircle} alt="" className={styles.errorIcon} />
+                <span>{error}</span>
+              </p>
+            )}
             <Link className={styles.forgot} to="/forgot-password">
               Quên mật khẩu?
             </Link>
@@ -155,11 +145,11 @@ const LoginScreen = () => {
           <div className={styles.submitWrapper}>
             <Button
               type="submit"
-              text={loading ? "Đang đăng nhập..." : "Đăng nhập"}
+              text="Đăng nhập"
               primary={true}
               hover={true}
               className={styles.submit}
-              disabled={loading}
+              loading={loading}
             />
           </div>
         </form>

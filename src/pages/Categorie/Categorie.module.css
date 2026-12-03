@@ -11,7 +11,7 @@
 }
 
 .page {
-  width: min(100%, calc(1484px * var(--s)));
+  width: 100%;
   min-width: 0;
 }
 
@@ -23,14 +23,26 @@
 }
 
 .industryForm {
-  max-width: calc(1484px * var(--s));
   gap: var(--sp-24);
   min-height: calc(438px * var(--s));
   border-radius: calc(var(--r-16) * var(--s));
 }
 
 .tabs {
+  width: 100%;
   overflow-x: auto;
+}
+
+.tabs > * {
+  display: flex;
+  width: 100%;
+}
+
+.tabs > * > * {
+  flex: 1 1 0;
+  min-width: max-content;
+  justify-content: center;
+  text-align: center;
 }
 
 .list {
@@ -115,6 +127,20 @@
   border-radius: calc(var(--r-08) * var(--s));
 }
 
+/* Chặn con trỏ nhấp nháy và viền focus ở chế độ Xem chi tiết nhưng vẫn giữ dấu cấm */
+.industryForm input:read-only,
+.industryForm textarea:read-only {
+  cursor: not-allowed;
+  caret-color: transparent;
+  user-select: none;
+}
+
+.industryForm input:read-only:focus,
+.industryForm textarea:read-only:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .descriptionField {
   display: flex;
   align-items: flex-start;
@@ -149,7 +175,7 @@
   gap: var(--sp-16);
 }
 
-.industryForm:not(.fieldForm) .formActions {
+.industryForm .formActions {
   margin-top: auto;
   padding-top: var(--sp-40);
 }
@@ -227,12 +253,27 @@
   line-height: normal;
 }
 
+.subgroupFields {
+  width: 100%;
+}
+
 .subgroupFields label {
   font-weight: var(--fw-400);
 }
 
+.subgroupInput {
+  width: 100%;
+}
+
 .subgroupInput > div {
-  width: calc(410px * var(--s));
+  width: 100%;
+  max-width: 100%;
+}
+
+.subgroupInput .input-control {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 
 .subgroupActions {
@@ -257,6 +298,34 @@
 .addSubgroup img {
   width: var(--sp-24);
   height: var(--sp-24);
+}
+
+.statusText {
+  padding: var(--sp-12) 0;
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-gray-600);
+}
+
+.errorBanner {
+  padding: var(--sp-12) var(--sp-16);
+  margin-bottom: var(--sp-12);
+  border-radius: var(--r-08);
+  background-color: var(--color-orange-50);
+  border: 1px solid var(--color-orange-200);
+  color: var(--color-red-500);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  font-size: var(--fs-14);
+}
+
+.fieldError {
+  display: block;
+  margin-top: var(--sp-04);
+  color: var(--DC2626);
+  font-size: var(--fs-12);
 }
 
 /* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
@@ -402,5 +471,9 @@
   .addSubgroup {
     min-height: 36px;
   }
-}
 
+  .subgroupInput > div,
+  .subgroupInput .input-control {
+    width: 100%;
+  }
+}

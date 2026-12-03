@@ -1,0 +1,721 @@
+import { http, HttpResponse } from "msw";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
+import MembershipFee from "../../../pages/MembershipFee/MembershipFee";
+import type {
+  MainContext,
+  PageAction,
+} from "../../../layouts/MainScreen/MainScreen";
+import { server } from "../../../mocks/server";
+import {
+  mountIntegrationRoutes,
+  seedAuthenticatedUser,
+  setupMswServer,
+} from "../../../utils/testIntegration";
+
+setupMswServer();
+
+const TestLayout = () => {
+  const [actions, setActions] = useState<PageAction[]>([]);
+  return (
+    <div>
+      <div>
+        {actions.map((action, index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => action.onClick?.()}
+          >
+            {action.text ??
+              (action.type === "export" ? "Xuất file (.csv)" : "Thêm mới")}
+          </button>
+        ))}
+      </div>
+      <Outlet context={{ setActions } satisfies MainContext} />
+    </div>
+  );
+};
+
+const setupFeeApp = (
+  permisions: string[] = ["8.1", "8.2"],
+  initialEntries: string[] = ["/membership-fees"],
+) => {
+  seedAuthenticatedUser({
+    fullName: "Hoàng Huy",
+    username: "hoanghuy",
+    permisions,
+  });
+  server.use(
+    http.get("/api/Authenticate/verify", () =>
+      HttpResponse.json({
+        valid: true,
+        fullName: "Hoàng Huy",
+        username: "hoanghuy",
+        permisions,
+      }),
+    ),
+  );
+  return mountIntegrationRoutes(
+    [
+      {
+        path: "/",
+        element: <TestLayout />,
+        children: [{ path: "membership-fees", element: <MembershipFee /> }],
+      },
+    ],
+    initialEntries,
+  );
+};
+
+describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = jest.fn(function (
+      this: HTMLDialogElement,
+    ) {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.close = jest.fn(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+    });
+  });
+
+  test("IT-FEE-01: tải bảng hội phí, lọc trạng thái và tìm kiếm theo từ khóa", async () => {
+    setupFeeApp();
+
+    expect(
+      await screen.findByRole("heading", { name: "Quản lý hội phí" }),
+    ).toBeVisible();
+
+    const table = await screen.findByRole("table");
+    expect(
+      await within(table).findByText("ThS. Lê Thị Phương Thảo"),
+    ).toBeVisible();
+    expect(within(table).getByText("TS. Nguyễn Anh Tuấn")).toBeVisible();
+
+    const searchInput = screen.getByPlaceholderText("Từ khóa");
+    await userEvent.type(searchInput, "Phương Thảo");
+
+    await waitFor(() => {
+      expect(
+        within(table).queryByText("TS. Nguyễn Anh Tuấn"),
+      ).not.toBeInTheDocument();
+    });
+    expect(within(table).getByText("ThS. Lê Thị Phương Thảo")).toBeVisible();
+  });
+
+  test("IT-FEE-02: mở chi tiết hội phí theo năm của hội viên", async () => {
+    setupFeeApp();
+
+    const table = await screen.findByRole("table");
+    await within(table).findByText("ThS. Lê Thị Phương Thảo");
+
+    const detailButtons = within(table).getAllByRole("button", {
+      name: /Chi tiết/i,
+    });
+    await userEvent.click(detailButtons[0]);
+
+    expect(await screen.findByText("Chi tiết hội phí")).toBeInTheDocument();
+  });
+
+  test("IT-FEE-01 (negative): API GET hội phí trả 500 hiện toast lỗi", async () => {
+    server.use(
+      http.get("/api/Payment", () => new HttpResponse(null, { status: 500 })),
+    );
+    setupFeeApp();
+
+    expect(
+      await screen.findByText(/Lấy danh sách hội phí thất bại/i),
+    ).toBeVisible();
+  });
+
+  test("IT-FEE-02 (permission): user chỉ có quyền 8.1 không thấy nút Thêm mới", async () => {
+    setupFeeApp(["8.1"]);
+
+    await screen.findByRole("heading", { name: "Quản lý hội phí" });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: "Thêm mới" }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  test("IT-FEE-01 (status filter & total): lọc theo trạng thái cập nhật đúng bảng và dòng Tổng cộng", async () => {
+    server.use(
+      http.get("/api/Payment", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            fullName: "Nguyễn Văn A",
+            email: "a@hca.org.vn",
+            phoneNumber: "0901000001",
+            haveToPay: 1000000,
+          },
+          {
+            loginCode: "HV02",
+            fullName: "Trần Thị B",
+            email: "b@hca.org.vn",
+            phoneNumber: "0901000002",
+            haveToPay: 0,
+          },
+          {
+            loginCode: "HV03",
+            fullName: "Lê Văn C",
+            email: "c@hca.org.vn",
+            phoneNumber: "0901000003",
+            haveToPay: 2500000,
+          },
+        ]),
+      ),
+    );
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    expect(await within(table).findByText("Nguyễn Văn A")).toBeVisible();
+    expect(within(table).getByText(/3\.500\.000/)).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: /Trạng thái/i }));
+    await userEvent.click(
+      screen.getByRole("option", { name: "Đã hoàn thành" }),
+    );
+
+    await waitFor(() => {
+      expect(within(table).queryByText("Nguyễn Văn A")).not.toBeInTheDocument();
+    });
+    expect(within(table).getByText("Trần Thị B")).toBeVisible();
+    expect(within(table).getAllByText(/^0(\s*đ|đ)?$/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("IT-FEE-01 (pagination): phân trang > 6 bản ghi giữ STT liên tục và reset trang khi tìm kiếm", async () => {
+    const records = Array.from({ length: 8 }, (_, idx) => ({
+      loginCode: `HV0${idx + 1}`,
+      fullName: `Hội viên số ${idx + 1}`,
+      email: `hv${idx + 1}@hca.org.vn`,
+      phoneNumber: `090100000${idx + 1}`,
+      haveToPay: 500000,
+    }));
+
+    server.use(http.get("/api/Payment", () => HttpResponse.json(records)));
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    expect(await within(table).findByText("Hội viên số 1")).toBeVisible();
+    expect(within(table).queryByText("Hội viên số 7")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "2" }));
+
+    expect(await within(table).findByText("Hội viên số 7")).toBeVisible();
+    expect(within(table).getByText("Hội viên số 8")).toBeVisible();
+    expect(within(table).getByText("7")).toBeVisible();
+
+    await userEvent.type(
+      screen.getByPlaceholderText("Từ khóa"),
+      "Hội viên số 1",
+    );
+
+    await waitFor(() => {
+      expect(within(table).getByText("Hội viên số 1")).toBeVisible();
+    });
+    expect(within(table).queryByText("Hội viên số 7")).not.toBeInTheDocument();
+  });
+
+  test("IT-FEE-01 (export CSV): nhấn Xuất file (.csv) tạo Blob chứa dữ liệu đã lọc", async () => {
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+    const createObjectURLMock = jest.fn(() => "blob:csv-mock");
+    URL.createObjectURL = createObjectURLMock;
+    URL.revokeObjectURL = jest.fn();
+
+    try {
+      server.use(
+        http.get("/api/Payment", () =>
+          HttpResponse.json([
+            {
+              loginCode: "HV01",
+              fullName: "Nguyễn Văn Xuất",
+              email: "xuat@hca.org.vn",
+              phoneNumber: "0909111222",
+              haveToPay: 1500000,
+            },
+          ]),
+        ),
+      );
+
+      setupFeeApp();
+      const table = await screen.findByRole("table");
+      await within(table).findByText("Nguyễn Văn Xuất");
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Xuất file (.csv)" }),
+      );
+
+      expect(createObjectURLMock).toHaveBeenCalledTimes(1);
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL;
+      URL.revokeObjectURL = originalRevokeObjectURL;
+    }
+  });
+
+  test("IT-FEE-02 (add flow): mở modal Thêm hội phí, chọn hội viên, tick 2 năm, tự tính tổng và submit thành công", async () => {
+    const postedPayments: Array<Record<string, unknown>> = [];
+    let getPaymentsCount = 0;
+
+    server.use(
+      http.get("/api/Payment", () => {
+        getPaymentsCount += 1;
+        return HttpResponse.json([
+          {
+            loginCode: "HV01",
+            fullName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            phoneNumber: "0901000001",
+            haveToPay: getPaymentsCount > 1 ? 0 : 2500000,
+          },
+        ]);
+      }),
+      http.get("/api/Search/*", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            memberName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            memberType: "1",
+            field: "",
+            market: "",
+            targetCustomers: "",
+            size: "",
+          },
+        ]),
+      ),
+      http.get("/api/Payment/yearnotpay/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2024,
+            amountMoney: 1000000,
+            userUpdate: "admin",
+            updatedDate: "2024-01-01",
+            payments: null,
+          },
+          {
+            year: 2025,
+            amountMoney: 1500000,
+            userUpdate: "admin",
+            updatedDate: "2025-01-01",
+            payments: null,
+          },
+        ]),
+      ),
+      http.post("/api/Payment", async ({ request }) => {
+        postedPayments.push((await request.json()) as Record<string, unknown>);
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    setupFeeApp();
+    await screen.findByRole("table");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    expect(await screen.findByText("Thêm hội phí")).toBeInTheDocument();
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Tên Khách hàng",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "Công ty Alpha (HV01)",
+        hidden: true,
+      }),
+    );
+
+    const year2024 = await screen.findByRole("checkbox", {
+      name: /Năm 2024/i,
+      hidden: true,
+    });
+    const year2025 = screen.getByRole("checkbox", {
+      name: /Năm 2025/i,
+      hidden: true,
+    });
+    await userEvent.click(year2024);
+    await userEvent.click(year2025);
+
+    expect(screen.getByLabelText("Tổng tiền hội phí")).toHaveTextContent(
+      "2.500.000đ",
+    );
+
+    const dateInput = screen.getByLabelText(/Ngày đóng/i);
+    await userEvent.type(dateInput, "2025-05-15");
+    await userEvent.type(
+      screen.getByPlaceholderText("Nhập nội dung"),
+      "Chuyển khoản đợt 1",
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm", hidden: true }),
+    );
+
+    expect(
+      await screen.findByText("Đã thêm hội phí thành công."),
+    ).toBeVisible();
+    expect(postedPayments).toHaveLength(2);
+    expect(postedPayments.map((p) => p.year).sort()).toEqual([2024, 2025]);
+    expect(getPaymentsCount).toBeGreaterThanOrEqual(2);
+  });
+
+  test("IT-FEE-02 (validation & modal reset): submit rỗng báo lỗi đủ 3 trường và mở lại modal phải reset sạch", async () => {
+    server.use(
+      http.get("/api/Search/*", () => HttpResponse.json([])),
+    );
+    setupFeeApp();
+    await screen.findByRole("table");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    await screen.findByText("Thêm hội phí");
+
+    const addBtn = screen.getByRole("button", { name: "Thêm", hidden: true });
+    await waitFor(() => {
+      expect(addBtn).not.toBeDisabled();
+    });
+    await userEvent.click(addBtn);
+
+    expect(
+      (await screen.findAllByText("Vui lòng chọn thành viên.")).length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByText("Vui lòng chọn ngày đóng hợp lệ."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Vui lòng chọn năm hội phí cần đóng."),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Hủy", hidden: true }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+
+    expect(
+      screen.queryByText("Vui lòng chọn ngày đóng hợp lệ."),
+    ).not.toBeInTheDocument();
+  });
+
+  test("IT-FEE-02 (BUG-FE #2: partial failure): đóng 2 năm bị lỗi năm thứ 2 phải loại bỏ năm đã thành công và đồng bộ bảng", async () => {
+    let getPaymentsCount = 0;
+    server.use(
+      http.get("/api/Payment", () => {
+        getPaymentsCount += 1;
+        return HttpResponse.json([
+          {
+            loginCode: "HV01",
+            fullName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            phoneNumber: "0901000001",
+            haveToPay: 2500000,
+          },
+        ]);
+      }),
+      http.get("/api/Search/*", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            memberName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            memberType: "1",
+            field: "",
+            market: "",
+            targetCustomers: "",
+            size: "",
+          },
+        ]),
+      ),
+      http.get("/api/Payment/yearnotpay/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2024,
+            amountMoney: 1000000,
+            userUpdate: "admin",
+            updatedDate: "2024-01-01",
+            payments: null,
+          },
+          {
+            year: 2025,
+            amountMoney: 1500000,
+            userUpdate: "admin",
+            updatedDate: "2025-01-01",
+            payments: null,
+          },
+        ]),
+      ),
+      http.post("/api/Payment", async ({ request }) => {
+        const body = (await request.json()) as { year?: number };
+        if (body.year === 2025) {
+          return new HttpResponse(null, { status: 500 });
+        }
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    setupFeeApp();
+    await screen.findByRole("table");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Tên Khách hàng",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "Công ty Alpha (HV01)",
+        hidden: true,
+      }),
+    );
+
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: /Năm 2024/i, hidden: true }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /Năm 2025/i, hidden: true }),
+    );
+    await userEvent.type(screen.getByLabelText(/Ngày đóng/i), "2025-05-15");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm", hidden: true }),
+    );
+
+    await waitFor(() => {
+      expect(getPaymentsCount).toBeGreaterThanOrEqual(2);
+    });
+    expect(
+      screen.queryByRole("checkbox", { name: /Năm 2024/i, hidden: true }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("IT-FEE-02 (BUG-FE #3: yearnotpay 500): lỗi 500 lấy năm chưa đóng không được hiển thị 'Thành viên không có hội phí chưa đóng.'", async () => {
+    server.use(
+      http.get("/api/Search/*", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            memberName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            memberType: "1",
+            field: "",
+            market: "",
+            targetCustomers: "",
+            size: "",
+          },
+        ]),
+      ),
+      http.get(
+        "/api/Payment/yearnotpay/:loginCode",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+
+    setupFeeApp();
+    await screen.findByRole("table");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Tên Khách hàng",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "Công ty Alpha (HV01)",
+        hidden: true,
+      }),
+    );
+
+    expect(
+      await screen.findByText(/Lấy danh sách năm chưa đóng phí thất bại/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Thành viên không có hội phí chưa đóng."),
+    ).not.toBeInTheDocument();
+  });
+
+  test("IT-FEE-02 (detail modal error): API GET paystatus trả 500 hiện toast lỗi và đóng modal an toàn", async () => {
+    server.use(
+      http.get(
+        "/api/Payment/paystatus/:loginCode",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("ThS. Lê Thị Phương Thảo");
+
+    const detailButtons = within(table).getAllByRole("button", {
+      name: /Chi tiết/i,
+    });
+    await userEvent.click(detailButtons[0]);
+
+    expect(
+      await screen.findByText(/Lấy trạng thái đóng hội phí thất bại/i),
+    ).toBeVisible();
+
+    await userEvent.click(screen.getByText("Đóng"));
+  });
+
+  test("IT-FEE-02 (BUG-FE-15): khi đang gửi POST /api/Payment, nút Hủy bị khóa và không đóng modal", async () => {
+    let resolvePost!: () => void;
+    server.use(
+      http.get("/api/Search/*", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            memberName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            memberType: "1",
+            field: "",
+            market: "",
+            targetCustomers: "",
+            size: "",
+          },
+        ]),
+      ),
+      http.get("/api/Payment/yearnotpay/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2025,
+            amountMoney: 1000000,
+            userUpdate: "admin",
+            updatedDate: "2025-01-01",
+            payments: null,
+          },
+        ]),
+      ),
+      http.post(
+        "/api/Payment",
+        () =>
+          new Promise((resolve) => {
+            resolvePost = () => resolve(HttpResponse.json({ ok: true }));
+          }),
+      ),
+    );
+
+    setupFeeApp();
+    await screen.findByRole("table");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Tên Khách hàng",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "Công ty Alpha (HV01)",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: /Năm 2025/i, hidden: true }),
+    );
+    await userEvent.type(screen.getByLabelText(/Ngày đóng/i), "2026-04-15");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm", hidden: true }),
+    );
+
+    const cancelBtn = screen.getByRole("button", {
+      name: "Hủy",
+      hidden: true,
+    });
+    await waitFor(() => {
+      expect(cancelBtn).toBeDisabled();
+    });
+    expect(screen.getByText("Thêm hội phí")).toBeInTheDocument();
+
+    resolvePost();
+    expect(
+      await screen.findByText("Đã thêm hội phí thành công."),
+    ).toBeVisible();
+  });
+
+  test("IT-FEE-02 (BUG-FE-16): ngày đóng 2026-04-15 phải gửi đúng UTC 2026-04-15T00:00:00.000Z không bị lệch ngày", async () => {
+    let capturedDate = "";
+    server.use(
+      http.get("/api/Search/*", () =>
+        HttpResponse.json([
+          {
+            loginCode: "HV01",
+            memberName: "Công ty Alpha",
+            email: "alpha@hca.org.vn",
+            memberType: "1",
+            field: "",
+            market: "",
+            targetCustomers: "",
+            size: "",
+          },
+        ]),
+      ),
+      http.get("/api/Payment/yearnotpay/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2026,
+            amountMoney: 1000000,
+            userUpdate: "admin",
+            updatedDate: "2026-01-01",
+            payments: null,
+          },
+        ]),
+      ),
+      http.post("/api/Payment", async ({ request }) => {
+        const body = (await request.json()) as { paymentDate?: string };
+        capturedDate = body.paymentDate ?? "";
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    setupFeeApp();
+    await screen.findByRole("table");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Thêm mới" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Tên Khách hàng",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "Công ty Alpha (HV01)",
+        hidden: true,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: /Năm 2026/i, hidden: true }),
+    );
+    await userEvent.type(screen.getByLabelText(/Ngày đóng/i), "2026-04-15");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Thêm", hidden: true }),
+    );
+
+    await waitFor(() => {
+      expect(capturedDate).toBe("2026-04-15T00:00:00.000Z");
+    });
+  });
+});

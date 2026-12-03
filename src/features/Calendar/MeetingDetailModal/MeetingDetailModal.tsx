@@ -6,11 +6,14 @@ import DotLabel from "../../DotLabel/DotLabel";
 import AttendeeTable from "../AttendeeTable/AttendeeTable";
 import {
   eventKindText,
+  filterFields,
   meetingStatusLabel,
   meetingStatusType,
 } from "../../../constants/meeting";
 import { formatDateTime } from "../../../utils/date";
 import { getMeetingStatus } from "../../../utils/meeting";
+import { mapRecipientLabels } from "../../../utils/notificationRecipients";
+import { useAttendeeFilterOptions } from "../../../hooks/useAttendeeFilterOptions";
 import type { Attendee, Meeting } from "../../../types/typesMeeting";
 import { usePermission } from "../../../hooks/usePermission";
 
@@ -42,16 +45,38 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   onEdit,
 }) => {
   const { hasPermission } = usePermission();
+  const { options: filterOptions } = useAttendeeFilterOptions();
   // Người tham dự của cuộc họp kèm trạng thái xác nhận
   const list = useMemo(() => {
     if (!meeting) return [];
-    return attendees
-      .filter((a) => meeting.attendeeIds.includes(a.id))
-      .map((a) => ({
+    return meeting.attendeeIds.map((id) => {
+      const a: Attendee = attendees.find((x) => x.id === id) ?? {
+        id,
+        code: id,
+        name: "",
+        email: "",
+        memberType: "",
+        field: "",
+        market: "",
+        targetCustomer: "",
+        scale: "",
+      };
+      const row = {
         ...a,
-        confirm: meeting.confirms?.[a.id] ?? ("pending" as const),
-      }));
-  }, [meeting, attendees]);
+        confirm: meeting.confirms?.[id] ?? ("pending" as const),
+      };
+      for (const { key } of filterFields) {
+        // danh mục API chưa tải xong thì dùng danh mục mặc định
+        const catalog = filterOptions[key].filter((o) => o.value !== "");
+        row[key] = mapRecipientLabels(
+          a[key],
+          key,
+          catalog.length > 0 ? catalog : undefined,
+        );
+      }
+      return row;
+    });
+  }, [meeting, attendees, filterOptions]);
 
   if (!meeting) return null;
 

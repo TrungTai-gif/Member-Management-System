@@ -1,37 +1,125 @@
+import { useEffect, useState } from "react";
 import Button from "../../components/Button/Button";
 import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
-import { formatMembershipFeeAmount, getMembershipFeeYears, membershipFeeStatusLabels } from "../../data/membership-fee.mock";
-import type { MembershipFeeRecord, MembershipFeeYear } from "../../types/typesMembershipFee";
+import { getPaymentStatus } from "../../services/apiPayment";
+import { getErrorMessage } from "../../utils/errorMessage";
+import type { PaymentYearStatus } from "../../types/typesMembershipFee";
+import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
 type MembershipFeeDetailModalProps = {
   open: boolean;
-  customerId: string | null;
-  records: MembershipFeeRecord[];
+  loginCode: string | null;
   onClose: () => void;
 };
 
-const columns: TableColumn<MembershipFeeYear>[] = [
-  { key: "year", title: "Năm", dataIndex: "year", width: "25%" },
-  { key: "amount", title: "Hội phí (VNĐ)", align: "right", width: "30%", render: (_, fee) => formatMembershipFeeAmount(fee.amount) },
-  { key: "status", title: "Trạng thái", align: "right", render: (_, fee) => (
-    <Status text={membershipFeeStatusLabels[fee.status]} status={fee.status === "pending" ? "warning" : "success"} className={styles.feeStatus} />
-  ) },
+const formatAmount = (amount: number) => `${amount.toLocaleString("vi-VN")}đ`;
+
+// Các cột thông tin hội phí theo năm.
+const columns: TableColumn<PaymentYearStatus>[] = [
+  {
+    key: "year",
+    title: "Năm",
+    dataIndex: "year",
+    width: "25%",
+  },
+  {
+    key: "amount",
+    title: "Hội phí (VNĐ)",
+    align: "right",
+    width: "30%",
+    render: (_, fee) => formatAmount(fee.amountOfMoney),
+  },
+  {
+    key: "status",
+    title: "Trạng thái",
+    align: "right",
+    render: (_, fee) => (
+      <Status
+        text={fee.isPaid ? "Đã hoàn thành" : "Chưa hoàn thành"}
+        status={fee.isPaid ? "success" : "warning"}
+        className={styles.feeStatus}
+      />
+    ),
+  },
 ];
 
-const MembershipFeeDetailModal = ({ open, customerId, records, onClose }: MembershipFeeDetailModalProps) => (
-  <MembershipFeeDialog
-    open={open && customerId !== null}
-    title="Chi tiết hội phí"
-    variant="detail"
-    onClose={onClose}
-    footer={<Button text="Đóng" primary={false} onClick={onClose} />}
-  >
-    <Table columns={columns} data={customerId ? getMembershipFeeYears(records, customerId) : []} rowKey="year" className={styles.detailTable} />
-  </MembershipFeeDialog>
-);
+// Modal hiển thị trạng thái đóng hội phí từng năm.
+const MembershipFeeDetailModal = ({
+  open,
+  loginCode,
+  onClose,
+}: MembershipFeeDetailModalProps) => {
+  const [fees, setFees] = useState<PaymentYearStatus[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Lấy trạng thái đóng hội phí theo mã thành viên.
+  useEffect(() => {
+    if (!open || !loginCode) {
+      setFees([]);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const fetchFeeDetails = async () => {
+      try {
+        setIsLoading(true);
+
+        const data = await getPaymentStatus(loginCode, controller.signal);
+
+        if (!controller.signal.aborted) {
+          setFees(data);
+        }
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
+        }
+
+        toast.error(
+          getErrorMessage(
+            error,
+            "Không thể tải chi tiết hội phí. Vui lòng thử lại!",
+          ),
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchFeeDetails();
+
+    return () => controller.abort();
+  }, [open, loginCode]);
+
+  return (
+    <MembershipFeeDialog
+      open={open && loginCode !== null}
+      title="Chi tiết hội phí"
+      variant="detail"
+      onClose={onClose}
+      footer={<Button text="Đóng" primary={false} onClick={onClose} />}
+    >
+      {isLoading ? (
+        <p>Đang tải dữ liệu...</p>
+      ) : (
+        <Table
+          columns={columns}
+          data={fees}
+          rowKey="year"
+          className={styles.detailTable}
+        />
+      )}
+    </MembershipFeeDialog>
+  );
+};
 
 export default MembershipFeeDetailModal;

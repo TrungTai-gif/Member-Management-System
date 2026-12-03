@@ -28,7 +28,7 @@ function TabNavigation({ tabs }: TabNavigationProps) {
     // Tọa độ scrollLeft cần thiết để tâm tab nằm đúng tâm thanh cuộn
     const targetScrollLeft = tabLeft - containerWidth / 2 + tabWidth / 2;
 
-    container.scrollTo({
+    container.scrollTo?.({
       left: Math.max(0, targetScrollLeft),
       behavior: smooth ? "smooth" : "auto",
     });

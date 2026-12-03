@@ -50,7 +50,12 @@ const DayEventPanel: React.FC<DayEventPanelProps> = ({
               role="button"
               tabIndex={0}
               onClick={() => onSelectEvent?.(ev)}
-              onKeyDown={(e) => e.key === "Enter" && onSelectEvent?.(ev)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelectEvent?.(ev);
+                }
+              }}
             >
               {showType ? (
                 <>

@@ -3,7 +3,7 @@
   height: calc(89px * var(--s));
   width: 100%;
   justify-content: space-between;
-  align-items: center;  
+  align-items: center;
 }
 
 .header-left {

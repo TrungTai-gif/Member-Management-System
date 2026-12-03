@@ -62,5 +62,4 @@
   .page :global(form) [class*="actions"] {
     flex-wrap: wrap;
   }
-
 }

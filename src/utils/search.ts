@@ -8,6 +8,7 @@ export const normalizeText = (text: Searchable): string => {
     .normalize("NFD") //tách dấu
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 };
@@ -15,6 +16,14 @@ export const normalizeText = (text: Searchable): string => {
 // Chỉ giữ lại các ký tự số trong giá trị (dùng để tìm theo số điện thoại, mã...).
 const onlyDigits = (text: Searchable): string =>
   text === null || text === undefined ? "" : String(text).replace(/\D/g, "");
+
+// Từ khóa chỉ gồm số và dấu ngăn cách (VD: 0903-123-456) thì so khớp theo phần số.
+const matchesToken = (token: string, haystack: string): boolean => {
+  if (haystack.includes(token)) return true;
+  if (!/^[\d.\-()+/]+$/.test(token)) return false;
+  const digits = token.replace(/\D/g, "");
+  return digits !== "" && haystack.includes(digits);
+};
 
 // Lọc danh sách theo từ khóa: giữ phần tử có mọi từ khóa xuất hiện trong các trường tìm kiếm.
 export function searchItems<T>(
@@ -38,8 +47,6 @@ export function searchItems<T>(
       })
       .join(" ");
 
-    return tokens.every((token) => haystack.includes(token));
+    return tokens.every((token) => matchesToken(token, haystack));
   });
 }
-
-export const NO_DATA_MESSAGE = "Không tìm thấy dữ liệu";

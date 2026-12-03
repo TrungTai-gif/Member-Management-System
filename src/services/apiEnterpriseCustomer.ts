@@ -2,73 +2,76 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 import { toast } from "../utils/toast";
+import {
+  ApiStatusError,
+  handleApiError,
+  showApiErrorToast,
+  withSignal,
+} from "./apiHelper";
+import { invalidateCategoryCache } from "./categoryCache";
+import { EnterpriseCustomerService } from "./generated";
 
-//addEnterpriseCustomer
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
-  // console.log("1", customer);
-  let data = mapFormToApi(customer);
-  // console.log("2", data);
-  const res = await fetch("/api/EnterpriseCustomer", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const errorText = await res.json().catch(() => res.statusText);
-    console.log(errorText);
-    throw new Error(
-      typeof errorText === "string" ? errorText : JSON.stringify(errorText)
-    );
-  }
-  data = await res.json();
-  if (data.loginCode)
-    toast.success(
-      `Đã thêm khách hàng doanh nghiệp ${data.loginCode} ${data.nameVi}`
-    );
-  // console.log("3", mapApiToForm(data));
-  return mapApiToForm(data);
-};
-
-//getEnterpriseCustomer
-export const getEnterpriseCustomer = async (loginCode: string) => {
-  const res = await fetch(`/api/EnterpriseCustomer/bylogincode/${loginCode}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    throw new Error("Lấy thông tin khách hàng thất bại");
-  }
-  // console.log(await res.json());
-  const data = await res.json();
-  // console.log(data);
-  // console.log(mapApiToForm(data));
-  return mapApiToForm(data);
-};
-
-//putEnterpriseCustomer
-export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
+  // Thêm mới khách hàng doanh nghiệp qua service tự sinh
   const data = mapFormToApi(customer);
-  const res = await fetch(`/api/EnterpriseCustomer/${customer.loginCode}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-  const result = await res.json();
-  if (!res.ok || result.msg !== "Updated") {
-    throw new Error("Cập nhật thất bại");
+  try {
+    const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
+      data
+    );
+    if (result === false) throw new Error("Thêm khách hàng doanh nghiệp thất bại");
+    if (result && !result.loginCode && result.nameVi) {
+      throw new ApiStatusError(result.nameVi, 400);
+    }
+    if (result?.loginCode) {
+      toast.success(
+        `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`
+      );
+    }
+    invalidateCategoryCache(["enterprises"]);
+    return result ? mapApiToForm(result) : mapApiToForm(data as any);
+  } catch (error) {
+    showApiErrorToast(toast.error, error, "Thêm khách hàng doanh nghiệp thất bại");
+    return handleApiError(error, "Thêm khách hàng doanh nghiệp thất bại");
   }
-  toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
-  // console.log(await res.json());
-  return result;
 };
 
-//getListEnterprise   -   fixed
+export const getEnterpriseCustomer = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
+  // Lấy chi tiết thông tin khách hàng doanh nghiệp theo mã qua service tự sinh
+  try {
+    const data = await withSignal(
+      EnterpriseCustomerService.getApiEnterpriseCustomerBylogincode(loginCode),
+      signal,
+    );
+    if (!data) {
+      throw new ApiStatusError("Lấy thông tin khách hàng thất bại", 404);
+    }
+    return mapApiToForm(data);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin khách hàng thất bại");
+  }
+};
+
+export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
+  // Cập nhật thông tin khách hàng doanh nghiệp qua service tự sinh
+  const data = mapFormToApi(customer);
+  try {
+    const result = await EnterpriseCustomerService.putApiEnterpriseCustomer(
+      customer.loginCode,
+      data
+    );
+    if (result === false) throw new Error("Cập nhật khách hàng doanh nghiệp thất bại");
+    toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
+    invalidateCategoryCache(["enterprises"]);
+    return result ?? { msg: "Updated" };
+  } catch (error) {
+    showApiErrorToast(toast.error, error, "Cập nhật khách hàng doanh nghiệp thất bại");
+    return handleApiError(error, "Cập nhật thất bại");
+  }
+};
+
 export interface getListEnterpriseProps {
   pageNumber?: number;
   pageSize?: number;
@@ -79,6 +82,7 @@ export interface getListEnterpriseProps {
   searchText?: string;
   signal?: AbortSignal;
 }
+
 export const getListEnterprise = async ({
   pageNumber = 1,
   pageSize = 6,
@@ -89,27 +93,27 @@ export const getListEnterprise = async ({
   searchText,
   signal,
 }: getListEnterpriseProps = {}) => {
-  const [f, m, t, a] = [field, market, targetCustomer, address].map(toWildcard);
-  const s = searchText?.trim() || WILDCARD;
-  const res = await fetch(
-    `/api/EnterpriseCustomer/${pageNumber}/${pageSize}/${f}/${m}` +
-      `?targetCustomer=${t}&address=${a}&searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    }
-  );
-  if (!res.ok) {
-    throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
+  // Lấy danh sách khách hàng doanh nghiệp có phân trang và bộ lọc qua service tự sinh
+  try {
+    const promise = EnterpriseCustomerService.getApiEnterpriseCustomer(
+      pageNumber,
+      pageSize,
+      toWildcard(field),
+      toWildcard(market),
+      toWildcard(targetCustomer),
+      toWildcard(address),
+      searchText?.trim() || WILDCARD
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data.map(mapApiToForm) : [];
+  } catch (error) {
+    return handleApiError(
+      error,
+      "Lấy danh sách khách hàng doanh nghiệp thất bại"
+    );
   }
-  const data = await res.json();
-  return data.map(mapApiToForm);
 };
 
-//getCountEnterprise
 export interface getCountEnterprisePros {
   field?: string;
   market?: string;
@@ -118,6 +122,7 @@ export interface getCountEnterprisePros {
   searchText?: string;
   signal?: AbortSignal;
 }
+
 export const getCountEnterprise = async ({
   field,
   market,
@@ -126,37 +131,36 @@ export const getCountEnterprise = async ({
   searchText,
   signal,
 }: getCountEnterprisePros = {}) => {
-  const [f, m, t, a] = [field, market, targetCustomer, address].map(toWildcard);
-  const s = searchText?.trim() || WILDCARD;
-  const res = await fetch(
-    `/api/EnterpriseCustomer/count/${f}/${m}` +
-      `?targetCustomer=${t}&address=${a}&searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    }
-  );
-  if (!res.ok) {
-    throw new Error("Phân trang thất bại");
+  // Lấy tổng số lượng khách hàng doanh nghiệp theo bộ lọc qua service tự sinh
+  try {
+    const promise = EnterpriseCustomerService.getApiEnterpriseCustomerCount(
+      toWildcard(field),
+      toWildcard(market),
+      toWildcard(targetCustomer),
+      toWildcard(address),
+      searchText?.trim() || WILDCARD
+    );
+    const data = await withSignal(promise, signal);
+    const count = typeof data === "number" ? data : data?.count ?? data?.total;
+    if (typeof count !== "number") throw new Error("Số lượng khách hàng doanh nghiệp không hợp lệ.");
+    return count;
+  } catch (error) {
+    return handleApiError(error, "Phân trang thất bại");
   }
-  const data = await res.json();
-  return data.count;
 };
 
-//deleteEnterpriseCustomer
 export const deleteEnterpriseCustomer = async (loginCode: string) => {
-  const res = await fetch(`/api/EnterpriseCustomer/${loginCode}`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    toast.error("Xóa khách hàng doanh nghiệp thất bại");
-    throw new Error("Xóa khách hàng doanh nghiệp thất bại");
+  // Xóa khách hàng doanh nghiệp theo mã qua service tự sinh
+  try {
+    const res = await EnterpriseCustomerService.deleteApiEnterpriseCustomer(
+      loginCode
+    );
+    if (res === false) throw new Error("Không thể xóa khách hàng doanh nghiệp.");
+    toast.success(`Đã xóa khách hàng doanh nghiệp ${loginCode}`);
+    invalidateCategoryCache(["enterprises"]);
+    return res ?? { success: true };
+  } catch (error) {
+    toast.error(`Xóa khách hàng doanh nghiệp ${loginCode} thất bại`);
+    return handleApiError(error, "Xóa khách hàng doanh nghiệp thất bại");
   }
-  return await res.json();
 };

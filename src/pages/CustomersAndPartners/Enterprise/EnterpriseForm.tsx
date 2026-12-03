@@ -8,17 +8,11 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyContact, emptyEnterprise } from "../../../constants/initialValues";
 import {
-  activeOptions,
-  certificateOptions,
-  clubOptions,
-  fieldOptions,
-  industryOptions,
-  marketOptions,
-  sizeOptions,
-  targetCustomerOptions,
-} from "../../../constants/options";
+  emptyContact,
+  emptyEnterprise,
+} from "../../../constants/initialValues";
+import { activeOptions, sizeOptions } from "../../../constants/options";
 import type {
   Contact,
   EnterpriseFormValues,
@@ -39,8 +33,11 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
+import DeleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 type TextKey =
   | "loginCode"
@@ -78,6 +75,9 @@ const TITLES: Record<FormMode, string> = {
 
 type EnterpriseFormProps = {
   mode: FormMode;
+  title?: string;
+  onClose?: () => void;
+  canEdit?: boolean;
   initialValues?: EnterpriseFormValues;
   onSubmit?: (values: EnterpriseFormValues) => Promise<void>;
 };
@@ -85,6 +85,9 @@ type EnterpriseFormProps = {
 // Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const EnterpriseForm = ({
   mode,
+  title,
+  onClose,
+  canEdit = true,
   initialValues,
   onSubmit,
 }: EnterpriseFormProps) => {
@@ -96,6 +99,27 @@ const EnterpriseForm = ({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+
+  const { industries, fields, markets, targetCustomers, certificates, clubs } =
+    useCategoryOptions({
+      industries: true,
+      fields: true,
+      markets: true,
+      targetCustomers: true,
+      certificates: true,
+      clubs: true,
+      industryCode: values.industry,
+      freshness: mode === "view" ? "cache-first" : "swr",
+    });
+
+  const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
+    fields,
+    industry: values.industry,
+    field: values.field,
+    readOnly,
+    onIndustryChange: (v) => set("industry", v),
+    onFieldChange: (v) => set("field", v),
+  });
 
   /* ---------------------------- cập nhật state ---------------------------- */
   // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
@@ -162,6 +186,32 @@ const EnterpriseForm = ({
       contacts: [...prev.contacts, emptyContact()],
     }));
 
+  // Xóa một người phụ trách kết nối tại vị trí index và cập nhật lại index lỗi.
+  const removeContact = (index: number) => {
+    setValues((prev) => ({
+      ...prev,
+      contacts: prev.contacts.filter((_, i) => i !== index),
+    }));
+    setErrors((prev) => {
+      const next: Errors = {};
+      Object.entries(prev).forEach(([key, msg]) => {
+        const match = key.match(/^contacts\.(\d+)\.(.+)$/);
+        if (!match) {
+          next[key] = msg;
+          return;
+        }
+        const errIndex = Number(match[1]);
+        const field = match[2];
+        if (errIndex < index) {
+          next[key] = msg;
+        } else if (errIndex > index) {
+          next[`contacts.${errIndex - 1}.${field}`] = msg;
+        }
+      });
+      return next;
+    });
+  };
+
   /* -------------------------------- hành động ------------------------------- */
 
   // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
@@ -192,6 +242,7 @@ const EnterpriseForm = ({
       setLoading(false);
     }
   };
+
   /* --------------------------------- render --------------------------------- */
   // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
@@ -231,9 +282,9 @@ const EnterpriseForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(-1)}
+          onClick={onClose ?? (() => navigate(-1))}
         />
-        {hasPermission("4.3") && (
+        {canEdit && hasPermission("4.3") && (
           <Button
             text="Chỉnh sửa"
             loading={loading}
@@ -258,7 +309,6 @@ const EnterpriseForm = ({
         <Button
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
-          onClick={handleSubmit}
           loading={loading}
         />
       </>
@@ -275,7 +325,7 @@ const EnterpriseForm = ({
       }}
     >
       <CustomerFormLayout
-        title={TITLES[mode]}
+        title={title ?? TITLES[mode]}
         locked={readOnly}
         footer={footer}
       >
@@ -350,17 +400,17 @@ const EnterpriseForm = ({
               <Select
                 label="Ngành"
                 placeholder={ph("Chọn ngành")}
-                options={industryOptions}
+                options={industries}
                 value={values.industry}
-                onChange={(v) => set("industry", asString(v))}
+                onChange={handleIndustryChange}
                 readOnly={readOnly}
               />
               <Select
                 label="Lĩnh vực"
                 placeholder={ph("Chọn lĩnh vực")}
-                options={fieldOptions}
+                options={fields}
                 value={values.field}
-                onChange={(v) => set("field", asString(v))}
+                onChange={handleFieldChange}
                 readOnly={readOnly}
               />
             </FormSection>
@@ -370,7 +420,7 @@ const EnterpriseForm = ({
                 multiple
                 label="Thị trường"
                 placeholder={ph("Chọn thị trường")}
-                options={marketOptions}
+                options={markets}
                 value={values.markets}
                 onChange={(v) => set("markets", asArray(v))}
                 readOnly={readOnly}
@@ -382,7 +432,7 @@ const EnterpriseForm = ({
                 multiple
                 label="Khách hàng mục tiêu"
                 placeholder={ph("Chọn khách hàng mục tiêu")}
-                options={targetCustomerOptions}
+                options={targetCustomers}
                 value={values.targetCustomers}
                 onChange={(v) => set("targetCustomers", asArray(v))}
                 readOnly={readOnly}
@@ -407,7 +457,7 @@ const EnterpriseForm = ({
               <Select
                 label="Chứng chỉ"
                 placeholder={ph("Chọn chứng chỉ")}
-                options={certificateOptions}
+                options={certificates}
                 value={values.certificate}
                 onChange={(v) => set("certificate", asString(v))}
                 readOnly={readOnly}
@@ -438,6 +488,18 @@ const EnterpriseForm = ({
                   key={index}
                   className={index > 0 ? styles.contactDivided : styles.contact}
                 >
+                  {!readOnly && index > 0 && (
+                    <button
+                      type="button"
+                      className={styles.removeContactBtn}
+                      onClick={() => removeContact(index)}
+                      title="Xóa người phụ trách"
+                      aria-label="Xóa người phụ trách"
+                    >
+                      <img src={DeleteIcon} alt="Xóa" />
+                    </button>
+                  )}
+
                   <ContactFields
                     fieldKey={`contacts.${index}`}
                     value={contact}
@@ -446,7 +508,13 @@ const EnterpriseForm = ({
                     }
                     errors={errors}
                     readOnly={readOnly}
-                    required={["fullName", "position", "phone", "gender"]}
+                    required={[
+                      "fullName",
+                      "position",
+                      "phone",
+                      "gender",
+                      "email",
+                    ]}
                   />
                 </div>
               ))}
@@ -474,7 +542,7 @@ const EnterpriseForm = ({
                 placeholder={
                   readOnly ? "-" : "Chọn câu lạc bộ (được phép chọn nhiều)"
                 }
-                options={clubOptions}
+                options={clubs}
                 value={values.clubs}
                 onChange={(v) => set("clubs", asArray(v))}
                 readOnly={readOnly}

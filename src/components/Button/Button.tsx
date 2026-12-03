@@ -32,6 +32,7 @@ const Button = ({
       `}
       onClick={onClick}
       disabled={disabled || loading}
+      aria-label={text}
     >
       {loading ? <span className={styles.spinner} /> : text}
     </button>

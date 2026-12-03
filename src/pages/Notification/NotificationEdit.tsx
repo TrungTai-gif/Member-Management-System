@@ -1,57 +1,121 @@
 import React, { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
+import Button from "../../components/Button/Button";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
-import { getAttendees } from "../../services/meetingService";
+import { useAuth } from "../../context/AuthContext";
 import {
   getNotificationById,
   updateNotification,
-} from "../../services/notificationService";
-import { formFromNotification } from "../../utils/notification";
+} from "../../services/apiNotification";
+import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
+import { getErrorMessage } from "../../utils/errorMessage";
+import {
+  getNotificationDisplayStatus,
+  toNotificationFormValues,
+} from "../../utils/notification";
+import { toast } from "../../utils/toast";
 import type { Attendee } from "../../types/typesMeeting";
 import type {
   NotificationFormValues,
   NotificationItem,
 } from "../../types/typesNotification";
 
-/** Trang Chỉnh sửa thông báo (chỉ thông báo chưa gửi mới sửa được) */
 const NotificationEdit: React.FC = () => {
   const navigate = useNavigate();
   const { id = "" } = useParams();
+  const { user } = useAuth();
 
   const [item, setItem] = useState<NotificationItem | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Tải thông báo + danh sách khách hàng
   useEffect(() => {
-    Promise.all([getNotificationById(id), getAttendees()]).then(([n, a]) => {
-      setItem(n);
-      setAttendees(a);
-      setLoading(false);
-    });
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    setItem(null);
+
+    Promise.all([
+      getNotificationById(id, controller.signal),
+      getNotificationRecipients(controller.signal),
+    ])
+      .then(([notification, recipientList]) => {
+        if (controller.signal.aborted) return;
+        setItem(notification);
+        setAttendees(recipientList);
+      })
+      .catch((reason: unknown) => {
+        if (controller.signal.aborted) return;
+        const message = getErrorMessage(
+          reason,
+          "Không thể tải thông tin thông báo.",
+        );
+        setError(message);
+        toast.error(message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, [id]);
 
-  if (loading) return null;
-  if (!item) return <p>Không tìm thấy thông báo</p>;
-
-  // Đã gửi rồi thì không cho sửa: chuyển sang trang chi tiết
-  if (item.status === "sent") {
-    return <Navigate to={notificationRoutes.detail(item.id)} replace />;
-  }
-
   const handleSubmit = async (values: NotificationFormValues) => {
-    await updateNotification(id, values);
+    const creator = user?.fullName?.trim() || item?.creator || "";
+    await updateNotification(id, values, creator);
+    toast.success("Cập nhật thông báo thành công!");
     navigate(notificationRoutes.list);
   };
+
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <h1 className="h1">Chỉnh sửa thông báo</h1>
+        <p role="status">Đang tải thông báo...</p>
+      </div>
+    );
+  }
+
+  if (error || !item) {
+    return (
+      <div className={styles.page}>
+        <h1 className="h1">Chỉnh sửa thông báo</h1>
+        <p role="alert">
+          {error || "Không tìm thấy thông báo."}
+        </p>
+        <Button
+          text="Quay lại"
+          primary={false}
+          onClick={() => navigate(notificationRoutes.list)}
+        />
+      </div>
+    );
+  }
+
+  if (getNotificationDisplayStatus(item, Date.now()) === "sent") {
+    return (
+      <div className={styles.page}>
+        <h1 className="h1">Chỉnh sửa thông báo</h1>
+        <p role="status">Thông báo đã gửi không thể chỉnh sửa.</p>
+        <Button
+          text="Xem chi tiết"
+          onClick={() => navigate(notificationRoutes.detail(id))}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
       <NotificationForm
+        key={item.id}
         mode="edit"
         attendees={attendees}
-        initialValues={formFromNotification(item)}
+        serverPagination
+        initialValues={toNotificationFormValues(item)}
         onSubmit={handleSubmit}
         onCancel={() => navigate(notificationRoutes.list)}
       />

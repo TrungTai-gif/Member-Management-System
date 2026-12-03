@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
-import type { UserPageContext } from "../User";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
@@ -11,6 +10,10 @@ import Search from "../../../components/Search/Search";
 import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";
 import { usePermission } from "../../../hooks/usePermission";
+import useTableParams from "../../../hooks/useTableParams";
+import { isAbortError } from "../../../services/apiHelper";
+import { deleteRole, getRole } from "../../../services/apiRole";
+import { toast } from "../../../utils/toast";
 
 import styles from "./RoleManagement.module.css";
 
@@ -19,67 +22,94 @@ import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 const PAGE_SIZE = 6;
 
+// Màn hình quản lý danh sách vai trò và phân quyền.
 function RoleManagement() {
   const navigate = useNavigate();
-  const { roles, setRoles } = useOutletContext<UserPageContext>();
+  const [roles, setRoles] = useState<Role[]>([]);
   const { hasPermission } = usePermission();
 
-  const [keyword, setKeyword] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  // Tim theo ma va ten vai tro, khong phan biet dau tieng Viet
+  const { page, setPage, search, searchInput, setSearchInput } =
+    useTableParams();
+
+  // Tải danh sách vai trò từ hệ thống qua API.
+  const fetchRoles = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError(false);
+    try {
+      const data = await getRole(signal);
+      if (signal?.aborted) return;
+      setRoles(data);
+    } catch (err) {
+      if (signal?.aborted || isAbortError(err)) return;
+      setRoles([]);
+      setError(true);
+      console.error("Lỗi lấy danh sách vai trò:", err);
+      toast.error("Không thể tải danh sách vai trò. Vui lòng thử lại!");
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchRoles(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [fetchRoles]);
+
+  // Tìm theo mã và tên vai trò, không phân biệt dấu tiếng Việt.
   const filteredRoles = useMemo(
-    () => searchItems(roles, keyword, (role) => [role.code, role.name]),
-    [roles, keyword],
+    () => searchItems(roles, search, (role) => [role.code, role.name]),
+    [roles, search],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredRoles.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
+  const safePage = Math.min(page, totalPages);
 
-  // Lay toi da 6 dong cho trang hien tai
+  // Lấy tối đa số dòng cho trang hiện tại.
   const paginatedRoles = useMemo(() => {
     const startIndex = (safePage - 1) * PAGE_SIZE;
     return filteredRoles.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredRoles, safePage]);
 
-  const handleSearch = (value: string) => {
-    setKeyword(value);
-    setCurrentPage(1);
-  };
-
+  // Mở modal xác nhận xóa vai trò.
   const handleDeleteClick = (role: Role) => {
     setSelectedRole(role);
     setShowDeleteModal(true);
   };
 
-  const handleDeleteConfirm = () => {
-    if (!selectedRole) return;
+  // Xác nhận xóa vai trò qua API và cập nhật lại danh sách, phân trang.
+  const handleDeleteConfirm = async () => {
+    if (!selectedRole || deleting) return;
+    setDeleting(true);
 
-    setRoles((currentRoles) =>
-      currentRoles.filter((role) => role.id !== selectedRole.id),
-    );
+    try {
+      await deleteRole(selectedRole.id);
+      setRoles((currentRoles) =>
+        currentRoles.filter((role) => role.id !== selectedRole.id),
+      );
 
-    setShowDeleteModal(false);
-    setSelectedRole(null);
-
-    // Dam bao trang hien tai van hop le sau khi xoa
-    setCurrentPage((page) =>
-      Math.min(
-        page,
-        Math.max(
-          1,
-          Math.ceil(
-            (filteredRoles.length -
-              (filteredRoles.some((role) => role.id === selectedRole.id)
-                ? 1
-                : 0)) /
-              PAGE_SIZE,
-          ),
-        ),
-      ),
-    );
+      // Nếu xóa phần tử cuối cùng của trang thì lùi về trang trước
+      const isLastItemOnPage = paginatedRoles.length === 1 && page > 1;
+      if (isLastItemOnPage) {
+        setPage(page - 1);
+      }
+    } catch (err) {
+      console.error("Lỗi xóa vai trò:", err);
+    } finally {
+      setDeleting(false);
+      setShowDeleteModal(false);
+      setSelectedRole(null);
+    }
   };
 
   const columns: TableColumn<Role>[] = [
@@ -146,33 +176,35 @@ function RoleManagement() {
             <label className={styles.searchLabel}>Tìm kiếm</label>
 
             <Search
-              value={keyword}
-              onChange={handleSearch}
+              value={searchInput}
+              onChange={setSearchInput}
               placeholder="Từ khóa"
             />
           </div>
         </div>
 
-        {/* Bang danh sach vai tro */}
+        {/* Bảng danh sách vai trò */}
         <div>
           <Table<Role>
             columns={columns}
-            data={paginatedRoles}
+            data={loading ? [] : paginatedRoles}
             rowKey="id"
             className={styles.table}
+            loading={loading}
+            error={error}
           />
         </div>
       </div>
 
-      {/* Phan trang */}
+      {/* Phân trang */}
       <Pagination
         total={filteredRoles.length}
         currentPage={safePage}
         pageSize={PAGE_SIZE}
-        onChange={setCurrentPage}
+        onChange={setPage}
       />
 
-      {/* Modal xac nhan xoa */}
+      {/* Modal xác nhận xóa */}
       <ConfirmModal
         open={showDeleteModal}
         type="warning"
@@ -184,6 +216,7 @@ function RoleManagement() {
           setSelectedRole(null);
         }}
         onConfirm={handleDeleteConfirm}
+        loading={deleting}
       />
     </>
   );

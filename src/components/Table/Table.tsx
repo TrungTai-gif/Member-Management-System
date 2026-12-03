@@ -37,6 +37,7 @@ export interface TableProps<T> {
    */
   hasTotalRow?: boolean;
   loading?: boolean;
+  error?: boolean;
   emptyText?: string;
 }
 
@@ -55,8 +56,14 @@ function Table<T>({
   renderMobileCard,
   hasTotalRow = false,
   loading = false,
+  error = false,
   emptyText = "Không có dữ liệu phù hợp",
 }: TableProps<T>) {
+  const emptyContent = loading
+    ? "Đang tải dữ liệu..."
+    : error
+      ? "Không thể tải dữ liệu"
+      : emptyText;
   const clickable = Boolean(onRowClick);
 
   const handleKeyDown = (
@@ -64,6 +71,7 @@ function Table<T>({
     record: T,
     index: number,
   ) => {
+    if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onRowClick?.(record, index);
@@ -155,7 +163,7 @@ function Table<T>({
             {data.length === 0 ? (
               <tr>
                 <td className={styles.empty} colSpan={columns.length}>
-                  {loading ? "Đang tải dữ liệu..." : emptyText}
+                  {emptyContent}
                 </td>
               </tr>
             ) : (
@@ -173,26 +181,25 @@ function Table<T>({
                   }
                   tabIndex={clickable ? 0 : undefined}
                 >
-                    {columns.map((col) => {
-                      const content = getColContent(col, record, index);
-                      const title =
-                        typeof content === "string" ||
-                        typeof content === "number"
-                          ? String(content)
-                          : undefined;
-                      return (
-                        <td
-                          key={col.key}
-                          className={styles.td}
-                          style={{ textAlign: col.align ?? "left" }}
-                          title={title}
-                        >
-                          {content}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))
+                  {columns.map((col) => {
+                    const content = getColContent(col, record, index);
+                    const title =
+                      typeof content === "string" || typeof content === "number"
+                        ? String(content)
+                        : undefined;
+                    return (
+                      <td
+                        key={col.key}
+                        className={styles.td}
+                        style={{ textAlign: col.align ?? "left" }}
+                        title={title}
+                      >
+                        {content}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -202,9 +209,7 @@ function Table<T>({
       {mobileMode === "card" && (
         <div className={styles.mobileCardList}>
           {data.length === 0 ? (
-            <div className={styles.emptyCard}>
-              {loading ? "Đang tải dữ liệu..." : emptyText}
-            </div>
+            <div className={styles.emptyCard}>{emptyContent}</div>
           ) : (
             <>
               {/* Render danh sách thẻ thông thường */}
@@ -215,9 +220,7 @@ function Table<T>({
                   return (
                     <div
                       key={key}
-                      className={
-                        clickable ? styles.cardClickable : styles.card
-                      }
+                      className={clickable ? styles.cardClickable : styles.card}
                       onClick={
                         clickable
                           ? () => onRowClick?.(record, index)

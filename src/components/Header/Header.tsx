@@ -4,18 +4,19 @@ import styles from "./Header.module.css";
 import Breadcrumb from "../Breadcrumb/Breadcrumb";
 import Avt from "../../assets/images/noAvatar.jpg";
 import UserProfile from "../UserProfile/UserProfile";
+import type { CurrentUser } from "../../types/auth";
 
 interface HeaderProps {
-  user?: any;
+  user?: CurrentUser | null;
   onToggleSidebar?: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ user, onToggleSidebar }) => {
   const navigate = useNavigate();
   const userData = {
-    name: "Tài",
-    role: "Admin",
-    avatar: Avt,
+    name: user?.fullName || "Người dùng",
+    role: user?.roleName || "Admin",
+    avatar: user?.avatar || Avt,
   };
 
   const handleProfileClick = () => {

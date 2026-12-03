@@ -16,12 +16,16 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   getCountCommittee,
   getListCommittee,
 } from "../../../../services/apiCommittee";
 import { CommitteeMemberFormState } from "../../../../types/typesCommittee";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
@@ -49,7 +53,7 @@ const statusText = (isActive: boolean) =>
 
 // Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng.
 const handleToCommitteeRow = (
-  committees: CommitteeMemberFormState[]
+  committees: CommitteeMemberFormState[],
 ): CommitteeRow[] => {
   return committees.map((item) => ({
     loginCode: item.loginCode,
@@ -67,7 +71,8 @@ const Member = () => {
   const { setActions } = useOutletContext<MainContext>();
   const [committees, setCommittees] = useState<CommitteeMemberFormState[]>([]);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   const {
@@ -116,7 +121,7 @@ const Member = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/committee-members/${loginCode}/fee-history`,
-      }
+      },
     );
     return items;
   };
@@ -125,6 +130,7 @@ const Member = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListCommittee({
           pageNumber: page,
@@ -133,16 +139,21 @@ const Member = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setCommittees(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
+        setCommittees([]);
+        setError(true);
         console.error("Lỗi lấy danh sách ban chấp hành:", err);
         toast.error("Không thể tải danh sách ban chấp hành. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
-    [page, filters.status, search]
+    [page, filters.status, search],
   );
 
   // Tải tổng số lượng Ban Chấp Hành theo bộ lọc từ API.
@@ -154,13 +165,14 @@ const Member = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng ban chấp hành:", err);
       }
     },
-    [filters.status, search]
+    [filters.status, search],
   );
 
   useEffect(() => {
@@ -248,7 +260,7 @@ const Member = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 
@@ -345,9 +357,10 @@ const Member = () => {
         </ListToolbar>
         <Table<CommitteeRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
       <div>

@@ -1,7 +1,13 @@
-import { useId, type ReactNode, type Dispatch, type SetStateAction } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
-import Radio from "../../components/Radio/Radio";
 import Button from "../../components/Button/Button";
 import ContactFields from "../../features/Customers/ContactFields/ContactFields";
 import FormSection from "../../features/Customers/FormSection/FormSection";
@@ -9,21 +15,22 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../constants/options";
 import { emptyContact } from "../../constants/initialValues";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import { formatPhoneInput, unformatMoneyInput } from "../../utils/formatCustomer";
+import { formatPhoneInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
-import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
+import { toast } from "../../utils/toast";
+import { getErrorMessage } from "../../utils/errorMessage";
+import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "date" | "email" | "tel" | "number" | "radio" | "select";
+  type?: "text" | "date" | "email" | "tel" | "select";
   required?: boolean;
   options?: Option[];
-  multiple?: boolean;
-  alignControl?: boolean;
   placeholder?: string;
   max?: string;
+  loading?: boolean;
 };
 type FieldsProps = {
   fields: Field[];
@@ -34,7 +41,13 @@ type FieldsProps = {
 };
 
 // Render các schema riêng bằng controls chung; không sao chép form giữa các chế độ.
-export const FormFields = ({ fields, values, errors, readOnly, onChange }: FieldsProps) => {
+export const FormFields = ({
+  fields,
+  values,
+  errors,
+  readOnly,
+  onChange,
+}: FieldsProps) => {
   const prefix = useId();
   return (
     <>
@@ -42,13 +55,14 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
         const value = (values as Record<string, unknown>)[field.name];
         const text = typeof value === "string" ? value : "";
         const id = `${prefix}-${field.name}`;
-        if (field.type === "select" || field.type === "radio") {
-          const radio = field.type === "radio";
+        if (field.type === "select") {
           const error = errors[field.name];
           const label = (
             <>
               {field.label}
-              {field.required && <span className={inputStyles["input-required"]}> *</span>}
+              {field.required && (
+                <span className={inputStyles["input-required"]}> *</span>
+              )}
             </>
           );
           return (
@@ -56,47 +70,33 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
               key={field.name}
               className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
               role="group"
+              aria-busy={field.loading || undefined}
               aria-labelledby={field.label ? `${id}-label` : undefined}
               aria-label={field.label ? undefined : field.name}
               aria-describedby={error ? `${id}-error` : undefined}
             >
-              {(field.label || field.alignControl) &&
-                (radio ? (
-                  <span
-                    id={`${id}-label`}
-                    className={`${radioStyles["radio-label"]} ${styles["choice-label"]}`}
-                    aria-hidden={!field.label || undefined}
-                  >
-                    {label}
-                  </span>
-                ) : (
-                  <label id={`${id}-label`} htmlFor={id} className={inputStyles["input-label"]}>
-                    {label}
-                  </label>
-                ))}
+              {field.label && (
+                <label
+                  id={`${id}-label`}
+                  htmlFor={id}
+                  className={inputStyles["input-label"]}
+                >
+                  {label}
+                </label>
+              )}
               <div className={inputStyles["input-control"]}>
-                {radio ? (
-                  <Radio
-                    name={field.name}
-                    value={text}
-                    options={field.options ?? []}
-                    onChange={(next) => onChange(field.name, next)}
-                    required={field.required}
-                    readOnly={readOnly}
-                  />
-                ) : (
-                  <Select
-                    id={id}
-                    name={field.name}
-                    value={Array.isArray(value) ? value : text}
-                    options={field.options ?? []}
-                    multiple={field.multiple}
-                    readOnly={readOnly}
-                    required={field.required}
-                    placeholder={field.placeholder ?? `Chọn ${field.label.toLowerCase()}`}
-                    onChange={(next) => onChange(field.name, next)}
-                  />
-                )}
+                <Select
+                  id={id}
+                  name={field.name}
+                  value={text}
+                  options={field.options ?? []}
+                  readOnly={readOnly}
+                  required={field.required}
+                  placeholder={
+                    field.loading ? "Đang tải lựa chọn..." : (field.placeholder ?? `Chọn ${field.label.toLowerCase()}`)
+                  }
+                  onChange={(next) => onChange(field.name, next)}
+                />
                 {error && (
                   <span
                     id={`${id}-error`}
@@ -116,14 +116,21 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
             id={id}
             name={field.name}
             label={field.label}
-            value={field.type === "number" && !readOnly && text ? unformatMoneyInput(text) : text}
-            type={field.type === "number" && readOnly ? "text" : field.type ?? "text"}
+            value={text}
+            type={field.type ?? "text"}
             max={field.max}
             readOnly={readOnly}
             required={field.required}
-            placeholder={field.placeholder ?? `Nhập ${field.label.toLowerCase()}`}
+            placeholder={
+              field.placeholder ?? `Nhập ${field.label.toLowerCase()}`
+            }
             error={errors[field.name]}
-            onChange={(next) => onChange(field.name, field.type === "tel" ? formatPhoneInput(next) : next)}
+            onChange={(next) =>
+              onChange(
+                field.name,
+                field.type === "tel" ? formatPhoneInput(next) : next,
+              )
+            }
           />
         );
       })}
@@ -151,6 +158,19 @@ export const ClubContacts = ({
   <FormSection title={title}>
     {values.map((contact, index) => (
       <div className={styles["contact-group"]} key={index}>
+        {!readOnly && index > 0 && (
+          <button
+            type="button"
+            className={styles["remove-contact-btn"]}
+            onClick={() =>
+              onChange(values.filter((_, row) => row !== index))
+            }
+            title="Xóa người phụ trách"
+            aria-label="Xóa người phụ trách"
+          >
+            <img src={DeleteIcon} alt="Xóa" />
+          </button>
+        )}
         <ContactFields
           value={contact}
           fieldKey={`contacts.${index}`}
@@ -159,7 +179,9 @@ export const ClubContacts = ({
           required={required}
           onChange={(field, value) =>
             onChange(
-              values.map((item, row) => (row === index ? { ...item, [field]: value } : item)),
+              values.map((item, row) =>
+                row === index ? { ...item, [field]: value } : item,
+              ),
               { [`contacts.${index}.${field}`]: value },
             )
           }
@@ -184,10 +206,9 @@ export const ClubContacts = ({
 type ShellProps = {
   title: string;
   readOnly: boolean;
-  errors: Errors;
   setErrors: Dispatch<SetStateAction<Errors>>;
   validate: () => Errors;
-  onSave?: () => string | undefined;
+  onSave?: () => string | undefined | Promise<string | undefined>;
   onClose: () => void;
   children: ReactNode;
   className?: string;
@@ -197,7 +218,6 @@ type ShellProps = {
 export const FormShell = ({
   title,
   readOnly,
-  errors,
   setErrors,
   validate,
   onSave,
@@ -206,6 +226,8 @@ export const FormShell = ({
   className = "",
   saveLabel = "Thêm",
 }: ShellProps) => {
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   // Enter chuyển ô trống mà chưa báo required; các lỗi định dạng vẫn giữ focus tại ô sai.
   const validateField = (name: string, input: HTMLInputElement) => {
     const error = input.value.trim() ? validate()[name] : undefined;
@@ -222,28 +244,44 @@ export const FormShell = ({
       className={`content ${styles["form-card"]} ${className}`}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
-      onSubmit={(event) => {
+      aria-busy={saving}
+      onSubmit={async (event) => {
         event.preventDefault();
-        if (readOnly) return;
-        const checked = validate();
+        if (readOnly || submitting.current) return;
+        const { submit, ...checked } = validate();
         setErrors(checked);
-        if (Object.keys(checked).length) return;
-        const error = onSave?.();
-        if (error) setErrors({ submit: error });
+        if (submit) toast.error(submit);
+        if (submit || Object.keys(checked).length) return;
+        submitting.current = true;
+        setSaving(true);
+        try {
+          const error = await onSave?.();
+          if (error) toast.error(error);
+        } catch (error) {
+          if (!(error instanceof Error && error.name === "AbortError")) {
+            toast.error(
+              getErrorMessage(
+                error,
+                "Không thể lưu dữ liệu. Vui lòng thử lại!",
+              ),
+            );
+          }
+        } finally {
+          submitting.current = false;
+          setSaving(false);
+        }
       }}
     >
       <h1 className="h1">{title}</h1>
       {children}
-      {errors.submit && (
-        <div className={styles["form-columns"]}>
-          <p className={inputStyles["input-error-message"]} role="alert">
-            {errors.submit}
-          </p>
-        </div>
-      )}
       <div className={styles["form-footer"]}>
-        <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={onClose} />
-        {!readOnly && <Button text={saveLabel} type="submit" />}
+        <Button
+          text={readOnly ? "Đóng" : "Hủy"}
+          primary={false}
+          onClick={onClose}
+          disabled={saving}
+        />
+        {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
       </div>
     </form>
   );

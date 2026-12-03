@@ -10,12 +10,15 @@ import { isValidNotificationEmail } from "../../../utils/validate/validateNotifi
 
 type CompactRecipientsProps = {
   attendees: Attendee[]; // Danh sách đang hiển thị (sau lọc)
+  loading?: boolean;
+  startIndex?: number;
   selectedIds: string[];
   onToggle: (id: string) => void;
   onToggleAll: (checked: boolean) => void;
   emails: ExtraEmail[];
   onEmailsChange: (emails: ExtraEmail[]) => void;
   emailError?: string;
+  allowExtraEmails?: boolean;
 };
 
 /**
@@ -24,12 +27,15 @@ type CompactRecipientsProps = {
  */
 const CompactRecipients: React.FC<CompactRecipientsProps> = ({
   attendees,
+  loading = false,
+  startIndex = 0,
   selectedIds,
   onToggle,
   onToggleAll,
   emails,
   onEmailsChange,
   emailError,
+  allowExtraEmails = true,
 }) => {
   const allChecked =
     attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
@@ -57,7 +63,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
         key: "index",
         title: "STT",
         align: "center",
-        render: (_v, _r, i) => i + 1,
+        render: (_v, _r, index) => startIndex + index + 1,
       },
       {
         key: "code",
@@ -69,7 +75,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       { key: "email", title: "Email", dataIndex: "email" },
       { key: "memberType", title: "Loại thành viên", dataIndex: "memberType" },
     ],
-    [allChecked, someChecked, selectedIds, onToggle, onToggleAll],
+    [startIndex, allChecked, someChecked, selectedIds, onToggle, onToggleAll],
   );
 
   const update = (index: number, patch: Partial<ExtraEmail>) =>
@@ -82,52 +88,55 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       <Table<Attendee>
         columns={columns}
         data={attendees}
+        loading={loading}
         rowKey="id"
         className={styles.table}
       />
 
-      <div className={styles.extra}>
-        {emails.map((e, i) => (
-          <div key={i} className={styles.row}>
-            <div className={styles.check}>
-              <Checkbox
-                checked={e.checked}
-                onChange={(ev) => update(i, { checked: ev.target.checked })}
-              />
+      {allowExtraEmails && (
+        <div className={styles.extra}>
+          {emails.map((e, i) => (
+            <div key={i} className={styles.row}>
+              <div className={styles.check}>
+                <Checkbox
+                  checked={e.checked}
+                  onChange={(ev) => update(i, { checked: ev.target.checked })}
+                />
+              </div>
+              <span className={styles.title}>{i === 0 ? "Khác" : ""}</span>
+              <div className={styles.input}>
+                <Input
+                  name={`extraEmail${i}`}
+                  className={styles.full}
+                  placeholder="Nhập email"
+                  value={e.value}
+                  error={
+                    emailError
+                      ? getExtraEmailError(e, isValidNotificationEmail)
+                      : undefined
+                  }
+                  // Gõ email thì tự tick chọn
+                  onChange={(value) =>
+                    update(i, { value, checked: value.trim() !== "" })
+                  }
+                />
+              </div>
             </div>
-            <span className={styles.title}>{i === 0 ? "Khác" : ""}</span>
-            <div className={styles.input}>
-              <Input
-                name={`extraEmail${i}`}
-                className={styles.full}
-                placeholder="Nhập email"
-                value={e.value}
-                error={
-                  emailError
-                    ? getExtraEmailError(e, isValidNotificationEmail)
-                    : undefined
-                }
-                // Gõ email thì tự tick chọn
-                onChange={(value) =>
-                  update(i, { value, checked: value.trim() !== "" })
-                }
-              />
-            </div>
-          </div>
-        ))}
+          ))}
 
-        <div className={styles.row}>
-          <button
-            type="button"
-            className={styles.add}
-            onClick={() =>
-              onEmailsChange([...emails, { value: "", checked: false }])
-            }
-          >
-            <span className={styles.plus}>+</span> Thêm email
-          </button>
+          <div className={styles.row}>
+            <button
+              type="button"
+              className={styles.add}
+              onClick={() =>
+                onEmailsChange([...emails, { value: "", checked: false }])
+              }
+            >
+              <span className={styles.plus}>+</span> Thêm email
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

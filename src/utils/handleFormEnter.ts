@@ -16,6 +16,17 @@ const NON_TEXT_TYPES = [
   "image",
 ];
 
+// Ô có phím ↑/↓ dùng để tăng giảm giá trị nên không dùng để chuyển trường
+const NATIVE_ARROW_TYPES = [
+  "number",
+  "date",
+  "time",
+  "datetime-local",
+  "month",
+  "week",
+  "range",
+];
+
 // Các phần tử được coi là "trường" khi chuyển bằng ↑/↓/Enter
 const FIELD_SELECTOR = [
   'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"])',
@@ -30,7 +41,8 @@ const isNavigable = (el: HTMLElement) => {
   // Option bên trong dropdown do Select tự xử lý
   if (el.closest("[data-select-dropdown]")) return false;
   // Select / Radio ở chế độ readOnly
-  if (el.closest('[aria-disabled="true"], [aria-readonly="true"]')) return false;
+  if (el.closest('[aria-disabled="true"], [aria-readonly="true"]'))
+    return false;
   if (isTextInput(el) && el.readOnly) return false;
   return el.getClientRects().length > 0; // bỏ phần tử đang ẩn
 };
@@ -69,7 +81,7 @@ const findStop = (form: HTMLFormElement, target: HTMLElement) => {
 // Với nhóm radio: focus vào lựa chọn đang chọn, nếu chưa có thì lựa chọn đầu
 const focusStop = (stop: HTMLElement[]) => {
   const checked = stop.find(
-    (el) => el instanceof HTMLInputElement && el.checked
+    (el) => el instanceof HTMLInputElement && el.checked,
   );
   (checked ?? stop[0]).focus();
 };
@@ -79,15 +91,15 @@ const getCheckboxGroup = (input: HTMLInputElement) => {
   if (container) {
     return Array.from(
       container.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]:not(:disabled)'
-      )
+        'input[type="checkbox"]:not(:disabled)',
+      ),
     );
   }
   if (input.name && input.form) {
     return Array.from(
       input.form.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]:not(:disabled)'
-      )
+        'input[type="checkbox"]:not(:disabled)',
+      ),
     ).filter((el) => el.name === input.name);
   }
   return [input];
@@ -124,6 +136,12 @@ export const createFormKeyDown =
     // Radio ←/→: giữ hành vi mặc định của trình duyệt
     // ↑/↓ trên Input / Radio / Checkbox / Select đóng: trường trước / tiếp theo
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      if (
+        target instanceof HTMLInputElement &&
+        NATIVE_ARROW_TYPES.includes(target.type)
+      ) {
+        return;
+      }
       const { stops, index } = findStop(form, target);
       if (index === -1) return;
       e.preventDefault();
@@ -133,7 +151,11 @@ export const createFormKeyDown =
     }
     // Enter trên Input: kiểm tra bắt buộc, hợp lệ thì sang trường tiếp theo
     if (e.key === "Enter" && isTextInput(target)) {
-      if (target.readOnly || target.disabled) return;
+      if (target.disabled) return;
+      if (target.readOnly) {
+        e.preventDefault(); // không để Enter trên ô chỉ đọc gửi form
+        return;
+      }
       const isValid = validateField ? validateField(target.name, target) : true;
       if (!isValid) {
         e.preventDefault(); // giữ focus tại trường
@@ -154,34 +176,38 @@ export const createFormKeyDown =
   };
 
 //Login
-  export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
-    if (e.key !== "Enter") return;
-    const target = e.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    // Bỏ qua các input không cần chuyển focus
-    if (
-      target.disabled ||
-      target.readOnly ||
-      target.type === "hidden" ||
-      target.type === "submit" ||
-      target.type === "button" ||
-      target.type === "checkbox"
-    ) {
-      return;
-    }
-    const form = e.currentTarget;
-    const fields = Array.from(
-      form.querySelectorAll<HTMLInputElement>(
-        'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([disabled]):not([readonly])'
-      )
-    ).filter((field) => field.tabIndex !== -1);
-    const index = fields.indexOf(target);
-    if (index === -1) return;
-    // Còn ô tiếp theo thì chuyển focus
-    if (index < fields.length - 1) {
-      e.preventDefault();
-      fields[index + 1].focus();
-    }
-    // Nếu là ô cuối cùng thì không chặn Enter.
-    // Trình duyệt sẽ tự gửi form.
-  };
+export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
+  if (e.key !== "Enter") return;
+  // Đang gõ bằng bộ gõ hoặc component con đã xử lý
+  if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+  const target = e.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  // Bỏ qua các input không cần chuyển focus
+  if (
+    target.disabled ||
+    target.readOnly ||
+    target.type === "hidden" ||
+    target.type === "submit" ||
+    target.type === "button" ||
+    target.type === "checkbox"
+  ) {
+    return;
+  }
+  const form = e.currentTarget;
+  const fields = Array.from(
+    form.querySelectorAll<HTMLInputElement>(
+      'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([disabled]):not([readonly])',
+    ),
+  ).filter(
+    (field) => field.tabIndex !== -1 && field.getClientRects().length > 0,
+  );
+  const index = fields.indexOf(target);
+  if (index === -1) return;
+  // Còn ô tiếp theo thì chuyển focus
+  if (index < fields.length - 1) {
+    e.preventDefault();
+    fields[index + 1].focus();
+  }
+  // Nếu là ô cuối cùng thì không chặn Enter.
+  // Trình duyệt sẽ tự gửi form.
+};

@@ -41,7 +41,12 @@ const DayCell: React.FC<DayCellProps> = ({
       role="button"
       tabIndex={0}
       onClick={() => onClick(date)}
-      onKeyDown={(e) => e.key === "Enter" && onClick(date)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick(date);
+        }
+      }}
     >
       <div className={styles.cell__head}>
         <span className={styles.cell__lunar}>{lunarLabel}</span>

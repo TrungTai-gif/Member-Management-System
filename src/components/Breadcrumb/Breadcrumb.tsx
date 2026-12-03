@@ -69,7 +69,10 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
         const isLast = index === items.length - 1;
 
         return (
-          <div key={`${item.label}-${index}`} className={styles["breadcrumb-item"]}>
+          <div
+            key={`${item.label}-${index}`}
+            className={styles["breadcrumb-item"]}
+          >
             {/* Các cấp từ cấp thứ 2 trở đi hiển thị icon ngăn cách */}
             {index > 0 && (
               <img

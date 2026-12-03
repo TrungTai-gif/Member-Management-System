@@ -18,11 +18,21 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
 }) => {
   const columns = useMemo<TableColumn<Attendee>[]>(
     () => [
-      { key: "index", title: "STT", width: "5%", render: (_v, _r, index) => index + 1 },
+      {
+        key: "index",
+        title: "STT",
+        width: "5%",
+        render: (_v, _r, index) => index + 1,
+      },
       { key: "code", title: "Mã Khách hàng", width: "12%", dataIndex: "code" },
       { key: "name", title: "Tên Khách hàng", width: "22%", dataIndex: "name" },
       { key: "email", title: "Email", width: "26%", dataIndex: "email" },
-      { key: "memberType", title: "Loại thành viên", width: "20%", dataIndex: "memberType" },
+      {
+        key: "memberType",
+        title: "Loại thành viên",
+        width: "20%",
+        dataIndex: "memberType",
+      },
       {
         key: "confirm",
         title: "Xác nhận tham gia",

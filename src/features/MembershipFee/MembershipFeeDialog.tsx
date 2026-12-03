@@ -12,7 +12,14 @@ type MembershipFeeDialogProps = {
   footer: ReactNode;
 };
 
-const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }: MembershipFeeDialogProps) => {
+const MembershipFeeDialog = ({
+  open,
+  title,
+  variant,
+  onClose,
+  children,
+  footer,
+}: MembershipFeeDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
@@ -28,7 +35,8 @@ const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }
     return () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus();
     };
   }, [open]);
 
@@ -47,11 +55,23 @@ const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          onClose();
       }}
     >
       <div className={styles.dialogContent}>
-        <h2 ref={titleRef} id={titleId} tabIndex={-1} autoFocus className={`h1 ${styles.title}`}>
+        <h2
+          ref={titleRef}
+          id={titleId}
+          tabIndex={-1}
+          autoFocus
+          className={`h1 ${styles.title}`}
+        >
           {title}
         </h2>
         <div className={styles.body}>{children}</div>

@@ -4,18 +4,17 @@ import styles from "./CalendarForm.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
+import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
+import { getErrorMessage } from "../../utils/errorMessage";
 import {
-  cancelMeeting,
-  getAttendees,
+  cacheMeeting,
+  formFromMeeting,
   getMeetingById,
-  updateMeeting,
-} from "../../services/meetingService";
-import { formFromMeeting, getMeetingStatus } from "../../utils/meeting";
-import type {
-  Attendee,
-  Meeting,
-  MeetingFormValues,
-} from "../../types/typesMeeting";
+  getMeetingStatus,
+  meetingFromForm,
+} from "../../utils/meeting";
+import { toast } from "../../utils/toast";
+import type { Meeting, MeetingFormValues } from "../../types/typesMeeting";
 
 /** Trang Chỉnh sửa lịch họp / lịch sự kiện (loại lấy theo dữ liệu của lịch) */
 const CalendarEdit: React.FC = () => {
@@ -23,17 +22,27 @@ const CalendarEdit: React.FC = () => {
   const { id = "" } = useParams();
 
   const [item, setItem] = useState<Meeting | null>(null);
-  const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  // Tải lịch + danh sách khách hàng
+  // Tải lịch (danh sách người tham dự do MeetingForm tự tải qua hook)
   useEffect(() => {
-    Promise.all([getMeetingById(id), getAttendees()]).then(([m, a]) => {
-      setItem(m);
-      setAttendees(a);
-      setLoading(false);
-    });
+    const controller = new AbortController();
+    setLoading(true);
+    getMeetingById(id)
+      .then(setItem)
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setItem(null);
+        toast.error(
+          getErrorMessage(err, "Không thể tải thông tin lịch. Vui lòng thử lại!"),
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [id]);
 
   if (loading) return null;
@@ -46,13 +55,27 @@ const CalendarEdit: React.FC = () => {
   }
 
   const handleSubmit = async (values: MeetingFormValues) => {
-    await updateMeeting(id, values);
+    try {
+      await updateMeeting(id, values, item);
+      cacheMeeting(meetingFromForm(values, id, item.type, item));
+    } catch {
+      return; // apiMeeting đã hiện toast lỗi
+    }
     navigate(listRoute);
   };
 
   // Hủy lịch: xác nhận rồi xóa
   const handleCancelMeeting = async () => {
-    await cancelMeeting(id);
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await cancelMeeting(id, item.title);
+    } catch {
+      setConfirmOpen(false); // apiMeeting đã hiện toast lỗi
+      return;
+    } finally {
+      setDeleting(false);
+    }
     setConfirmOpen(false);
     navigate(listRoute);
   };
@@ -63,7 +86,6 @@ const CalendarEdit: React.FC = () => {
         <MeetingForm
           mode="edit"
           kind={item.type}
-          attendees={attendees}
           initialValues={formFromMeeting(item)}
           onSubmit={handleSubmit}
           onCancel={() => navigate(listRoute)}
@@ -73,6 +95,7 @@ const CalendarEdit: React.FC = () => {
 
       <ConfirmModal
         open={confirmOpen}
+        loading={deleting}
         type="danger"
         message={eventKindText[item.type].cancelConfirm}
         onConfirm={handleCancelMeeting}

@@ -5,14 +5,12 @@ import pageStyles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
-import {
-  channelLabel,
-  notificationRoutes,
-} from "../../constants/notification";
-import { getAttendees } from "../../services/meetingService";
-import { getNotificationById } from "../../services/notificationService";
+import { channelLabel, notificationRoutes } from "../../constants/notification";
+import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
+import { getNotificationById } from "../../services/apiNotification";
 import { formatSendTime } from "../../utils/notification";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
+import { toast } from "../../utils/toast";
 import type { Attendee } from "../../types/typesMeeting";
 import type { NotificationItem } from "../../types/typesNotification";
 
@@ -24,28 +22,90 @@ const NotificationDetail: React.FC = () => {
   const [item, setItem] = useState<NotificationItem | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([getNotificationById(id), getAttendees()]).then(([n, a]) => {
-      setItem(n);
-      setAttendees(a);
-      setLoading(false);
-    });
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    setItem(null);
+    Promise.all([
+      getNotificationById(id, controller.signal),
+      getNotificationRecipients(controller.signal),
+    ])
+      .then(([n, a]) => {
+        if (controller.signal.aborted) return;
+        setItem(n);
+        setAttendees(a);
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) {
+          const isNetworkError =
+            reason instanceof TypeError ||
+            (reason instanceof Error &&
+              /failed to fetch|networkerror|load failed/i.test(reason.message));
+          const message =
+            !isNetworkError && reason instanceof Error && reason.message.trim()
+              ? reason.message
+              : "Không thể tải thông tin thông báo.";
+          setError(message);
+          toast.error(message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [id]);
 
-  // Người nhận của thông báo kèm trạng thái xác nhận (chưa có thì "Chưa xác nhận")
   const recipients = useMemo(() => {
     if (!item) return [];
-    return attendees
-      .filter((a) => item.recipientIds.includes(a.id))
-      .map((a) => ({
-        ...a,
-        confirm: item.confirms?.[a.id] ?? ("pending" as const),
-      }));
+    const byId = new Map(attendees.map((attendee) => [attendee.id, attendee]));
+    return item.recipientIds.map(
+      (recipientId): Attendee => ({
+        ...(byId.get(recipientId) ?? {
+          id: recipientId,
+          code: recipientId,
+          name: "Chưa có thông tin khách hàng",
+          email: "",
+          memberType: "",
+          field: "",
+          market: "",
+          targetCustomer: "",
+          scale: "",
+        }),
+        confirm: item.confirms?.[recipientId],
+      }),
+    );
   }, [item, attendees]);
 
-  if (loading) return null;
-  if (!item) return <p>Không tìm thấy thông báo</p>;
+  if (loading)
+    return (
+      <div className={pageStyles.page}>
+        <h1 className="h1">Chi tiết thông báo</h1>
+        <p className={styles.stateMessage} role="status">
+          Đang tải thông báo...
+        </p>
+      </div>
+    );
+  if (error || !item)
+    return (
+      <div className={pageStyles.page}>
+        <h1 className="h1">Chi tiết thông báo</h1>
+        <p className={styles.stateMessage} role="alert">
+          {error
+            ? "Không thể tải thông tin thông báo."
+            : "Không tìm thấy thông báo."}
+        </p>
+        <div className={styles.stateActions}>
+          <Button
+            text="Quay lại"
+            primary={false}
+            onClick={() => navigate(notificationRoutes.list)}
+          />
+        </div>
+      </div>
+    );
 
   return (
     <div className={pageStyles.page}>
@@ -54,7 +114,12 @@ const NotificationDetail: React.FC = () => {
       <div className={styles.info}>
         <div className={styles.row}>
           <span className={styles.label}>Tiêu đề</span>
-          <Input readOnly className={styles.field} value={item.title} onChange={() => undefined} />
+          <Input
+            readOnly
+            className={styles.field}
+            value={item.title}
+            onChange={() => undefined}
+          />
         </div>
         <div className={styles.row}>
           <span className={styles.label}>Hình thức</span>

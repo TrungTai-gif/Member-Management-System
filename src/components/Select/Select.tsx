@@ -43,7 +43,9 @@ const Select: React.FC<SelectProps> = ({
 
   const controlRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<(HTMLButtonElement | HTMLInputElement | null)[]>([]);
+  const optionRefs = useRef<(HTMLButtonElement | HTMLInputElement | null)[]>(
+    [],
+  );
   const focusIndexOnOpen = useRef(0);
 
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
@@ -271,7 +273,9 @@ const Select: React.FC<SelectProps> = ({
                     key={option.value}
                     ref={(element) => {
                       optionRefs.current[index] =
-                        element?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null;
+                        element?.querySelector<HTMLInputElement>(
+                          'input[type="checkbox"]',
+                        ) ?? null;
                     }}
                     onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   >
@@ -301,7 +305,9 @@ const Select: React.FC<SelectProps> = ({
                   onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   onClick={() => handleSelect(option.value)}
                 >
-                  <span className={styles["select-option-text"]}>{option.label}</span>
+                  <span className={styles["select-option-text"]}>
+                    {option.label}
+                  </span>
                 </button>
               );
             })}

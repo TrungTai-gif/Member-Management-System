@@ -70,13 +70,11 @@
     white-space: nowrap;
   }
 
-  .detailModal.detailModal
-    :global([class*="Table_cardField"]) {
+  .detailModal.detailModal :global([class*="Table_cardField"]) {
     min-width: 0;
   }
 
-  .detailModal.detailModal
-    :global([class*="Table_cardValue"]) {
+  .detailModal.detailModal :global([class*="Table_cardValue"]) {
     min-width: 0;
   }
 
