@@ -27,13 +27,20 @@
   box-sizing: border-box;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
-.button:hover:not(:disabled):not(.active) {
-  background: var(--FEE7D5, #fee7d5);
-  color: var(--color-orange-500);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled):not(.active) {
+    background: var(--FEE7D5, #fee7d5);
+    color: var(--color-orange-500);
+  }
+}
+
+.button:active:not(:disabled):not(.active) {
+  transform: scale(0.95);
 }
 
 .button:focus-visible {
@@ -102,5 +109,17 @@
     height: calc(28px * var(--s));
     font-size: var(--fs-12);
     padding: 0 var(--sp-02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition:
+      background-color var(--duration-fast) linear,
+      color var(--duration-fast) linear;
+  }
+
+  .button:active:not(:disabled):not(.active) {
+    transform: none;
   }
 }

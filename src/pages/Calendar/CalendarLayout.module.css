@@ -11,6 +11,9 @@
 
 @media (max-width: 767px) {
   .calendar-layout {
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    margin-bottom: 0;
     gap: var(--sp-12);
     padding: var(--sp-08) var(--sp-10) var(--sp-16);
   }

@@ -12,15 +12,50 @@
   border-radius: var(--r-08) 0 0 var(--r-08);
   border: 1px solid var(--color-white);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
-.action-button:hover {
-  transform: translateX(-3px);
-  box-shadow: 0 var(--sp-04) var(--sp-12) rgba(0 0 0 0.15);
-  border: 1px solid var(--color-orange-500, #ff7506);
+@media (hover: hover) and (pointer: fine) {
+  .action-button:hover:not(:disabled) {
+    transform: translateX(-3px);
+    box-shadow: 0 var(--sp-04) var(--sp-12) rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--color-orange-500, #ff7506);
+    z-index: 1;
+  }
+}
+
+.action-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.action-button:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: -2px;
   z-index: 1;
+}
+
+.action-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: var(--sp-20, 20px);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: var(--sp-08) 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .action-button-icon {
@@ -66,16 +101,28 @@
     width: auto;
     flex: 1;
     max-width: 120px;
+    min-height: 44px;
     padding: var(--sp-06) var(--sp-04);
     border-radius: var(--r-08);
     border: none;
-    gap: var(--sp-02);
+    gap: var(--sp-04);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
   }
 
-  .action-button:hover {
-    transform: none;
-    box-shadow: none;
-    border: none;
+  @media (hover: hover) and (pointer: fine) {
+    .action-button:hover:not(:disabled) {
+      transform: none;
+      box-shadow: none;
+      border: none;
+      background: var(--color-orange-50, #fff2e7);
+    }
+  }
+
+  .action-button:active:not(:disabled) {
+    background: var(--color-orange-50, #fff2e7);
+    transform: scale(0.97);
   }
 
   .action-button-icon {
@@ -89,5 +136,21 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-button {
+    transition: background-color var(--duration-fast) linear;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action-button:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  .action-button:active:not(:disabled) {
+    transform: none;
   }
 }

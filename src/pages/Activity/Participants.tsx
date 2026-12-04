@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router-dom";
+import { useOutletContext, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Filter from "../../components/Filter/Filter";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -22,6 +23,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { usePermission } from "../../hooks/usePermission";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import ActivityNotice from "./ActivityNotice";
 import {
   audienceOptions,
@@ -38,7 +40,7 @@ const pageSize = 6;
 
 // Giữ bộ lọc và phân trang riêng cho từng ID hoạt động.
 const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(`/activities/${activity.id}`);
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
   const [audience, setAudience] = useState<Audience | "all">("all");
@@ -177,7 +179,7 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
           <Button
             text="Đóng"
             primary={false}
-            onClick={() => navigate(`/activities/${activity.id}`)}
+            onClick={() => goBack(`/activities/${activity.id}`)}
           />
         </div>
       </div>
@@ -223,12 +225,9 @@ const Participants = () => {
 
   if (loading) {
     return (
-      <section
-        className={`content ${styles.card} ${styles["notice-card"]}`}
-        aria-busy="true"
-      >
+      <section className={`content ${styles.card}`} aria-busy="true">
         <h1 className="h1">Danh sách khách hàng tham gia</h1>
-        <p role="status">Đang tải danh sách khách hàng tham gia...</p>
+        <LoadingState text="Đang tải danh sách khách hàng tham gia..." />
       </section>
     );
   }

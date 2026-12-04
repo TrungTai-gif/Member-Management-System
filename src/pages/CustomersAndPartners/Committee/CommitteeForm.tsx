@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import Button from "../../../components/Button/Button";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
@@ -72,7 +72,7 @@ const autoCompleteValues: Partial<Record<TextKey, string>> = {
 
 // Dùng chung dữ liệu, sự kiện và giao diện cho ba chế độ thêm, sửa và xem.
 const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/customers");
   const readOnly = mode === "view";
   const editing = mode === "edit";
   const [form, setForm] = useState<FormState>(
@@ -222,7 +222,8 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         text={readOnly ? "Đóng" : "Huỷ"}
         primary={false}
         hover
-        onClick={() => navigate(-1)}
+        disabled={!readOnly && loading}
+        onClick={() => goBack()}
       />
       {!readOnly && (
         <Button
@@ -356,6 +357,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                     <button
                       type="button"
                       className={styles["uploader-remove"]}
+                      disabled={loading}
                       onClick={handleAvatarRemove}
                       aria-label="Xóa ảnh đại diện"
                     >

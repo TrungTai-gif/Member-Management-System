@@ -34,10 +34,13 @@
   border: var(--sp-01) solid var(--color-gray-200);
   border-radius: var(--r-08);
   background: var(--color-white);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.datePicker:hover {
-  border-color: var(--color-orange-500);
+@media (hover: hover) and (pointer: fine) {
+  .datePicker:hover {
+    border-color: var(--color-orange-500);
+  }
 }
 
 .datePicker:focus-within {
@@ -132,6 +135,20 @@
   box-shadow: 0 var(--sp-04) var(--sp-16) rgb(0 0 0 / 8%);
   color: var(--color-gray-500);
   font-family: var(--font);
+  overscroll-behavior: contain;
+  transform-origin: top left;
+  animation: calendar-in 160ms var(--ease-out);
+}
+
+@keyframes calendar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .calendarHeader {
@@ -162,6 +179,20 @@
   color: inherit;
   font-size: var(--fs-28);
   line-height: 1;
+  border-radius: var(--r-08);
+  transition:
+    background-color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .monthButton:not(:disabled):hover {
+    background: var(--color-blue-50);
+  }
+}
+
+.monthButton:not(:disabled):active {
+  transform: scale(0.92);
 }
 
 .weekdays,
@@ -194,15 +225,28 @@
   font-size: var(--fs-14);
   font-weight: var(--fw-500);
   line-height: normal;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.day:not(:disabled):active {
+  transform: scale(0.92);
 }
 
 .dayOutside {
   color: var(--color-gray-200);
 }
 
-.dayInRange,
-.day:hover {
+.dayInRange {
   background: var(--color-blue-50);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day:not(:disabled):hover {
+    background: var(--color-blue-50);
+  }
 }
 
 .dayInRange[data-range-start] {
@@ -229,23 +273,48 @@
   box-shadow: inset 0 0 0 var(--sp-01) var(--color-blue-500);
 }
 
-.dayStart,
-.dayStart:hover {
+.dayStart {
   background: var(--color-blue-500);
   color: var(--color-white);
 }
 
-.dayEnd,
-.dayEnd:hover {
+.dayEnd {
   background: var(--color-blue-300);
   color: var(--color-white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dayStart:hover {
+    background: var(--color-blue-500);
+    color: var(--color-white);
+  }
+
+  .dayEnd:hover {
+    background: var(--color-blue-300);
+    color: var(--color-white);
+  }
 }
 
 .clearButton {
   min-height: var(--sp-36);
   margin-top: var(--sp-08);
+  padding: 0 var(--sp-08);
+  border-radius: var(--r-04);
   color: var(--color-blue-500);
   font-size: var(--fs-14);
+  transition:
+    background-color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clearButton:hover {
+    background: var(--color-blue-50);
+  }
+}
+
+.clearButton:active {
+  transform: scale(0.97);
 }
 
 .clearButton:focus-visible,
@@ -271,5 +340,24 @@
   }
   .datePicker {
     padding: var(--sp-08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar {
+    animation: none;
+  }
+
+  .datePicker,
+  .monthButton,
+  .day,
+  .clearButton {
+    transition: none;
+  }
+
+  .monthButton:not(:disabled):active,
+  .day:not(:disabled):active,
+  .clearButton:active {
+    transform: none;
   }
 }

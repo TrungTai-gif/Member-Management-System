@@ -5,8 +5,8 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { OpenAPI } from "./services/generated";
 
-// Cấu hình OpenAPI client tự động gửi HttpOnly Cookie và dùng proxy hiện tại
-OpenAPI.BASE = "";
+// Cấu hình OpenAPI client tự động gửi HttpOnly Cookie; dùng REACT_APP_API_URL khi deploy hoặc proxy local nếu để trống
+OpenAPI.BASE = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
 OpenAPI.WITH_CREDENTIALS = true;
 OpenAPI.CREDENTIALS = "include";
 OpenAPI.ENCODE_PATH = encodeURIComponent;

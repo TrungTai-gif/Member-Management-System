@@ -85,6 +85,8 @@ const IndividualCustomer = () => {
   const { setActions } = useOutletContext<MainContext>();
   const [individuals, setIndividuals] = useState<IndividualFormState[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -233,7 +235,8 @@ const IndividualCustomer = () => {
 
   // Xóa khách hàng cá nhân theo mã.
   const handleConfirmDelete = async () => {
-    if (!deleteCode) return;
+    if (!deleteCode || deleting) return;
+    setDeleting(true);
     try {
       await deleteIndividualCustomer(deleteCode);
       const isLastItemOnPage = individuals.length === 1 && page > 1;
@@ -245,13 +248,19 @@ const IndividualCustomer = () => {
     } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
     } finally {
+      setDeleting(false);
       setDeleteCode(null);
     }
   };
 
+  const exportingRef = useRef(false);
   // Xuất toàn bộ dữ liệu khách hàng cá nhân theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<IndividualFormState>({
+    if (exportingRef.current) return;
+    exportingRef.current = true;
+    setExporting(true);
+    try {
+      await exportTableCsv<IndividualFormState>({
       filename: `danh-sach-ca-nhan-${date}.csv`,
       headers: [
         "STT",
@@ -293,7 +302,11 @@ const IndividualCustomer = () => {
           statusText(row?.isActive),
         ];
       },
-    });
+      });
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
+    }
   }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -332,13 +345,14 @@ const IndividualCustomer = () => {
     if (hasPermission("5.1")) {
       actions.push({
         type: "export",
+        loading: exporting,
         onClick: () => handleExportCsvRef.current(),
       });
     }
 
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission]);
+  }, [setActions, navigate, hasPermission, exporting]);
 
   const columns: TableColumn<IndividualRow>[] = [
     {
@@ -462,9 +476,12 @@ const IndividualCustomer = () => {
 
       <ConfirmModal
         open={Boolean(deleteCode)}
+        loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
-        onCancel={() => setDeleteCode(null)}
+        onCancel={() => {
+          if (!deleting) setDeleteCode(null);
+        }}
         onConfirm={handleConfirmDelete}
       />
     </>

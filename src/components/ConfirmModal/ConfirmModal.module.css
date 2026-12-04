@@ -7,6 +7,8 @@
   padding: var(--sp-16);
   background: rgba(0, 0, 0, 0.3);
   z-index: 1000;
+  overscroll-behavior: contain;
+  animation: modal-backdrop-in 160ms var(--ease-out);
 }
 
 .confirm-modal {
@@ -16,6 +18,28 @@
   border-radius: var(--r-16);
   overflow: hidden;
   background: var(--color-white);
+  transform-origin: center;
+  animation: modal-dialog-in var(--duration-base) var(--ease-out);
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* HEADER */
@@ -127,5 +151,15 @@
 
   .modal-actions {
     gap: var(--sp-12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay {
+    animation: modal-backdrop-in var(--duration-fast) linear;
+  }
+
+  .confirm-modal {
+    animation: modal-backdrop-in var(--duration-fast) linear;
   }
 }

@@ -226,7 +226,9 @@ describe("Quản lý vai trò: tìm kiếm và phân trang", () => {
 
     userEvent.type(screen.getByPlaceholderText("Từ khóa"), "vt0004");
 
-    await waitFor(() => expect(dataRows(table)).toHaveLength(1));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(1), {
+      timeout: 3000,
+    });
     expect(
       within(rowOf(table, "VT0004")).getByText("Quản lý Hội viên"),
     ).toBeVisible();

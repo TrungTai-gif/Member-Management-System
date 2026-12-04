@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import Pagination from "../../../components/Pagination/Pagination";
 import Search from "../../../components/Search/Search";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import {
@@ -133,7 +135,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
 // Hiển thị lịch sử tài trợ cho các loại đối tượng.
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const goBack = useSafeBack(listPathByType[type]);
 
   const {
     page,
@@ -420,27 +422,28 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     return (
       <main className={`${styles.container} common content`}>
         <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
-        <p
-          className={styles.statusMessage}
-          role={isError ? "alert" : "status"}
-          aria-busy={isLoading}
-        >
-          {isLoading
-            ? "Đang tải lịch sử tài trợ…"
-            : isError
-              ? requestState.errorMessage ||
-                "Không thể tải lịch sử tài trợ. Vui lòng thử lại."
-              : "Không tìm thấy thông tin đối tượng."}
-        </p>
-        {!isLoading && (
-          <div className={styles.statusActions}>
-            <Button
-              text={isError ? "Thử lại" : "Quay lại danh sách"}
-              onClick={() =>
-                isError ? retry() : navigate(listPathByType[type])
-              }
-            />
-          </div>
+        {isLoading ? (
+          <LoadingState text="Đang tải lịch sử tài trợ..." />
+        ) : (
+          <>
+            <p
+              className={styles.statusMessage}
+              role={isError ? "alert" : "status"}
+            >
+              {isError
+                ? requestState.errorMessage ||
+                  "Không thể tải lịch sử tài trợ. Vui lòng thử lại."
+                : "Không tìm thấy thông tin đối tượng."}
+            </p>
+            <div className={styles.statusActions}>
+              <Button
+                text={isError ? "Thử lại" : "Quay lại danh sách"}
+                onClick={() =>
+                  isError ? retry() : goBack(listPathByType[type])
+                }
+              />
+            </div>
+          </>
         )}
       </main>
     );

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Calendar.module.css";
 import Filter from "../../components/Filter/Filter";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import DotLabel from "../../features/DotLabel/DotLabel";
 import CalendarGrid from "../../features/Calendar/CalendarGrid/CalendarGrid";
 import DayEventPanel from "../../features/Calendar/DayEventPanel/DayEventPanel";
@@ -14,6 +15,7 @@ import {
   monthOptions,
 } from "../../constants/meeting";
 import { getAttendees, getMeetings } from "../../services/apiMeeting";
+import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
@@ -33,22 +35,48 @@ type CalendarProps = {
 const ALL_TYPES: EventType[] = ["meeting", "event"];
 const yearOptions = getYearOptions();
 
+const readCalendarSnapshot = (
+  storageKey: string,
+): { month?: string; year?: string } => {
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    if (!raw) return {};
+    return JSON.parse(raw) as { month?: string; year?: string };
+  } catch {
+    return {};
+  }
+};
+
 // Trang Lịch: lịch tháng + panel theo ngày + modal chi tiết (dùng chung cho 3 route).
 const Calendar: React.FC<CalendarProps> = ({ type }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const storageKey = `calendar:view:${location.key || "default"}`;
+  const [initialSnapshot] = useState(() => readCalendarSnapshot(storageKey));
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
   const today = new Date();
 
   const [month, setMonth] = useState(
-    String(today.getMonth() + 1).padStart(2, "0"),
+    initialSnapshot.month ?? String(today.getMonth() + 1).padStart(2, "0"),
   );
-  const [year, setYear] = useState(String(today.getFullYear()));
+  const [year, setYear] = useState(
+    initialSnapshot.year ?? String(today.getFullYear()),
+  );
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ month, year }));
+    } catch {
+      // Bỏ qua nếu sessionStorage bị khóa.
+    }
+  }, [storageKey, month, year]);
+
   const [items, setItems] = useState<Meeting[]>([]);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const visibleTypes = type ? [type] : ALL_TYPES;
 
@@ -64,13 +92,8 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
     getAttendees(controller.signal)
       .then(setAttendees)
       .catch((err) => {
-        if (err.name !== "AbortError")
-          toast.error(
-            getErrorMessage(
-              err,
-              "Không thể tải danh sách người tham dự. Vui lòng thử lại!",
-            ),
-          );
+        if (controller.signal.aborted || isAbortError(err)) return;
+        setAttendees([]);
       });
     return () => controller.abort();
   }, []);
@@ -78,14 +101,20 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
   // Tải lịch từ API mỗi khi đổi tab, tháng hoặc năm
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
     getMeetings(Number(month), Number(year), type, controller.signal)
-      .then(setItems)
+      .then((data) => {
+        if (!controller.signal.aborted) setItems(data);
+      })
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setItems([]);
         toast.error(
           getErrorMessage(err, "Không thể tải danh sách lịch. Vui lòng thử lại!"),
         );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
   }, [type, month, year]);
@@ -160,6 +189,19 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
               <p className={styles["calendar__hint-text"]}>
                 Chạm vào một ngày trên lịch để xem chi tiết sự kiện
               </p>
+            </div>
+          )}
+
+          {loading && (
+            <div
+              className={styles["calendar__loadingOverlay"]}
+              aria-label="Đang tải dữ liệu"
+            >
+              <LoadingState
+                variant="section"
+                size="md"
+                text="Đang tải dữ liệu..."
+              />
             </div>
           )}
         </div>

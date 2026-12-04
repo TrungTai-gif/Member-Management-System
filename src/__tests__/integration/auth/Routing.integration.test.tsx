@@ -325,3 +325,70 @@ describe("Routing: mục menu và route phải khớp quyền", () => {
     },
   );
 });
+
+describe("Routing: tự cuộn đầu trang và khôi phục vị trí cuộn", () => {
+  test("chuyển trang qua menu tự cuộn lên (0, 0) và bấm Back khôi phục vị trí cuộn cũ", async () => {
+    const scrollSpy = jest.spyOn(window, "scrollTo");
+    const originalScrollY = window.scrollY;
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      writable: true,
+      value: 420,
+    });
+
+    try {
+      await openApp("/clubs", ["1.1", "2.1", "3.1"]);
+      await expectNotForbidden("/clubs");
+      scrollSpy.mockClear();
+
+      userEvent.click(
+        screen.getByRole("link", { name: /Khách hàng & Đối tác/i }),
+      );
+      await waitFor(() => expect(currentPath()).toBe("/customers"));
+      expect(scrollSpy).toHaveBeenCalledWith(0, 0);
+
+      scrollSpy.mockClear();
+      await act(async () => {
+        await router.navigate(-1);
+      });
+      await waitFor(() => expect(currentPath()).toBe("/clubs"));
+      expect(scrollSpy).toHaveBeenCalledWith(0, 420);
+    } finally {
+      Object.defineProperty(window, "scrollY", {
+        configurable: true,
+        writable: true,
+        value: originalScrollY,
+      });
+    }
+  });
+
+  test("thay đổi tìm kiếm qua query params (useTableParams) không kéo cuộn về (0, 0)", async () => {
+    const scrollSpy = jest.spyOn(window, "scrollTo");
+    const originalScrollY = window.scrollY;
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      writable: true,
+      value: 350,
+    });
+
+    try {
+      await openApp("/notifications", ["10.1"]);
+      await expectNotForbidden("/notifications");
+      scrollSpy.mockClear();
+
+      const searchInput = screen.getByPlaceholderText("Từ khóa");
+      userEvent.type(searchInput, "thong bao");
+
+      await waitFor(() =>
+        expect(router.state.location.search).toContain("search="),
+      );
+      expect(scrollSpy).not.toHaveBeenCalledWith(0, 0);
+    } finally {
+      Object.defineProperty(window, "scrollY", {
+        configurable: true,
+        writable: true,
+        value: originalScrollY,
+      });
+    }
+  });
+});

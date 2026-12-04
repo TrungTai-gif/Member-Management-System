@@ -1,4 +1,9 @@
-import { createBrowserRouter } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Outlet,
+  ScrollRestoration,
+  type RouteObject,
+} from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
@@ -21,54 +26,69 @@ import { contactRoutes } from "./contactRoutes";
 import Forbidden from "../pages/Forbidden/Forbidden";
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
-export const router = createBrowserRouter([
+// Khung gốc giữ nguyên trạng thái khi dùng nút Back và tự cuộn đầu trang khi điều hướng sang màn hình mới.
+const RootLayout = () => (
+  <>
+    <ScrollRestoration getKey={(location) => location.pathname} />
+    <Outlet />
+  </>
+);
+
+export const appRoutes: RouteObject[] = [
   {
-    path: "/login",
-    element: <LoginScreen />,
-  },
-  {
-    path: "/forgot-password",
-    element: <ForgotPassword />,
-  },
-  {
-    path: "/",
-    element: (
-      <ProtectedRoute>
-        <MainScreen />
-      </ProtectedRoute>
-    ),
-    errorElement: <Oops />,
+    element: <RootLayout />,
     children: [
-      ...homeRoutes,
       {
-        path: "/profile",
-        element: <Profile />,
+        path: "/login",
+        element: <LoginScreen />,
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/",
+        element: (
+          <ProtectedRoute>
+            <MainScreen />
+          </ProtectedRoute>
+        ),
         errorElement: <Oops />,
-        handle: {
-          breadcrumbs: [
-            { label: "Trang chủ", to: "/" },
-            { label: "Thông tin cơ bản" },
-          ],
-        },
+        children: [
+          ...homeRoutes,
+          {
+            path: "/profile",
+            element: <Profile />,
+            errorElement: <Oops />,
+            handle: {
+              breadcrumbs: [
+                { label: "Trang chủ", to: "/" },
+                { label: "Thông tin cơ bản" },
+              ],
+            },
+          },
+          {
+            path: "/403",
+            element: <Forbidden />,
+          },
+          ...clubRoutes,
+          ...customerPartnerRoutes,
+          ...activityRoutes,
+          ...membershipFeeRoutes,
+          ...sponsorRoutes,
+          ...notificationRoutes,
+          ...calendarRoutes,
+          ...userRoutes,
+          ...categoryRoutes,
+          ...contactRoutes,
+        ],
       },
       {
-        path: "/403",
-        element: <Forbidden />,
+        path: "*",
+        element: <Oops />,
       },
-      ...clubRoutes,
-      ...customerPartnerRoutes,
-      ...activityRoutes,
-      ...membershipFeeRoutes,
-      ...sponsorRoutes,
-      ...notificationRoutes,
-      ...calendarRoutes,
-      ...userRoutes,
-      ...categoryRoutes,
-      ...contactRoutes,
     ],
   },
-  {
-    path: "*",
-    element: <Oops />,
-  },
-]);
+];
+
+export const router = createBrowserRouter(appRoutes);

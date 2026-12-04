@@ -4,7 +4,7 @@
   overflow-x: auto;
   background: var(--color-white);
   border-radius: var(--r-08);
-  min-height: 120px;
+  min-height: calc(240px * var(--s));
 }
 
 .table {
@@ -44,13 +44,19 @@
 
 .rowClickable {
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.rowClickable:hover,
+@media (hover: hover) and (pointer: fine) {
+  .rowClickable:hover {
+    background: var(--color-gray-50);
+  }
+}
+
 .rowClickable:focus-visible {
   background: var(--color-gray-50);
   outline: none;
+  box-shadow: inset 3px 0 0 var(--color-orange-500, #ff7506);
 }
 
 .empty {
@@ -59,33 +65,22 @@
   color: var(--color-gray-500);
 }
 
+.emptyLoading {
+  padding: 0;
+}
+
 .loadingOverlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 10;
   backdrop-filter: blur(1px);
-}
-
-.spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--color-orange-500, #ff7506);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Khối hiển thị Table trên Desktop / Tablet */
@@ -111,6 +106,9 @@
   ========================================================================== */
 @media screen and (max-width: 767px) {
   .hasCardMode {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     background: transparent;
     border-radius: 0;
     overflow-x: visible;
@@ -128,7 +126,8 @@
   .mobileCardList {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-12);
+    flex: 1;
+    gap: var(--sp-10);
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -142,26 +141,40 @@
     background: var(--color-white, #fff);
     border-radius: var(--r-12);
     border: 1px solid var(--color-orange-100, #ffe3cd);
-    box-shadow: 0 var(--sp-02) var(--sp-08) rgba(0, 0, 0, 0.05);
-    padding: var(--sp-14) var(--sp-16);
+    box-shadow: 0 var(--sp-02) var(--sp-08) rgba(0, 0, 0, 0.04);
+    padding: var(--sp-12) var(--sp-14);
     width: 100%;
     box-sizing: border-box;
     transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease,
-      background-color 0.15s ease;
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .cardClickable {
     cursor: pointer;
   }
 
-  .cardClickable:hover,
+  @media (hover: hover) and (pointer: fine) {
+    .cardClickable:hover {
+      background: var(--color-orange-50, #fff2e7);
+      border-color: var(--color-orange-300, #ffac6a);
+      transform: translateY(calc(-2px * var(--s)));
+      box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+    }
+  }
+
   .cardClickable:active {
     background: var(--color-orange-50, #fff2e7);
     border-color: var(--color-orange-300, #ffac6a);
-    transform: translateY(calc(-2px * var(--s)));
-    box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+    transform: scale(0.985);
+    box-shadow: 0 var(--sp-02) var(--sp-06) rgba(255, 117, 6, 0.1);
+  }
+
+  .cardClickable:focus-visible {
+    outline: 2px solid var(--color-orange-500, #ff7506);
+    outline-offset: 2px;
   }
 
   /* Header của Card */
@@ -169,7 +182,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: var(--sp-10);
+    padding-bottom: var(--sp-08);
     border-bottom: 1px solid var(--color-orange-50, #fff2e7);
     gap: var(--sp-08);
   }
@@ -221,15 +234,15 @@
   .cardBody {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-08);
-    padding-top: var(--sp-10);
+    gap: var(--sp-06);
+    padding-top: var(--sp-08);
   }
 
   .cardField {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--sp-12);
+    align-items: baseline;
+    gap: var(--sp-10);
     font-size: var(--fs-14);
     padding: var(--sp-02) 0;
   }
@@ -242,17 +255,20 @@
   .cardLabel {
     color: var(--color-gray-500, #666666);
     font-weight: var(--fw-400);
-    flex-shrink: 0;
-    max-width: 45%;
-    font-size: var(--fs-16);
+    flex: 0 0 auto;
+    max-width: 42%;
+    font-size: 1.3rem;
+    line-height: 1.35;
   }
 
   .cardValue {
     color: var(--color-text, #1e0d03);
-    font-weight: var(--fw-400);
+    font-weight: var(--fw-500);
     text-align: right;
     word-break: break-word;
-    font-size: var(--fs-16);
+    min-width: 0;
+    font-size: var(--fs-14);
+    line-height: 1.4;
   }
 
   /* ========================================================================
@@ -315,6 +331,11 @@
   }
 
   .emptyCard {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background: var(--color-white, #fff);
     border-radius: var(--r-12);
     padding: var(--sp-32);
@@ -322,5 +343,23 @@
     color: var(--color-gray-500, #666666);
     font-size: var(--fs-14);
     border: 1px dashed var(--color-gray-200, #c2c2c2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowClickable,
+  .card,
+  .cardClickable {
+    transition: background-color var(--duration-fast) linear;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cardClickable:hover {
+      transform: none;
+    }
+  }
+
+  .cardClickable:active {
+    transform: none;
   }
 }

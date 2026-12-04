@@ -1,4 +1,15 @@
+.compactContent {
+  min-height: auto;
+  padding-bottom: var(--sp-40);
+}
+
 @media screen and (max-width: 767px) {
+  .compactContent {
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    padding-bottom: var(--sp-24);
+  }
+
   .tabs :global([class*="TabNavigation_tab-navigation-item"]) {
     flex: 1 1 0;
     width: auto;

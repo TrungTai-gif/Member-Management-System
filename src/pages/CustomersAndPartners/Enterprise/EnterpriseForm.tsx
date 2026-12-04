@@ -33,6 +33,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./EnterpriseForm.module.css";
@@ -92,6 +93,7 @@ const EnterpriseForm = ({
   onSubmit,
 }: EnterpriseFormProps) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/enterprise");
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
   const [values, setValues] = useState<EnterpriseFormValues>(
@@ -255,6 +257,7 @@ const EnterpriseForm = ({
     required = false,
     type?: string,
     max?: string,
+    inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"],
   ) => {
     const raw = values[key];
     const display =
@@ -264,6 +267,7 @@ const EnterpriseForm = ({
       <Input
         name={key}
         type={type}
+        inputMode={inputMode}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
@@ -282,7 +286,7 @@ const EnterpriseForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={onClose ?? (() => navigate(-1))}
+          onClick={onClose ?? (() => goBack("/customers/enterprise"))}
         />
         {canEdit && hasPermission("4.3") && (
           <Button
@@ -302,8 +306,13 @@ const EnterpriseForm = ({
         <Button
           text="Hủy"
           primary={false}
+          disabled={loading}
           onClick={() => {
-            navigate(-1);
+            goBack(
+              mode === "edit" && values.loginCode
+                ? `/customers/enterprise/${encodeURIComponent(values.loginCode)}`
+                : "/customers/enterprise",
+            );
           }}
         />
         <Button
@@ -367,7 +376,15 @@ const EnterpriseForm = ({
                 "Địa chỉ văn phòng giao dịch",
                 "Nhập địa chỉ văn phòng giao dịch",
               )}
-              {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
+              {text(
+                "taxCode",
+                "Mã số thuế",
+                "Nhập mã số thuế",
+                false,
+                "text",
+                undefined,
+                "numeric",
+              )}
               {text(
                 "phone",
                 "Số điện thoại",
@@ -385,13 +402,25 @@ const EnterpriseForm = ({
                 "date",
                 `${TODAY}`,
               )}
-              {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
+              {text(
+                "charterCapital",
+                "Vốn điều lệ",
+                "Nhập số vốn điều lệ",
+                false,
+                "text",
+                undefined,
+                "numeric",
+              )}
               {text(
                 "revenue2021",
                 mode === "create"
                   ? "Doanh thu trước gia nhập"
                   : "Doanh thu năm 2021",
                 "Nhập doanh thu năm 2021",
+                false,
+                "text",
+                undefined,
+                "numeric",
               )}
               {text("email", "Email", "Nhập email", true)}
             </FormSection>
@@ -492,6 +521,7 @@ const EnterpriseForm = ({
                     <button
                       type="button"
                       className={styles.removeContactBtn}
+                      disabled={loading}
                       onClick={() => removeContact(index)}
                       title="Xóa người phụ trách"
                       aria-label="Xóa người phụ trách"
@@ -524,6 +554,7 @@ const EnterpriseForm = ({
                   <button
                     type="button"
                     className={styles.addButton}
+                    disabled={loading}
                     onClick={addContact}
                   >
                     <span className={styles.addIcon} aria-hidden="true">

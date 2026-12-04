@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import FormSection from "../../features/Customers/FormSection/FormSection";
 import { emptyClub, emptyContact } from "../../constants/initialValues";
 import { createClub, getClubs } from "../../services/apiClub";
@@ -12,9 +12,11 @@ import { TODAY } from "../../utils/validate/validateCommon";
 import { normalizeText } from "../../utils/search";
 import { mapFormToApiClub } from "../../utils/mapper/mapperClub";
 import { usePermission } from "../../hooks/usePermission";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
@@ -24,7 +26,7 @@ const basicFields: Field[] = [
   { name: "nameEn", label: "Tên Tiếng Anh" },
   { name: "shortName", label: "Tên viết tắt" },
   { name: "address", label: "Địa chỉ" },
-  { name: "taxCode", label: "Mã số thuế" },
+  { name: "taxCode", label: "Mã số thuế", inputMode: "numeric" },
   { name: "phone", label: "Số điện thoại", type: "tel" },
   { name: "email", label: "Email", type: "email" },
   { name: "website", label: "Website" },
@@ -42,7 +44,7 @@ const ClubFields = ({
   initialValues: ClubValues;
   clubs: ClubRecord[];
 }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/clubs");
   const { hasAllPermissions } = usePermission();
   const saveController = useRef<AbortController | null>(null);
   const [values, setValues] = useState(initialValues);
@@ -110,7 +112,7 @@ const ClubFields = ({
       }
       if (!controller.signal.aborted) {
         toast.success("Đã thêm câu lạc bộ thành công.");
-        navigate("/clubs");
+        goBack("/clubs");
       }
     } catch (error) {
       if (!controller.signal.aborted) throw error;
@@ -137,7 +139,7 @@ const ClubFields = ({
       readOnly={readOnly}
       setErrors={setErrors}
       validate={validate}
-      onClose={() => navigate("/clubs")}
+      onClose={() => goBack("/clubs")}
       onSave={save}
       className={styles["club-form"]}
     >
@@ -197,7 +199,13 @@ const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const canAccess = mode === "create" ? hasAllPermissions(["2.1", "2.5"]) : hasPermission("2.1");
   const { clubs, loading, error } = useClubs(canAccess, mode === "create" ? undefined : clubId);
   const club = clubs.find((item) => item.code === clubId);
-  if (mode !== "create" && loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
+  if (mode !== "create" && loading) {
+    return (
+      <section className={`content ${styles["list-card"]}`}>
+        <LoadingState text="Đang tải thông tin câu lạc bộ..." />
+      </section>
+    );
+  }
   if (mode !== "create" && error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
   if (mode !== "create" && !club) return <ClubNotice />;
   return (

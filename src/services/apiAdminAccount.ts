@@ -144,8 +144,12 @@ export const updateAdminAccount = async (
       formData as any,
     );
     if (result === false) throw new Error("Không thể cập nhật tài khoản.");
+    const hasProfile = Boolean(result?.username || result?.userName);
+    const needsAvatarRefresh = Boolean(
+      account.avatarImage && !result?.avatarUrl,
+    );
     const saved =
-      result?.username || result?.userName
+      hasProfile && !needsAvatarRefresh
         ? result
         : await getAdminAccountByUsername(username);
     toast.success("Cập nhật thông tin tài khoản thành công!");

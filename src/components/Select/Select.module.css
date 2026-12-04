@@ -61,6 +61,7 @@
   text-align: left;
 
   cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 /* FOCUS / OPEN: KHÔNG ĐỔI BORDER KHI HOVER */
@@ -131,7 +132,24 @@
   border-bottom: 2px solid var(--color-orange-500);
 
   transform: rotate(45deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.select-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--sp-16);
+  height: var(--sp-16);
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-top-color: var(--color-orange-500, #ff7506);
+  border-radius: 50%;
+  animation: select-spin 0.7s linear infinite;
+}
+
+@keyframes select-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* MŨI TÊN KHI MỞ */
@@ -154,18 +172,45 @@
 
   box-sizing: border-box;
   overflow-y: auto;
+  overscroll-behavior: contain;
 
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
 
   background: var(--color-white);
   box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 10%);
+  transform-origin: top center;
+  animation: select-dropdown-in var(--duration-fast) var(--ease-out);
 }
 
 /* DROPDOWN MỞ LÊN TRÊN */
 .select-options-up {
   top: auto;
   bottom: calc(100% + var(--sp-04));
+  transform-origin: bottom center;
+  animation-name: select-dropdown-up-in;
+}
+
+@keyframes select-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes select-dropdown-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* TỪNG LỰA CHỌN */
@@ -192,6 +237,10 @@
   text-align: left;
 
   cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
 /* Label phủ cả hàng để vùng đệm cũng chọn được checkbox đúng một lần. */
@@ -207,20 +256,30 @@
 }
 
 /* HOVER / FOCUS OPTION */
-.select-option:hover,
+@media (hover: hover) and (pointer: fine) {
+  .select-option:hover {
+    background-color: var(--color-orange-50);
+    color: var(--color-orange-600);
+    border-color: transparent;
+  }
+}
+
 .select-option:focus-visible {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
   border-color: transparent;
-  font-weight: var(--fw-500);
-  outline: none;
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: -2px;
+}
+
+.select-option:active {
+  transform: scale(0.98);
 }
 
 /* ĐANG ĐƯỢC CHỌN */
 .select-option-selected {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
-  font-weight: var(--fw-500);
 }
 
 /* NỘI DUNG ITEM */
@@ -259,7 +318,18 @@
 
 /* GIẢM CHUYỂN ĐỘNG */
 @media (prefers-reduced-motion: reduce) {
-  .select-arrow {
+  .select-trigger,
+  .select-arrow,
+  .select-option {
     transition: none;
+  }
+
+  .select-options,
+  .select-options-up {
+    animation: none;
+  }
+
+  .select-option:active {
+    transform: none;
   }
 }

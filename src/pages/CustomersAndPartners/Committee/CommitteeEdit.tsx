@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
@@ -8,12 +8,13 @@ import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
 const CommitteeEdit = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/customers");
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
     location.state?.committee ?? null,
   );
@@ -68,14 +69,15 @@ const CommitteeEdit = () => {
   ) => {
     const updateData = await updateCommittee(values, avatarFile);
     if (!updateData) return;
-    toast.success("Cập nhật ban chấp hành thành công!");
-    navigate(-1);
+    goBack();
   };
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin ban chấp hành...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa Khách hàng"
+        loading
+        loadingText="Đang tải thông tin ban chấp hành..."
+      />
     );
   }
   if (!committee) return <CustomerNotFound />;

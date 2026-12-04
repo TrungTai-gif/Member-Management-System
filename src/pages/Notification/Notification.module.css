@@ -54,7 +54,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 767px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199px) {
   .toolbar {
     align-items: flex-end;
     flex-wrap: wrap;
@@ -99,6 +99,10 @@
 }
 
 @media (max-width: 767px) {
+  .page {
+    min-height: var(--mobile-content-min-h, auto);
+  }
+
   .toolbar {
     align-items: stretch;
     flex-direction: column;
@@ -106,15 +110,19 @@
   }
 
   .filters {
+    align-items: stretch;
     width: 100%;
+    min-width: 0;
     gap: var(--sp-08);
     order: 2;
     flex-direction: column;
+    flex-wrap: nowrap;
   }
 
   .filters > * {
     flex: 0 0 auto;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
   }
 
@@ -158,11 +166,5 @@
     min-width: 0;
     height: var(--sp-32);
     min-height: 0;
-  }
-}
-
-@media (max-width: 479px) {
-  .filters > * {
-    flex-basis: 100%;
   }
 }

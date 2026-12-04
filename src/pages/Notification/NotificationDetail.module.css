@@ -124,6 +124,13 @@
   }
 
   .actions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
     margin-bottom: var(--sp-40);
+  }
+
+  .actions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }

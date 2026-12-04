@@ -18,6 +18,7 @@ export type SelectProps = {
   className?: string;
   name?: string;
   readOnly?: boolean;
+  loading?: boolean;
   id?: string;
 };
 
@@ -33,6 +34,7 @@ const Select: React.FC<SelectProps> = ({
   className = "",
   name,
   readOnly = false,
+  loading = false,
   id,
 }) => {
   const generatedId = useId();
@@ -58,12 +60,12 @@ const Select: React.FC<SelectProps> = ({
     ? selectedOptions.map((option) => option.label).join(", ")
     : selectedOptions[0]?.label || "";
 
-  // Đóng dropdown khi Select ở chế độ readOnly
+  // Đóng dropdown khi Select ở chế độ readOnly hoặc đang loading
   useEffect(() => {
-    if (readOnly) {
+    if (readOnly || loading) {
       setIsOpen(false);
     }
-  }, [readOnly]);
+  }, [readOnly, loading]);
 
   // Đóng dropdown khi click bên ngoài hoặc nhấn Escape
   useEffect(() => {
@@ -120,7 +122,7 @@ const Select: React.FC<SelectProps> = ({
 
   // Tự xác định hướng mở của dropdown
   const handleToggle = () => {
-    if (readOnly) return;
+    if (readOnly || loading) return;
 
     if (!isOpen && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
@@ -225,7 +227,9 @@ const Select: React.FC<SelectProps> = ({
           data-select-trigger
           className={`${styles["select-trigger"]} ${isOpen ? styles["select-trigger-open"] : ""}`}
           onClick={handleToggle}
-          aria-disabled={readOnly || undefined}
+          disabled={loading}
+          aria-busy={loading || undefined}
+          aria-disabled={readOnly || loading || undefined}
           aria-haspopup={multiple ? undefined : "listbox"}
           aria-expanded={isOpen}
           aria-controls={isOpen ? `${selectId}-options` : undefined}
@@ -249,10 +253,14 @@ const Select: React.FC<SelectProps> = ({
             {displayValue || (readOnly ? "-" : placeholder)}
           </span>
 
-          <span
-            className={`${styles["select-arrow"]} ${isOpen ? styles["select-arrow-open"] : ""}`}
-            aria-hidden="true"
-          />
+          {loading ? (
+            <span className={styles["select-spinner"]} aria-hidden="true" />
+          ) : (
+            <span
+              className={`${styles["select-arrow"]} ${isOpen ? styles["select-arrow-open"] : ""}`}
+              aria-hidden="true"
+            />
+          )}
         </button>
 
         {/* Dropdown tùy chỉnh cho cả hai chế độ */}

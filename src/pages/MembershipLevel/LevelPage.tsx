@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import {
   isAbortError,
   isNotFoundError,
@@ -12,6 +13,7 @@ import {
 } from "../../services/membershipLevelService";
 import type { Level, LevelValues } from "../../types/typesLevel";
 import { toast } from "../../utils/toast";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import LevelForm from "./LevelForm";
 import styles from "./LevelForm.module.css";
 
@@ -28,6 +30,7 @@ type LevelRequestState = {
 const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useSafeBack(listPath);
   const [requestState, setRequestState] = useState<LevelRequestState>({
     status: "loading",
   });
@@ -86,7 +89,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
       const updated = await updateMembershipLevel(id, values);
       setRequestState({ id, status: "ready", level: updated });
       toast.success("Đã cập nhật hạng thành viên.");
-      navigate(`${listPath}/${id}`);
+      goBack(`${listPath}/${id}`);
     } catch (err) {
       toast.error(
         getErrorMessage(
@@ -105,15 +108,18 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
   if (isLoading || isError || !level) {
     return (
       <section className={`content ${styles.card}`} aria-busy={isLoading}>
-        <h1 className="h1">
-          {isLoading
-            ? "Đang tải hạng thành viên…"
-            : isError
-              ? "Không thể tải hạng thành viên"
-              : "Không tìm thấy hạng thành viên"}
-        </h1>
-        {!isLoading && (
+        {isLoading ? (
+          <LoadingState
+            variant="section"
+            text="Đang tải hạng thành viên..."
+          />
+        ) : (
           <>
+            <h1 className="h1">
+              {isError
+                ? "Không thể tải hạng thành viên"
+                : "Không tìm thấy hạng thành viên"}
+            </h1>
             <p role={isError ? "alert" : "status"}>
               {isError
                 ? requestState.errorMessage ||
@@ -130,7 +136,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
                 <Button
                   text="Đóng"
                   primary={false}
-                  onClick={() => navigate(listPath)}
+                  onClick={() => goBack(listPath)}
                 />
               )}
             </div>
@@ -147,7 +153,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
       initialValues={level}
       onSave={handleSave}
       onClose={() =>
-        navigate(mode === "edit" ? `${listPath}/${level.id}` : listPath)
+        goBack(mode === "edit" ? `${listPath}/${level.id}` : listPath)
       }
       onEdit={() => navigate(`${listPath}/${level.id}/edit`)}
     />

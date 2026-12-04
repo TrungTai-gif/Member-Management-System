@@ -307,6 +307,42 @@ describe("Đăng nhập: bị từ chối", () => {
     );
   });
 
+  test.each([403, 404, 422])(
+    "mã %i từ máy chủ được hiểu là sai thông tin đăng nhập thay vì lỗi kết nối",
+    async (status) => {
+      server.use(
+        http.post("/api/Authenticate", () =>
+          HttpResponse.json({ message: "Invalid credentials" }, { status }),
+        ),
+      );
+      await setupLoginForm();
+
+      loginAs(ADMIN.userName, "sai-mat-khau");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        WRONG_CREDENTIALS,
+      );
+    },
+  );
+
+  test("mã 500 kèm thông báo sai mật khẩu hiện lỗi thông tin đăng nhập", async () => {
+    server.use(
+      http.post("/api/Authenticate", () =>
+        HttpResponse.json(
+          { message: "Sai tên đăng nhập hoặc mật khẩu" },
+          { status: 500 },
+        ),
+      ),
+    );
+    await setupLoginForm();
+
+    loginAs(ADMIN.userName, "sai-mat-khau");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      WRONG_CREDENTIALS,
+    );
+  });
+
   test("mã 500 hiện thông báo lỗi kết nối chứ không báo sai mật khẩu", async () => {
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     server.use(

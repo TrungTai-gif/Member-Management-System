@@ -83,6 +83,8 @@
 
 @media (max-width: 767px) {
   .list-frame {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     height: auto;
     flex: 1;

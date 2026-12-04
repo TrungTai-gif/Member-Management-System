@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes } from "../../constants/meeting";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { createMeeting } from "../../services/apiMeeting";
 import type { EventType, MeetingFormValues } from "../../types/typesMeeting";
 
@@ -13,6 +14,7 @@ type CalendarCreateProps = {
 /** Trang Thêm lịch họp / Thêm lịch sự kiện */
 const CalendarCreate: React.FC<CalendarCreateProps> = ({ type }) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack(calendarRoutes[type].list);
   // Lưu xong quay về trang lịch của loại tương ứng
   const handleSubmit = async (values: MeetingFormValues) => {
     try {
@@ -30,7 +32,7 @@ const CalendarCreate: React.FC<CalendarCreateProps> = ({ type }) => {
           mode="create"
           kind={type}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(calendarRoutes[type].list)}
+          onCancel={() => goBack(calendarRoutes[type].list)}
         />
       </div>
     </div>

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { useAuth } from "../../context/AuthContext";
 import {
   getNotificationById,
@@ -24,6 +26,7 @@ import type {
 
 const NotificationEdit: React.FC = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack(notificationRoutes.list);
   const { id = "" } = useParams();
   const { user } = useAuth();
 
@@ -67,14 +70,14 @@ const NotificationEdit: React.FC = () => {
     const creator = user?.fullName?.trim() || item?.creator || "";
     await updateNotification(id, values, creator);
     toast.success("Cập nhật thông báo thành công!");
-    navigate(notificationRoutes.list);
+    goBack(notificationRoutes.list);
   };
 
   if (loading) {
     return (
       <div className={styles.page}>
         <h1 className="h1">Chỉnh sửa thông báo</h1>
-        <p role="status">Đang tải thông báo...</p>
+        <LoadingState text="Đang tải thông báo..." />
       </div>
     );
   }
@@ -89,7 +92,7 @@ const NotificationEdit: React.FC = () => {
         <Button
           text="Quay lại"
           primary={false}
-          onClick={() => navigate(notificationRoutes.list)}
+          onClick={() => goBack(notificationRoutes.list)}
         />
       </div>
     );
@@ -117,7 +120,7 @@ const NotificationEdit: React.FC = () => {
         serverPagination
         initialValues={toNotificationFormValues(item)}
         onSubmit={handleSubmit}
-        onCancel={() => navigate(notificationRoutes.list)}
+        onCancel={() => goBack(notificationRoutes.list)}
       />
     </div>
   );

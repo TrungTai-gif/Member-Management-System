@@ -1328,4 +1328,43 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     ).not.toBeInTheDocument();
     expect(api.puts).toEqual([]);
   });
+
+  test.each(["/calendar", "/calendar/meetings", "/calendar/events"])(
+    "IT-CAL-LOADING (%s): hiển thị lớp phủ mờ cùng spinner và chữ khi đang tải lịch rồi tắt khi xong",
+    async (path) => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.get("/api/Meeting/:month/:year/:memberCode/:type", async () => {
+          await gate;
+          return HttpResponse.json([]);
+        }),
+      );
+
+      mountCalendar(path);
+      const overlay = await screen.findByLabelText("Đang tải dữ liệu");
+      expect(within(overlay).getByText("Đang tải dữ liệu...")).toBeVisible();
+
+      release();
+      await waitFor(() =>
+        expect(screen.queryByLabelText("Đang tải dữ liệu")).not.toBeInTheDocument(),
+      );
+    },
+  );
+
+  test("IT-CAL-SINGLE-TOAST: khi cả danh sách người tham dự và lịch đều lỗi chỉ thông báo 1 toast", async () => {
+    server.use(
+      http.get("/api/Search/*", () => new HttpResponse(null, { status: 500 })),
+      http.get(
+        "/api/Meeting/:month/:year/:memberCode/:type",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    mountCalendar("/calendar/meetings");
+    const toasts = await screen.findAllByRole("status");
+    expect(toasts).toHaveLength(1);
+    expect(toasts[0]).toHaveTextContent("Lấy danh sách lịch thất bại");
+  });
 });

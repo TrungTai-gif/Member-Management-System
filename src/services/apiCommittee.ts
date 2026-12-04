@@ -72,7 +72,7 @@ export const updateCommittee = async (
     if (data === false) throw new Error("Cập nhật ban chấp hành thất bại");
     toast.success(
       `${committee.loginCode} - ${committee.fullName}`,
-      "Đã cập nhập"
+      "Đã cập nhật"
     );
     return data ? mapApiToFormCommittee(data) : committee;
   } catch (error) {

@@ -33,6 +33,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./IndividualForm.module.css";
@@ -78,6 +79,7 @@ const IndividualForm = ({
   onSubmit,
 }: IndividualFormProps) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/individual");
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
 
@@ -155,7 +157,11 @@ const IndividualForm = ({
 
   // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
-    navigate(-1);
+    goBack(
+      mode === "edit" && values.loginCode
+        ? `/customers/individual/${encodeURIComponent(values.loginCode)}`
+        : "/customers/individual",
+    );
   };
 
   /* --------------------------------- render --------------------------------- */
@@ -215,7 +221,7 @@ const IndividualForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={onClose ?? (() => navigate(-1))}
+          onClick={onClose ?? (() => goBack("/customers/individual"))}
         />
         {canEdit && hasPermission("5.3") && (
           <Button
@@ -232,7 +238,12 @@ const IndividualForm = ({
       </>
     ) : (
       <>
-        <Button text="Hủy" primary={false} onClick={handleCancel} />
+        <Button
+          text="Hủy"
+          primary={false}
+          disabled={loading}
+          onClick={handleCancel}
+        />
         <Button
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}

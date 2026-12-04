@@ -120,6 +120,7 @@ const LevelForm = ({
         <Input
           id={`${fieldId}-${key}`}
           name={key}
+          inputMode={key === "name" ? undefined : "numeric"}
           value={values[key]}
           onChange={(value) =>
             updateField(key, key === "name" ? value : formatMoneyInput(value))

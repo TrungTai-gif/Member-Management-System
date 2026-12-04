@@ -86,6 +86,8 @@ const Partner = () => {
   const { setActions } = useOutletContext<MainContext>();
   const [partners, setPartners] = useState<PartnerType[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -224,8 +226,9 @@ const Partner = () => {
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
     // Xóa đối tác theo mã đối tác và tải lại danh sách.
-    if (!deleteCode) return;
+    if (!deleteCode || deleting) return;
     const targetPartner = partners.find((p) => p.loginCode === deleteCode);
+    setDeleting(true);
     try {
       const deleted = await deletePartnerApi(deleteCode, targetPartner?.partnerType);
       if (deleted) {
@@ -234,13 +237,19 @@ const Partner = () => {
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
     } finally {
+      setDeleting(false);
       setDeleteCode(null);
     }
   };
 
+  const exportingRef = useRef(false);
   // Xuất file CSV danh sách đối tác.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<PartnerType>({
+    if (exportingRef.current) return;
+    exportingRef.current = true;
+    setExporting(true);
+    try {
+      await exportTableCsv<PartnerType>({
       filename: `danh-sach-doi-tac-${date}.csv`,
       headers: [
         "STT",
@@ -276,7 +285,11 @@ const Partner = () => {
           statusText(row?.isActive),
         ];
       },
-    });
+      });
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
+    }
   }, [filters.type, filters.category, search]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -315,13 +328,14 @@ const Partner = () => {
     if (hasPermission("6.1")) {
       actions.push({
         type: "export",
+        loading: exporting,
         onClick: () => handleExportCsvRef.current(),
       });
     }
 
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission]);
+  }, [setActions, navigate, hasPermission, exporting]);
 
   const columns: TableColumn<PartnerRow>[] = [
     {
@@ -427,9 +441,12 @@ const Partner = () => {
 
       <ConfirmModal
         open={Boolean(deleteCode)}
+        loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa đối tác "${deleteCode}" không?`}
-        onCancel={() => setDeleteCode(null)}
+        onCancel={() => {
+          if (!deleting) setDeleteCode(null);
+        }}
         onConfirm={handleConfirmDelete}
       />
     </>

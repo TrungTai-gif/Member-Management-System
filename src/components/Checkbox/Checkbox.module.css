@@ -25,6 +25,11 @@
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.checkbox:not(.checkbox--disabled):active .checkbox__box {
+  transform: scale(0.92);
 }
 
 .checkbox__input {
@@ -58,10 +63,15 @@
   object-fit: contain;
   pointer-events: none;
   opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
 .checkbox__input:checked + .checkbox__check {
   opacity: 1;
+  transform: scale(1);
 }
 
 /* Indeterminate */
@@ -118,9 +128,11 @@
 }
 
 /* Hover */
-.checkbox:not(.checkbox--disabled):not(.checkbox--indeterminate):hover
-  .checkbox__input:not(:checked) {
-  background: var(--color-orange-50);
+@media (hover: hover) and (pointer: fine) {
+  .checkbox:not(.checkbox--disabled):not(.checkbox--indeterminate):hover
+    .checkbox__input:not(:checked) {
+    background: var(--color-orange-50);
+  }
 }
 
 /* Disabled */
@@ -146,7 +158,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .checkbox__input {
+  .checkbox__box,
+  .checkbox__input,
+  .checkbox__check {
     transition: none;
+  }
+
+  .checkbox:not(.checkbox--disabled):active .checkbox__box {
+    transform: none;
   }
 }

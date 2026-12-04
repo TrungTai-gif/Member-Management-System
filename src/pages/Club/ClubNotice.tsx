@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import styles from "./Club.module.css";
 
 // Thông báo ID không tồn tại dùng chung trong phạm vi Club.
@@ -7,7 +7,7 @@ const ClubNotice = ({
   title = "Không tìm thấy dữ liệu",
   message = "Câu lạc bộ hoặc bản ghi này không tồn tại hoặc đã bị xóa.",
 }: { title?: string; message?: string }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/clubs");
   return (
     <section
       className={`content ${styles["list-card"]} ${styles["notice-card"]}`}
@@ -18,7 +18,7 @@ const ClubNotice = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate("/clubs")}
+          onClick={() => goBack("/clubs")}
         />
       </div>
     </section>

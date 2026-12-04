@@ -64,9 +64,11 @@ const EnterpriseDetail = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chi tiết Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin khách hàng doanh nghiệp...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chi tiết Khách hàng"
+        loading
+        loadingText="Đang tải thông tin khách hàng doanh nghiệp..."
+      />
     );
   }
   if (!customer) return <CustomerNotFound />;

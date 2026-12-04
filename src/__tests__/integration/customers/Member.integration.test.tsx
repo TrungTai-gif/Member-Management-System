@@ -153,8 +153,13 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(
-      await screen.findByText("Thêm ban chấp hành thành công!"),
+      await screen.findByText(
+        "Đã thêm ban chấp hành BCH99 - Nguyễn Văn Kiểm Thử",
+      ),
     ).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
     expect(await screen.findByRole("cell", { name: "BCH01" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/customers");
   });
@@ -196,9 +201,10 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
+    expect(await screen.findByText("BCH01 - Trần Văn Đã Sửa")).toBeVisible();
     expect(
-      await screen.findByText("Cập nhật ban chấp hành thành công!"),
-    ).toBeVisible();
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
     expect(await screen.findByRole("cell", { name: "BCH01" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/customers");
   });

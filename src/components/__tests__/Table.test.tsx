@@ -52,11 +52,18 @@ test.each([
   [{}, "Không có dữ liệu phù hợp"],
   [{ emptyText: "No members" }, "No members"],
   [{ error: true }, "Không thể tải dữ liệu"],
-  [{ loading: true, error: true }, "Đang tải dữ liệu..."],
 ])("empty state %j is consistent in desktop and mobile", (props, text) => {
   const { container } = render(<Table columns={columns} data={[]} rowKey="id" {...props} />);
   expect(within(screen.getByRole("table")).getByText(text)).toHaveAttribute("colspan", String(columns.length));
   expect(within(mobile(container)).getByText(text)).toBeInTheDocument();
+});
+
+test("loading empty state renders centered spinner and text in desktop and mobile", () => {
+  const { container } = render(<Table columns={columns} data={[]} rowKey="id" loading error />);
+  const desktopCell = within(screen.getByRole("table")).getByRole("cell");
+  expect(desktopCell).toHaveAttribute("colspan", String(columns.length));
+  expect(within(desktopCell).getByText("Đang tải dữ liệu...")).toBeInTheDocument();
+  expect(within(mobile(container)).getByText("Đang tải dữ liệu...")).toBeInTheDocument();
 });
 
 test("loading retains existing rows under an overlay and removes it when complete", () => {

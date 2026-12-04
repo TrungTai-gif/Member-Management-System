@@ -22,11 +22,9 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     if (result && !result.loginCode && result.nameVi) {
       throw new ApiStatusError(result.nameVi, 400);
     }
-    if (result?.loginCode) {
-      toast.success(
-        `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`
-      );
-    }
+    toast.success(
+      `Đã thêm khách hàng doanh nghiệp ${result?.loginCode ?? customer.loginCode} ${result?.nameVi ?? customer.nameVi}`
+    );
     invalidateCategoryCache(["enterprises"]);
     return result ? mapApiToForm(result) : mapApiToForm(data as any);
   } catch (error) {
@@ -63,7 +61,7 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
       data
     );
     if (result === false) throw new Error("Cập nhật khách hàng doanh nghiệp thất bại");
-    toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
+    toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhật");
     invalidateCategoryCache(["enterprises"]);
     return result ?? { msg: "Updated" };
   } catch (error) {

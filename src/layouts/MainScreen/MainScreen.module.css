@@ -32,7 +32,7 @@
   backdrop-filter: blur(2px);
   z-index: 999;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration-modal) var(--ease-drawer);
   pointer-events: none;
 }
 
@@ -153,22 +153,36 @@
     margin-left: 0;
     margin-right: 0;
     margin-bottom: var(--sp-10);
-    padding: var(--sp-06) var(--sp-12);
-    background: var(--color-orange-50, #fff2e7);
-    border-radius: 0 0 var(--r-08) var(--r-08);
-    /* border-bottom: 1px solid rgba(255, 117, 6, 0.15);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 var(--sp-02) var(--sp-08) rgba(0, 0, 0, 0.04); */
+    padding: var(--sp-04) var(--sp-12);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-radius: 0 0 var(--r-12) var(--r-12);
+    border-bottom: 1px solid rgba(255, 117, 6, 0.14);
+    box-shadow: 0 var(--sp-02) var(--sp-10) rgba(0, 0, 0, 0.05);
+  }
+
+  .main-right {
+    min-height: 100dvh;
   }
 
   .main-body {
+    align-items: stretch;
     gap: 0;
   }
 
   .main-content {
-    margin-left: var(--sp-12);
-    margin-right: var(--sp-12);
-    padding-bottom: calc(85px * var(--s));
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-left: var(--sp-08);
+    margin-right: var(--sp-08);
+    --mobile-content-min-h: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-body:has(.global-action-bar) .main-content {
+    --mobile-content-min-h: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(78px * var(--s) + env(safe-area-inset-bottom, 0px));
   }
 
   /* Bottom Action Bar cố định ở đáy màn hình */
@@ -183,18 +197,25 @@
     justify-content: space-around;
     align-items: center;
     border-radius: var(--r-16) var(--r-16) 0 0;
-    box-shadow: 0 calc(-2px * var(--s)) var(--sp-12) rgba(0, 0, 0, 0.1);
+    box-shadow: 0 calc(-4px * var(--s)) var(--sp-16) rgba(0, 0, 0, 0.08);
     border-top: 1px solid var(--color-gray-100, #e0e0e0);
-    padding: var(--sp-06) var(--sp-12);
-    background: var(--color-white, #fff);
+    padding: var(--sp-06) var(--sp-12) calc(var(--sp-08) + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
   }
   .main-body:not(:has(.global-action-bar)) .main-content {
-    margin-right: var(--sp-12);
+    margin-right: var(--sp-08);
   }
 }
 
 @media screen and (min-width: 1200px) {
   .profile-screen .sidebar {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-backdrop {
+    transition: opacity var(--duration-fast) linear;
   }
 }

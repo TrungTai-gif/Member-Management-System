@@ -55,7 +55,7 @@ const LoginScreen = () => {
     } catch (err) {
       if (
         err instanceof ApiStatusError &&
-        (err.status === 401 || err.status === 400)
+        [400, 401, 403, 404, 422].includes(err.status)
       ) {
         setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
         return;

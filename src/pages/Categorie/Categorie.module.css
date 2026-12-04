@@ -353,7 +353,8 @@
 /* Khi form còn nhãn ngang, Mô tả và Select dùng cùng cột nhãn với Input. */
 @media (min-width: 768px) and (max-width: 1199px) {
   .industryForm {
-    width: calc(100% - var(--sp-24));
+    box-sizing: border-box;
+    width: 100%;
   }
 
   .descriptionField {
@@ -384,16 +385,44 @@
 }
 
 @media (max-width: 767px) {
+  .list {
+    flex: 1;
+    min-height: 0;
+  }
+
   .page,
   .industryForm {
-    margin-bottom: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    margin-bottom: 0;
     overflow-wrap: anywhere;
   }
 
-  .industryForm,
   .subgroupsPanel {
     min-height: 0;
-    border-radius: var(--r-16);
+  }
+
+  .subgroupsPanel {
+    padding: var(--sp-12) 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-gray-100);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .industryForm .formActions,
+  .formActions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
+  }
+
+  .formActions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 
   /* Input không có prop đổi vị trí theo breakpoint; chỉ đổi bố cục nhãn/control. */

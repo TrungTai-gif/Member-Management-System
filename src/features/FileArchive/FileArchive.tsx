@@ -267,6 +267,7 @@ const FileArchive: React.FC = () => {
             <button
               type="button"
               className={styles["file-archive-download"]}
+              disabled={busy}
               title="Tải xuống"
               aria-label={`Tải ${record.name}`}
               onClick={() => handleDownload(record)}
@@ -335,6 +336,7 @@ const FileArchive: React.FC = () => {
 
       <ConfirmModal
         open={deleteFile !== null}
+        loading={busy}
         message="Bạn có muốn xóa file lưu trữ này?"
         type="warning"
         onConfirm={handleConfirmDelete}

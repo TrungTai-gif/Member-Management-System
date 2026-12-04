@@ -18,6 +18,7 @@ export type InputProps = {
   position?: "left" | "top";
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   max?: string;
 };
 
@@ -49,6 +50,7 @@ const Input = ({
   position = "left",
   onKeyDown,
   autoComplete,
+  inputMode,
   max,
 }: InputProps) => {
   const generatedId = useId();
@@ -58,6 +60,9 @@ const Input = ({
   const errorId = error ? `${inputId}-error` : undefined;
 
   const isDate = type === "date";
+  const resolvedInputMode =
+    inputMode ??
+    (type === "number" ? "numeric" : type === "tel" ? "tel" : undefined);
   const strValue = String(value ?? "");
 
   const displayText = isDate ? formatDateToDisplay(strValue) : "";
@@ -195,6 +200,7 @@ const Input = ({
             spellCheck={false}
             onKeyDown={onKeyDown}
             autoComplete={autoComplete}
+            inputMode={resolvedInputMode}
             max={max}
           />
         )}

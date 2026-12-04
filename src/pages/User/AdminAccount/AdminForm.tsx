@@ -24,6 +24,7 @@ import {
 import type { Errors as FormErrors } from "../../../utils/validate/validateCommon";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
+import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import noAvatar from "../../../assets/images/noAvatar.jpg";
 import { formatVietnamDateTime } from "../../../utils/date";
@@ -33,8 +34,10 @@ import Select from "../../../components/Select/Select";
 import Radio from "../../../components/Radio/Radio";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import AdminPassword from "./AdminPassword";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 import styles from "./AdminForm.module.css";
 
@@ -77,6 +80,7 @@ function getInitialValues(account: AdminAccountModel): FormValues {
 // Component biểu mẫu thêm mới, xem chi tiết và chỉnh sửa tài khoản quản trị.
 function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   const navigate = useNavigate();
+  const goBack = useSafeBack(ACCOUNT_PATH);
   const { hasPermission } = usePermission();
   const { id } = useParams();
   const decodedId = id ? decodeURIComponent(id) : undefined;
@@ -291,7 +295,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
     setValues({ ...savedValues });
     setAvatar(savedAvatar);
     setErrors({});
-    navigate(
+    goBack(
       `${ACCOUNT_PATH}/${encodeURIComponent(
         account?.username ?? decodedId ?? "",
       )}`,
@@ -315,7 +319,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           isActive: values.status === "active",
           avatarImage: avatarFile,
         });
-        navigate(ACCOUNT_PATH);
+        goBack(ACCOUNT_PATH);
       } catch (err) {
         console.error("Lỗi thêm tài khoản:", err);
       } finally {
@@ -339,7 +343,8 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         ...(avatarFile ? { avatarImage: avatarFile } : {}),
       });
 
-      const updatedAvatar = updated.avatar ?? "";
+      const updatedAvatar =
+        updated.avatar || (avatarFile ? avatar : savedAvatar) || "";
       const updatedAccount: AdminAccountModel = {
         id: updated.username || account.username,
         username: updated.username || account.username,
@@ -366,7 +371,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       setSavedAvatar(updatedAvatar);
       setAvatarFile(undefined);
       setErrors({});
-      navigate(
+      goBack(
         `${ACCOUNT_PATH}/${encodeURIComponent(updatedAccount.username)}`,
       );
     } catch (err) {
@@ -377,9 +382,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   };
 
   if (loading) {
-    return (
-      <div className={styles.notFound}>Đang tải thông tin tài khoản...</div>
-    );
+    return <LoadingState text="Đang tải thông tin tài khoản..." />;
   }
 
   if (!isCreate && !account) {
@@ -390,7 +393,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           text="Quay lại"
           primary={false}
           hover
-          onClick={() => navigate(ACCOUNT_PATH)}
+          onClick={() => goBack(ACCOUNT_PATH)}
         />
       </div>
     );
@@ -591,7 +594,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                       ) : (
                         <img
                           className={styles.uploaderIcon}
-                          src={cameraWhite}
+                          src={cameraPlus}
                           alt=""
                         />
                       )}
@@ -601,6 +604,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                       <button
                         type="button"
                         className={styles.uploaderRemove}
+                        disabled={submitting}
                         onClick={handleAvatarRemove}
                         aria-label="Xóa ảnh đại diện"
                       >
@@ -641,12 +645,12 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               primary={false}
               hover
               disabled={submitting}
-              onClick={() => navigate(ACCOUNT_PATH)}
+              onClick={() => goBack(ACCOUNT_PATH)}
             />
             <Button
-              text={submitting ? "Đang thêm..." : "Thêm"}
+              text="Thêm"
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSave}
             />
           </>
@@ -660,9 +664,9 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               onClick={handleCancelEdit}
             />
             <Button
-              text={submitting ? "Đang lưu..." : "Lưu"}
+              text="Lưu"
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSave}
             />
           </>
@@ -672,7 +676,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               text="Đóng"
               primary={false}
               hover
-              onClick={() => navigate(ACCOUNT_PATH)}
+              onClick={() => goBack(ACCOUNT_PATH)}
             />
             {hasPermission("14.3") && (
               <Button text="Chỉnh sửa" hover onClick={handleEdit} />

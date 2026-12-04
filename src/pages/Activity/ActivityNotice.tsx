@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import styles from "./Activity.module.css";
 
 type NoticeProps = { title?: string; message?: string; backTo?: string };
@@ -10,13 +10,13 @@ const ActivityNotice = ({
   message = "Hoạt động này không tồn tại hoặc đã bị xóa.",
   backTo = "/activities",
 }: NoticeProps) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(backTo);
   return (
     <section className={`content ${styles.card} ${styles["notice-card"]}`}>
       <h1 className="h1">{title}</h1>
       <p role="status">{message}</p>
       <div className={styles.footer}>
-        <Button text="Đóng" primary={false} onClick={() => navigate(backTo)} />
+        <Button text="Đóng" primary={false} onClick={() => goBack(backTo)} />
       </div>
     </section>
   );

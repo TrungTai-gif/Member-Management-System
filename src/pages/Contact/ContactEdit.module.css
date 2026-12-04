@@ -87,14 +87,16 @@
   }
 
   .contact-edit-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
     margin-top: var(--sp-28);
     padding-bottom: var(--sp-24);
   }
 
   .contact-edit-actions .contact-edit-button {
+    flex: 0 1 calc(140px * var(--s));
     width: auto;
-    min-width: calc(107px * var(--s));
+    min-width: 0;
     min-height: calc(40px * var(--s));
     white-space: nowrap;
   }

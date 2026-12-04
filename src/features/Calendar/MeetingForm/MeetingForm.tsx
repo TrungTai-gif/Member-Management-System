@@ -317,17 +317,6 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             onChange={(v) => handleChange("title", v)}
             onKeyDown={isEdit ? focusContentOnEnter : undefined}
           />
-          {!isEdit && (
-            <Input
-              label="Mã chương trình"
-              name="programCode"
-              placeholder="Chọn/nhập mã chương trình"
-              value={values.programCode}
-              onChange={(v) => handleChange("programCode", v)}
-              onKeyDown={focusContentOnEnter}
-            />
-          )}
-
           {/* Nội dung: textarea (chưa có component chung) */}
           <div className={styles.field}>
             <label className={styles["field__label"]} htmlFor="meeting-content">
@@ -381,6 +370,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             <div className={styles["form__cancel-meeting"]}>
               <Button
                 text="Hủy lịch"
+                disabled={submitting}
                 onClick={onCancelMeeting}
                 className={styles["form__danger"]}
               />
@@ -426,11 +416,16 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       </div>
 
       <div className={styles["form__actions"]}>
-        <Button text="Huỷ" primary={false} onClick={onCancel} />
+        <Button
+          text="Huỷ"
+          primary={false}
+          disabled={submitting}
+          onClick={onCancel}
+        />
         <Button
           text={isEdit ? "Cập nhật" : "Thêm"}
           type="submit"
-          disabled={submitting}
+          loading={submitting}
         />
       </div>
     </form>

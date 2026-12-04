@@ -63,10 +63,15 @@
     padding: var(--sp-16);
   }
 
+  :global([class*="modal__footer"]) {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+  }
+
   :global([class*="modal__footer"]) button {
     box-sizing: border-box;
-    flex-shrink: 0;
-    min-width: calc(160px * var(--s));
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
     white-space: nowrap;
   }
 

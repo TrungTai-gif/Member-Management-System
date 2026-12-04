@@ -1,8 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { createNotification } from "../../services/apiNotification";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "../../utils/toast";
@@ -13,13 +13,13 @@ const EMPTY_RECIPIENTS: Attendee[] = [];
 
 /** Trang Thêm thông báo mới */
 const NotificationCreate: React.FC = () => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(notificationRoutes.list);
   const { user } = useAuth();
   // Gửi xong quay về danh sách
   const handleSubmit = async (values: NotificationFormValues) => {
     await createNotification(values, user?.fullName ?? "");
     toast.success("Đã tạo thông báo.");
-    navigate(notificationRoutes.list);
+    goBack(notificationRoutes.list);
   };
 
   return (
@@ -29,7 +29,7 @@ const NotificationCreate: React.FC = () => {
         attendees={EMPTY_RECIPIENTS}
         serverPagination
         onSubmit={handleSubmit}
-        onCancel={() => navigate(notificationRoutes.list)}
+        onCancel={() => goBack(notificationRoutes.list)}
       />
     </div>
   );

@@ -302,6 +302,7 @@ function AdminAccount() {
             <button
               type="button"
               className={styles.iconButton}
+              disabled={deleting}
               aria-label={`Xóa tài khoản ${account.username}`}
               title="Xóa"
               onClick={() => handleDeleteClick(account)}
@@ -337,6 +338,7 @@ function AdminAccount() {
           </div>
 
           <Search
+            className={styles.searchBox}
             value={searchInput}
             onChange={setSearchInput}
             placeholder="Từ khóa"

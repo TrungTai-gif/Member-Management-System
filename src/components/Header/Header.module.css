@@ -30,13 +30,26 @@
   padding: var(--sp-06);
   flex-shrink: 0;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
-.hamburger-btn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .hamburger-btn:hover {
+    background: var(--color-orange-50, #fff2e7);
+    border-color: var(--color-orange-500, #ff7506);
+  }
+}
+
+.hamburger-btn:active {
   background: var(--color-orange-50, #fff2e7);
-  border-color: var(--color-orange-500, #ff7506);
+  transform: scale(0.95);
+}
+
+.hamburger-btn:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: 2px;
 }
 
 .hamburger-line {
@@ -64,7 +77,28 @@
 
 @media screen and (max-width: 767px) {
   .header {
-    height: calc(64px * var(--s));
-    min-height: 52px;
+    height: calc(55px * var(--s));
+    min-height: 44px;
+  }
+
+  .hamburger-btn {
+    width: calc(36px * var(--s));
+    height: calc(36px * var(--s));
+    min-width: 34px;
+    min-height: 34px;
+    padding: var(--sp-04);
+    gap: var(--sp-03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hamburger-btn {
+    transition:
+      background-color var(--duration-fast) linear,
+      border-color var(--duration-fast) linear;
+  }
+
+  .hamburger-btn:active {
+    transform: none;
   }
 }

@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router-dom";
 import DateRangePicker, {
   type DateRangeValue,
 } from "../../components/DateRangePicker/DateRangePicker";
@@ -33,27 +38,71 @@ const statusTypes = {
   ended: "error",
 } as const;
 
+// Đọc trạng thái phân trang/bộ lọc đã lưu cho đúng history entry khi navigate(-1) quay lại.
+type ActivityListSnapshot = {
+  page?: number;
+  keyword?: string;
+  searchText?: string;
+  period?: DateRangeValue;
+};
+
+const readActivitySnapshot = (storageKey: string): ActivityListSnapshot => {
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    if (!raw) return {};
+    return JSON.parse(raw) as ActivityListSnapshot;
+  } catch {
+    return {};
+  }
+};
+
 // Danh sách hoạt động; dữ liệu và các thao tác chỉ thuộc module Activity.
 const Activity = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const storageKey = `activity:list:${location.key || "default"}`;
+  const [initialSnapshot] = useState<ActivityListSnapshot>(() =>
+    readActivitySnapshot(storageKey),
+  );
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
   const [records, setRecords] = useState<ActivityRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const [keyword, setKeyword] = useState("");
-  const [searchText, setSearchText] = useState("");
-  const [period, setPeriod] = useState<DateRangeValue>({
-    startDate: "",
-    endDate: "",
-  });
-  const [page, setPage] = useState(1);
+  const [keyword, setKeyword] = useState(initialSnapshot.keyword ?? "");
+  const [searchText, setSearchText] = useState(
+    initialSnapshot.searchText ?? "",
+  );
+  const [period, setPeriod] = useState<DateRangeValue>(
+    initialSnapshot.period ?? {
+      startDate: "",
+      endDate: "",
+    },
+  );
+  const [page, setPage] = useState(
+    typeof initialSnapshot.page === "number" && initialSnapshot.page > 0
+      ? initialSnapshot.page
+      : 1,
+  );
   const [loadError, setLoadError] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ActivityRecord | null>(
     null,
   );
+  const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
+
+  // Lưu trạng thái trang & bộ lọc gắn với history entry hiện tại.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({ page, keyword, searchText, period }),
+      );
+    } catch {
+      // Bỏ qua nếu sessionStorage bị khóa.
+    }
+  }, [storageKey, page, keyword, searchText, period]);
 
   // Chờ người dùng ngừng gõ rồi mới gọi API tìm kiếm
   useEffect(() => {
@@ -79,6 +128,11 @@ const Activity = () => {
       signal: controller.signal,
     })
       .then(({ items, total }) => {
+        const boundedPage = pageNumber(total, page, pageSize);
+        if (boundedPage !== page) {
+          setPage(boundedPage);
+          return;
+        }
         setRecords(items);
         setTotal(total);
         setMessage("");
@@ -125,22 +179,26 @@ const Activity = () => {
   // Chỉ xóa hoạt động chưa diễn ra; gọi API rồi tải lại danh sách
   const confirmDelete = async () => {
     const target = pendingDelete;
-    setPendingDelete(null);
-    if (!target) return;
+    if (!target || deleting) return;
     if (getStatus(target) !== "upcoming") {
+      setPendingDelete(null);
       toast.error("Không thể xóa hoạt động đã bắt đầu.");
       return;
     }
+    setDeleting(true);
     try {
       await removeActivity(target);
+      setPendingDelete(null);
+      // Xóa dòng cuối của trang thì lùi về trang trước
+      setPage((current) =>
+        records.length === 1 && current > 1 ? current - 1 : current,
+      );
+      setReload((n) => n + 1);
     } catch {
-      return;
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
     }
-    // Xóa dòng cuối của trang thì lùi về trang trước
-    setPage((current) =>
-      records.length === 1 && current > 1 ? current - 1 : current,
-    );
-    setReload((n) => n + 1);
   };
 
   const columns: TableColumn<ActivityRow>[] = [
@@ -210,6 +268,7 @@ const Activity = () => {
                 <button
                   type="button"
                   className={styles["info-link"]}
+                  disabled={deleting}
                   onClick={() => setPendingDelete(activity)}
                   aria-label={`Xóa ${activity.name}`}
                   title="Xóa"
@@ -271,10 +330,13 @@ const Activity = () => {
       )}
       <ConfirmModal
         open={Boolean(pendingDelete)}
+        loading={deleting}
         message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`}
         type="danger"
         onConfirm={confirmDelete}
-        onCancel={() => setPendingDelete(null)}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
       />
     </section>
   );

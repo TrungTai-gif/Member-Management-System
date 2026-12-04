@@ -114,11 +114,7 @@ function CategoryForm({
           {mode === "detail" ? (
             canEdit && <Button text="Chỉnh sửa" onClick={onEdit} />
           ) : (
-            <Button
-              text={submitting ? "Đang lưu..." : "Lưu"}
-              type="submit"
-              disabled={submitting}
-            />
+            <Button text="Lưu" type="submit" loading={submitting} />
           )}
         </div>
       </form>

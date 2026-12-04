@@ -38,7 +38,7 @@ export const useTableParams = <T extends Record<string, string>>({
     (updater: (current: URLSearchParams) => URLSearchParams) => {
       const next = updater(paramsRef.current);
       paramsRef.current = next;
-      setParamsRef.current(next, { replace: true });
+      setParamsRef.current(next, { replace: true, preventScrollReset: true });
     },
     [],
   );

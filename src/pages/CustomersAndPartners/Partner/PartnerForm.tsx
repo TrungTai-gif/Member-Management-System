@@ -29,6 +29,7 @@ import { validateCommonField } from "../../../utils/validate/validateCommon";
 import { validatePartner } from "../../../utils/validate/validatePartner";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 
@@ -91,6 +92,7 @@ const PartnerForm = ({
 }: PartnerFormProps) => {
   // Form đối tác tự quản lý state và nút bấm theo mode
   const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/partners");
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
   const lockedInEdit = readOnly || mode === "edit";
@@ -609,6 +611,7 @@ const PartnerForm = ({
                     <Input
                       name="taxCode"
                       label="Mã số thuế"
+                      inputMode="numeric"
                       value={displayValue(values.taxCode)}
                       onChange={(value) => updateValue("taxCode", value)}
                       placeholder={displayPlaceholder("Nhập mã số thuế")}
@@ -815,6 +818,7 @@ const PartnerForm = ({
                             <button
                               type="button"
                               className={styles.removeContactBtn}
+                              disabled={loading}
                               onClick={() =>
                                 handleRemoveAdditionalContact(index)
                               }
@@ -931,6 +935,7 @@ const PartnerForm = ({
                         <button
                           type="button"
                           className={styles.addMoreBtn}
+                          disabled={loading}
                           onClick={handleAddContact}
                         >
                           <img src={Component1} alt="" />
@@ -985,7 +990,7 @@ const PartnerForm = ({
                 <Button
                   text="Đóng"
                   primary={false}
-                  onClick={onClose ?? (() => navigate("/customers/partners"))}
+                  onClick={onClose ?? (() => goBack("/customers/partners"))}
                 />
                 {canEdit && hasPermission("6.3") && (
                   <Button
@@ -1003,7 +1008,8 @@ const PartnerForm = ({
                 <Button
                   text="Hủy"
                   primary={false}
-                  onClick={() => navigate(-1)}
+                  disabled={loading}
+                  onClick={() => goBack("/customers/partners")}
                 />
                 <Button text="Thêm" loading={loading} onClick={handleSubmit} />
               </>
@@ -1012,7 +1018,14 @@ const PartnerForm = ({
                 <Button
                   text="Hủy"
                   primary={false}
-                  onClick={() => navigate(-1)}
+                  disabled={loading}
+                  onClick={() =>
+                    goBack(
+                      loginCodeForEdit
+                        ? `/customers/partners/${loginCodeForEdit}`
+                        : "/customers/partners",
+                    )
+                  }
                 />
                 <Button text="Lưu" loading={loading} onClick={handleSubmit} />
               </>

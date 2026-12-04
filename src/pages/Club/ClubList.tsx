@@ -106,6 +106,7 @@ const ClubList = <T extends object>({
   });
 
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const processing = useRef(false);
   const filtered = useMemo(
     () =>
@@ -236,11 +237,13 @@ const ClubList = <T extends object>({
       </div>}
       <ConfirmModal
         open={Boolean(pendingDelete)}
+        loading={deleting}
         message={deleteMessage}
         onCancel={() => { if (!processing.current) setPendingDelete(null); }}
         onConfirm={async () => {
           if (!pendingDelete || processing.current) return;
           processing.current = true;
+          setDeleting(true);
           try {
             if (await onDelete(pendingDelete) === false) {
               toast.error("Bản ghi không còn tồn tại.");
@@ -253,6 +256,7 @@ const ClubList = <T extends object>({
             );
           } finally {
             processing.current = false;
+            setDeleting(false);
           }
         }}
       />

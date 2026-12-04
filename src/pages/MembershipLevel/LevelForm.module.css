@@ -143,6 +143,14 @@
 }
 
 @media (max-width: 767px) {
+  .card {
+    min-height: var(--mobile-content-min-h, auto);
+  }
+
+  .list-content {
+    flex: 1;
+  }
+
   .columns {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-16);
@@ -171,10 +179,16 @@
   }
 
   .table-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     overflow-x: visible;
   }
 
   .level-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     min-width: 0;
     width: 100%;
   }

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
@@ -11,11 +11,12 @@ import {
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 // Trang chỉnh sửa khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualEdit = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/individual");
   const location = useLocation();
   const [customer, setCustomer] = useState<IndividualFormState | null>(
     location.state?.customer ?? null,
@@ -70,8 +71,7 @@ const IndividualEdit = () => {
       if (data.msg !== "Updated") {
         return;
       }
-      toast.success("Cập nhật khách hàng cá nhân thành công!");
-      navigate(`/customers/individual`, { replace: true });
+      goBack();
     } catch (err) {
       console.log(err);
     }
@@ -79,9 +79,11 @@ const IndividualEdit = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin khách hàng cá nhân...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa Khách hàng"
+        loading
+        loadingText="Đang tải thông tin khách hàng cá nhân..."
+      />
     );
   }
   if (!customer) return <CustomerNotFound />;

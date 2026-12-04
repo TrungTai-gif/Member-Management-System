@@ -83,6 +83,8 @@ const EnterpriseCustomer = () => {
   const { setActions } = useOutletContext<MainContext>();
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -243,7 +245,8 @@ const EnterpriseCustomer = () => {
 
   // Xóa khách hàng doanh nghiệp theo mã.
   const handleConfirmDelete = async () => {
-    if (!deleteCode) return;
+    if (!deleteCode || deleting) return;
+    setDeleting(true);
     try {
       await deleteEnterpriseCustomer(deleteCode);
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
@@ -255,55 +258,65 @@ const EnterpriseCustomer = () => {
     } catch (err) {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
     } finally {
+      setDeleting(false);
       setDeleteCode(null);
     }
   };
 
+  const exportingRef = useRef(false);
   // Xuất toàn bộ dữ liệu khách hàng doanh nghiệp theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<EnterpriseFormValues>({
-      filename: `danh-sach-doanh-nghiep-${date}.csv`,
-      headers: [
-        "STT",
-        "Mã Khách hàng",
-        "Tên khách hàng",
-        "Lĩnh vực",
-        "Thị trường",
-        "Khách hàng mục tiêu",
-        "Tình trạng hoạt động",
-      ],
-      fetchData: async () => {
-        const totalCount = await getCountEnterprise({
-          field: filters.field,
-          market: filters.market,
-          targetCustomer: filters.target,
-          address: filters.address,
-          searchText: search,
-        });
-        if (!totalCount) return [];
-        return getListEnterprise({
-          pageNumber: 1,
-          pageSize: totalCount,
-          field: filters.field,
-          market: filters.market,
-          targetCustomer: filters.target,
-          address: filters.address,
-          searchText: search,
-        });
-      },
-      mapRow: (item, index) => {
-        const row = handleToEnterpriseRow([item], categoryMeta)[0];
-        return [
-          String(index + 1),
-          row?.loginCode || "",
-          row?.nameVi || "",
-          row?.field || "",
-          row?.markets || "",
-          row?.targetCustomers || "",
-          statusText(row?.isActive),
-        ];
-      },
-    });
+    if (exportingRef.current) return;
+    exportingRef.current = true;
+    setExporting(true);
+    try {
+      await exportTableCsv<EnterpriseFormValues>({
+        filename: `danh-sach-doanh-nghiep-${date}.csv`,
+        headers: [
+          "STT",
+          "Mã Khách hàng",
+          "Tên khách hàng",
+          "Lĩnh vực",
+          "Thị trường",
+          "Khách hàng mục tiêu",
+          "Tình trạng hoạt động",
+        ],
+        fetchData: async () => {
+          const totalCount = await getCountEnterprise({
+            field: filters.field,
+            market: filters.market,
+            targetCustomer: filters.target,
+            address: filters.address,
+            searchText: search,
+          });
+          if (!totalCount) return [];
+          return getListEnterprise({
+            pageNumber: 1,
+            pageSize: totalCount,
+            field: filters.field,
+            market: filters.market,
+            targetCustomer: filters.target,
+            address: filters.address,
+            searchText: search,
+          });
+        },
+        mapRow: (item, index) => {
+          const row = handleToEnterpriseRow([item], categoryMeta)[0];
+          return [
+            String(index + 1),
+            row?.loginCode || "",
+            row?.nameVi || "",
+            row?.field || "",
+            row?.markets || "",
+            row?.targetCustomers || "",
+            statusText(row?.isActive),
+          ];
+        },
+      });
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
+    }
   }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -340,12 +353,13 @@ const EnterpriseCustomer = () => {
     if (hasPermission("4.1")) {
       actions.push({
         type: "export",
+        loading: exporting,
         onClick: () => handleExportCsvRef.current(),
       });
     }
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission]);
+  }, [setActions, navigate, hasPermission, exporting]);
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {
@@ -470,9 +484,12 @@ const EnterpriseCustomer = () => {
 
       <ConfirmModal
         open={Boolean(deleteCode)}
+        loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
-        onCancel={() => setDeleteCode(null)}
+        onCancel={() => {
+          if (!deleting) setDeleteCode(null);
+        }}
         onConfirm={handleConfirmDelete}
       />
     </>

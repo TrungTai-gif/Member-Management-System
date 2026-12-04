@@ -422,4 +422,17 @@ describe("Input date — bàn phím và tương thích form chung", () => {
     fireEvent.keyDown(date, { key });
     expect(key === "ArrowDown" ? after : before).toHaveFocus();
   });
+
+  test("truyền inputMode xuống thẻ input và tự gán cho type number/tel", () => {
+    const { unmount } = renderInput({ inputMode: "numeric" });
+    expect(screen.getByLabelText("Thông tin")).toHaveAttribute("inputmode", "numeric");
+    unmount();
+
+    const { unmount: unmountNumber } = renderInput({ type: "number" });
+    expect(screen.getByLabelText("Thông tin")).toHaveAttribute("inputmode", "numeric");
+    unmountNumber();
+
+    renderInput({ type: "tel" });
+    expect(screen.getByLabelText("Thông tin")).toHaveAttribute("inputmode", "tel");
+  });
 });

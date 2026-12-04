@@ -6,6 +6,7 @@
 
   width: 100%;
   min-width: 0;
+  min-height: calc(460px * var(--s));
   box-sizing: border-box;
   margin-top: var(--sp-24);
 }
@@ -174,12 +175,23 @@
 }
 
 @media (max-width: 767px) {
+  .page {
+    flex: 1;
+    min-height: 0;
+  }
+
   .formGrid {
+    flex: 1;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .infoBox {
-    padding: var(--sp-24);
+  .infoBox,
+  .permissionBox {
+    min-height: 0;
+    padding: var(--sp-12) 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-gray-100);
+    border-radius: 0;
   }
 
   .infoBox :global([class*="input-control"]) {
@@ -197,6 +209,18 @@
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;
+  }
+
+  .footer {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
+  }
+
+  .footer > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }
 

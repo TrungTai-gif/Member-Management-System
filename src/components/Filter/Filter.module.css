@@ -46,7 +46,13 @@
   cursor: pointer;
   outline: none;
 
-  transition: border-color 0.2s ease;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.filter-select:focus-visible {
+  border-color: var(--color-orange-500);
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
 }
 
 .filter-select-value {
@@ -67,8 +73,10 @@
 }
 
 /* Hover vao khung Filter */
-.filter-select:hover {
-  border-color: var(--color-orange-500);
+@media (hover: hover) and (pointer: fine) {
+  .filter-select:hover {
+    border-color: var(--color-orange-500);
+  }
 }
 
 /* Icon dropdown */
@@ -78,7 +86,7 @@
   height: calc(24px * var(--s));
 
   transform: rotate(0deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-out);
   pointer-events: none;
 }
 
@@ -98,6 +106,7 @@
   box-sizing: border-box;
   max-height: calc(24rem * var(--s));
   overflow-y: auto;
+  overscroll-behavior: contain;
 
   margin: 0;
   padding: var(--sp-08);
@@ -108,6 +117,19 @@
   box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 10%);
 
   list-style: none;
+  transform-origin: top center;
+  animation: filter-dropdown-in var(--duration-fast) var(--ease-out);
+}
+
+@keyframes filter-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .filter-options li {
@@ -136,25 +158,49 @@
   text-align: left;
 
   cursor: pointer;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
-/* Hover */
-.filter-option:hover {
+/* Hover & Focus */
+@media (hover: hover) and (pointer: fine) {
+  .filter-option:hover {
+    background-color: var(--color-orange-50);
+    color: var(--color-orange-600);
+  }
+}
+
+.filter-option:focus-visible {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
-  font-weight: var(--fw-500);
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: -2px;
+}
+
+.filter-option:active {
+  transform: scale(0.98);
 }
 
 /* Option dang duoc chon */
 .filter-option.selected {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
-  font-weight: var(--fw-500);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .filter-select,
-  .filter-icon {
+  .filter-icon,
+  .filter-option {
     transition: none;
+  }
+
+  .filter-options {
+    animation: none;
+  }
+
+  .filter-option:active {
+    transform: none;
   }
 }

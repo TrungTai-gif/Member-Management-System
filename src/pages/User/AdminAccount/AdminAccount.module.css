@@ -43,18 +43,21 @@
 
 .toolbarArea {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--sp-16);
   width: 100%;
+  min-width: 0;
   margin: var(--sp-22) 0 var(--sp-16);
 }
 
 .filters {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--sp-16);
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -64,11 +67,13 @@
   min-width: 0;
 }
 
-.searchWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-08);
-  flex: 0 0 calc(350px * var(--s));
+.toolbarArea > .searchBox {
+  flex: 0 1 calc(350px * var(--s));
+  width: calc(350px * var(--s));
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  box-sizing: border-box;
 }
 
 .searchField {
@@ -111,42 +116,65 @@
 }
 
 @media screen and (min-width: 768px) and (max-width: 1199px) {
-  .table table {
-    table-layout: auto;
-    width: max-content;
-    min-width: 100%;
+  .toolbarArea > .searchBox {
+    margin-left: 0;
   }
 
-  .table th,
-  .table td {
+  .table {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .table table {
+    table-layout: auto;
+    width: 100%;
+  }
+
+  .table th {
+    padding-inline: var(--sp-06);
     white-space: nowrap;
     overflow: visible;
     text-overflow: clip;
   }
+
+  .table td {
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
 }
 
-/* Responsive tren dien thoai */
+/* Responsive tren dien thoai (dong bo theo CustomerList toolbar767) */
 @media screen and (max-width: 767px) {
   .toolbarArea {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
   }
 
-  .searchWrapper {
+  .toolbarArea > .searchBox {
     order: -1;
-    flex: none;
+    flex: 0 0 auto;
     width: 100%;
+    margin-left: 0;
   }
 
   .filters {
-    flex-direction: column;
-    align-items: stretch;
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--sp-08);
     width: 100%;
+    min-width: 0;
   }
 
-  .filterItem {
-    flex: none;
+  .filterItem,
+  .filters :global([class*="Filter_filter-select-wrapper"]) {
     width: 100%;
+    min-width: 0;
   }
 
   /* Mo rong select ben trong Filter */
@@ -170,6 +198,12 @@
 
   .actions {
     justify-content: flex-end;
+  }
+
+  .table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .iconPlaceholder {

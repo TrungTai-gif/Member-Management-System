@@ -58,9 +58,11 @@ const PartnerDetail = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chi tiết đối tác" footer={null}>
-        <p role="status">Đang tải thông tin đối tác...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chi tiết đối tác"
+        loading
+        loadingText="Đang tải thông tin đối tác..."
+      />
     );
   }
 

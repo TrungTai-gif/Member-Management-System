@@ -276,6 +276,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
           },
         ]);
       }),
+      http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
           {
@@ -323,7 +324,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
     expect(await screen.findByText("Thêm hội phí")).toBeInTheDocument();
 
     await userEvent.click(
-      await screen.findByRole("button", {
+      await screen.findByRole("combobox", {
         name: "Tên Khách hàng",
         hidden: true,
       }),
@@ -424,6 +425,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
           },
         ]);
       }),
+      http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
           {
@@ -472,7 +474,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       await screen.findByRole("button", { name: "Thêm mới" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", {
+      await screen.findByRole("combobox", {
         name: "Tên Khách hàng",
         hidden: true,
       }),
@@ -506,6 +508,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
 
   test("IT-FEE-02 (BUG-FE #3: yearnotpay 500): lỗi 500 lấy năm chưa đóng không được hiển thị 'Thành viên không có hội phí chưa đóng.'", async () => {
     server.use(
+      http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
           {
@@ -533,7 +536,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       await screen.findByRole("button", { name: "Thêm mới" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", {
+      await screen.findByRole("combobox", {
         name: "Tên Khách hàng",
         hidden: true,
       }),
@@ -580,6 +583,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
   test("IT-FEE-02 (BUG-FE-15): khi đang gửi POST /api/Payment, nút Hủy bị khóa và không đóng modal", async () => {
     let resolvePost!: () => void;
     server.use(
+      http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
           {
@@ -620,7 +624,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       await screen.findByRole("button", { name: "Thêm mới" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", {
+      await screen.findByRole("combobox", {
         name: "Tên Khách hàng",
         hidden: true,
       }),
@@ -657,6 +661,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
   test("IT-FEE-02 (BUG-FE-16): ngày đóng 2026-04-15 phải gửi đúng UTC 2026-04-15T00:00:00.000Z không bị lệch ngày", async () => {
     let capturedDate = "";
     server.use(
+      http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
           {
@@ -695,7 +700,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       await screen.findByRole("button", { name: "Thêm mới" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", {
+      await screen.findByRole("combobox", {
         name: "Tên Khách hàng",
         hidden: true,
       }),

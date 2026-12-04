@@ -13,6 +13,7 @@ import type {
 } from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
+import { useTableParams } from "../../../hooks/useTableParams";
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
@@ -67,8 +68,13 @@ function CategoryList({
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
 
-  const [keyword, setKeyword] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    page: currentPage,
+    setPage: setCurrentPage,
+    search: keyword,
+    searchInput,
+    setSearchInput,
+  } = useTableParams();
   const [selectedItem, setSelectedItem] = useState<CategoryItem | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -110,11 +116,6 @@ function CategoryList({
     return filteredItems.slice(startIndex, startIndex + pageSize);
   }, [filteredItems, safePage, pageSize]);
 
-  const handleSearch = (value: string) => {
-    setKeyword(value);
-    setCurrentPage(1);
-  };
-
   const handleDeleteClick = (item: CategoryItem) => {
     setSelectedItem(item);
     setShowDeleteModal(true);
@@ -131,7 +132,10 @@ function CategoryList({
           1,
           Math.ceil(remainingCount / pageSize),
         );
-        setCurrentPage((page) => Math.min(page, nextTotalPages));
+        const nextPage = Math.min(currentPage, nextTotalPages);
+        if (nextPage !== currentPage) {
+          setCurrentPage(nextPage);
+        }
       }
       setShowDeleteModal(false);
       setSelectedItem(null);
@@ -187,6 +191,7 @@ function CategoryList({
             <button
               type="button"
               className={styles["icon-button"]}
+              disabled={submitting}
               aria-label={`Xem ${itemName} ${item.name}`}
               title="Chi tiết"
               onClick={() => navigate(detailPath(item.code))}
@@ -220,8 +225,8 @@ function CategoryList({
             <label className={styles["search-label"]}>Tìm kiếm</label>
 
             <Search
-              value={keyword}
-              onChange={handleSearch}
+              value={searchInput}
+              onChange={setSearchInput}
               placeholder={searchPlaceholder}
             />
           </div>
@@ -245,6 +250,7 @@ function CategoryList({
 
       <ConfirmModal
         open={showDeleteModal}
+        loading={submitting}
         type="warning"
         message={`Bạn có chắc chắn muốn xóa ${itemName} "${
           selectedItem?.name ?? ""

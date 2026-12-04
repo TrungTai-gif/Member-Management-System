@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { initialAdminAccounts } from "../../../mocks/data/adminAccount.mock";
@@ -383,8 +383,9 @@ describe("Form tài khoản: thêm mới - lưu", () => {
     await fillCreateForm(username);
 
     clickSave();
-    clickSave("Đang thêm...");
-    clickSave("Đang thêm...");
+    expect(screen.getByRole("button", { name: "Thêm" })).toBeDisabled();
+    clickSave();
+    clickSave();
 
     await screen.findByText("Thêm tài khoản thành công");
     await waitFor(() =>
@@ -780,5 +781,62 @@ describe("Form tài khoản: chỉnh sửa", () => {
     setupForm(VIEW_PERMS, accountPath(ADMIN.userName));
 
     expect(await screen.findByText(ADMIN.fullName)).toBeVisible();
+  });
+
+  test("từ trang 2 danh sách vào chi tiết rồi sửa và Lưu quay về chi tiết, Đóng quay đúng trang 2", async () => {
+    const account = await seedAccount();
+    const listPageTwo = [
+      ...initialAdminAccounts.slice(0, 6),
+      ...Array.from(
+        { length: Math.max(0, 6 - initialAdminAccounts.length) },
+        (_, i) => ({
+          ...account,
+          userName: `fill${i}@alta.com.vn`,
+          username: `fill${i}@alta.com.vn`,
+          fullName: `Người điền ${i}`,
+        }),
+      ),
+      account,
+    ];
+    server.use(
+      http.get(ACCOUNTS_API, () => HttpResponse.json(listPageTwo)),
+    );
+    const { router } = setupForm(EDIT_PERMS, `${ACCOUNTS_PATH}?page=2`);
+    await screen.findByRole("cell", { name: account.userName });
+
+    const table = screen.getByRole("table");
+    userEvent.click(
+      within(table).getByRole("button", {
+        name: `Xem tài khoản ${account.userName}`,
+      }),
+    );
+    await screen.findByRole("button", { name: "Chỉnh sửa" });
+
+    userEvent.click(screen.getByRole("button", { name: "Chỉnh sửa" }));
+    await waitForEditForm();
+
+    userEvent.clear(screen.getByPlaceholderText("Nhập tên người dùng"));
+    userEvent.type(
+      screen.getByPlaceholderText("Nhập tên người dùng"),
+      "Tên Trang Hai",
+    );
+    clickSave("Lưu");
+
+    await screen.findByText("Cập nhật thông tin tài khoản thành công!");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        accountPath(account.userName),
+      ),
+    );
+    expect(await screen.findByText("Tên Trang Hai")).toBeVisible();
+
+    userEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
+    );
+    expect(router.state.location.search).toBe("?page=2");
+    expect(
+      await screen.findByRole("cell", { name: account.userName }),
+    ).toBeVisible();
   });
 });

@@ -326,6 +326,33 @@
   }
 }
 
+@media (max-width: 767px) {
+  .profile-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
+  }
+
+  .profile-form {
+    flex: 1;
+  }
+
+  .profile-form-actions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
+  }
+
+  .profile-form-actions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .profile-form-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -333,9 +360,5 @@
 
   .profile-form-field-full {
     grid-column: 1;
-  }
-
-  .profile-content {
-    padding: var(--sp-16);
   }
 }

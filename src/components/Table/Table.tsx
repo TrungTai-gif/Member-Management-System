@@ -1,4 +1,5 @@
 import type { Key, KeyboardEvent, ReactNode } from "react";
+import LoadingState from "../LoadingState/LoadingState";
 import styles from "./Table.module.css";
 
 export interface TableColumn<T> {
@@ -59,11 +60,14 @@ function Table<T>({
   error = false,
   emptyText = "Không có dữ liệu phù hợp",
 }: TableProps<T>) {
-  const emptyContent = loading
-    ? "Đang tải dữ liệu..."
-    : error
-      ? "Không thể tải dữ liệu"
-      : emptyText;
+  const emptyContent = error
+    ? "Không thể tải dữ liệu"
+    : emptyText;
+  const emptyBody = loading ? (
+    <LoadingState variant="section" size="md" text="Đang tải dữ liệu..." />
+  ) : (
+    emptyContent
+  );
   const clickable = Boolean(onRowClick);
 
   const handleKeyDown = (
@@ -162,8 +166,11 @@ function Table<T>({
           <tbody>
             {data.length === 0 ? (
               <tr>
-                <td className={styles.empty} colSpan={columns.length}>
-                  {emptyContent}
+                <td
+                  className={`${styles.empty} ${loading ? styles.emptyLoading : ""}`}
+                  colSpan={columns.length}
+                >
+                  {emptyBody}
                 </td>
               </tr>
             ) : (
@@ -209,7 +216,11 @@ function Table<T>({
       {mobileMode === "card" && (
         <div className={styles.mobileCardList}>
           {data.length === 0 ? (
-            <div className={styles.emptyCard}>{emptyContent}</div>
+            <div
+              className={`${styles.emptyCard} ${loading ? styles.emptyLoading : ""}`}
+            >
+              {emptyBody}
+            </div>
           ) : (
             <>
               {/* Render danh sách thẻ thông thường */}
@@ -390,7 +401,7 @@ function Table<T>({
 
       {loading && data.length > 0 && (
         <div className={styles.loadingOverlay} aria-label="Đang tải dữ liệu">
-          <div className={styles.spinner} />
+          <LoadingState variant="section" size="md" text="Đang tải dữ liệu..." />
         </div>
       )}
     </div>

@@ -168,7 +168,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       };
       setSavedData(nextData);
       setFormData(nextData);
-      const resolvedAvatar = updated.avatar || noAvatar;
+      const resolvedAvatar =
+        updated.avatar || (avatarFile ? avatarUrl : savedAvatar) || noAvatar;
       setAvatarUrl(resolvedAvatar);
       setSavedAvatar(resolvedAvatar);
       setAvatarFile(undefined);
@@ -176,7 +177,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       setShowPassword(false);
       updateUser({
         fullName: nextData.name,
-        avatar: updated.avatar ?? null,
+        avatar:
+          updated.avatar ??
+          (resolvedAvatar !== noAvatar ? resolvedAvatar : null),
       });
       onSave();
     } catch (err) {
@@ -227,7 +230,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             type="button"
             className={styles["profile-form-camera"]}
             aria-label="Thay đổi ảnh đại diện"
-            disabled={!isEditing}
+            disabled={!isEditing || submitting}
             onClick={() => fileInputRef.current?.click()}
           >
             <img src={cameraIcon} alt="" />
@@ -424,9 +427,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             onClick={handleCancel}
           />
           <Button
-            text={submitting ? "Đang lưu..." : "Lưu"}
+            text="Lưu"
             primary
-            disabled={submitting}
+            loading={submitting}
             onClick={handleSave}
           />
         </div>

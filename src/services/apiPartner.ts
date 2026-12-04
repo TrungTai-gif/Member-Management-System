@@ -145,7 +145,7 @@ export const updatePartnerApi = async (
       );
     }
     const updated = data ? mapApiToFormPartner(data) : partner;
-    toast.success(`${updated.loginCode} - ${updated.name}`, "Đã cập nhập");
+    toast.success(`${updated.loginCode} - ${updated.name}`, "Đã cập nhật");
     return updated;
   } catch (error) {
     showApiErrorToast(toast.error, error, "Cập nhật đối tác thất bại");

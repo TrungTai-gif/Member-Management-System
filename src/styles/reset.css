@@ -20,6 +20,16 @@ select,
 textarea {
   background-color: transparent;
   outline: none;
+  touch-action: manipulation;
+}
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"] {
+  user-select: none;
 }
 button {
   cursor: pointer;
@@ -27,8 +37,15 @@ button {
   outline: none;
   border: 0;
 }
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: 2px;
+}
 html {
   font-size: 62.5%;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
   font-family: var(--font);

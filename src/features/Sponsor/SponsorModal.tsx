@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "../../components/Button/Button";
-import Select from "../../components/Select/Select";
-import { asString } from "../../utils/formatCustomer";
+import MemberSelect from "./MemberSelect";
 import { formatDate } from "../../utils/date";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import Input from "../../components/Input/Input";
@@ -32,7 +31,7 @@ type SponsorModalProps = {
   record?: SponsorDisplayRecord;
   memberCode?: string;
   customers: SponsorCustomer[];
-  customersLoading?: boolean;
+  onCustomerSelect?: (customer: SponsorCustomer) => void;
   onClose: () => void;
   onSubmit: (input: FormData) => Promise<void>;
 };
@@ -101,7 +100,7 @@ const fileKey = (file: File) =>
 const SponsorForm = ({
   memberCode,
   customers,
-  customersLoading = false,
+  onCustomerSelect,
   pending,
   onPendingChange,
   onClose,
@@ -116,8 +115,8 @@ const SponsorForm = ({
   const [errors, setErrors] = useState<Errors>({});
   const submitting = useRef(false);
   const formActive = useRef(false);
-  const selectedCustomer = customers.find(
-    (customer) => customer.code === values.loginCode,
+  const [selectedCustomer, setSelectedCustomer] = useState<SponsorCustomer | undefined>(
+    () => customers.find((customer) => customer.code === (memberCode ?? "")),
   );
   const unitPrice = Number(values.unitPrice);
   const quantity = Number(values.quantity);
@@ -133,6 +132,11 @@ const SponsorForm = ({
       formActive.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    const customer = customers.find((item) => item.code === values.loginCode);
+    if (customer) setSelectedCustomer(customer);
+  }, [customers, values.loginCode]);
 
   // Cập nhật một trường và kiểm tra lại lỗi đang hiển thị của trường đó.
   const handleChange = <K extends keyof SponsorFormValues>(
@@ -243,18 +247,21 @@ const SponsorForm = ({
     <div className={styles.body}>
       <div className={styles.fields}>
         <div className={styles.column}>
-          <div aria-busy={customersLoading}>
-            <Select
+          <div>
+            <MemberSelect
+              memberType={0}
               label="Người tài trợ (Tên Khách hàng)"
               value={values.loginCode}
-              placeholder={customersLoading ? "Đang tải người tài trợ..." : "Chọn người tài trợ"}
+              selected={selectedCustomer ? { loginCode: selectedCustomer.code, memberName: selectedCustomer.name, email: selectedCustomer.email } : undefined}
+              placeholder="Chọn người tài trợ"
               className={styles.field}
               readOnly={pending}
-              options={customers.map((customer) => ({
-                value: customer.code,
-                label: `${customer.name} (${customer.code})`,
-              }))}
-              onChange={(value) => handleChange("loginCode", asString(value))}
+              onChange={(member) => {
+                const customer = member ? { code: member.loginCode, name: member.memberName, email: member.email } : undefined;
+                setSelectedCustomer(customer);
+                if (customer) onCustomerSelect?.(customer);
+                handleChange("loginCode", member?.loginCode ?? "");
+              }}
             />
             {errors.loginCode && (
               <p role="alert" className={styles.fieldError}>
@@ -368,6 +375,7 @@ const SponsorForm = ({
             label="Đơn giá"
             required
             type="number"
+            inputMode="decimal"
             placeholder="Nhập đơn giá"
             value={values.unitPrice}
             readOnly={pending}
@@ -379,6 +387,7 @@ const SponsorForm = ({
             label="Số lượng"
             required
             type="number"
+            inputMode="numeric"
             placeholder="Nhập số lượng"
             value={values.quantity}
             readOnly={pending}
@@ -654,7 +663,7 @@ const SponsorModal = ({
   record,
   memberCode,
   customers,
-  customersLoading,
+  onCustomerSelect,
   onClose,
   onSubmit,
 }: SponsorModalProps) => {
@@ -717,7 +726,7 @@ const SponsorModal = ({
         <SponsorForm
           memberCode={memberCode}
           customers={customers}
-          customersLoading={customersLoading}
+          onCustomerSelect={onCustomerSelect}
           pending={pending}
           onPendingChange={setPending}
           onClose={onClose}

@@ -23,6 +23,7 @@ export class AdminAccountService {
             LastAccess?: string;
             Avatar?: string;
             AvatarImage?: Blob;
+            AvatarUrl?: string;
             TwoFactorEnabled?: boolean;
             TwoFactorSecretEncrypted?: string;
             PendingTwoFactorSecretEncrypted?: string;
@@ -65,6 +66,7 @@ export class AdminAccountService {
             LastAccess?: string;
             Avatar?: string;
             AvatarImage?: Blob;
+            AvatarUrl?: string;
             TwoFactorEnabled?: boolean;
             TwoFactorSecretEncrypted?: string;
             PendingTwoFactorSecretEncrypted?: string;

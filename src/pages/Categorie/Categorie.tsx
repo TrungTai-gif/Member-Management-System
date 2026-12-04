@@ -13,6 +13,7 @@ import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Input from "../../components/Input/Input";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import Select from "../../components/Select/Select";
 import Button from "../../components/Button/Button";
 import {
@@ -37,6 +38,7 @@ import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { useCategoryResource } from "../../hooks/useCategoryResource";
 import {
   createField,
@@ -284,6 +286,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
             <button
               type="button"
               className={styles.iconButton}
+              disabled={submitting}
               aria-label={`Chi tiết ${label} ${record.name}`}
               onClick={() =>
                 navigate(`${path}/${encodeURIComponent(record.code)}`)
@@ -347,6 +350,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       {createPortal(
         <ConfirmModal
           open={selectedDeleteCode !== null}
+          loading={submitting}
           message={deleteMessage}
           onCancel={() => {
             if (!submitting) {
@@ -472,6 +476,7 @@ export const FieldList = () => {
             <button
               type="button"
               className={styles.iconButton}
+              disabled={submitting}
               aria-label={`Chi tiết lĩnh vực ${field.name}`}
               onClick={() =>
                 navigate(`${fieldPath}/${encodeURIComponent(field.code)}`)
@@ -541,6 +546,7 @@ export const FieldList = () => {
       {createPortal(
         <ConfirmModal
           open={selectedDeleteCode !== null}
+          loading={submitting}
           message="Bạn chắc chắn muốn xóa lĩnh vực này?"
           onCancel={() => {
             if (!submitting) {
@@ -612,6 +618,7 @@ const FieldForm = ({
 
   const can = useCategoryPermission();
   const navigate = useNavigate();
+  const goBack = useSafeBack(fieldPath);
   const id = useId();
 
   const readOnly = mode === "view";
@@ -745,7 +752,7 @@ const FieldForm = ({
             : await createItem(payload);
 
         if (ok) {
-          navigate(isEdit ? detailPath : fieldPath);
+          goBack(isEdit ? detailPath : fieldPath);
         }
       }}
     >
@@ -914,14 +921,14 @@ const FieldForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => navigate(isEdit ? detailPath : fieldPath)}
+          onClick={() => goBack(isEdit ? detailPath : fieldPath)}
         />
 
         {(!readOnly || can("16.3")) && (
           <Button
-            text={readOnly ? "Chỉnh sửa" : submitting ? "Đang lưu..." : "Lưu"}
+            text={readOnly ? "Chỉnh sửa" : "Lưu"}
             type={readOnly ? "button" : "submit"}
-            disabled={submitting}
+            loading={!readOnly && submitting}
             onClick={
               readOnly ? () => navigate(`${detailPath}/edit`) : undefined
             }
@@ -977,9 +984,7 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
         <h1 className="h1">
           {mode === "view" ? "Chi tiết lĩnh vực" : "Cập nhật lĩnh vực"}
         </h1>
-        <p role="status" className={styles.statusText}>
-          Đang tải thông tin lĩnh vực...
-        </p>
+        <LoadingState text="Đang tải thông tin lĩnh vực..." />
       </section>
     );
   }
@@ -1020,6 +1025,7 @@ const CategoryForm = ({
 
   const can = useCategoryPermission();
   const navigate = useNavigate();
+  const goBack = useSafeBack(path);
   const id = useId();
 
   const readOnly = mode === "view";
@@ -1086,7 +1092,7 @@ const CategoryForm = ({
             : await createItem(payload);
 
         if (ok) {
-          navigate(isEdit ? detailPath : path);
+          goBack(isEdit ? detailPath : path);
         }
       }}
     >
@@ -1152,14 +1158,14 @@ const CategoryForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => navigate(isEdit ? detailPath : path)}
+          onClick={() => goBack(isEdit ? detailPath : path)}
         />
 
         {(!readOnly || can(permissions.edit)) && (
           <Button
-            text={readOnly ? "Chỉnh sửa" : submitting ? "Đang lưu..." : "Lưu"}
+            text={readOnly ? "Chỉnh sửa" : "Lưu"}
             type={readOnly ? "button" : "submit"}
-            disabled={submitting}
+            loading={!readOnly && submitting}
             onClick={
               readOnly ? () => navigate(`${detailPath}/edit`) : undefined
             }
@@ -1171,7 +1177,7 @@ const CategoryForm = ({
 };
 
 const MissingCategory = ({ label, path }: { label: string; path: string }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(path);
 
   return (
     <section className={`content ${styles.industryForm}`}>
@@ -1181,7 +1187,7 @@ const MissingCategory = ({ label, path }: { label: string; path: string }) => {
       </p>
 
       <div className={styles.formActions}>
-        <Button text="Đóng" primary={false} onClick={() => navigate(path)} />
+        <Button text="Đóng" primary={false} onClick={() => goBack(path)} />
       </div>
     </section>
   );
@@ -1207,9 +1213,7 @@ export const CategoryPage = ({
         <h1 className="h1">
           {mode === "view" ? `Chi tiết ${label}` : `Cập nhật ${label}`}
         </h1>
-        <p role="status" className={styles.statusText}>
-          Đang tải thông tin {label}...
-        </p>
+        <LoadingState text={`Đang tải thông tin ${label}...`} />
       </section>
     );
   }

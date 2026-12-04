@@ -109,7 +109,13 @@ const MembershipFeeDetailModal = ({
       footer={<Button text="Đóng" primary={false} onClick={onClose} />}
     >
       {isLoading ? (
-        <p>Đang tải dữ liệu...</p>
+        <Table
+          columns={columns}
+          data={[]}
+          rowKey="year"
+          loading
+          className={styles.detailTable}
+        />
       ) : (
         <Table
           columns={columns}

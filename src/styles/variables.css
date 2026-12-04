@@ -159,6 +159,14 @@
   --E5E5E5: #e5e5e5;
   --E66A00: #e66a00;
   --E7E9F2: #e7e9f2;
+
+  /* MOTION TOKENS */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-modal: 300ms;
 }
 
 /* ==========================================================================

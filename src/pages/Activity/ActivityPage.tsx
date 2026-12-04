@@ -14,13 +14,16 @@ import type {
 } from "../../types/typesActivity";
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import { emptyActivity, getStatus } from "./helpers";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import styles from "./Activity.module.css";
 
 // Cấp dữ liệu theo ID cho form chung của ba màn hình Activity (tải từ API).
 const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  const goBack = useSafeBack("/activities");
   const { user } = useAuth();
   const [activity, setActivity] = useState<ActivityRecord | null>(null);
   const [loading, setLoading] = useState(mode !== "create");
@@ -77,20 +80,17 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
     } catch (error) {
       return (error as Error).message; // apiActivity đã hiện toast lỗi
     }
-    navigate("/activities", { replace: true });
+    goBack("/activities");
     return undefined;
   };
 
   if (loading) {
     return (
-      <section
-        className={`content ${styles.card} ${styles["notice-card"]}`}
-        aria-busy="true"
-      >
+      <section className={`content ${styles.card}`} aria-busy="true">
         <h1 className="h1">
           {mode === "edit" ? "Cập nhật hoạt động" : "Chi tiết hoạt động"}
         </h1>
-        <p role="status">Đang tải thông tin hoạt động...</p>
+        <LoadingState text="Đang tải thông tin hoạt động..." />
       </section>
     );
   }
@@ -111,7 +111,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       mode={mode}
       initialValues={activity ?? emptyActivity()}
       onSave={handleSave}
-      onClose={() => navigate("/activities")}
+      onClose={() => goBack("/activities")}
       onParticipants={
         activity
           ? () => navigate(`/activities/${activity.id}/participants`)

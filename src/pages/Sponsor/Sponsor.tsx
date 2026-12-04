@@ -21,13 +21,14 @@ import {
   getCountSponsor,
   getListSponsor,
 } from "../../services/apiSponsor";
+import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type {
   SponsorCustomer,
   SponsorDisplayRecord,
   SponsorRecord,
 } from "../../types/typesDonation";
-import { loadSponsorCustomers } from "../../utils/sponsor";
+import { getProfile } from "../../services/apiAuth";
 import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
 import { toDateKey } from "../../utils/date";
 import { date, exportTableCsv } from "../../utils/downloadCsvCustomer";
@@ -73,8 +74,6 @@ const Sponsor = () => {
     : "9999-12-31T23:59:59.9999999Z";
   const [records, setRecords] = useState<SponsorRecord[]>([]);
   const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
-  const [customersLoaded, setCustomersLoaded] = useState(false);
-  const [customersLoading, setCustomersLoading] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
   const [totalAmount, setTotalAmount] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -86,12 +85,18 @@ const Sponsor = () => {
   const [selectedDeleteId, setSelectedDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
+  const [exporting, setExporting] = useState(false);
+  const exportingRef = useRef(false);
   const pageActive = useRef(false);
   const sponsors = mapSponsorList(records, customers);
   const selectedRecord = sponsors.find(
     (record) => record.id === selectedInfoId,
   );
-  const needsCustomers = isAddOpen || selectedInfoId !== null;
+  const lookupCode = selectedRecord?.memberCode || (isAddOpen && memberCode !== "All" ? memberCode : "");
+  const hasCustomer = customers.some((customer) => customer.code === lookupCode);
+  const cacheCustomer = useCallback((customer: SponsorCustomer) => {
+    setCustomers(previous => [...previous.filter(item => item.code !== customer.code), customer]);
+  }, []);
 
   // Chỉ cập nhật trang sau thao tác ghi khi người dùng vẫn ở màn hình này.
   useEffect(() => {
@@ -108,26 +113,29 @@ const Sponsor = () => {
     if (!canDelete) setSelectedDeleteId(null);
   }, [canRead, canAdd, canDelete]);
 
-  // Chỉ tải Search khi mở form; dùng lại dữ liệu cho các lần mở tiếp theo.
+  // Chi tiết tra đúng hồ sơ cần email; form thêm tự tải lựa chọn theo trang.
   useEffect(() => {
     if (!canRead) {
       setCustomers([]);
-      setCustomersLoaded(false);
-      setCustomersLoading(false);
       return;
     }
-    if (!needsCustomers || customersLoaded) return;
+    if (!lookupCode || hasCustomer) return;
     const controller = new AbortController();
-    setCustomersLoading(true);
     const fetchCustomers = async () => {
       try {
-        const response = await loadSponsorCustomers(controller.signal);
+        const profile = await getProfile(lookupCode, controller.signal);
         if (!controller.signal.aborted) {
-          setCustomers(response);
-          setCustomersLoaded(true);
+          cacheCustomer({ code: lookupCode, name: profile.fullName ?? "", email: profile.email ?? "" });
         }
       } catch (requestError) {
-        if (!controller.signal.aborted) {
+        if (
+          !controller.signal.aborted &&
+          !isAbortError(requestError) &&
+          !(
+            requestError instanceof Error &&
+            requestError.message === "Không thể lấy thông tin profile"
+          )
+        ) {
           toast.error(
             getErrorMessage(
               requestError,
@@ -135,13 +143,11 @@ const Sponsor = () => {
             ),
           );
         }
-      } finally {
-        if (!controller.signal.aborted) setCustomersLoading(false);
       }
     };
     void fetchCustomers();
     return () => controller.abort();
-  }, [canRead, needsCustomers, customersLoaded]);
+  }, [canRead, lookupCode, hasCustomer, cacheCustomer]);
 
   // Tải danh sách và bỏ kết quả khi người dùng đã đổi trang hoặc phạm vi.
   const fetchList = useCallback(
@@ -164,7 +170,7 @@ const Sponsor = () => {
           setRecords(response);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
+        if (!signal.aborted && !isAbortError(requestError)) {
           const message = getErrorMessage(
             requestError,
             "Không thể tải danh sách tài trợ. Vui lòng thử lại!",
@@ -198,13 +204,9 @@ const Sponsor = () => {
           setTotalAmount(response.sum ?? null);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
-          toast.error(
-            getErrorMessage(
-              requestError,
-              "Không thể tải số lượng tài trợ. Vui lòng thử lại!",
-            ),
-          );
+        if (!signal.aborted && !isAbortError(requestError)) {
+          setTotal(null);
+          setTotalAmount(null);
         }
       }
     },
@@ -232,8 +234,11 @@ const Sponsor = () => {
 
   // Xuất toàn bộ tài trợ theo bộ lọc hiện tại, không phụ thuộc trang đang xem.
   const handleExport = useCallback(async () => {
-    if (!canRead) return;
-    await exportTableCsv<SponsorRecord>({
+    if (!canRead || exportingRef.current) return;
+    exportingRef.current = true;
+    if (pageActive.current) setExporting(true);
+    try {
+      await exportTableCsv<SponsorRecord>({
       filename: `danh-sach-tai-tro-${date}.csv`,
       headers: [
         "STT",
@@ -268,7 +273,11 @@ const Sponsor = () => {
           record.date ?? "",
         ];
       },
-    });
+      });
+    } finally {
+      exportingRef.current = false;
+      if (pageActive.current) setExporting(false);
+    }
   }, [canRead, memberCode, from, to, search, customers]);
 
   useEffect(() => {
@@ -283,11 +292,12 @@ const Sponsor = () => {
       actions.push({
         type: "export",
         text: "Xuất file (.csv)",
+        loading: exporting,
         onClick: handleExport,
       });
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, handleExport, canAdd, canRead]);
+  }, [setActions, handleExport, canAdd, canRead, exporting]);
 
   // Chỉ đóng form và tải lại danh sách sau khi POST thành công.
   const handleAdd = async (input: FormData) => {
@@ -428,6 +438,7 @@ const Sponsor = () => {
               <button
                 type="button"
                 className={styles.iconButton}
+                disabled={deleting}
                 aria-label={"Xóa tài trợ " + record.id}
                 onClick={() => setSelectedDeleteId(record.id)}
               >
@@ -494,7 +505,7 @@ const Sponsor = () => {
         record={selectedRecord}
         memberCode={memberCode === "All" ? "" : memberCode}
         customers={customers}
-        customersLoading={customersLoading}
+        onCustomerSelect={cacheCustomer}
         onClose={() => {
           setIsAddOpen(false);
           setSelectedInfoId(null);
@@ -504,11 +515,8 @@ const Sponsor = () => {
       {createPortal(
         <ConfirmModal
           open={canDelete && selectedDeleteId !== null}
-          message={
-            deleting
-              ? "Đang xóa tài trợ..."
-              : "Bạn chắc chắn muốn xóa tài trợ này?"
-          }
+          loading={deleting}
+          message="Bạn chắc chắn muốn xóa tài trợ này?"
           onCancel={() => {
             if (!deletingRef.current) setSelectedDeleteId(null);
           }}

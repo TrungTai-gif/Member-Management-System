@@ -5,6 +5,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { CertificateContextType } from "./CertificateLayout";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
   CategoryErrors,
@@ -16,6 +17,7 @@ import {
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
@@ -31,6 +33,7 @@ const EMPTY_VALUES: CategoryValues = {
 
 function CertificateForm({ mode }: CertificateFormProps) {
   const navigate = useNavigate();
+  const goBack = useSafeBack(CERTIFICATE_PATH);
   const { certificateId } = useParams();
   const { hasPermission } = usePermission();
 
@@ -206,13 +209,21 @@ function CertificateForm({ mode }: CertificateFormProps) {
     }
 
     if (success) {
-      navigate(CERTIFICATE_PATH);
+      goBack(
+        mode === "edit" && certificateId
+          ? `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId)}`
+          : CERTIFICATE_PATH,
+      );
     }
   };
 
   // Huy thao tac va quay ve danh sach chung chi
   const handleCancel = () => {
-    navigate(CERTIFICATE_PATH);
+    goBack(
+      mode === "edit" && certificateId
+        ? `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId)}`
+        : CERTIFICATE_PATH,
+    );
   };
 
   if (mode !== "create" && loading && !certificate) {
@@ -221,7 +232,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
         <h1 className="h1">
           {mode === "detail" ? "Chi tiết chứng chỉ" : "Chỉnh sửa chứng chỉ"}
         </h1>
-        <p role="status">Đang tải thông tin chứng chỉ...</p>
+        <LoadingState text="Đang tải thông tin chứng chỉ..." />
       </section>
     );
   }

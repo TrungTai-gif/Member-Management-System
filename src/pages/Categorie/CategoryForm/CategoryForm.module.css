@@ -135,7 +135,8 @@
 
 @media (min-width: 768px) and (max-width: 1199px) {
   .form-page {
-    width: calc(100% - var(--sp-24));
+    box-sizing: border-box;
+    width: 100%;
   }
 
   .form-right {
@@ -150,8 +151,15 @@
 
 @media (max-width: 767px) {
   .form-page {
-    min-height: 0;
-    margin-bottom: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--mobile-content-min-h, auto);
+    margin-bottom: 0;
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
     overflow-wrap: anywhere;
   }
 
@@ -193,6 +201,14 @@
   }
 
   .form-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
+  }
+
+  .form-actions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }

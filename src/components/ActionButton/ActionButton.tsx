@@ -15,6 +15,8 @@ type ActionButtonProps = {
   text?: string;
   onClick?: () => void;
   onFileSelect?: (file: File) => void;
+  disabled?: boolean;
+  loading?: boolean;
   className?: string;
 };
 
@@ -60,12 +62,17 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   text,
   onClick,
   onFileSelect,
+  disabled = false,
+  loading = false,
   className = "",
 }) => {
   const action = actionConfig[type];
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isDisabled = disabled || loading;
+  const label = text ?? action.text;
   // Xử lý click
   const handleClick = () => {
+    if (isDisabled) return;
     if (type === "upload") {
       fileInputRef.current?.click();
       return;
@@ -74,6 +81,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   };
   //Nhận file đã chọn và gửi về component cha
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (isDisabled) return;
     const file = event.target.files?.[0];
     if (file) {
       onFileSelect?.(file);
@@ -84,23 +92,31 @@ const ActionButton: React.FC<ActionButtonProps> = ({
     <>
       <button
         type="button"
+        disabled={isDisabled}
+        aria-label={label}
+        aria-busy={loading || undefined}
         className={`${styles["action-button"]} ${styles[`action-button-${type}`]} ${className}`}
         onClick={handleClick}
       >
-        <img
-          src={action.icon}
-          alt=""
-          className={styles["action-button-icon"]}
-        />
-        <span className={styles["action-button-text"]}>
-          {text ?? action.text}
-        </span>
+        {loading ? (
+          <span className={styles.spinner} aria-hidden="true" />
+        ) : (
+          <>
+            <img
+              src={action.icon}
+              alt=""
+              className={styles["action-button-icon"]}
+            />
+            <span className={styles["action-button-text"]}>{label}</span>
+          </>
+        )}
       </button>
       {type === "upload" && (
         <input
           ref={fileInputRef}
           type="file"
           hidden
+          disabled={isDisabled}
           onChange={handleFileChange}
         />
       )}

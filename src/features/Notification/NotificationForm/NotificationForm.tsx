@@ -314,11 +314,16 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         </p>
       )}
       <div className={styles.actions}>
-        <Button text="Huỷ" primary={false} onClick={onCancel} />
+        <Button
+          text="Huỷ"
+          primary={false}
+          disabled={submitting}
+          onClick={onCancel}
+        />
         <Button
           text={isEdit ? "Lưu" : "Gửi"}
           type="submit"
-          disabled={submitting}
+          loading={submitting}
         />
       </div>
     </form>

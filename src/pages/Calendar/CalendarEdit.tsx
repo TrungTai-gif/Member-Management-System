@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
 import { getErrorMessage } from "../../utils/errorMessage";
 import {
@@ -18,7 +20,7 @@ import type { Meeting, MeetingFormValues } from "../../types/typesMeeting";
 
 /** Trang Chỉnh sửa lịch họp / lịch sự kiện (loại lấy theo dữ liệu của lịch) */
 const CalendarEdit: React.FC = () => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(calendarRoutes.meeting.list);
   const { id = "" } = useParams();
 
   const [item, setItem] = useState<Meeting | null>(null);
@@ -45,7 +47,15 @@ const CalendarEdit: React.FC = () => {
     return () => controller.abort();
   }, [id]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <div className={styles["page__card"]}>
+          <LoadingState text="Đang tải thông tin lịch..." />
+        </div>
+      </div>
+    );
+  }
   if (!item) return <p>Không tìm thấy lịch</p>;
 
   const listRoute = calendarRoutes[item.type].list;
@@ -61,7 +71,7 @@ const CalendarEdit: React.FC = () => {
     } catch {
       return; // apiMeeting đã hiện toast lỗi
     }
-    navigate(listRoute);
+    goBack(listRoute);
   };
 
   // Hủy lịch: xác nhận rồi xóa
@@ -77,7 +87,7 @@ const CalendarEdit: React.FC = () => {
       setDeleting(false);
     }
     setConfirmOpen(false);
-    navigate(listRoute);
+    goBack(listRoute);
   };
 
   return (
@@ -88,7 +98,7 @@ const CalendarEdit: React.FC = () => {
           kind={item.type}
           initialValues={formFromMeeting(item)}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(listRoute)}
+          onCancel={() => goBack(listRoute)}
           onCancelMeeting={() => setConfirmOpen(true)}
         />
       </div>

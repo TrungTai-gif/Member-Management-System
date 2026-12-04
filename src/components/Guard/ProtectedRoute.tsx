@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 import { usePermission } from "../../hooks/usePermission";
 import { useAuth } from "../../context/AuthContext";
-import styles from "./ProtectedRoute.module.css";
+import LoadingState from "../LoadingState/LoadingState";
 
 interface ProtectedRouteProps {
   permision?: string;
@@ -13,15 +13,12 @@ interface ProtectedRouteProps {
 
 // Màn hình chờ dùng chung trong lúc kiểm tra HttpOnly Cookie phiên đăng nhập.
 export const AuthLoading: React.FC = () => (
-  <div
-    className={styles.loadingWrapper}
-    aria-label="Đang xác thực phiên đăng nhập"
-  >
-    <div className={styles.spinner} />
-    <span className={styles.loadingText}>
-      Đang xác thực phiên đăng nhập...
-    </span>
-  </div>
+  <LoadingState
+    variant="fullScreen"
+    size="lg"
+    ariaLabel="Đang xác thực phiên đăng nhập"
+    text="Đang xác thực phiên đăng nhập..."
+  />
 );
 
 // Chặn truy cập route cho đến khi xác thực xong và kiểm tra quyền tương ứng.

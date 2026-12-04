@@ -1,5 +1,5 @@
 .user-profile {
-  padding: 0;
+  padding: var(--sp-04) var(--sp-08);
   border: 0;
   background: transparent;
   display: inline-flex;
@@ -9,14 +9,23 @@
   cursor: pointer;
   border-radius: var(--r-08);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
-.user-profile:hover {
-  transform: translateY(calc(-3px * var(--s)));
-  box-shadow: var(--sp-10) rgba(0, 0, 0, 0.12);
-  z-index: 1;
+@media (hover: hover) and (pointer: fine) {
+  .user-profile:hover {
+    background: var(--color-orange-50, #fff2e7);
+  }
+}
+
+.user-profile:active {
+  transform: scale(0.97);
+}
+
+.user-profile:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: 2px;
 }
 
 /* Avatar */
@@ -75,5 +84,15 @@
 
   .user-profile {
     gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-profile {
+    transition: background-color var(--duration-fast) linear;
+  }
+
+  .user-profile:active {
+    transform: none;
   }
 }

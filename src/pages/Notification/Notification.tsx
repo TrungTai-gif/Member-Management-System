@@ -228,6 +228,7 @@ const Notification: React.FC = () => {
               <button
                 type="button"
                 className={styles.iconButton}
+                disabled={deleting}
                 aria-label={`Chỉnh sửa thông báo ${n.title}`}
                 onClick={() => navigate(notificationRoutes.edit(n.id))}
               >
@@ -249,6 +250,7 @@ const Notification: React.FC = () => {
             <button
               type="button"
               className={styles.iconButton}
+              disabled={deleting}
               aria-label={`Xóa thông báo ${n.title}`}
               onClick={() => setDeleteId(n.id)}
             >

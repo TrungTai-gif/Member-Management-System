@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import styles from "./NotificationDetail.module.css";
 import pageStyles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
 import { channelLabel, notificationRoutes } from "../../constants/notification";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
 import { getNotificationById } from "../../services/apiNotification";
 import { formatSendTime } from "../../utils/notification";
@@ -16,7 +18,7 @@ import type { NotificationItem } from "../../types/typesNotification";
 
 /** Trang Chi tiết thông báo (chỉ xem): thông tin chung + danh sách người nhận và trạng thái xác nhận */
 const NotificationDetail: React.FC = () => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(notificationRoutes.list);
   const { id = "" } = useParams();
 
   const [item, setItem] = useState<NotificationItem | null>(null);
@@ -83,9 +85,7 @@ const NotificationDetail: React.FC = () => {
     return (
       <div className={pageStyles.page}>
         <h1 className="h1">Chi tiết thông báo</h1>
-        <p className={styles.stateMessage} role="status">
-          Đang tải thông báo...
-        </p>
+        <LoadingState text="Đang tải thông báo..." />
       </div>
     );
   if (error || !item)
@@ -101,7 +101,7 @@ const NotificationDetail: React.FC = () => {
           <Button
             text="Quay lại"
             primary={false}
-            onClick={() => navigate(notificationRoutes.list)}
+            onClick={() => goBack(notificationRoutes.list)}
           />
         </div>
       </div>
@@ -161,7 +161,7 @@ const NotificationDetail: React.FC = () => {
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(notificationRoutes.list)}
+          onClick={() => goBack(notificationRoutes.list)}
         />
       </div>
     </div>

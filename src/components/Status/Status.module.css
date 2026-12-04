@@ -2,6 +2,9 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
 
   padding: var(--sp-06) var(--sp-12);
   gap: var(--sp-08);

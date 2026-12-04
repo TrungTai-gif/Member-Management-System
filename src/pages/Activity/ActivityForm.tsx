@@ -30,6 +30,7 @@ type GuestTableProps = {
   guests: ActivityGuest[];
   errors: ActivityErrors;
   readOnly: boolean;
+  disabled?: boolean;
   showPagination?: boolean;
   addLabel: string;
   onAdd: () => void;
@@ -44,6 +45,7 @@ const GuestTable = ({
   guests,
   errors,
   readOnly,
+  disabled = false,
   showPagination = false,
   addLabel,
   onAdd,
@@ -90,6 +92,7 @@ const GuestTable = ({
     <button
       type="button"
       className={styles["delete-guest"]}
+      disabled={disabled}
       onClick={() => onRemove(guest.id)}
       aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
     >
@@ -152,6 +155,7 @@ const GuestTable = ({
           <Button
             text={`+ ${addLabel}`}
             primary={false}
+            disabled={disabled}
             className={styles["wide-button"]}
             onClick={() => {
               onAdd();
@@ -427,6 +431,7 @@ const ActivityForm = ({
                   <button
                     id={`${fieldId}-file`}
                     type="button"
+                    disabled={saving}
                     className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""}`}
                     onClick={() => fileInput.current?.click()}
                   >
@@ -536,6 +541,7 @@ const ActivityForm = ({
         guests={values.guests}
         errors={errors}
         readOnly={readOnly}
+        disabled={saving}
         showPagination={mode === "edit"}
         addLabel={mode === "create" ? "Thêm người nhận" : "Thêm người tham dự"}
         onAdd={() =>
@@ -563,6 +569,7 @@ const ActivityForm = ({
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
+          disabled={!readOnly && saving}
           onClick={onClose}
         />
         {!readOnly && (

@@ -120,7 +120,7 @@ export const updateMeeting = async (
   try {
     const result = await MeetingService.putApiMeeting(meetingId, { ...meeting, meetingId });
     if (result === false) throw new Error("Cập nhật thất bại");
-    toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
+    toast.success(meeting.meetingTitle ?? "", "Đã cập nhật");
   } catch (error) {
     toast.error("Cập nhật thất bại");
     return handleApiError(error, "Cập nhật thất bại");

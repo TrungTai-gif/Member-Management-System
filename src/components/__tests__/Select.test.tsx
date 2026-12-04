@@ -250,4 +250,13 @@ describe("Select", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  test("disables trigger and blocks opening dropdown while loading", () => {
+    renderSelect({ loading: true, placeholder: "Đang tải lựa chọn..." });
+    const trigger = screen.getByRole("button", { name: "Category" });
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveAttribute("aria-busy", "true");
+    userEvent.click(trigger);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
 });

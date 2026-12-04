@@ -73,6 +73,8 @@ const Member = () => {
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const exportingRef = useRef(false);
   const { hasPermission } = usePermission();
 
   const {
@@ -193,7 +195,11 @@ const Member = () => {
 
   // Xuất file CSV danh sách Ban Chấp Hành.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<CommitteeMemberFormState>({
+    if (exportingRef.current) return;
+    exportingRef.current = true;
+    setExporting(true);
+    try {
+      await exportTableCsv<CommitteeMemberFormState>({
       filename: `danh-sach-bch-${date}.csv`,
       headers: [
         "STT",
@@ -229,7 +235,11 @@ const Member = () => {
           statusText(row?.isActive),
         ];
       },
-    });
+      });
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
+    }
   }, [filters.status, search]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -268,13 +278,14 @@ const Member = () => {
     if (hasPermission("3.1")) {
       actions.push({
         type: "export",
+        loading: exporting,
         onClick: () => handleExportCsvRef.current(),
       });
     }
 
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission]);
+  }, [setActions, navigate, hasPermission, exporting]);
 
   const columns: TableColumn<CommitteeRow>[] = [
     {

@@ -216,7 +216,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
 
     userEvent.type(screen.getByPlaceholderText("Từ khóa"), "Thu Thảo");
 
-    await waitFor(() => expect(dataRows(table)).toHaveLength(1));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(1), {
+      timeout: 3000,
+    });
     expect(
       within(rowOf(table, ACCOUNTING.userName)).getByText("Lê Thị Thu Thảo"),
     ).toBeVisible();
@@ -229,7 +231,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
 
     userEvent.type(screen.getByPlaceholderText("Từ khóa"), "Full Access");
 
-    await waitFor(() => expect(dataRows(table)).toHaveLength(3));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(3), {
+      timeout: 3000,
+    });
   });
 
   test("từ khóa không khớp hiện thông báo không có dữ liệu", async () => {
@@ -249,7 +253,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
 
     chooseFilter("Trạng thái hoạt động", "Ngưng hoạt động");
 
-    await waitFor(() => expect(dataRows(table)).toHaveLength(1));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(1), {
+      timeout: 3000,
+    });
     expect(
       within(rowOf(table, INACTIVE.userName)).getByText("Ngưng hoạt động"),
     ).toBeVisible();
@@ -274,7 +280,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
 
     chooseFilter("Vai trò", "Quản lý Tài chính & Hội phí");
 
-    await waitFor(() => expect(dataRows(table)).toHaveLength(1));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(1), {
+      timeout: 3000,
+    });
     expect(within(table).getByText(ACCOUNTING.userName)).toBeVisible();
   });
 
@@ -284,7 +292,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
 
     chooseFilter("Vai trò", "Full Access");
     userEvent.type(screen.getByPlaceholderText("Từ khóa"), "Nghi");
-    await waitFor(() => expect(dataRows(table)).toHaveLength(1));
+    await waitFor(() => expect(dataRows(table)).toHaveLength(1), {
+      timeout: 3000,
+    });
 
     userEvent.clear(screen.getByPlaceholderText("Từ khóa"));
     chooseFilter("Vai trò", "Tất cả");

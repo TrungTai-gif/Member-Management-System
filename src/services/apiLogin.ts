@@ -1,12 +1,20 @@
 import { LoginApiResponse } from "../types/auth";
 import { ApiError, AuthenticateService } from "./generated";
-import { ApiStatusError, handleApiError } from "./apiHelper";
+import {
+  ApiStatusError,
+  extractReasonFromBody,
+  handleApiError,
+} from "./apiHelper";
+
+const AUTH_CREDENTIAL_STATUSES = new Set([400, 401]);
+const CREDENTIAL_REASON_RE =
+  /mật khẩu|tên đăng nhập|không tồn tại|không chính xác|sai thông tin|tài khoản|password|username|user.*not found|invalid.*credential|unauthorized/i;
 
 const loginApi = async (
   userEmail: string,
   password: string,
 ): Promise<LoginApiResponse | null> => {
-  // Đăng nhập hệ thống qua AuthenticateService (BE cấp JWT qua HttpOnly Cookie); phân biệt sai thông tin (401/400) và lỗi kết nối/5xx.
+  // Đăng nhập hệ thống qua AuthenticateService (BE cấp JWT qua HttpOnly Cookie); phân biệt sai thông tin và lỗi kết nối/5xx.
   try {
     const trimmedEmail = userEmail.trim();
     const data = await AuthenticateService.postApiAuthenticate({
@@ -37,14 +45,17 @@ const loginApi = async (
       permisions: Array.isArray(data.permisions) ? data.permisions : [],
     };
   } catch (error) {
-    if (
-      error instanceof ApiError &&
-      (error.status === 401 || error.status === 400)
-    ) {
-      throw new ApiStatusError(
-        "Email hoặc mật khẩu không chính xác.",
-        error.status,
-      );
+    if (error instanceof ApiError) {
+      if (AUTH_CREDENTIAL_STATUSES.has(error.status)) {
+        throw new ApiStatusError(
+          "Email hoặc mật khẩu không chính xác.",
+          error.status,
+        );
+      }
+      const reason = extractReasonFromBody(error.body);
+      if (reason && CREDENTIAL_REASON_RE.test(reason)) {
+        throw new ApiStatusError("Email hoặc mật khẩu không chính xác.", 401);
+      }
     }
     return handleApiError(error, "Đăng nhập thất bại.");
   }

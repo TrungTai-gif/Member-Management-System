@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import PartnerForm from "./PartnerForm";
@@ -15,6 +15,7 @@ import {
   getPartnerByCode,
   updatePartnerApi,
 } from "../../../services/apiPartner";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import type {
   ContactInfo,
   FormValues,
@@ -27,7 +28,7 @@ const PartnerEdit = () => {
   // Trang cập nhật thông tin đối tác ở chế độ edit.
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/partners");
   const partnerType = (location.state as { partnerType?: PartnerType } | null)
     ?.partnerType;
   const [partner, setPartner] = useState<Partner | null>(null);
@@ -78,14 +79,18 @@ const PartnerEdit = () => {
       partner,
     );
     await updatePartnerApi(id, updatedData);
-    navigate(-1);
+    goBack(
+      id ? `/customers/partners/${encodeURIComponent(id)}` : "/customers/partners",
+    );
   };
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa đối tác" footer={null}>
-        <p role="status">Đang tải thông tin đối tác...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa đối tác"
+        loading
+        loadingText="Đang tải thông tin đối tác..."
+      />
     );
   }
 

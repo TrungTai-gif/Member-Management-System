@@ -15,6 +15,12 @@
   line-height: normal;
   cursor: pointer;
   box-shadow: 0 0 6px 0 var(--E7E9F2);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 /* Đồng ý */
@@ -31,8 +37,42 @@
   color: var(--color-orange-500);
 }
 
-.button-hover:hover {
-  opacity: 0.8;
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover,
+  .button-hover:not(:disabled):hover {
+    opacity: 0.9;
+  }
+
+  .button-outline:not(:disabled):hover {
+    background: var(--color-orange-50, #fff2e7);
+  }
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition:
+      opacity var(--duration-fast) linear,
+      background-color var(--duration-fast) linear,
+      border-color var(--duration-fast) linear;
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 /* Loading spinner */

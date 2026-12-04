@@ -64,7 +64,7 @@
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: normal;
-  /* transition: border-color 0.2s ease; */
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .input-element::placeholder {

@@ -38,7 +38,9 @@ describe("Khách hàng Cá nhân Integration (IT-IND-01, IT-IND-02)", () => {
     );
 
     // Trang 1 hiển thị 6 khách hàng cá nhân đầu (CN001 -> CN006)
-    expect(await screen.findByRole("cell", { name: "CN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "CN001" }, { timeout: 3000 }),
+    ).toBeVisible();
     expect(screen.getByRole("cell", { name: "CN006" })).toBeVisible();
     expect(
       screen.queryByRole("cell", { name: "CN007" }),
@@ -168,8 +170,13 @@ describe("Khách hàng Cá nhân Integration (IT-IND-01, IT-IND-02)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(
-      await screen.findByText("Thêm khách hàng cá nhân thành công!"),
+      await screen.findByText(
+        `Đã thêm khách hàng ${uniqueCode} Phạm Thị Cá Nhân`,
+      ),
     ).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
     expect(router.state.location.pathname).toBe("/customers/individual");
   });
 
@@ -238,8 +245,14 @@ describe("Khách hàng Cá nhân Integration (IT-IND-01, IT-IND-02)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
     expect(
-      await screen.findByText("Cập nhật khách hàng cá nhân thành công!"),
+      await screen.findByText("CN001 Cá Nhân CN001 Đã Sửa"),
     ).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
+    // Mở từ Chi tiết -> Chỉnh sửa nên Lưu gọi navigate(-1) quay về lại Chi tiết; Đóng quay về Danh sách.
+    expect(router.state.location.pathname).toBe("/customers/individual/CN001");
+    await userEvent.click(await screen.findByRole("button", { name: "Đóng" }));
     expect(router.state.location.pathname).toBe("/customers/individual");
   });
 

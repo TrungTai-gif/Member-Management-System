@@ -580,7 +580,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       ],
       joinEvents: [],
     });
-    expect(router.state.historyAction).toBe("REPLACE");
+    expect(router.state.historyAction).toBe("POP");
     await userEvent.click(
       within(row).getByRole("link", { name: "Chi tiết Hoạt động vừa tạo" })
     );
@@ -975,6 +975,37 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     } finally {
       release.resolve();
     }
+  });
+  test("KEEP-PAGE: navigates back to page 2 after viewing or editing an item on page 2", async () => {
+    api = setupActivityApi(
+      Array.from({ length: 7 }, (_, index) => makeEvent(index + 1))
+    );
+    mountActivity();
+    await findRow();
+    await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+    const row7 = await findRow("Hoạt động tích hợp 7");
+
+    await userEvent.click(
+      within(row7).getByRole("link", { name: "Cập nhật Hoạt động tích hợp 7" })
+    );
+    const nameInput = await screen.findByRole(
+      "textbox",
+      { name: /^Tên hoạt động/ },
+      { timeout: 5000 }
+    );
+    await paste(nameInput, "Hoạt động trang 2 đã sửa");
+    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+
+    await screen.findByRole(
+      "heading",
+      { name: "Danh sách hoạt động", level: 1 },
+      { timeout: 5000 }
+    );
+    expect(await findRow("Hoạt động trang 2 đã sửa")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
   });
 });
 

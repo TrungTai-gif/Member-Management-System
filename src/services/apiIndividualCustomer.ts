@@ -58,7 +58,7 @@ export const putIndividualCustomer = async (customer: IndividualFormState) => {
       data
     );
     if (result === false) throw new Error("Cập nhật khách hàng cá nhân thất bại");
-    toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
+    toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhật");
     return result ?? { msg: "Updated" };
   } catch (error) {
     showApiErrorToast(toast.error, error, "Cập nhật khách hàng cá nhân thất bại");

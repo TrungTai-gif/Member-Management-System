@@ -14,6 +14,8 @@ export type PageAction = {
   text?: string;
   onClick?: () => void;
   onFileSelect?: (file: File) => void;
+  disabled?: boolean;
+  loading?: boolean;
 };
 
 export type MainContext = {
@@ -86,6 +88,8 @@ const MainScreen = () => {
                   text={action.text}
                   onClick={action.onClick}
                   onFileSelect={action.onFileSelect}
+                  disabled={action.disabled}
+                  loading={action.loading}
                 />
               ))}
             </aside>

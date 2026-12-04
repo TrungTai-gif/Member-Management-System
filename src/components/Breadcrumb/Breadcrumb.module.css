@@ -20,10 +20,26 @@
   font-weight: var(--fw-500);
   line-height: 120%;
   text-decoration: none;
+  border-radius: var(--r-04);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
-.breadcrumb-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .breadcrumb-link:hover {
+    color: var(--color-orange-500);
+    text-decoration: underline;
+  }
+}
+
+.breadcrumb-link:active {
+  opacity: 0.75;
+}
+
+.breadcrumb-link:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
 }
 
 .breadcrumb-current {

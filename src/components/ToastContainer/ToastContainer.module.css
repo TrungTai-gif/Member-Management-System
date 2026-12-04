@@ -1,8 +1,9 @@
 .container {
   position: fixed;
-  top: var(--sp-24);
-  right: var(--sp-24);
+  top: calc(var(--sp-24) + env(safe-area-inset-top, 0px));
+  right: calc(var(--sp-24) + env(safe-area-inset-right, 0px));
   z-index: 99999;
+  max-width: calc(100vw - var(--sp-24) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--sp-12);
@@ -13,20 +14,21 @@
   pointer-events: auto;
   position: relative;
   overflow: hidden;
-  min-width: calc(280px * var(--s));
-  max-width: calc(420px * var(--s));
+  box-sizing: border-box;
+  min-width: min(calc(280px * var(--s)), 100%);
+  max-width: min(calc(420px * var(--s)), 100%);
   padding: var(--sp-08) var(--sp-12);
   border-radius: var(--r-04);
   box-shadow: -1px 1px var(--sp-10) rgba(0, 0, 0, 0.25);
   font-family: var(--font);
-  animation: slideInRight 0.35s ease-in-out forwards;
+  animation: slideInRight 300ms var(--ease-out) forwards;
   transform: translateX(110%);
   display: flex;
   flex-direction: column;
 }
 
 .toast.closing {
-  animation: slideOutRight 0.4s ease-in-out forwards;
+  animation: slideOutRight 220ms var(--ease-in-out) forwards;
 }
 
 .toastContentWrapper {
@@ -96,15 +98,29 @@
   align-items: center;
   justify-content: center;
   transition:
-    background-color 0.2s ease,
-    opacity 0.2s ease;
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
   opacity: 0.7;
   flex-shrink: 0;
 }
 
-.closeBtn:hover {
+@media (hover: hover) and (pointer: fine) {
+  .closeBtn:hover {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+}
+
+.closeBtn:active {
   opacity: 1;
-  background-color: rgba(0, 0, 0, 0.08);
+  transform: scale(0.92);
+}
+
+.closeBtn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--color-gray-700);
+  outline-offset: 1px;
 }
 
 .toastProgress {
@@ -114,6 +130,7 @@
   left: 0;
   height: var(--sp-04);
   width: 100%;
+  transform-origin: left center;
   animation: toastProgress linear forwards;
 }
 
@@ -177,23 +194,82 @@
 
 @keyframes toastProgress {
   0% {
-    width: 100%;
+    transform: scaleX(1);
   }
   100% {
-    width: 0%;
+    transform: scaleX(0);
   }
 }
 
 @media screen and (max-width: 768px) {
   .container {
-    top: var(--sp-16);
-    right: var(--sp-16);
-    left: var(--sp-16);
+    top: calc(var(--sp-16) + env(safe-area-inset-top, 0px));
+    right: calc(var(--sp-16) + env(safe-area-inset-right, 0px));
+    left: calc(var(--sp-16) + env(safe-area-inset-left, 0px));
+    max-width: none;
   }
 
   .toast {
     min-width: 0;
     max-width: 100%;
     width: 100%;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .container {
+    top: calc(var(--sp-12) + env(safe-area-inset-top, 0px));
+    right: calc(var(--sp-12) + env(safe-area-inset-right, 0px));
+    left: calc(var(--sp-12) + env(safe-area-inset-left, 0px));
+    gap: var(--sp-08);
+  }
+
+  .toastContentWrapper {
+    gap: var(--sp-04);
+  }
+
+  .closeBtn {
+    min-width: 32px;
+    min-height: 32px;
+    margin-top: 0;
+  }
+}
+
+@keyframes toastFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toastFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transform: none;
+    animation: toastFadeIn var(--duration-fast) linear forwards;
+  }
+
+  .toast.closing {
+    animation: toastFadeOut var(--duration-fast) linear forwards;
+  }
+
+  .closeBtn {
+    transition:
+      background-color var(--duration-fast) linear,
+      opacity var(--duration-fast) linear;
+  }
+
+  .closeBtn:active {
+    transform: none;
   }
 }

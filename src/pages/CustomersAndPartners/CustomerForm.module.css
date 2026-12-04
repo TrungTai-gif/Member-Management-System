@@ -52,8 +52,27 @@
     align-items: stretch;
   }
 
+  form.mobileLabelTop [class*="statusRow"],
+  form.mobileLabelTop [class*="status-row"] {
+    align-items: flex-start;
+  }
+
+  form.mobileLabelTop [class*="statusRow"] > [class*="Status_status"],
+  form.mobileLabelTop [class*="status-row"] > [class*="Status_status"] {
+    align-self: flex-start;
+  }
+
   form.mobileLabelTop [class*="fieldError"] {
     margin-left: 0;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  form.mobileLabelTop {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
   }
 }
 

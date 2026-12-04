@@ -63,10 +63,11 @@
   min-width: 0;
 }
 
-.field {
+.column .field {
   display: grid;
-  grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
-  gap: 0;
+  grid-template-columns: calc(244px * var(--s)) minmax(0, 1fr);
+  column-gap: var(--sp-12);
+  row-gap: 0;
   min-width: 0;
   align-items: start;
 }
@@ -79,8 +80,9 @@
   grid-template-columns: calc(140px * var(--s)) minmax(0, 1fr);
 }
 
-.field .input-label,
-.field .select-label {
+.column .field .input-label,
+.column .field .select-label {
+  flex: none;
   width: auto;
 }
 
@@ -225,7 +227,7 @@
 }
 
 .fieldError {
-  margin: var(--sp-08) 0 0 calc(224px * var(--s));
+  margin: var(--sp-08) 0 0 calc(244px * var(--s) + var(--sp-12));
   color: var(--color-red-500);
 }
 
@@ -241,7 +243,7 @@
 
   .column:nth-child(2) .field,
   .add .column:nth-child(2) .field {
-    grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
+    grid-template-columns: calc(244px * var(--s)) minmax(0, 1fr);
   }
 
   .add .field .input-label,
@@ -267,7 +269,7 @@
     margin-bottom: var(--sp-24);
   }
 
-  .field,
+  .column .field,
   .column:nth-child(2) .field,
   .add .column:nth-child(2) .field {
     grid-template-columns: minmax(0, 1fr);

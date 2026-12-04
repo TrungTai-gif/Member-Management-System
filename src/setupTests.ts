@@ -65,3 +65,8 @@ global.Request = MultipartAwareRequest as unknown as typeof Request;
 if (typeof HTMLAnchorElement !== "undefined") {
   HTMLAnchorElement.prototype.click = function click() {};
 }
+
+// JSDOM chưa triển khai window.scrollTo; stub an toàn để ScrollRestoration không log nhiễu trên CI.
+if (typeof window !== "undefined") {
+  window.scrollTo = (() => {}) as typeof window.scrollTo;
+}

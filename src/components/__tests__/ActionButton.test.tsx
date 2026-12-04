@@ -129,3 +129,19 @@ test("switching from upload to an ordinary action removes the chooser and uses t
   expect(onClick).toHaveBeenCalledTimes(1);
   expect(onFileSelect).not.toHaveBeenCalled();
 });
+
+test("hides label text and disables interaction while loading or disabled", () => {
+  const onClick = jest.fn();
+  const { rerender } = render(<ActionButton type="export" onClick={onClick} loading />);
+  const button = screen.getByRole("button", { name: "Xuất file (.csv)" });
+  expect(button).toBeDisabled();
+  expect(button).toHaveAttribute("aria-busy", "true");
+  expect(within(button).queryByText("Xuất file (.csv)")).toBeNull();
+  userEvent.click(button);
+  expect(onClick).not.toHaveBeenCalled();
+
+  rerender(<ActionButton type="export" onClick={onClick} disabled />);
+  expect(screen.getByRole("button", { name: "Xuất file (.csv)" })).toBeDisabled();
+  userEvent.click(screen.getByRole("button", { name: "Xuất file (.csv)" }));
+  expect(onClick).not.toHaveBeenCalled();
+});

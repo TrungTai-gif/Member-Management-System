@@ -11,6 +11,23 @@
   border: 1px solid var(--color-gray-200);
   border-radius: 6px;
   background: var(--color-white);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search:hover {
+    border-color: var(--color-orange-500);
+  }
+}
+
+.search:focus-within {
+  border-color: var(--color-orange-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search {
+    transition: none;
+  }
 }
 
 .search-input {
