@@ -1,8 +1,9 @@
 .container {
   position: fixed;
-  top: var(--sp-24);
-  right: var(--sp-24);
+  top: calc(var(--sp-24) + env(safe-area-inset-top, 0px));
+  right: calc(var(--sp-24) + env(safe-area-inset-right, 0px));
   z-index: 99999;
+  max-width: calc(100vw - var(--sp-24) * 2);
   display: flex;
   flex-direction: column;
   gap: var(--sp-12);
@@ -13,8 +14,9 @@
   pointer-events: auto;
   position: relative;
   overflow: hidden;
-  min-width: calc(280px * var(--s));
-  max-width: calc(420px * var(--s));
+  box-sizing: border-box;
+  min-width: min(calc(280px * var(--s)), 100%);
+  max-width: min(calc(420px * var(--s)), 100%);
   padding: var(--sp-08) var(--sp-12);
   border-radius: var(--r-04);
   box-shadow: -1px 1px var(--sp-10) rgba(0, 0, 0, 0.25);
@@ -186,14 +188,34 @@
 
 @media screen and (max-width: 768px) {
   .container {
-    top: var(--sp-16);
-    right: var(--sp-16);
-    left: var(--sp-16);
+    top: calc(var(--sp-16) + env(safe-area-inset-top, 0px));
+    right: calc(var(--sp-16) + env(safe-area-inset-right, 0px));
+    left: calc(var(--sp-16) + env(safe-area-inset-left, 0px));
+    max-width: none;
   }
 
   .toast {
     min-width: 0;
     max-width: 100%;
     width: 100%;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .container {
+    top: calc(var(--sp-12) + env(safe-area-inset-top, 0px));
+    right: calc(var(--sp-12) + env(safe-area-inset-right, 0px));
+    left: calc(var(--sp-12) + env(safe-area-inset-left, 0px));
+    gap: var(--sp-08);
+  }
+
+  .toastContentWrapper {
+    gap: var(--sp-04);
+  }
+
+  .closeBtn {
+    min-width: 32px;
+    min-height: 32px;
+    margin-top: 0;
   }
 }

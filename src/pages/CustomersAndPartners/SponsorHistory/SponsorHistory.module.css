@@ -1,4 +1,5 @@
 .container {
+  container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -96,7 +97,7 @@
 
 .donationTable {
   width: 100%;
-  min-width: calc(1000px * var(--s));
+  min-width: 0;
 }
 
 .statusMessage {
@@ -130,7 +131,7 @@
 
 .donationTable :global(table) {
   width: 100%;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: collapse;
 }
 
@@ -145,8 +146,9 @@
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   line-height: 1.25;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .donationTable :global(td) {
@@ -157,6 +159,7 @@
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
+  max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -217,13 +220,11 @@
   .container {
     padding: var(--sp-16);
   }
+}
 
-  .toolbar {
-    flex-wrap: wrap;
-  }
-
-  .search {
-    flex: 1 1 calc(240px * var(--s));
+@media (max-width: 767px) {
+  .tableContainer {
+    overflow-x: visible;
   }
 }
 
@@ -238,25 +239,96 @@
   }
 
   .summaryCard {
+    width: 100%;
     padding: var(--sp-12);
   }
+}
 
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
+@media (max-width: 479px) {
+  .summaryCard {
+    gap: var(--sp-12);
   }
 
-  .search {
-    width: 100%;
-    min-width: 0;
+  .summaryLabel,
+  .summaryAmount {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
-  .tableScroll {
-    overflow-x: visible;
+  .summaryAmount {
+    font-size: var(--fs-20);
   }
+}
 
-  .donationTable {
-    min-width: 0;
-    width: 100%;
+/* Bộ lọc ngày và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
+@media (min-width: 1600px) {
+  @container (max-width: 775px) {
+    .toolbar {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .toolbar > :first-child {
+      width: 100%;
+    }
+
+    .toolbar > :first-child > div:not([role="dialog"]) > div {
+      flex: 1 1 0;
+      width: auto;
+    }
+
+    .toolbar .search {
+      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1599px) {
+  @container (max-width: 620px) {
+    .toolbar {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .toolbar > :first-child {
+      width: 100%;
+    }
+
+    .toolbar > :first-child > div:not([role="dialog"]) > div {
+      flex: 1 1 0;
+      width: auto;
+    }
+
+    .toolbar .search {
+      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  @container (max-width: 695px) {
+    .toolbar {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .toolbar > :first-child {
+      width: 100%;
+    }
+
+    .toolbar > :first-child > div:not([role="dialog"]) > div {
+      flex: 1 1 0;
+      width: auto;
+    }
+
+    .toolbar .search {
+      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
+    }
   }
 }

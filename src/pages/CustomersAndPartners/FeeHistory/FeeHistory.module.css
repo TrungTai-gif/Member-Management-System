@@ -5,6 +5,7 @@
 }
 
 .card {
+  container-type: inline-size;
   width: 100%;
   min-width: 0;
 
@@ -18,7 +19,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-16);
-  width: calc(432px * var(--s));
+  box-sizing: border-box;
+  width: min(calc(432px * var(--s)), 100%);
   min-height: calc(182px * var(--s));
   margin-top: var(--sp-24);
   padding: var(--sp-24);
@@ -36,6 +38,10 @@
   justify-content: space-between;
   width: 100%;
   min-height: calc(19px * var(--s));
+}
+
+.memberRow span {
+  min-width: 0;
 }
 
 .memberRow strong {
@@ -110,6 +116,27 @@
   margin-top: var(--sp-16);
 }
 
+.table table {
+  table-layout: auto;
+}
+
+.table td {
+  max-width: 0;
+}
+
+.table th:nth-child(6),
+.table td:nth-child(6) {
+  width: calc(220px * var(--s));
+  min-width: calc(220px * var(--s));
+  max-width: none;
+}
+
+.table th {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
 .table th:nth-child(3),
 .table td:nth-child(3) {
   padding-right: var(--sp-24);
@@ -144,25 +171,12 @@
 
 /* ---- RESPONSIVE ---- */
 
-@media screen and (max-width: 1024px) {
-  .filterRow {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .year,
-  .search {
-    width: 100%;
-  }
-}
-
 @media screen and (max-width: 600px) {
   .card {
     padding: var(--sp-16);
   }
 
   .member {
-    width: 100%;
     padding: var(--sp-16);
   }
 
@@ -174,5 +188,75 @@
   .memberStatusValue {
     width: 50%;
     min-width: 0;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .memberRow,
+  .memberRowStatus {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-04);
+    min-height: 0;
+  }
+
+  .memberRow strong,
+  .memberStatusValue {
+    width: 100%;
+  }
+}
+
+/* Bộ lọc và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
+@media screen and (min-width: 1600px) {
+  @container (max-width: 560px) {
+    .filterRow {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: var(--sp-16);
+    }
+
+    .year > div {
+      width: 100%;
+    }
+
+    .filterRow .search {
+      width: 100%;
+    }
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1599px) {
+  @container (max-width: 450px) {
+    .filterRow {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: var(--sp-16);
+    }
+
+    .year > div {
+      width: 100%;
+    }
+
+    .filterRow .search {
+      width: 100%;
+    }
+  }
+}
+
+@media screen and (max-width: 767px) {
+  @container (max-width: 500px) {
+    .filterRow {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: var(--sp-16);
+    }
+
+    .year > div {
+      width: 100%;
+    }
+
+    .filterRow .search {
+      width: 100%;
+    }
   }
 }
