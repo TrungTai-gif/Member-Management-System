@@ -30,12 +30,28 @@
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
     "codegen": "node scripts/generate-api.js",
-    "serve:build": "node scripts/serve-build.js"
+    "serve:build": "node scripts/serve-build.js",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:headed": "playwright test --headed"
   },
   "eslintConfig": {
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "src/__tests__/E2E/**/*.ts"
+        ],
+        "rules": {
+          "testing-library/prefer-screen-queries": "off",
+          "testing-library/no-node-access": "off",
+          "jest/valid-expect": "off",
+          "jest/no-conditional-expect": "off"
+        }
+      }
     ]
   },
   "browserslist": {
@@ -51,6 +67,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/lodash": "^4.17.27",
     "@types/node": "^22.20.7",
     "@types/qrcode": "^1.5.6",
@@ -65,6 +82,10 @@
     ]
   },
   "jest": {
+    "testMatch": [
+      "<rootDir>/src/**/__tests__/**/*.test.{js,jsx,ts,tsx}",
+      "<rootDir>/src/**/*.test.{js,jsx,ts,tsx}"
+    ],
     "transformIgnorePatterns": [
       "node_modules/(?!(msw|@mswjs|rettime|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
     ],
