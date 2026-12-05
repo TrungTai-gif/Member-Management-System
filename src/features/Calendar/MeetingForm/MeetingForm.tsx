@@ -81,6 +81,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({ defaultFilters: emptyFilters });
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
@@ -386,6 +387,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           filters={filters}
           keyword={searchInput}
           onFilterChange={setFilter}
+          onClearFilters={() => setMultipleFilters(emptyFilters)}
           onKeywordChange={setSearchInput}
           onKeywordKeyDown={handleSearchKeyDown}
         />

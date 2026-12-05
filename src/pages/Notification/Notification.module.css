@@ -12,25 +12,14 @@
 }
 
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-24);
   margin: var(--sp-24) 0 var(--sp-16);
-}
-
-.filters {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-16);
-  flex-wrap: wrap;
 }
 
 .rowActions {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: var(--sp-08);
+  gap: var(--sp-12);
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -55,26 +44,8 @@
 }
 
 @media (min-width: 768px) and (max-width: 1199px) {
-  .toolbar {
-    align-items: flex-end;
-    flex-wrap: wrap;
-  }
-
-  .filters {
-    flex: 0 0 auto;
-  }
-
-  .toolbar > :last-child {
-    flex: 0 0 calc(350px * var(--s));
-    align-self: flex-end;
-    box-sizing: border-box;
-    height: calc(44px * var(--s));
-    min-height: calc(44px * var(--s));
-  }
-
   .page :global([class*="Table_wrapper"]) {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .page :global([class*="Table_wrapper"]) table {
@@ -96,64 +67,16 @@
     text-overflow: ellipsis;
     max-width: 120px;
   }
+
+  .page :global([class*="Table_td"]:last-child) {
+    max-width: none;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 767px) {
   .page {
     min-height: var(--mobile-content-min-h, auto);
-  }
-
-  .toolbar {
-    align-items: stretch;
-    flex-direction: column;
-    gap: var(--sp-16);
-  }
-
-  .filters {
-    align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    gap: var(--sp-08);
-    order: 2;
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .filters > * {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .filters :global([class*="filter-select-wrapper"]),
-  .filters :global([class*="dateFilter"]),
-  .filters :global([class*="dateRange"]),
-  .filters :global([class*="dateField"]) {
-    width: 100%;
-  }
-
-  .filters :global([class*="dateField"]) {
-    flex: 1 1 0;
-  }
-
-  .filters > :first-child {
-    order: 2;
-  }
-
-  .filters > :last-child {
-    order: 1;
-  }
-
-  .toolbar > :last-child {
-    width: 100%;
-    flex: 0 0 auto;
-    align-self: flex-start;
-    order: 1;
-    box-sizing: border-box;
-    height: calc(44px * var(--s));
-    min-height: calc(44px * var(--s));
-    max-height: calc(44px * var(--s));
   }
 
   .page :global(.frame) {

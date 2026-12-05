@@ -77,6 +77,12 @@
   border-color: var(--color-orange-500);
 }
 
+@media (pointer: coarse) {
+  .input-element {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 /* Read only */
 .input-element:read-only {
   background-color: var(--color-gray-50);

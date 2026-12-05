@@ -17,8 +17,6 @@ export const audienceOptions: Array<{
 }> = [
   { label: "Tất cả", value: "all" },
   { label: "Ban chấp hành", value: "committee" },
-  { label: "Khách hàng đơn vị", value: "unit" },
-  { label: "Khách hàng liên kết", value: "linked" },
   { label: "Khách hàng cá nhân", value: "individual" },
   { label: "Đối tác doanh nghiệp", value: "business-partner" },
   { label: "Đối tác cá nhân", value: "individual-partner" },

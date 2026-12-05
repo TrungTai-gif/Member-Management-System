@@ -100,10 +100,23 @@
   flex-shrink: 0;
 }
 
+@media screen and (max-width: 1199px) {
+  .toolbarArea {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .searchWrapper {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media screen and (min-width: 768px) and (max-width: 1199px) {
   .table {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .table table {

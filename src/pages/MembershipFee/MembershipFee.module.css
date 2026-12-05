@@ -11,22 +11,10 @@
 }
 
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-24);
   margin: var(--sp-24) 0 var(--sp-16);
 }
 
-.filters {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-16);
-  min-width: 0;
-}
-
 .search {
-  flex: 0 0 auto;
   border-radius: var(--r-08);
 }
 
@@ -130,23 +118,14 @@
   }
 
   .pagination {
-    margin-top: 0;
+    margin-top: auto;
     padding-top: var(--sp-24);
   }
 }
 
 @media (max-width: 1199px) {
-  .toolbar {
-    flex-wrap: wrap;
-    gap: var(--sp-16);
-  }
-
-  .filters {
-    flex-wrap: wrap;
-  }
-
   .statusFilter {
-    width: clamp(180px, 22vw, calc(220px * var(--s)));
+    width: 100%;
   }
 
   .table td:nth-child(4),
@@ -179,43 +158,6 @@
 }
 
 /* Mobile */
-@media (max-width: 600px) {
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--sp-16);
-  }
-
-  .filters {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: var(--sp-16);
-  }
-
-  .search {
-    order: -1;
-    flex: 0 0 auto;
-    width: 100%;
-    min-width: 0;
-    margin-left: 0;
-  }
-
-  .statusFilter {
-    width: 100%;
-    min-width: 0;
-    align-self: stretch;
-  }
-
-  .statusFilter > div {
-    width: 100%;
-  }
-
-  .statusFilter > div > button {
-    width: 100%;
-  }
-}
-
 @media (max-width: 767px) {
   .page {
     min-height: var(--mobile-content-min-h, auto);

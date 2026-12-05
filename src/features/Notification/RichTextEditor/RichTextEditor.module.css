@@ -46,10 +46,15 @@
   transform: translateY(2px);
 }
 
-.tool:hover,
 .tool[aria-expanded="true"],
 .tool--active {
   background: var(--color-gray-100);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover {
+    background: var(--color-gray-100);
+  }
 }
 
 .tool:focus-visible {
@@ -108,9 +113,11 @@
   cursor: pointer;
 }
 
-.menuItem:hover {
-  background: var(--color-orange-50);
-  color: var(--color-orange-600);
+@media (hover: hover) and (pointer: fine) {
+  .menuItem:hover {
+    background: var(--color-orange-50);
+    color: var(--color-orange-600);
+  }
 }
 
 .swatch {

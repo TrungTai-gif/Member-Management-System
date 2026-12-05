@@ -27,10 +27,10 @@ import {
   PageAction,
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type CommitteeRow = {
   loginCode: string;
@@ -76,6 +76,7 @@ const Member = () => {
   const [exporting, setExporting] = useState(false);
   const exportingRef = useRef(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const {
     page,
@@ -136,7 +137,7 @@ const Member = () => {
       try {
         const list = await getListCommittee({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           status: filters.status,
           searchText: search,
           signal,
@@ -155,7 +156,7 @@ const Member = () => {
         }
       }
     },
-    [page, filters.status, search],
+    [page, pageSize, filters.status, search],
   );
 
   // Tải tổng số lượng Ban Chấp Hành theo bộ lọc từ API.
@@ -192,6 +193,18 @@ const Member = () => {
       controller.abort();
     };
   }, [fetchCount]);
+
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
 
   // Xuất file CSV danh sách Ban Chấp Hành.
   const handleExportCsv = useCallback(async () => {
@@ -293,7 +306,7 @@ const Member = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -351,13 +364,31 @@ const Member = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.status) {
+      const label =
+        statusFilterOptions.find((opt) => opt.value === filters.status)
+          ?.label ?? filters.status;
+      chips.push({
+        key: "status",
+        label: "Tình trạng hoạt động",
+        valueLabel: label,
+        onRemove: () => setFilter("status", ""),
+      });
+    }
+    return chips;
+  }, [filters.status, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar560}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() => setFilter("status", "")}
         >
           <Filter
             label="Tình trạng hoạt động"
@@ -378,7 +409,7 @@ const Member = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

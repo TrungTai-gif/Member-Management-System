@@ -1,15 +1,19 @@
 .header {
   display: flex;
-  height: calc(89px * var(--s));
+  min-height: calc(89px * var(--s));
+  height: auto;
   width: 100%;
   justify-content: space-between;
   align-items: center;
+  gap: var(--sp-16);
+  padding-block: var(--sp-06);
 }
 
 .header-left {
   display: flex;
   align-items: center;
   gap: var(--sp-12);
+  flex: 1 1 auto;
   min-width: 0;
 }
 

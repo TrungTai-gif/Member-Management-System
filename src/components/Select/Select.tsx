@@ -91,12 +91,17 @@ const Select: React.FC<SelectProps> = ({
 
     // Giữ dropdown mở khi cuộn danh sách; chỉ đóng khi cuộn bên ngoài hoặc resize.
     const handleClose = (event: Event) => {
-      if (
-        event.type === "scroll" &&
-        event.target instanceof Node &&
-        controlRef.current?.contains(event.target)
-      ) {
-        return;
+      if (event.type === "scroll") {
+        const target = event.target;
+        if (target instanceof Node && controlRef.current?.contains(target)) {
+          return;
+        }
+        if (
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement
+        ) {
+          return;
+        }
       }
 
       setIsOpen(false);

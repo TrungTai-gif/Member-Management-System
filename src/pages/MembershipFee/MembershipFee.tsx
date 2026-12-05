@@ -4,6 +4,9 @@ import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
@@ -16,6 +19,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
 import { useTableParams } from "../../hooks/useTableParams";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   formatMembershipFeeAmount,
   membershipFeeStatusLabels,
@@ -30,8 +34,6 @@ import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
-
-const MEMBERSHIP_FEE_PAGE_SIZE = 6;
 
 const statusOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -51,6 +53,7 @@ const getPaymentStatus = (amount: number): "pending" | "completed" =>
 const MembershipFee = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const {
     page,
@@ -60,6 +63,7 @@ const MembershipFee = () => {
     setSearchInput,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       status: "",
@@ -154,7 +158,7 @@ const MembershipFee = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
 
   const tableRows: ListRow[] =
@@ -162,8 +166,8 @@ const MembershipFee = () => {
       ? [
           ...filteredRecords
             .slice(
-              (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE,
-              currentPage * MEMBERSHIP_FEE_PAGE_SIZE,
+              (currentPage - 1) * pageSize,
+              currentPage * pageSize,
             )
             .map((fee): ListRow => ({ kind: "fee", fee })),
           { kind: "total", amount: total },
@@ -266,7 +270,7 @@ const MembershipFee = () => {
       align: "center",
       render: (_, row, index) =>
         row.kind === "fee"
-          ? (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE + index + 1
+          ? (currentPage - 1) * pageSize + index + 1
           : "",
     },
     {
@@ -332,6 +336,36 @@ const MembershipFee = () => {
     },
   ];
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.startDate || filters.endDate) {
+    const label =
+      filters.startDate && filters.endDate
+        ? `${formatShortDate(filters.startDate)} – ${formatShortDate(filters.endDate)}`
+        : filters.startDate
+          ? `Từ ${formatShortDate(filters.startDate)}`
+          : `Đến ${formatShortDate(filters.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Thời gian",
+      valueLabel: label,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+  if (filters.status) {
+    activeFilters.push({
+      key: "status",
+      label: "Trạng thái",
+      valueLabel:
+        statusOptions.find((opt) => opt.value === filters.status)?.label ??
+        filters.status,
+      onRemove: () => setFilter("status", ""),
+    });
+  }
+
   return (
     <section
       className={`content ${styles.page}`}
@@ -341,33 +375,44 @@ const MembershipFee = () => {
         Quản lý hội phí
       </h1>
 
-      <div className={styles.toolbar}>
-        <div className={styles.filters}>
-          <DateRangePicker
-            label="Thời gian"
-            value={dateRange}
-            onChange={(val) => {
-              setFilter("startDate", val.startDate);
-              setFilter("endDate", val.endDate);
-            }}
-          />
+      <ResponsiveToolbar
+        tabletLayout="date-and-filter"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() =>
+          setMultipleFilters({ status: "", startDate: "", endDate: "" })
+        }
+        filters={
+          <>
+            <DateRangePicker
+              label="Thời gian"
+              value={dateRange}
+              onChange={(val) => {
+                setMultipleFilters({
+                  startDate: val.startDate,
+                  endDate: val.endDate,
+                });
+              }}
+            />
 
-          <Filter
-            label="Trạng thái"
-            options={statusOptions}
-            value={filters.status}
-            className={styles.statusFilter}
-            onChange={(val) => setFilter("status", val)}
+            <Filter
+              label="Trạng thái"
+              options={statusOptions}
+              value={filters.status}
+              className={styles.statusFilter}
+              onChange={(val) => setFilter("status", val)}
+            />
+          </>
+        }
+        search={
+          <Search
+            value={searchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+            onChange={setSearchInput}
           />
-        </div>
-
-        <Search
-          value={searchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-          onChange={setSearchInput}
-        />
-      </div>
+        }
+      />
 
       <Table
         columns={columns}
@@ -383,7 +428,7 @@ const MembershipFee = () => {
         total={filteredRecords.length}
         currentPage={currentPage}
         onChange={setPage}
-        pageSize={MEMBERSHIP_FEE_PAGE_SIZE}
+        pageSize={pageSize}
         className={styles.pagination}
       />
 

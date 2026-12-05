@@ -8,6 +8,9 @@ import DateRangePicker, {
 } from "../../components/DateRangePicker/DateRangePicker";
 import Filter from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -15,7 +18,6 @@ import useTableParams from "../../hooks/useTableParams";
 import {
   channelFilterOptions,
   channelLabel,
-  NOTIFICATION_PAGE_SIZE,
   notificationRoutes,
   notificationStatusLabel,
   notificationStatusType,
@@ -38,6 +40,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
 import { usePermission } from "../../hooks/usePermission";
+import { usePageSize } from "../../context/PageSizeContext";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
@@ -47,6 +50,7 @@ const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [now, setNow] = useState(Date.now);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -145,11 +149,11 @@ const Notification: React.FC = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filtered.length / NOTIFICATION_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filtered.length / pageSize)),
   );
   const rows = filtered.slice(
-    (currentPage - 1) * NOTIFICATION_PAGE_SIZE,
-    currentPage * NOTIFICATION_PAGE_SIZE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
 
   const handleDelete = async () => {
@@ -175,8 +179,7 @@ const Notification: React.FC = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_v, _r, index) =>
-        (currentPage - 1) * NOTIFICATION_PAGE_SIZE + index + 1,
+      render: (_v, _r, index) => (currentPage - 1) * pageSize + index + 1,
     },
     { key: "title", title: "Tiêu đề", width: "18%", dataIndex: "title" },
     {
@@ -262,6 +265,36 @@ const Notification: React.FC = () => {
     },
   ];
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.channel) {
+    activeFilters.push({
+      key: "channel",
+      label: "Hình thức",
+      valueLabel:
+        channelFilterOptions.find((opt) => opt.value === filters.channel)
+          ?.label ?? filters.channel,
+      onRemove: () => setFilter("channel", ""),
+    });
+  }
+  if (filters.startDate || filters.endDate) {
+    const label =
+      filters.startDate && filters.endDate
+        ? `${formatShortDate(filters.startDate)} – ${formatShortDate(filters.endDate)}`
+        : filters.startDate
+          ? `Từ ${formatShortDate(filters.startDate)}`
+          : `Đến ${formatShortDate(filters.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Thời gian gửi",
+      valueLabel: label,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+
   return (
     <section
       className={`content ${styles.page}`}
@@ -272,31 +305,41 @@ const Notification: React.FC = () => {
       </h1>
 
       <div className="frame" aria-busy={loading}>
-        <div className={styles.toolbar}>
-          <div className={styles.filters}>
-            <Filter
-              label="Hình thức"
-              options={channelFilterOptions}
-              value={filters.channel}
-              onChange={(value) => setFilter("channel", value)}
+        <ResponsiveToolbar
+          tabletLayout="filter-and-date"
+          className={styles.toolbar}
+          activeFilters={activeFilters}
+          onClearFilters={() =>
+            setMultipleFilters({ channel: "", startDate: "", endDate: "" })
+          }
+          filters={
+            <>
+              <Filter
+                label="Hình thức"
+                options={channelFilterOptions}
+                value={filters.channel}
+                onChange={(value) => setFilter("channel", value)}
+              />
+              <DateRangePicker
+                label="Thời gian gửi"
+                value={dateRange}
+                onChange={(value) =>
+                  setMultipleFilters({
+                    startDate: value.startDate,
+                    endDate: value.endDate,
+                  })
+                }
+              />
+            </>
+          }
+          search={
+            <Search
+              value={searchInput}
+              placeholder="Từ khóa"
+              onChange={setSearchInput}
             />
-            <DateRangePicker
-              label="Thời gian gửi"
-              value={dateRange}
-              onChange={(value) =>
-                setMultipleFilters({
-                  startDate: value.startDate,
-                  endDate: value.endDate,
-                })
-              }
-            />
-          </div>
-          <Search
-            value={searchInput}
-            placeholder="Từ khóa"
-            onChange={setSearchInput}
-          />
-        </div>
+          }
+        />
         <Table<NotificationItem>
           columns={columns}
           data={loading ? [] : rows}
@@ -309,7 +352,7 @@ const Notification: React.FC = () => {
       <Pagination
         total={filtered.length}
         currentPage={currentPage}
-        pageSize={NOTIFICATION_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
 

@@ -187,12 +187,12 @@
   }
 }
 
-/* 3. Màn hình Tablet (768px - 1199px) */
-/* @media screen and (max-width: 1199px) {
+/* 3. Màn hình Tablet / iPad (768px - 1199px) */
+@media screen and (min-width: 768px) and (max-width: 1199px) {
   :root {
-    --s: 0.72;
+    --s: 0.9;
   }
-} */
+}
 
 /* 4. Màn hình Mobile (< 768px) */
 @media screen and (max-width: 767px) {

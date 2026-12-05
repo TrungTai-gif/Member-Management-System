@@ -31,8 +31,10 @@
   object-fit: contain;
 }
 
-.iconButton:hover {
-  opacity: 0.7;
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover {
+    opacity: 0.7;
+  }
 }
 
 .iconButton:focus-visible {
@@ -42,23 +44,7 @@
 }
 
 .toolbarArea {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-16);
-  width: 100%;
-  min-width: 0;
   margin: var(--sp-22) 0 var(--sp-16);
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--sp-16);
-  flex: 0 1 auto;
-  min-width: 0;
 }
 
 /* Filter giu width mac dinh tren desktop */
@@ -67,13 +53,9 @@
   min-width: 0;
 }
 
-.toolbarArea > .searchBox {
-  flex: 0 1 calc(350px * var(--s));
-  width: calc(350px * var(--s));
+.searchBox {
   max-width: 100%;
   min-width: 0;
-  margin-left: auto;
-  box-sizing: border-box;
 }
 
 .searchField {
@@ -116,13 +98,8 @@
 }
 
 @media screen and (min-width: 768px) and (max-width: 1199px) {
-  .toolbarArea > .searchBox {
-    margin-left: 0;
-  }
-
   .table {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .table table {
@@ -146,42 +123,8 @@
   }
 }
 
-/* Responsive tren dien thoai (dong bo theo CustomerList toolbar767) */
+/* Responsive tren dien thoai */
 @media screen and (max-width: 767px) {
-  .toolbarArea {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-
-  .toolbarArea > .searchBox {
-    order: -1;
-    flex: 0 0 auto;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .filters {
-    flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: var(--sp-08);
-    width: 100%;
-    min-width: 0;
-  }
-
-  .filterItem,
-  .filters :global([class*="Filter_filter-select-wrapper"]) {
-    width: 100%;
-    min-width: 0;
-  }
-
-  /* Mo rong select ben trong Filter */
-  .filterItem > div {
-    width: 100%;
-  }
-
   .table :global([class*="Table_cardValue"]) {
     min-width: 0;
   }

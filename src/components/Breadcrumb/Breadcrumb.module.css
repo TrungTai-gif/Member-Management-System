@@ -1,15 +1,19 @@
 .breadcrumb {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   padding: var(--sp-02);
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  gap: var(--sp-04);
+  gap: var(--sp-04) var(--sp-06);
+  min-width: 0;
 }
 
 .breadcrumb-item {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-04);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .breadcrumb-link {
@@ -61,12 +65,14 @@
 /* ==========================================================================
   RESPONSIVE TABLET & MOBILE
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199px) {
   .breadcrumb-link {
     font-size: var(--fs-16);
+    white-space: nowrap;
   }
   .breadcrumb-current {
     font-size: var(--fs-18);
+    white-space: nowrap;
   }
 }
 

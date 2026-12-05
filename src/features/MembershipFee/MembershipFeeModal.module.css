@@ -38,7 +38,9 @@
 }
 
 .detail {
-  height: calc(608px * var(--s));
+  width: calc(1456px * var(--s));
+  min-height: min(calc(596px * var(--s)), calc(100dvh - 2 * var(--sp-24)));
+  height: auto;
 }
 
 .title {
@@ -149,16 +151,16 @@
 }
 
 /* Căn checkbox và label ngang hàng */
-.fees > div > label,
-.debtYears > div > label {
+.formGrid .fees > div > label,
+.formGrid .debtYears > div > label {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-12);
 }
 
 /* Khung checkbox bên ngoài: 24x24px */
-.fees > div > label > span:first-child,
-.debtYears > div > label > span:first-child {
+.formGrid .fees > div > label > span:first-child,
+.formGrid .debtYears > div > label > span:first-child {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -169,8 +171,8 @@
 }
 
 /* Khung checkbox */
-.fees > div > label > span:first-child > input,
-.debtYears > div > label > span:first-child > input {
+.formGrid .fees > div > label > span:first-child > input,
+.formGrid .debtYears > div > label > span:first-child > input {
   position: absolute;
   inset: 0;
   width: 24px;
@@ -186,23 +188,22 @@
 }
 
 /* Giữ nền trắng khi checkbox được chọn */
-.fees > div > label > span:first-child > input:checked,
-.debtYears > div > label > span:first-child > input:checked {
+.formGrid .fees > div > label > span:first-child > input:checked,
+.formGrid .debtYears > div > label > span:first-child > input:checked {
   border-color: var(--color-gray-700);
   background: var(--color-white);
 }
 
 /* Icon dấu tick bên trong: 18x18px */
-.fees > div > label > span:first-child > img,
-.debtYears > div > label > span:first-child > img {
+.formGrid .fees > div > label > span:first-child > img,
+.formGrid .debtYears > div > label > span:first-child > img {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   width: 18px;
   height: 18px;
+  margin: auto;
   object-fit: contain;
   filter: brightness(0);
-  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -511,11 +512,35 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 959px) {
+  .add {
+    height: auto;
+  }
+
+  .dialogContent {
+    padding: var(--sp-24);
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+
+  .title {
+    margin-bottom: var(--sp-24);
+  }
+}
+
 @media (max-width: 767px) {
   .dialog {
     width: calc(100vw - 2 * var(--sp-12));
     max-width: calc(100vw - 2 * var(--sp-12));
     max-height: calc(100dvh - 2 * var(--sp-12));
+  }
+
+  .detail {
+    min-height: calc(100dvh - 2 * var(--sp-12));
+    height: auto;
   }
 
   .dialogContent {

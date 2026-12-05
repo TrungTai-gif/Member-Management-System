@@ -3,6 +3,7 @@ import Button from "../../components/Button/Button";
 import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { usePermission } from "../../hooks/usePermission";
+import { usePageSize } from "../../context/PageSizeContext";
 import { createClub, getClubs } from "../../services/apiClub";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type { ClubCsvRow } from "../../types/typesClub";
@@ -20,11 +21,11 @@ type ImportProps = {
   onClose: () => void;
   onSaved: (complete: boolean) => void;
 };
-const PAGE_SIZE = 6;
 
 // Xem trước CSV ngay trong trang; chỉ gửi các Club mới sau khi người dùng xác nhận.
 const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: ImportProps) => {
   const { hasAllPermissions } = usePermission();
+  const pageSize = usePageSize();
   const initial = useRef({ categories, existingCodes });
   const [rows, setRows] = useState<ClubCsvRow[] | null>(null);
   const [page, setPage] = useState(1);
@@ -133,10 +134,10 @@ const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: Impor
     <p>{file.name} — Kiểm tra dữ liệu trước khi thêm. Các dòng đã lưu sẽ không được gửi lại.</p>
     <div className={styles["list-body"]}>
       <div className={styles["table-scroll"]}>
-        <Table columns={columns} data={(rows ?? []).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} rowKey="line" loading={!rows} className={styles["club-table"]} />
+        <Table columns={columns} data={(rows ?? []).slice((page - 1) * pageSize, page * pageSize)} rowKey="line" loading={!rows} className={styles["club-table"]} />
       </div>
     </div>
-    <div className={styles.pagination}><Pagination total={rows?.length ?? 0} pageSize={PAGE_SIZE} currentPage={page} onChange={(next) => { if (!saving) setPage(next); }} /></div>
+    <div className={styles.pagination}><Pagination total={rows?.length ?? 0} pageSize={pageSize} currentPage={page} onChange={(next) => { if (!saving) setPage(next); }} /></div>
     <div className={styles["form-footer"]}>
       <Button text="Hủy" primary={false} disabled={saving} onClick={onClose} />
       <Button text="Thêm" loading={saving} disabled={!rows?.length || saving || rows.some((row) => Object.keys(row.errors).length > 0) || rows.every((row) => row.saved)} onClick={save} />

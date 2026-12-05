@@ -1,7 +1,8 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styles from "../../layouts/LoginScreen/LoginScreen.module.css";
 import extra from "./ForgotPassword.module.css";
+import DecorativeBackground from "../../components/DecorativeBackground/DecorativeBackground";
 import {
   requestPasswordReset,
   resetPassword,
@@ -14,7 +15,10 @@ import { ApiStatusError } from "../../services/apiHelper";
 import logo from "../../assets/images/Logo.svg";
 import illustration from "../../assets/images/Login-illustration.svg";
 import mailIcon from "../../assets/icons/Mail.svg";
+import mailOrangeIcon from "../../assets/icons/MailOrange.svg";
 import lockIcon from "../../assets/icons/Lock.svg";
+import lockOrangeIcon from "../../assets/icons/LockOrange.svg";
+import arrowBackIos from "../../assets/icons/ArrowBackIos.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
@@ -41,6 +45,19 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
 
   const goToLogin = () => navigate("/login");
+
+  const handleBack = () => {
+    setError("");
+    if (step === "code") {
+      setStep("email");
+      return;
+    }
+    if (step === "reset") {
+      setStep("code");
+      return;
+    }
+    goToLogin();
+  };
 
   useEffect(() => {
     formRef.current?.querySelector("input")?.focus();
@@ -100,10 +117,22 @@ const ForgotPassword = () => {
 
   return (
     <div className={styles.page}>
+      <DecorativeBackground variant="auth" />
+
+      <button
+        type="button"
+        className={extra.backBtn}
+        onClick={handleBack}
+        aria-label="Back"
+      >
+        <img className={extra.backIcon} src={arrowBackIos} alt="" />
+        <span className={extra.backLabel}>Back</span>
+      </button>
+
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
 
-        <h1 className="h1">Quên mật khẩu</h1>
+        <h1 className={`h1 ${styles.heading}`}>Quên mật khẩu</h1>
 
         {step === "done" && (
           <>
@@ -136,7 +165,16 @@ const ForgotPassword = () => {
                 >
                   <div className={styles.field}>
                     <span className={styles.fieldIcon}>
-                      <img src={mailIcon} alt="" />
+                      <img
+                        className={styles.iconDesktop}
+                        src={mailIcon}
+                        alt=""
+                      />
+                      <img
+                        className={styles.iconApp}
+                        src={mailOrangeIcon}
+                        alt=""
+                      />
                     </span>
                     <Input
                       className={styles.authInput}
@@ -156,7 +194,7 @@ const ForgotPassword = () => {
                   className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
                 >
                   <div className={styles.field}>
-                    <span className={styles.fieldIcon}>
+                    <span className={`${styles.fieldIcon} ${extra.codeIcon}`}>
                       <img src={lockIcon} alt="" />
                     </span>
                     <Input
@@ -183,7 +221,16 @@ const ForgotPassword = () => {
                   >
                     <div className={styles.field}>
                       <span className={styles.fieldIcon}>
-                        <img src={lockIcon} alt="" />
+                        <img
+                          className={styles.iconDesktop}
+                          src={lockIcon}
+                          alt=""
+                        />
+                        <img
+                          className={styles.iconApp}
+                          src={lockOrangeIcon}
+                          alt=""
+                        />
                       </span>
                       <Input
                         className={`${styles.authInput} ${
@@ -218,7 +265,16 @@ const ForgotPassword = () => {
                   >
                     <div className={styles.field}>
                       <span className={styles.fieldIcon}>
-                        <img src={lockIcon} alt="" />
+                        <img
+                          className={styles.iconDesktop}
+                          src={lockIcon}
+                          alt=""
+                        />
+                        <img
+                          className={styles.iconApp}
+                          src={lockOrangeIcon}
+                          alt=""
+                        />
                       </span>
                       <Input
                         className={`${styles.authInput} ${
@@ -266,6 +322,12 @@ const ForgotPassword = () => {
                 loading={loading}
                 className={extra.actionBtn}
               />
+            </div>
+
+            <div className={extra.backToLoginWrap}>
+              <Link className={extra.backToLogin} to="/login">
+                Quay lại đăng nhập
+              </Link>
             </div>
           </form>
         )}

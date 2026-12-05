@@ -34,11 +34,11 @@ import {
   PageAction,
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type IndividualRow = {
   loginCode: string;
@@ -91,6 +91,7 @@ const IndividualCustomer = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
   const getMenuItems = (loginCode: string): ActionMenuOption[] => {
@@ -139,6 +140,7 @@ const IndividualCustomer = () => {
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       industry: "",
@@ -172,7 +174,7 @@ const IndividualCustomer = () => {
       try {
         const list = await getListIndividual({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           industry: filters.industry,
           field: filters.field,
           boardTitle: filters.boardTitle,
@@ -193,7 +195,7 @@ const IndividualCustomer = () => {
         }
       }
     },
-    [page, filters.industry, filters.field, filters.boardTitle, search],
+    [page, pageSize, filters.industry, filters.field, filters.boardTitle, search],
   );
 
   // Tải tổng số lượng khách hàng cá nhân theo bộ lọc từ API.
@@ -233,6 +235,18 @@ const IndividualCustomer = () => {
     };
   }, [fetchCount]);
 
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
+
   // Xóa khách hàng cá nhân theo mã.
   const handleConfirmDelete = async () => {
     if (!deleteCode || deleting) return;
@@ -240,11 +254,12 @@ const IndividualCustomer = () => {
     try {
       await deleteIndividualCustomer(deleteCode);
       const isLastItemOnPage = individuals.length === 1 && page > 1;
-      const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
-        setPage(targetPage);
+        setPage(page - 1);
+        await fetchCount();
+      } else {
+        await Promise.all([fetchList(), fetchCount()]);
       }
-      await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
     } finally {
@@ -360,7 +375,7 @@ const IndividualCustomer = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -429,13 +444,46 @@ const IndividualCustomer = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.industry) {
+      chips.push({
+        key: "industry",
+        label: "Ngành nghề",
+        valueLabel: categoryMeta.industry.getLabel(filters.industry) || filters.industry,
+        onRemove: () => setFilter("industry", ""),
+      });
+    }
+    if (filters.field) {
+      chips.push({
+        key: "field",
+        label: "Lĩnh vực",
+        valueLabel: categoryMeta.field.getLabel(filters.field) || filters.field,
+        onRemove: () => setFilter("field", ""),
+      });
+    }
+    if (filters.boardTitle) {
+      chips.push({
+        key: "boardTitle",
+        label: "Chức danh BCH",
+        valueLabel: boardTitleMeta.getLabel(filters.boardTitle) || filters.boardTitle,
+        onRemove: () => setFilter("boardTitle", ""),
+      });
+    }
+    return chips;
+  }, [filters.industry, filters.field, filters.boardTitle, categoryMeta, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() =>
+            setMultipleFilters({ industry: "", field: "", boardTitle: "" })
+          }
         >
           <Filter
             label="Ngành nghề"
@@ -469,7 +517,7 @@ const IndividualCustomer = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

@@ -1,4 +1,11 @@
-import type { Key, KeyboardEvent, ReactNode } from "react";
+import {
+  Fragment,
+  useState,
+  type Key,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import LoadingState from "../LoadingState/LoadingState";
 import styles from "./Table.module.css";
 
@@ -8,6 +15,8 @@ export interface TableColumn<T> {
   dataIndex?: keyof T;
   width?: number | string;
   align?: "left" | "center" | "right";
+  /** Ẩn cột trên Tablet (768px - 1199px) khi dùng renderExpandedRow để bảng gọn không cuộn ngang */
+  hideOnTablet?: boolean;
   render?: (
     value: T[keyof T] | undefined,
     record: T,
@@ -37,6 +46,10 @@ export interface TableProps<T> {
    *   riêng biệt, lọc bỏ các trường rỗng và làm nổi bật số liệu tổng.
    */
   hasTotalRow?: boolean;
+  /**
+   * Render phần chi tiết mở rộng ngay dưới dòng (hoặc bên trong thẻ Mobile) khi người dùng bấm mở rộng.
+   */
+  renderExpandedRow?: (record: T, index: number) => ReactNode;
   loading?: boolean;
   error?: boolean;
   emptyText?: string;
@@ -56,10 +69,31 @@ function Table<T>({
   mobileMode = "card",
   renderMobileCard,
   hasTotalRow = false,
+  renderExpandedRow,
   loading = false,
   error = false,
   emptyText = "Không có dữ liệu phù hợp",
 }: TableProps<T>) {
+  const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => new Set());
+  const hasExpand = Boolean(renderExpandedRow);
+
+  const toggleExpand = (key: Key) => {
+    setExpandedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const isInteractiveTarget = (target: EventTarget | null) =>
+    target instanceof HTMLElement &&
+    Boolean(
+      target.closest(
+        'a, button, input, select, textarea, label, [role="button"]',
+      ),
+    );
+
   const emptyContent = error
     ? "Không thể tải dữ liệu"
     : emptyText;
@@ -69,16 +103,37 @@ function Table<T>({
     emptyContent
   );
   const clickable = Boolean(onRowClick);
+  const rowInteractive = clickable || hasExpand;
+
+  const handleRowClick = (
+    e: MouseEvent<HTMLDivElement | HTMLTableRowElement>,
+    record: T,
+    index: number,
+    key: Key,
+  ) => {
+    if (clickable) {
+      onRowClick?.(record, index);
+      return;
+    }
+    if (hasExpand && !isInteractiveTarget(e.target)) {
+      toggleExpand(key);
+    }
+  };
 
   const handleKeyDown = (
     e: KeyboardEvent<HTMLDivElement | HTMLTableRowElement>,
     record: T,
     index: number,
+    key: Key,
   ) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onRowClick?.(record, index);
+      if (clickable) {
+        onRowClick?.(record, index);
+      } else if (hasExpand) {
+        toggleExpand(key);
+      }
     }
   };
 
@@ -144,23 +199,35 @@ function Table<T>({
             {columns.map((col) => (
               <col
                 key={col.key}
+                className={col.hideOnTablet ? styles.hideOnTablet : undefined}
                 style={
                   col.width !== undefined ? { width: col.width } : undefined
                 }
               />
             ))}
+            {hasExpand && <col className={styles.expandCol} />}
           </colgroup>
           <thead>
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={styles.th}
+                  className={`${styles.th}${
+                    col.hideOnTablet ? ` ${styles.hideOnTablet}` : ""
+                  }`}
                   style={{ textAlign: col.align ?? "left" }}
                 >
                   {col.title}
                 </th>
               ))}
+              {hasExpand && (
+                <th
+                  className={`${styles.th} ${styles.expandCell}`}
+                  style={{ textAlign: "center" }}
+                >
+                  Chi tiết
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -168,45 +235,114 @@ function Table<T>({
               <tr>
                 <td
                   className={`${styles.empty} ${loading ? styles.emptyLoading : ""}`}
-                  colSpan={columns.length}
+                  colSpan={columns.length + (hasExpand ? 1 : 0)}
                 >
                   {emptyBody}
                 </td>
               </tr>
             ) : (
-              data.map((record, index) => (
-                <tr
-                  key={getRowKey(record, rowKey)}
-                  className={clickable ? styles.rowClickable : styles.row}
-                  onClick={
-                    clickable ? () => onRowClick?.(record, index) : undefined
-                  }
-                  onKeyDown={
-                    clickable
-                      ? (e) => handleKeyDown(e, record, index)
-                      : undefined
-                  }
-                  tabIndex={clickable ? 0 : undefined}
-                >
-                  {columns.map((col) => {
-                    const content = getColContent(col, record, index);
-                    const title =
-                      typeof content === "string" || typeof content === "number"
-                        ? String(content)
-                        : undefined;
-                    return (
-                      <td
-                        key={col.key}
-                        className={styles.td}
-                        style={{ textAlign: col.align ?? "left" }}
-                        title={title}
-                      >
-                        {content}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))
+              data.map((record, index) => {
+                const key = getRowKey(record, rowKey);
+                const isExpanded = hasExpand && expandedKeys.has(key);
+                return (
+                  <Fragment key={key}>
+                    <tr
+                      className={[
+                        rowInteractive ? styles.rowClickable : styles.row,
+                        isExpanded ? styles.rowExpanded : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      onClick={
+                        rowInteractive
+                          ? (e) => handleRowClick(e, record, index, key)
+                          : undefined
+                      }
+                      onKeyDown={
+                        rowInteractive
+                          ? (e) => handleKeyDown(e, record, index, key)
+                          : undefined
+                      }
+                      tabIndex={rowInteractive ? 0 : undefined}
+                    >
+                      {columns.map((col) => {
+                        const content = getColContent(col, record, index);
+                        const title =
+                          typeof content === "string" ||
+                          typeof content === "number"
+                            ? String(content)
+                            : undefined;
+                        return (
+                          <td
+                            key={col.key}
+                            className={`${styles.td}${
+                              col.hideOnTablet ? ` ${styles.hideOnTablet}` : ""
+                            }`}
+                            style={{ textAlign: col.align ?? "left" }}
+                            title={title}
+                          >
+                            {content}
+                          </td>
+                        );
+                      })}
+                      {hasExpand && (
+                        <td
+                          className={`${styles.td} ${styles.expandCell}`}
+                          style={{ textAlign: "center" }}
+                        >
+                          <button
+                            type="button"
+                            className={`${styles.expandBtn}${
+                              isExpanded ? ` ${styles.expandBtnOpen}` : ""
+                            }`}
+                            aria-expanded={isExpanded}
+                            aria-label={
+                              isExpanded
+                                ? "Thu gọn chi tiết"
+                                : "Xem chi tiết"
+                            }
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleExpand(key);
+                            }}
+                          >
+                            <svg
+                              className={styles.expandIcon}
+                              width="14"
+                              height="14"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              aria-hidden="true"
+                              focusable="false"
+                            >
+                              <path
+                                d="M4 6L8 10L12 6"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                    {isExpanded && renderExpandedRow && (
+                      <tr className={styles.expandedRow}>
+                        <td
+                          colSpan={columns.length + 1}
+                          className={styles.expandedCell}
+                        >
+                          <div className={styles.expandedBox}>
+                            {renderExpandedRow(record, index)}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -256,24 +392,35 @@ function Table<T>({
                   ? getColContent(checkboxCol, record, index)
                   : null;
 
-                // Lọc bỏ những cột không có nội dung để không hiện hàng rỗng
-                const validRemainingCols = remainingCols.filter((col) =>
+                // Lọc bỏ những cột không có nội dung; nếu có renderExpandedRow thì các cột hideOnTablet nằm trong phần xổ chi tiết
+                const visibleRemainingCols = hasExpand
+                  ? remainingCols.filter((col) => !col.hideOnTablet)
+                  : remainingCols;
+                const validRemainingCols = visibleRemainingCols.filter((col) =>
                   isNotEmpty(getColContent(col, record, index)),
                 );
+                const isExpanded = hasExpand && expandedKeys.has(key);
 
                 return (
                   <div
                     key={key}
-                    className={clickable ? styles.cardClickable : styles.card}
+                    className={[
+                      rowInteractive ? styles.cardClickable : styles.card,
+                      isExpanded ? styles.cardExpanded : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     onClick={
-                      clickable ? () => onRowClick?.(record, index) : undefined
-                    }
-                    onKeyDown={
-                      clickable
-                        ? (e) => handleKeyDown(e, record, index)
+                      rowInteractive
+                        ? (e) => handleRowClick(e, record, index, key)
                         : undefined
                     }
-                    tabIndex={clickable ? 0 : undefined}
+                    onKeyDown={
+                      rowInteractive
+                        ? (e) => handleKeyDown(e, record, index, key)
+                        : undefined
+                    }
+                    tabIndex={rowInteractive ? 0 : undefined}
                   >
                     {/* Card Top / Header */}
                     <div className={styles.cardHeader}>
@@ -298,12 +445,46 @@ function Table<T>({
                         )}
                       </div>
 
-                      {actionContent && (
+                      {(actionContent || hasExpand) && (
                         <div
                           className={styles.cardAction}
                           onClick={(e) => e.stopPropagation()}
                         >
                           {actionContent}
+                          {hasExpand && (
+                            <button
+                              type="button"
+                              className={`${styles.expandBtn}${
+                                isExpanded ? ` ${styles.expandBtnOpen}` : ""
+                              }`}
+                              aria-expanded={isExpanded}
+                              aria-label={
+                                isExpanded
+                                  ? "Thu gọn chi tiết"
+                                  : "Xem chi tiết"
+                              }
+                              onClick={() => toggleExpand(key)}
+                            >
+                              <svg
+                                className={styles.expandIcon}
+                                width="14"
+                                height="14"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                                focusable="false"
+                              >
+                                <path
+                                  d="M4 6L8 10L12 6"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -322,6 +503,13 @@ function Table<T>({
                             </div>
                           );
                         })}
+                      </div>
+                    )}
+
+                    {/* Card Expanded Detail */}
+                    {isExpanded && renderExpandedRow && (
+                      <div className={styles.mobileExpandedBox}>
+                        {renderExpandedRow(record, index)}
                       </div>
                     )}
                   </div>

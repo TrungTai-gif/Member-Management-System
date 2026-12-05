@@ -11,6 +11,7 @@ import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
+import { usePageSize } from "../../../context/PageSizeContext";
 import { isAbortError } from "../../../services/apiHelper";
 import { deleteRole, getRole } from "../../../services/apiRole";
 import { toast } from "../../../utils/toast";
@@ -20,13 +21,12 @@ import styles from "./RoleManagement.module.css";
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
-const PAGE_SIZE = 6;
-
 // Màn hình quản lý danh sách vai trò và phân quyền.
 function RoleManagement() {
   const navigate = useNavigate();
   const [roles, setRoles] = useState<Role[]>([]);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -72,14 +72,14 @@ function RoleManagement() {
     [roles, search],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredRoles.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredRoles.length / pageSize));
   const safePage = Math.min(page, totalPages);
 
   // Lấy tối đa số dòng cho trang hiện tại.
   const paginatedRoles = useMemo(() => {
-    const startIndex = (safePage - 1) * PAGE_SIZE;
-    return filteredRoles.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [filteredRoles, safePage]);
+    const startIndex = (safePage - 1) * pageSize;
+    return filteredRoles.slice(startIndex, startIndex + pageSize);
+  }, [filteredRoles, safePage, pageSize]);
 
   // Mở modal xác nhận xóa vai trò.
   const handleDeleteClick = (role: Role) => {
@@ -202,7 +202,7 @@ function RoleManagement() {
       <Pagination
         total={filteredRoles.length}
         currentPage={safePage}
-        pageSize={PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
 

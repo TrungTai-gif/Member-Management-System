@@ -22,6 +22,7 @@ type CreateCertificatePayload = {
 
 // Du lieu cap nhat chung chi
 type UpdateCertificatePayload = {
+  code: string;
   name: string;
   description?: string;
 };

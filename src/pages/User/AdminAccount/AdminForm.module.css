@@ -207,9 +207,14 @@
   object-fit: contain;
 }
 
-.uploaderFrame:hover .uploaderOverlay,
 .uploaderFrame:focus-visible .uploaderOverlay {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uploaderFrame:hover .uploaderOverlay {
+    opacity: 1;
+  }
 }
 
 /* Nut xoa anh */
@@ -231,8 +236,10 @@
   cursor: pointer;
 }
 
-.uploaderRemove:hover {
-  opacity: 0.85;
+@media (hover: hover) and (pointer: fine) {
+  .uploaderRemove:hover {
+    opacity: 0.85;
+  }
 }
 
 .uploaderRemove:focus-visible {

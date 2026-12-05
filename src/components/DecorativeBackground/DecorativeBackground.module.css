@@ -1,0 +1,135 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.auth {
+  color: var(--color-orange-200, #ffc89b);
+}
+
+.auth .shape {
+  opacity: 0.8;
+}
+
+.main {
+  color: var(--color-orange-100, #ffe3cd);
+}
+
+.main .shape {
+  opacity: 0.5;
+}
+
+.shape {
+  position: absolute;
+  display: block;
+  width: clamp(240px, min(37.24vw, 66.2svh), 715px);
+  height: auto;
+  user-select: none;
+}
+
+/* Góc trên phải — khớp tọa độ Figma (x: 1558..2273, y: -355..389 trên 1920x1080) */
+.topRight {
+  top: 0;
+  right: 0;
+  transform: translate(50%, -48.5%);
+}
+
+/* Góc dưới trái — xoay +37.8deg từ Rectangle 5545.svg để khớp góc +15deg trong Figma */
+.bottomLeft {
+  bottom: 0;
+  left: 0;
+  transform: translate(-52.5%, 60.6%) rotate(37.8deg);
+}
+
+/* Góc dưới phải — khớp tọa độ Figma, nằm gọn dưới đáy phải không chạm illustration */
+.bottomRight {
+  bottom: 0;
+  right: clamp(24px, 5vw, 96px);
+  transform: translate(0%, 82%);
+}
+
+@media (max-width: 1199px) {
+  .shape {
+    width: clamp(220px, 44vw, 440px);
+  }
+
+  .topRight {
+    transform: translate(48%, -48%);
+  }
+
+  .bottomLeft {
+    transform: translate(-52%, 58%) rotate(37.8deg);
+  }
+
+  .bottomRight {
+    right: clamp(-24px, 2vw, 32px);
+    transform: translate(10%, 76%);
+  }
+
+  /* Màn hình Auth (Login / Quên mật khẩu) theo bố cục Figma APP */
+  .auth .topRight {
+    width: clamp(560px, min(115vw, 82svh), 920px);
+    top: 0;
+    right: 0;
+    transform: translate(62%, -68%);
+  }
+
+  .auth .bottomLeft {
+    width: clamp(460px, min(92vw, 66svh), 720px);
+    bottom: 0;
+    left: 0;
+    transform: translate(-75%, 24%) rotate(47deg);
+  }
+
+  .auth .bottomRight {
+    width: clamp(320px, min(62vw, 46svh), 520px);
+    bottom: 0;
+    right: 0;
+    transform: translate(58%, 42%);
+  }
+}
+
+@media (max-width: 767px) {
+  .shape {
+    width: clamp(180px, 56vw, 260px);
+  }
+
+  .topRight {
+    transform: translate(50%, -50%);
+  }
+
+  .bottomLeft {
+    transform: translate(-54%, 60%) rotate(37.8deg);
+  }
+
+  .bottomRight {
+    right: -12px;
+    transform: translate(18%, 78%);
+  }
+
+  /* Khớp đúng tỷ lệ 3 khối Figma APP (375x812) trên Mobile */
+  .auth .topRight {
+    width: clamp(620px, 195vw, 800px);
+    top: 0;
+    right: 0;
+    transform: translate(64%, -71%);
+  }
+
+  .auth .bottomLeft {
+    width: clamp(460px, 145vw, 600px);
+    bottom: 0;
+    left: 0;
+    transform: translate(-76%, 22%) rotate(47deg);
+  }
+
+  .auth .bottomRight {
+    width: clamp(320px, 96vw, 400px);
+    bottom: 0;
+    right: 0;
+    transform: translate(61%, 40%);
+  }
+}
+

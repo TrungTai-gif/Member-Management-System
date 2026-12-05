@@ -12,10 +12,12 @@
     box-shadow 0.2s ease;
 }
 
-.cell:hover {
-  transform: translateY(calc(-4px * var(--s)));
-  box-shadow: 0 calc(6px * var(--s)) calc(14px * var(--s)) rgba(0, 0, 0, 0.15);
-  z-index: 1;
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover {
+    transform: translateY(calc(-4px * var(--s)));
+    box-shadow: 0 calc(6px * var(--s)) calc(14px * var(--s)) rgba(0, 0, 0, 0.15);
+    z-index: 1;
+  }
 }
 
 .cell__head {

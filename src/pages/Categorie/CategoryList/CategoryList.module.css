@@ -81,6 +81,14 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 1199px) {
+  .search-wrapper,
+  .search-wrapper .search {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 767px) {
   .list-frame {
     display: flex;
@@ -90,7 +98,8 @@
     flex: 1;
   }
 
-  .search-wrapper {
+  .search-wrapper,
+  .search-wrapper .search {
     width: 100%;
   }
 

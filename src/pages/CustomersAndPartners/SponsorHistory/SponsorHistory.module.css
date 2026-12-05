@@ -1,9 +1,11 @@
 .container {
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: calc(542px * var(--s));
   margin: 0;
   padding: var(--sp-24);
   border-radius: var(--r-16);
@@ -23,69 +25,68 @@
   margin: 0 0 var(--sp-24);
 }
 
-/* Tong dong gop */
-.summaryCard {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-16);
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
-  margin-bottom: var(--sp-24);
-  padding: var(--sp-20);
-  border: 1px solid var(--color-gray-100);
-  border-radius: var(--r-08);
-  background: var(--color-white);
-  box-shadow: 0 0 calc(5px * var(--s)) rgba(204, 239, 252, 0.2);
-}
-
-.summaryIcon {
-  display: block;
-  flex: 0 0 auto;
-  width: calc(62px * var(--s));
-  height: calc(62px * var(--s));
-  object-fit: contain;
-}
-
-.summaryContent {
+/* Thông tin thành viên & Tổng đóng góp (đồng bộ với Lịch sử đóng hội phí) */
+.memberCard {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-04);
+  gap: var(--sp-16);
+  width: min(calc(560px * var(--s)), 100%);
   min-width: 0;
-}
-
-.summaryLabel {
+  margin-bottom: var(--sp-24);
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background: var(--color-white);
   color: var(--color-orange-700);
   font-size: var(--fs-16);
-  font-weight: var(--fw-400);
-  line-height: 1.25;
-  white-space: nowrap;
+  font-weight: var(--fw-700);
 }
 
-.summaryAmount {
-  color: var(--color-orange-700);
-  font-size: var(--fs-24);
-  font-weight: var(--fw-700);
-  line-height: 1.2;
-  white-space: nowrap;
+.memberRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  width: 100%;
+  min-height: calc(19px * var(--s));
+}
+
+.memberRow > span {
+  flex: 0 0 calc(190px * var(--s));
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.memberRow strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-gray-600);
+  font-weight: var(--fw-400);
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.memberRowStatus {
+  align-items: center;
+  min-height: calc(29px * var(--s));
+}
+
+.memberStatusValue {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Thanh cong cu: loc ngay va tim kiem */
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-16);
-  width: 100%;
-  min-width: 0;
-  margin-bottom: var(--sp-16);
+  margin: 0 0 var(--sp-16);
 }
 
 /* Search component dung chung */
 .search {
-  flex: 0 1 calc(350px * var(--s));
-  width: calc(350px * var(--s));
-  min-width: calc(180px * var(--s));
+  max-width: 100%;
 }
 
 /* Bang lich su tai tro */
@@ -151,7 +152,7 @@
   white-space: nowrap;
 }
 
-.donationTable :global(td) {
+.donationTable :global(td:not([class*="Table_expandedCell"])) {
   height: calc(48px * var(--s));
   padding: var(--sp-08);
   border-bottom: 1px solid var(--color-gray-50);
@@ -159,7 +160,7 @@
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
-  max-width: 0;
+  max-width: calc(220px * var(--s));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -169,12 +170,15 @@
   border-bottom: 0;
 }
 
-.donationTable :global(tbody tr:hover) {
-  background: var(--color-orange-50);
+@media (hover: hover) and (pointer: fine) {
+  .donationTable :global(tbody tr:not([class*="Table_expandedRow"]):hover) {
+    background: var(--color-orange-50);
+  }
 }
 
 /* Ghi chu va tep dinh kem */
 .attachmentLink,
+.attachmentLinkExpanded,
 .attachmentText {
   display: inline-block;
   max-width: 100%;
@@ -191,28 +195,93 @@
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.attachmentLink,
+.attachmentText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.attachmentLinkExpanded {
+  font-size: var(--fs-14);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .attachmentLink {
   cursor: pointer;
 }
 
-.attachmentLink:hover {
-  color: var(--color-orange-500);
+@media (hover: hover) and (pointer: fine) {
+  .attachmentLink:hover,
+  .attachmentLinkExpanded:hover {
+    color: var(--color-orange-500);
+  }
 }
 
-.attachmentLink:focus-visible {
+.attachmentLink:focus-visible,
+.attachmentLinkExpanded:focus-visible {
   outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
 
+/* Chi tiết mở rộng ngay dưới dòng */
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-10) var(--sp-18, 18px);
+  font-size: var(--fs-14);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  min-width: 0;
+}
+
+.detailFull {
+  grid-column: 1 / -1;
+}
+
+.detailLabel {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-600, #bf5805);
+}
+
+.detailValue {
+  color: var(--color-gray-700);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.donationTable :global(th[class*="Table_expandCell"]),
+.donationTable :global(td[class*="Table_expandCell"]) {
+  width: calc(76px * var(--s));
+}
+
 /* Man hinh nho */
-@media (max-width: 1400px) {
-  .search {
-    flex-basis: calc(280px * var(--s));
+@media (min-width: 768px) and (max-width: 1199px) {
+  .container {
+    flex: 0 0 auto;
+    min-height: calc(542px * var(--s));
+  }
+}
+
+@media (max-width: 1199px) {
+  .memberCard {
+    width: 100%;
+    padding: var(--sp-16) var(--sp-20);
+  }
+
+  .donationTable :global(td:not([class*="Table_expandedCell"])) {
+    max-width: calc(200px * var(--s));
   }
 }
 
@@ -226,9 +295,7 @@
   .tableContainer {
     overflow-x: visible;
   }
-}
 
-@media (max-width: 767px) {
   .container {
     display: flex;
     flex-direction: column;
@@ -248,9 +315,22 @@
     margin-bottom: var(--sp-16);
   }
 
-  .summaryCard {
-    width: 100%;
+  .memberCard {
     padding: var(--sp-12);
+    border-radius: var(--r-12);
+    margin-bottom: var(--sp-16);
+  }
+
+  .memberRow {
+    gap: var(--sp-12);
+  }
+
+  .memberRow > span {
+    flex: 0 0 42%;
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .statusActions {
@@ -267,90 +347,18 @@
 }
 
 @media (max-width: 479px) {
-  .summaryCard {
-    gap: var(--sp-12);
+  .memberRow,
+  .memberRowStatus {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-04);
+    min-height: 0;
   }
 
-  .summaryLabel,
-  .summaryAmount {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .summaryAmount {
-    font-size: var(--fs-20);
-  }
-}
-
-/* Bộ lọc ngày và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
-@media (min-width: 1600px) {
-  @container (max-width: 775px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1599px) {
-  @container (max-width: 620px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
-  }
-}
-
-@media (max-width: 767px) {
-  @container (max-width: 695px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
+  .memberRow > span,
+  .memberRow strong,
+  .memberStatusValue {
+    flex: none;
+    width: 100%;
   }
 }

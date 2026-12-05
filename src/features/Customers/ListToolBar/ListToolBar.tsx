@@ -1,15 +1,29 @@
 import React from "react";
 import Search from "../../../components/Search/Search";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+  type TabletToolbarLayout,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import styles from "./ListToolBar.module.css";
 
 type ListToolbarProps = {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   keyword: string;
   onKeywordChange: (value: string) => void;
   searchLabel?: string;
   searchPosition?: "left" | "right";
   searchPlaceholder?: string;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  tabletLayout?: TabletToolbarLayout;
+  activeFilters?: ActiveFilterChip[];
+  onClearFilters?: () => void;
+};
+
+const inferTabletLayout = (count: number): TabletToolbarLayout => {
+  if (count >= 4) return "grid-4";
+  if (count === 3) return "grid-3";
+  if (count === 2) return "grid-2";
+  return "single";
 };
 
 const ListToolbar = ({
@@ -20,33 +34,43 @@ const ListToolbar = ({
   searchPosition = "right",
   searchPlaceholder,
   onKeyDown,
+  tabletLayout,
+  activeFilters,
+  onClearFilters,
 }: ListToolbarProps) => {
+  const filterCount = React.Children.toArray(children).filter(Boolean).length;
+  const hasFilters = searchPosition !== "left" && filterCount > 0;
+  const resolvedLayout = tabletLayout ?? inferTabletLayout(filterCount);
+
   return (
-    <div
+    <ResponsiveToolbar
       className={`${styles.toolbar} ${
         searchPosition === "left" ? styles["toolbar-left"] : ""
       }`}
-    >
-      <div className={styles.filters}>{children}</div>
-
-      <div
-        className={`${styles.searchWrapper} ${
-          searchPosition === "left" ? styles["search-wrapper-left"] : ""
-        }`}
-      >
-        {searchLabel && (
-          <label className={styles.searchLabel}>{searchLabel}</label>
-        )}
-
-        <Search
-          className={styles.search}
-          value={keyword}
-          onChange={onKeywordChange}
-          placeholder={searchPlaceholder}
-          onKeyDown={onKeyDown}
-        />
-      </div>
-    </div>
+      tabletLayout={resolvedLayout}
+      hasFilters={hasFilters}
+      filters={hasFilters ? children : undefined}
+      activeFilters={activeFilters}
+      onClearFilters={onClearFilters}
+      search={
+        <div
+          className={`${styles.searchWrapper} ${
+            searchPosition === "left" ? styles["search-wrapper-left"] : ""
+          }`}
+        >
+          {searchLabel && (
+            <label className={styles.searchLabel}>{searchLabel}</label>
+          )}
+          <Search
+            className={styles.search}
+            value={keyword}
+            onChange={onKeywordChange}
+            placeholder={searchPlaceholder}
+            onKeyDown={onKeyDown}
+          />
+        </div>
+      }
+    />
   );
 };
 

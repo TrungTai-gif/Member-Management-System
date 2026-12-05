@@ -22,6 +22,7 @@ import {
 } from "../../../../layouts/MainScreen/MainScreen";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { isAbortError } from "../../../../services/apiHelper";
@@ -31,8 +32,7 @@ import {
   getListPartner,
 } from "../../../../services/apiPartner";
 import { Partner as PartnerType, PartnerType as PartnerKind } from "../../../../types/typesPartner";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type PartnerRow = {
   loginCode: string;
@@ -92,6 +92,7 @@ const Partner = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   // Tạo danh sách mục menu hành động cho đối tác.
   const getMenuItems = (
@@ -145,6 +146,7 @@ const Partner = () => {
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       type: "",
@@ -164,7 +166,7 @@ const Partner = () => {
       try {
         const list = await getListPartner({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           isEnterprise: filters.type,
           isInternational: filters.category,
           searchText: search,
@@ -184,7 +186,7 @@ const Partner = () => {
         }
       }
     },
-    [page, filters.type, filters.category, search],
+    [page, pageSize, filters.type, filters.category, search],
   );
 
   // Tải tổng số lượng đối tác theo bộ lọc từ API.
@@ -223,16 +225,34 @@ const Partner = () => {
     };
   }, [fetchCount]);
 
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
+
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
-    // Xóa đối tác theo mã đối tác và tải lại danh sách.
+    // Xóa đối tác theo mã đối tác và tải lại danh sách (tự lùi trang nếu xóa dòng cuối).
     if (!deleteCode || deleting) return;
     const targetPartner = partners.find((p) => p.loginCode === deleteCode);
     setDeleting(true);
     try {
       const deleted = await deletePartnerApi(deleteCode, targetPartner?.partnerType);
       if (deleted) {
-        await Promise.all([fetchList(), fetchCount()]);
+        const isLastItemOnPage = partners.length === 1 && page > 1;
+        if (isLastItemOnPage) {
+          setPage(page - 1);
+          await fetchCount();
+        } else {
+          await Promise.all([fetchList(), fetchCount()]);
+        }
       }
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
@@ -343,7 +363,7 @@ const Partner = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -400,13 +420,40 @@ const Partner = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.type) {
+      chips.push({
+        key: "type",
+        label: "Loại đối tác",
+        valueLabel:
+          partnerTypeOptions.find((opt) => opt.value === filters.type)?.label ??
+          filters.type,
+        onRemove: () => setFilter("type", ""),
+      });
+    }
+    if (filters.category) {
+      chips.push({
+        key: "category",
+        label: "Phân loại",
+        valueLabel:
+          partnerCategoryOptions.find((opt) => opt.value === filters.category)
+            ?.label ?? filters.category,
+        onRemove: () => setFilter("category", ""),
+      });
+    }
+    return chips;
+  }, [filters.type, filters.category, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() => setMultipleFilters({ type: "", category: "" })}
         >
           <Filter
             label="Loại đối tác"
@@ -434,7 +481,7 @@ const Partner = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

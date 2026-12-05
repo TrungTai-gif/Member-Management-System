@@ -69,16 +69,23 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     };
     //đóng menu lại khi trang cuộn và thay đổi kích thước
     const closeMenu = () => setIsOpen(false);
+    const handleScroll = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        return;
+      }
+      closeMenu();
+    };
 
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("keydown", handleEscape);
-    window.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", closeMenu);
 
     return () => {
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", closeMenu);
     };
   }, [isOpen]);

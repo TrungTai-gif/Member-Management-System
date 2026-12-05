@@ -93,6 +93,80 @@
 }
 
 /* ==========================================================================
+  RESPONSIVE TABLET / IPAD (768px - 1199px)
+  Nút hành động dạng ngang (Pill) trong Floating Bottom Action Bar
+  ========================================================================== */
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .action-button {
+    width: auto;
+    min-height: 44px;
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 117, 6, 0.22);
+    background: var(--color-orange-50, #fff2e7);
+    color: var(--color-orange-600, #bf5805);
+  }
+
+  .action-button-add,
+  .action-button-upload:only-of-type {
+    background: var(--color-orange-500, #ff7506);
+    border-color: var(--color-orange-500, #ff7506);
+    color: var(--color-white, #fff);
+  }
+
+  .action-button-add .action-button-icon,
+  .action-button-upload:only-of-type .action-button-icon {
+    filter: brightness(0) invert(1);
+    padding: 0;
+  }
+
+  .action-button-upload .action-button-icon {
+    padding: 0;
+  }
+
+  .action-button-edit {
+    background: var(--color-blue-50, #e6f8fe);
+    border-color: rgba(0, 175, 239, 0.28);
+    color: var(--color-blue-600, #0083b3);
+  }
+
+  .action-button-delete,
+  .action-button-logout {
+    background: #fef2f2;
+    border-color: rgba(236, 55, 64, 0.24);
+    color: var(--color-logout, #c93c45);
+  }
+
+  .action-button-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .action-button-text {
+    width: auto;
+    font-size: 14px;
+    font-weight: var(--fw-600);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(128, 59, 3, 0.14);
+    }
+
+    .action-button-add:hover:not(:disabled),
+    .action-button-upload:only-of-type:hover:not(:disabled) {
+      background: var(--E66A00, #e66a00);
+      border-color: var(--E66A00, #e66a00);
+    }
+  }
+}
+
+/* ==========================================================================
   RESPONSIVE MOBILE (< 768px)
   Nút Action Button hiển thị vừa vặn trong Bottom Action Bar
   ========================================================================== */

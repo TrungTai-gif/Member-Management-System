@@ -201,6 +201,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     if (mode === "edit" && certificate) {
       success = await updateItem(certificate.code, {
+        code: certificate.code,
         name: payload.name,
         description: payload.description,
       });

@@ -22,11 +22,7 @@
 }
 
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--sp-24);
+  margin: 0;
 }
 
 .search-control {
@@ -42,7 +38,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: var(--sp-08);
+  gap: var(--sp-12);
+  flex-wrap: nowrap;
 }
 
 .info-link,
@@ -360,14 +357,6 @@
   white-space: nowrap;
 }
 
-/* Giữ Chi tiết ở giữa cột; các thao tác còn lại nối sang phải. */
-@media (min-width: 768px) {
-  .activity-table .row-actions {
-    justify-content: flex-start;
-    padding-left: calc(50% - var(--sp-12));
-  }
-}
-
 @media (min-width: 768px) and (max-width: 1199px) {
   .activity-table table,
   .people-table table {
@@ -392,6 +381,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 120px;
+  }
+
+  .activity-table td:last-child,
+  .people-table td:last-child {
+    max-width: none;
+    overflow: visible;
+    padding-inline: var(--sp-10);
   }
 }
 
@@ -476,10 +472,6 @@
     padding: 0;
   }
 
-  .toolbar {
-    align-items: stretch;
-  }
-
   .table-scroll {
     display: flex;
     flex-direction: column;
@@ -494,20 +486,6 @@
   .info-link {
     width: 36px;
     height: 36px;
-  }
-
-  .search-control {
-    order: -1;
-    width: 100%;
-  }
-
-  .period-control {
-    width: 100%;
-  }
-
-  .period-control .dateField {
-    flex: 1 1 0;
-    width: auto;
   }
 
   .people-content .filter-select-wrapper {

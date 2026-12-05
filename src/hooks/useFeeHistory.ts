@@ -64,7 +64,7 @@ const buildActivityStatus = (
 });
 
 /* Tra cứu thông tin tóm tắt hội viên/khách hàng/đối tác theo loại trang. */
-const fetchMemberSummary = async (
+export const fetchMemberSummary = async (
   id: string,
   variant: FeeHistoryVariant,
   signal: AbortSignal,

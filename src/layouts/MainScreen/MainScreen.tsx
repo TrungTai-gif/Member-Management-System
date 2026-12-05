@@ -1,7 +1,7 @@
 import styles from "./MainScreen.module.css";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import BG from "../../assets/icons/BG.svg";
+import DecorativeBackground from "../../components/DecorativeBackground/DecorativeBackground";
 import ActionButton, {
   ActionType,
 } from "../../components/ActionButton/ActionButton";
@@ -51,7 +51,7 @@ const MainScreen = () => {
             : ""
       }`}
     >
-      <img src={BG} alt="" className={styles["background-shape"]} />
+      <DecorativeBackground variant="main" />
 
       {/* Backdrop overlay khi mở Sidebar trên Mobile/Tablet */}
       <div

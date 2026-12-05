@@ -21,8 +21,7 @@
   flex-direction: column;
   gap: var(--sp-16);
   box-sizing: border-box;
-  width: min(calc(432px * var(--s)), 100%);
-  min-height: calc(182px * var(--s));
+  width: min(calc(560px * var(--s)), 100%);
   margin-top: var(--sp-24);
   padding: var(--sp-24);
   border: 1px solid var(--color-grey-3);
@@ -35,31 +34,39 @@
 
 .memberRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: var(--sp-16);
   width: 100%;
   min-height: calc(19px * var(--s));
 }
 
-.memberRow span {
+.memberRow > span {
+  flex: 0 0 calc(190px * var(--s));
   min-width: 0;
+  line-height: 1.4;
 }
 
 .memberRow strong {
-  width: calc(195px * var(--s));
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--color-gray-600);
   font-weight: var(--fw-400);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 .memberRowStatus {
+  align-items: center;
   min-height: calc(29px * var(--s));
 }
 
 .memberStatusValue {
-  width: calc(195px * var(--s));
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .total {
@@ -99,11 +106,7 @@
 }
 
 .filterRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-24);
-  margin-top: var(--sp-24);
+  margin: var(--sp-24) 0 0;
 }
 
 /* Filter đã tự có label, gap và chiều rộng 178px */
@@ -121,21 +124,14 @@
   table-layout: auto;
 }
 
-.table td {
-  max-width: 0;
-}
-
-.table th:nth-child(6),
-.table td:nth-child(6) {
-  width: calc(220px * var(--s));
-  min-width: calc(220px * var(--s));
-  max-width: none;
-}
-
 .table th {
   overflow: visible;
   text-overflow: clip;
   white-space: nowrap;
+}
+
+.table td:not([class*="Table_expandedCell"]) {
+  max-width: calc(260px * var(--s));
 }
 
 .table th:nth-child(3),
@@ -148,6 +144,42 @@
   font-style: italic;
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Chi tiết mở rộng ngay dưới dòng */
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-10) var(--sp-18, 18px);
+  font-size: var(--fs-14);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  min-width: 0;
+}
+
+.detailFull {
+  grid-column: 1 / -1;
+}
+
+.detailLabel {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-700);
+  color: var(--color-orange-600, #bf5805);
+}
+
+.detailValue {
+  color: var(--color-gray-700);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ---- KHÔNG TÌM THẤY ---- */
@@ -171,6 +203,22 @@
 }
 
 /* ---- RESPONSIVE ---- */
+
+@media screen and (max-width: 1199px) {
+  .member {
+    width: 100%;
+    padding: var(--sp-16) var(--sp-20);
+  }
+
+  .table td:not([class*="Table_expandedCell"]) {
+    max-width: none;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    padding-right: var(--sp-12);
+  }
+}
 
 @media screen and (max-width: 767px) {
   .page {
@@ -217,10 +265,12 @@
     gap: var(--sp-12);
   }
 
-  .memberRow strong,
-  .memberStatusValue {
-    width: 50%;
-    min-width: 0;
+  .memberRow > span {
+    flex: 0 0 42%;
+  }
+
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -233,63 +283,10 @@
     min-height: 0;
   }
 
+  .memberRow > span,
   .memberRow strong,
   .memberStatusValue {
+    flex: none;
     width: 100%;
-  }
-}
-
-/* Bộ lọc và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
-@media screen and (min-width: 1600px) {
-  @container (max-width: 560px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
-  }
-}
-
-@media screen and (min-width: 768px) and (max-width: 1599px) {
-  @container (max-width: 450px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
-  }
-}
-
-@media screen and (max-width: 767px) {
-  @container (max-width: 500px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
   }
 }

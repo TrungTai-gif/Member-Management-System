@@ -164,3 +164,16 @@
   justify-content: center;
   gap: var(--sp-16);
 }
+
+@media (max-width: 1024px) {
+  .sendRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-16);
+  }
+
+  .sendRow > :first-child {
+    flex: none;
+    width: 100%;
+  }
+}

@@ -11,6 +11,9 @@ import Table, { TableColumn } from "../../components/Table/Table";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type {
   MainContext,
@@ -19,6 +22,7 @@ import type {
 import { searchItems } from "../../utils/search";
 import { usePermission } from "../../hooks/usePermission";
 import useTableParams from "../../hooks/useTableParams";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   getListDocument,
   addDocument,
@@ -39,7 +43,6 @@ type ArchiveFile = {
 };
 
 const DEFAULT_FILTERS = { format: "" };
-const FILE_ARCHIVE_PAGE_SIZE = 6;
 
 const formatOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -52,6 +55,7 @@ const formatOptions: FilterOption[] = [
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [files, setFiles] = useState<ArchiveFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +130,7 @@ const FileArchive: React.FC = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredFiles.length / FILE_ARCHIVE_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredFiles.length / pageSize)),
   );
 
   useEffect(() => {
@@ -136,10 +140,10 @@ const FileArchive: React.FC = () => {
   const pagedFiles = useMemo(
     () =>
       filteredFiles.slice(
-        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE,
-        currentPage * FILE_ARCHIVE_PAGE_SIZE,
+        (currentPage - 1) * pageSize,
+        currentPage * pageSize,
       ),
-    [filteredFiles, currentPage],
+    [filteredFiles, currentPage, pageSize],
   );
   const handleAddFile = useCallback(
     async (file: File) => {
@@ -242,8 +246,7 @@ const FileArchive: React.FC = () => {
       title: "STT",
       width: "8%",
       align: "center",
-      render: (_, __, index) =>
-        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE + index + 1,
+      render: (_, __, index) => (currentPage - 1) * pageSize + index + 1,
     },
     {
       key: "name",
@@ -293,27 +296,47 @@ const FileArchive: React.FC = () => {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = filters.format
+    ? [
+        {
+          key: "format",
+          label: "Định dạng",
+          valueLabel:
+            formatOptions.find((opt) => opt.value === filters.format)?.label ||
+            filters.format,
+          onRemove: () => setFilter("format", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles["file-archive"]}>
-      <div className={styles["file-archive-toolbar"]}>
-        <Filter
-          label="Định dạng"
-          options={formatOptions}
-          value={filters.format}
-          onChange={(value) => setFilter("format", value)}
-          className={styles["file-archive-filter"]}
-        />
-
-        <Search
-          value={searchInput}
-          onChange={setSearchInput}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") flushSearch();
-          }}
-          placeholder="Từ khóa"
-          className={styles["file-archive-search"]}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles["file-archive-toolbar"]}
+        activeFilters={activeFilters}
+        onClearFilters={() => setFilter("format", "")}
+        filters={
+          <Filter
+            label="Định dạng"
+            options={formatOptions}
+            value={filters.format}
+            onChange={(value) => setFilter("format", value)}
+            className={styles["file-archive-filter"]}
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") flushSearch();
+            }}
+            placeholder="Từ khóa"
+            className={styles["file-archive-search"]}
+          />
+        }
+      />
 
       <Table<ArchiveFile>
         columns={columns}
@@ -328,7 +351,7 @@ const FileArchive: React.FC = () => {
           <Pagination
             total={filteredFiles.length}
             currentPage={currentPage}
-            pageSize={FILE_ARCHIVE_PAGE_SIZE}
+            pageSize={pageSize}
             onChange={setPage}
           />
         </div>

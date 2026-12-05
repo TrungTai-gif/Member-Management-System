@@ -3,11 +3,14 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import styles from "./LoginScreen.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
+import DecorativeBackground from "../../components/DecorativeBackground/DecorativeBackground";
 
 import logo from "../../assets/images/Logo.svg";
 import illustration from "../../assets/images/Login-illustration.svg";
 import mailIcon from "../../assets/icons/Mail.svg";
+import mailOrangeIcon from "../../assets/icons/MailOrange.svg";
 import lockIcon from "../../assets/icons/Lock.svg";
+import lockOrangeIcon from "../../assets/icons/LockOrange.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
@@ -79,9 +82,10 @@ const LoginScreen = () => {
 
   return (
     <div className={styles.page}>
+      <DecorativeBackground variant="auth" />
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
-        <h1 className="h1">Đăng nhập</h1>
+        <h1 className={`h1 ${styles.heading}`}>Đăng nhập</h1>
         <form
           className={styles.form}
           onSubmit={handleLogin}
@@ -92,7 +96,8 @@ const LoginScreen = () => {
           >
             <div className={styles.field}>
               <span className={styles.fieldIcon}>
-                <img src={mailIcon} alt="" />
+                <img className={styles.iconDesktop} src={mailIcon} alt="" />
+                <img className={styles.iconApp} src={mailOrangeIcon} alt="" />
               </span>
               <Input
                 className={styles.authInput}
@@ -105,7 +110,8 @@ const LoginScreen = () => {
 
             <div className={styles.field}>
               <span className={styles.fieldIcon}>
-                <img src={lockIcon} alt="" />
+                <img className={styles.iconDesktop} src={lockIcon} alt="" />
+                <img className={styles.iconApp} src={lockOrangeIcon} alt="" />
               </span>
               <Input
                 className={`${styles.authInput} ${

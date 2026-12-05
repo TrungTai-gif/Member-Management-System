@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
@@ -55,9 +58,10 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-  const { filters, setFilter, page, setPage } = useTableParams({
-    defaultFilters: emptyFilters,
-  });
+  const { filters, setFilter, setMultipleFilters, page, setPage } =
+    useTableParams({
+      defaultFilters: emptyFilters,
+    });
 
   const { fields, markets, targetCustomers } = useCategoryOptions({
     fields: true,
@@ -210,33 +214,53 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
     );
   };
 
+  const filterEntries = recipientFilterFields.map(({ key, label }) => {
+    const catalog = categoryCatalogs[key];
+    const options: FilterOption[] = [
+      { label: "Tất cả", value: "" },
+      ...getRecipientFilterOptions(attendees, key, filters[key], catalog),
+    ];
+    const value = recipientFilterCode(filters[key] || "", key, catalog);
+    return { key, label, options, value };
+  });
+
+  const activeFilters: ActiveFilterChip[] = filterEntries.reduce<
+    ActiveFilterChip[]
+  >((acc, { key, label, options, value }) => {
+    if (value) {
+      const valueLabel =
+        options.find((opt) => opt.value === value)?.label || value;
+      acc.push({
+        key,
+        label,
+        valueLabel,
+        onRemove: () => handleFilter(key, ""),
+      });
+    }
+    return acc;
+  }, []);
+
   return (
     <div className={styles.picker}>
-      <div className={styles.toolbar}>
-        <div className={styles.filters}>
-          {recipientFilterFields.map(({ key, label }) => {
-            const catalog = categoryCatalogs[key];
-            const options: FilterOption[] = [
-              { label: "Tất cả", value: "" },
-              ...getRecipientFilterOptions(
-                attendees,
-                key,
-                filters[key],
-                catalog,
-              ),
-            ];
-            return (
+      <ResponsiveToolbar
+        tabletLayout="grid-5"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() => setMultipleFilters(emptyFilters)}
+        filters={
+          <>
+            {filterEntries.map(({ key, label, options, value }) => (
               <Filter
                 key={key}
                 label={label}
                 options={options}
-                value={recipientFilterCode(filters[key] || "", key, catalog)}
-                onChange={(value) => handleFilter(key, value)}
+                value={value}
+                onChange={(val) => handleFilter(key, val)}
               />
-            );
-          })}
-        </div>
-      </div>
+            ))}
+          </>
+        }
+      />
 
       {compact ? (
         <CompactRecipients

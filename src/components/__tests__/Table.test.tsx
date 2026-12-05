@@ -193,3 +193,26 @@ test("total row remains in desktop data and becomes a separate mobile summary wi
   expect(within(summary).queryByText("Note")).not.toBeInTheDocument();
   expect(within(summary).queryByText("STT")).not.toBeInTheDocument();
 });
+
+test("renderExpandedRow toggles detail content on row/button click", () => {
+  render(
+    <Table
+      columns={columns}
+      data={[rows[0]]}
+      rowKey="id"
+      renderExpandedRow={(row) => <div>Chi tiết mở rộng: {row.name}</div>}
+    />,
+  );
+  expect(screen.queryByText("Chi tiết mở rộng: Beta")).not.toBeInTheDocument();
+  const table = screen.getByRole("table");
+  const toggleBtn = within(table).getByRole("button", { name: "Xem chi tiết" });
+  expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(toggleBtn);
+  expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+  expect(within(table).getByText("Chi tiết mở rộng: Beta")).toBeInTheDocument();
+
+  fireEvent.click(toggleBtn);
+  expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText("Chi tiết mở rộng: Beta")).not.toBeInTheDocument();
+});

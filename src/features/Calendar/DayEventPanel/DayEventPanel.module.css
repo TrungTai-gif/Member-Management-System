@@ -58,10 +58,12 @@
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
-.item:hover {
-  transform: translateY(calc(-3px * var(--s)));
-  box-shadow: 0 var(--sp-04) var(--sp-10) rgba(0, 0, 0, 0.12);
-  z-index: 1;
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    transform: translateY(calc(-3px * var(--s)));
+    box-shadow: 0 var(--sp-04) var(--sp-10) rgba(0, 0, 0, 0.12);
+    z-index: 1;
+  }
 }
 .item::before {
   position: absolute;
@@ -117,6 +119,35 @@
 }
 
 /* ==========================================================================
+  RESPONSIVE TABLET (768px - 1199px)
+  DayEventPanel nằm dưới lưới lịch với chiều rộng đầy đủ và chiều cao linh hoạt
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .panel {
+    margin-top: 0;
+    min-height: auto;
+    border-radius: var(--r-08);
+  }
+
+  .panel__head {
+    padding: var(--sp-08) var(--sp-14);
+  }
+
+  .panel__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--sp-10);
+    padding: var(--sp-12);
+  }
+
+  .panel__empty {
+    grid-column: 1 / -1;
+    padding: var(--sp-08) 0;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
   RESPONSIVE MOBILE (< 768px)
   DayEventPanel hiển thị dạng danh sách thẻ chi tiết ngay dưới lưới lịch
   ========================================================================== */
@@ -141,6 +172,8 @@
   }
 
   .panel__list {
+    display: flex;
+    flex-direction: column;
     padding: var(--sp-10);
     gap: var(--sp-08);
   }

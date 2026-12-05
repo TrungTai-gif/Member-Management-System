@@ -24,6 +24,7 @@ import type {
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
+import { usePageSize } from "../../context/PageSizeContext";
 import ActivityNotice from "./ActivityNotice";
 import {
   audienceOptions,
@@ -36,13 +37,13 @@ import {
 import styles from "./Activity.module.css";
 
 type ParticipantRow = ActivityParticipant & { joinedLabel: string };
-const pageSize = 6;
 
 // Giữ bộ lọc và phân trang riêng cho từng ID hoạt động.
 const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   const goBack = useSafeBack(`/activities/${activity.id}`);
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
   const [audience, setAudience] = useState<Audience | "all">("all");
   const [page, setPage] = useState(1);
   const filtered = useMemo(

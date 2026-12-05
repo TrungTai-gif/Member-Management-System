@@ -4,12 +4,20 @@ import Button from "../../../components/Button/Button";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import Pagination from "../../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../../components/Search/Search";
+import Status from "../../../components/Status/Status";
 import Table, { type TableColumn } from "../../../components/Table/Table";
-import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
+import {
+  fetchMemberSummary,
+  type MemberSummary,
+} from "../../../hooks/useFeeHistory";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { usePageSize } from "../../../context/PageSizeContext";
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import {
@@ -28,7 +36,6 @@ import { searchItems } from "../../../utils/search";
 import { toast } from "../../../utils/toast";
 import styles from "./SponsorHistory.module.css";
 
-const PAGE_SIZE = 6;
 const FULL_RANGE_FROM = "0001-01-01T00:00:00Z";
 const FULL_RANGE_TO = "9999-12-31T23:59:59.9999999Z";
 const DEFAULT_RECIPIENT = "Ban Thư ký HCA";
@@ -136,6 +143,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const { id } = useParams<{ id: string }>();
   const goBack = useSafeBack(listPathByType[type]);
+  const pageSize = usePageSize();
 
   const {
     page,
@@ -151,6 +159,9 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
   const [sponsorHistory, setSponsorHistory] = useState<SponsorHistoryRecord[]>(
     [],
+  );
+  const [memberSummary, setMemberSummary] = useState<MemberSummary | null>(
+    null,
   );
   const [requestState, setRequestState] = useState<RequestState>({
     status: "loading",
@@ -168,6 +179,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
     if (!id) {
       setSponsorHistory([]);
+      setMemberSummary(null);
       setRequestState({ id, status: "notFound" });
       return () => {
         active = false;
@@ -176,18 +188,32 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     }
 
     setSponsorHistory([]);
+    setMemberSummary(null);
     setRequestState({ id, status: "loading" });
 
     const loadHistory = async () => {
       try {
-        const { count } = await getCountSponsor({
-          memberCode: id,
-          from: FULL_RANGE_FROM,
-          to: FULL_RANGE_TO,
-          searchText: "__@_@__",
-          signal: controller.signal,
-        });
+        const [{ count }, member] = await Promise.all([
+          getCountSponsor({
+            memberCode: id,
+            from: FULL_RANGE_FROM,
+            to: FULL_RANGE_TO,
+            searchText: "__@_@__",
+            signal: controller.signal,
+          }),
+          fetchMemberSummary(id, type, controller.signal).catch(
+            () => undefined,
+          ),
+        ]);
         if (!active || controller.signal.aborted) return;
+
+        if (member) {
+          setMemberSummary({
+            name: member.name,
+            email: member.email,
+            activityStatus: member.activityStatus,
+          });
+        }
 
         if (!count || count <= 0) {
           setSponsorHistory([]);
@@ -196,7 +222,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         }
 
         const allRecords: SponsorRecord[] = [];
-        const fetchPageSize = Math.max(count, PAGE_SIZE);
+        const fetchPageSize = Math.max(count, 6);
         let pageNumber = 1;
 
         while (allRecords.length < count) {
@@ -284,7 +310,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     [filteredData],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const currentPage = Math.min(page, totalPages);
 
   useEffect(() => {
@@ -294,9 +320,62 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   }, [requestState.status, page, totalPages, setPage]);
 
   const pagedData = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredData.slice(start, start + PAGE_SIZE);
-  }, [filteredData, currentPage]);
+    const start = (currentPage - 1) * pageSize;
+    return filteredData.slice(start, start + pageSize);
+  }, [filteredData, currentPage, pageSize]);
+
+  const renderSponsorAttachments = useCallback(
+    (record: SponsorHistoryRecord, expanded = false) => {
+      const linkClass = expanded
+        ? styles.attachmentLinkExpanded
+        : styles.attachmentLink;
+
+      if (record.attachments?.length) {
+        return (
+          <SponsorAttachmentLinks
+            files={record.attachments}
+            className={linkClass}
+          />
+        );
+      }
+
+      if (record.fileNames?.length) {
+        return (
+          <span className={styles.attachmentList}>
+            {record.fileNames.map((fileName, index) => (
+              <button
+                key={`${record.id}-${fileName}-${index}`}
+                type="button"
+                className={linkClass}
+                title={fileName}
+                onClick={() =>
+                  void handleDownloadAttachment(record.id, fileName)
+                }
+              >
+                {fileName}
+              </button>
+            ))}
+          </span>
+        );
+      }
+
+      if (record.attachmentUrl && record.attachment) {
+        return (
+          <a
+            className={linkClass}
+            href={record.attachmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {String(record.attachment)}
+          </a>
+        );
+      }
+
+      return record.attachment ? <span>{String(record.attachment)}</span> : null;
+    },
+    [],
+  );
 
   // Cấu hình các cột của bảng.
   const columns: TableColumn<SponsorHistoryRecord>[] = useMemo(
@@ -304,16 +383,16 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
       {
         key: "index",
         title: "STT",
-        width: "3.85%",
+        width: "5%",
         align: "center",
         render: (_value, _record, index) =>
-          (currentPage - 1) * PAGE_SIZE + index + 1,
+          (currentPage - 1) * pageSize + index + 1,
       },
       {
         key: "date",
         title: "Ngày đóng góp",
         dataIndex: "date",
-        width: "10.34%",
+        width: "11%",
         align: "center",
         render: (value) => (value ? formatSponsorDate(String(value)) : ""),
       },
@@ -321,33 +400,36 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         key: "content",
         title: "Nội dung",
         dataIndex: "content",
-        width: "10.88%",
+        width: "12%",
+        hideOnTablet: true,
       },
       {
         key: "product",
         title: "Sản phẩm đóng góp",
         dataIndex: "product",
-        width: "11.87%",
+        width: "13%",
       },
       {
         key: "unit",
         title: "Đơn vị",
         dataIndex: "unit",
-        width: "8.22%",
+        width: "8%",
         align: "center",
+        hideOnTablet: true,
       },
       {
         key: "quantity",
         title: "Số lượng",
         dataIndex: "quantity",
-        width: "8.82%",
+        width: "8%",
         align: "right",
+        hideOnTablet: true,
       },
       {
         key: "amount",
         title: "Thành tiền (VNĐ)",
         dataIndex: "amount",
-        width: "12.67%",
+        width: "13%",
         align: "right",
         render: (value) => formatCurrency(Number(value ?? 0)),
       },
@@ -355,61 +437,19 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         key: "recipient",
         title: "Người nhận",
         dataIndex: "recipient",
-        width: "15.72%",
+        width: "14%",
+        hideOnTablet: true,
       },
       {
         key: "attachment",
         title: "Ghi chú",
         dataIndex: "attachment",
-        width: "17.63%",
-        render: (value, record) => {
-          if (record.attachments?.length) {
-            return (
-              <SponsorAttachmentLinks
-                files={record.attachments}
-                className={styles.attachmentLink}
-              />
-            );
-          }
-
-          if (record.fileNames?.length) {
-            return (
-              <span className={styles.attachmentList}>
-                {record.fileNames.map((fileName, index) => (
-                  <button
-                    key={`${record.id}-${fileName}-${index}`}
-                    type="button"
-                    className={styles.attachmentLink}
-                    title={fileName}
-                    onClick={() =>
-                      void handleDownloadAttachment(record.id, fileName)
-                    }
-                  >
-                    {fileName}
-                  </button>
-                ))}
-              </span>
-            );
-          }
-
-          if (record.attachmentUrl && value) {
-            return (
-              <a
-                className={styles.attachmentLink}
-                href={record.attachmentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {String(value)}
-              </a>
-            );
-          }
-
-          return value ? <span>{String(value)}</span> : "";
-        },
+        width: "16%",
+        hideOnTablet: true,
+        render: (_value, record) => renderSponsorAttachments(record) ?? "",
       },
     ],
-    [currentPage],
+    [currentPage, pageSize, renderSponsorAttachments],
   );
 
   const isLoading =
@@ -449,48 +489,85 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     );
   }
 
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.startDate || filters.endDate) {
+    const startLabel = formatSponsorDate(filters.startDate);
+    const endLabel = formatSponsorDate(filters.endDate);
+    activeFilters.push({
+      key: "date",
+      label: "Ngày đóng góp",
+      valueLabel:
+        startLabel && endLabel
+          ? `${startLabel} - ${endLabel}`
+          : startLabel
+            ? `Từ ${startLabel}`
+            : `Đến ${endLabel}`,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+
   return (
     <main className={`${styles.container} common content`}>
       <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
 
-      {/* Tổng đóng góp */}
-      <section className={styles.summaryCard} aria-label="Tổng đóng góp">
-        <img
-          src={history}
-          alt=""
-          aria-hidden="true"
-          className={styles.summaryIcon}
-        />
-
-        <div className={styles.summaryContent}>
-          <span className={styles.summaryLabel}>Tổng đóng góp</span>
-
-          <strong className={styles.summaryAmount}>
-            {formatCurrency(totalAmount)} VNĐ
-          </strong>
+      {/* Thông tin thành viên & Tổng đóng góp */}
+      <section className={styles.memberCard} aria-label="Tổng đóng góp">
+        <div className={styles.memberRow}>
+          <span>Tên thành viên</span>
+          <strong>{memberSummary?.name || id || "-"}</strong>
+        </div>
+        {memberSummary && (
+          <>
+            <div className={styles.memberRow}>
+              <span>Email</span>
+              <strong>{memberSummary.email || "-"}</strong>
+            </div>
+            <div className={`${styles.memberRow} ${styles.memberRowStatus}`}>
+              <span>Tình trạng hoạt động</span>
+              <div className={styles.memberStatusValue}>
+                <Status
+                  text={memberSummary.activityStatus.label}
+                  status={memberSummary.activityStatus.type}
+                />
+              </div>
+            </div>
+          </>
+        )}
+        <div className={styles.memberRow}>
+          <span>Tổng đóng góp</span>
+          <strong>{formatCurrency(totalAmount)} VNĐ</strong>
         </div>
       </section>
 
       {/* Bộ lọc ngày và tìm kiếm */}
-      <section className={styles.toolbar}>
-        <DateRangePicker
-          label="Ngày đóng góp"
-          value={{ startDate: filters.startDate, endDate: filters.endDate }}
-          onChange={(value) =>
-            setMultipleFilters({
-              startDate: value.startDate,
-              endDate: value.endDate,
-            })
-          }
-        />
-
-        <Search
-          value={searchInput}
-          onChange={setSearchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-        />
-      </section>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() =>
+          setMultipleFilters({ startDate: "", endDate: "" })
+        }
+        filters={
+          <DateRangePicker
+            label="Ngày đóng góp"
+            value={{ startDate: filters.startDate, endDate: filters.endDate }}
+            onChange={(value) =>
+              setMultipleFilters({
+                startDate: value.startDate,
+                endDate: value.endDate,
+              })
+            }
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+          />
+        }
+      />
 
       {/* Bảng lịch sử tài trợ */}
       <div className={styles.tableContainer}>
@@ -499,6 +576,45 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
           data={pagedData}
           rowKey="id"
           className={styles.donationTable}
+          renderExpandedRow={(record) => {
+            const attachmentNode = renderSponsorAttachments(record, true);
+            return (
+              <div className={styles.detailGrid}>
+                <div className={`${styles.detailItem} ${styles.detailFull}`}>
+                  <span className={styles.detailLabel}>Nội dung</span>
+                  <span className={styles.detailValue}>
+                    {record.content || "--"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Sản phẩm đóng góp</span>
+                  <span className={styles.detailValue}>
+                    {record.product || "--"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Số lượng & Đơn vị</span>
+                  <span className={styles.detailValue}>
+                    {`${record.quantity} ${record.unit}`.trim()}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Người nhận</span>
+                  <span className={styles.detailValue}>
+                    {record.recipient || "--"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>
+                    Ghi chú / Tệp đính kèm
+                  </span>
+                  <span className={styles.detailValue}>
+                    {attachmentNode ?? "--"}
+                  </span>
+                </div>
+              </div>
+            );
+          }}
         />
       </div>
 
@@ -506,9 +622,17 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         className={styles.pagination}
         total={filteredData.length}
         currentPage={currentPage}
-        pageSize={PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
+
+      <div className={styles.statusActions}>
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={() => goBack(listPathByType[type])}
+        />
+      </div>
     </main>
   );
 };

@@ -5,6 +5,7 @@
   display: inline-flex;
   justify-content: flex-end;
   align-items: center;
+  flex-shrink: 0;
   gap: var(--sp-12);
   cursor: pointer;
   border-radius: var(--r-08);
@@ -53,6 +54,7 @@
   font-style: normal;
   font-weight: var(--fw-500);
   line-height: normal;
+  white-space: nowrap;
 }
 
 /* Role */
@@ -64,6 +66,7 @@
   font-style: normal;
   font-weight: var(--fw-400);
   line-height: normal;
+  white-space: nowrap;
 }
 
 /* ==========================================================================

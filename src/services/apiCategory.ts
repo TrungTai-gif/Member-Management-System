@@ -314,14 +314,14 @@ export const createCertificate = async (data: {
 
 export const updateCertificate = async (
   code: string,
-  data: { name: string; description?: string },
+  data: { name: string; description?: string; code?: string },
 ): Promise<CategoryItem> => {
   // Cập nhật chứng chỉ theo mã qua CertificateService
   try {
-    const result = await CertificateService.putApiCertificate(
+    const result = await CertificateService.putApiCertificate(code, {
+      ...data,
       code,
-      data as any,
-    );
+    } as any);
     invalidateCategoryCache(["certificates"]);
     return result;
   } catch (error) {

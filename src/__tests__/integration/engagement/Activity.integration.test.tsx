@@ -571,8 +571,6 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       eventAbstraction: "",
       eventOptions: [
         "committee",
-        "unit",
-        "linked",
         "individual",
         "business-partner",
         "individual-partner",
@@ -1012,7 +1010,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
 describe("IT-ACT-03 – participants, enrichment and export", () => {
   const members = () =>
     Array.from({ length: 9 }, (_, index) =>
-      makeMember(index + 1, index < 7 ? "Enterprise" : "IndividualPartner")
+      makeMember(index + 1, index < 7 ? "Individual" : "IndividualPartner")
     );
   test("ENRICH: joins by normalized code, derives attendance and renders global totals", async () => {
     api = setupActivityApi([makeParticipantEvent()], members());
@@ -1110,7 +1108,7 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       await findRow(/Khách, "Một"/);
       await userEvent.click(screen.getByRole("button", { name: "Đối tượng" }));
       await userEvent.click(
-        screen.getByRole("option", { name: "Khách hàng đơn vị" })
+        screen.getByRole("option", { name: "Khách hàng cá nhân" })
       );
       await userEvent.click(
         screen.getByRole("button", { name: "Xuất file (.csv)" })

@@ -54,6 +54,7 @@
     width: calc(100vw - var(--sp-32));
     max-width: calc(100vw - var(--sp-32));
     max-height: calc(100vh - var(--sp-32));
+    max-height: calc(100dvh - var(--sp-32));
     padding: var(--sp-24) var(--sp-16);
     gap: var(--sp-16);
     border-radius: var(--r-16);

@@ -286,8 +286,10 @@
   transition: background-color 0.2s ease;
 }
 
-.removeContactBtn:hover {
-  background-color: var(--FFE6E1);
+@media (hover: hover) and (pointer: fine) {
+  .removeContactBtn:hover {
+    background-color: var(--FFE6E1);
+  }
 }
 
 .removeContactBtn img,

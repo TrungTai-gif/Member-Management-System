@@ -47,7 +47,7 @@ describe.each(categories)("Category $key", ({ key, path, list, create, update, r
     const [url, options] = fetchMock.mock.calls[0];
     const expected = {
       create: { url: path, method: "POST", body: JSON.stringify(item) },
-      update: { url: `${path}/DM%2F01`, method: "PUT", body: JSON.stringify(updated) },
+      update: { url: `${path}/DM%2F01`, method: "PUT", body: JSON.stringify(key === "certificates" ? { ...updated, code: item.code } : updated) },
       remove: { url: `${path}/DM%2F01`, method: "DELETE", body: undefined },
     };
     expect(url).toBe(expected[action].url);

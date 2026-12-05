@@ -4,6 +4,7 @@
   flex-direction: column;
   width: calc(291px * var(--s));
   min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--sp-24) var(--sp-23) var(--sp-40) var(--sp-16);
   background: var(--color-white, #fff);
   color: var(--color-text, #1e0d03);
@@ -301,6 +302,49 @@
   .sidebar-copyright {
     padding-top: var(--sp-24);
     font-size: var(--fs-12);
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .sidebar {
+    width: min(296px, 42vw);
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px)) 20px;
+  }
+
+  .sidebar-top {
+    margin-bottom: 28px;
+  }
+
+  .sidebar-logo img {
+    width: 76px;
+  }
+
+  .sidebar-close-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  .sidebar-nav {
+    gap: 4px;
+  }
+
+  .sidebar-link,
+  .sidebar-settings {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .sidebar-sublink {
+    padding: 12px 16px 12px 34px;
+    font-size: 15px;
+  }
+
+  .sidebar-copyright {
+    padding-top: 28px;
+    font-size: 13px;
   }
 }
 

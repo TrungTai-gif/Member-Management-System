@@ -6,6 +6,9 @@ import DateRangePicker, {
   type DateRangeValue,
 } from "../../components/DateRangePicker/DateRangePicker";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import SponsorModal from "../../features/Sponsor/SponsorModal";
@@ -36,8 +39,8 @@ import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import styles from "./Sponsor.module.css";
+import { usePageSize } from "../../context/PageSizeContext";
 
-const PAGE_SIZE = 6;
 const defaultFilters = { memberCode: "" };
 type SponsorRow = SponsorDisplayRecord & { total?: boolean };
 
@@ -45,6 +48,7 @@ type SponsorRow = SponsorDisplayRecord & { total?: boolean };
 const Sponsor = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
   const canRead = hasPermission("9.1");
   const canAdd = canRead && hasPermission("9.3");
   const canDelete = canRead && hasPermission("9.2");
@@ -164,7 +168,7 @@ const Sponsor = () => {
         const response = await getListSponsor({
           ...params,
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
         });
         if (!signal.aborted) {
           setRecords(response);
@@ -182,7 +186,7 @@ const Sponsor = () => {
         if (!signal.aborted) setLoading(false);
       }
     },
-    [memberCode, from, to, search, page, canRead],
+    [memberCode, from, to, search, page, pageSize, canRead],
   );
 
   // Tải số bản ghi và tổng tiền theo bộ lọc, không gọi lại khi chỉ đổi trang.
@@ -228,9 +232,9 @@ const Sponsor = () => {
   // Đưa trang hiện tại về giới hạn khi đã biết tổng số bản ghi.
   useEffect(() => {
     if (total === null) return;
-    const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
     if (page > lastPage) setPage(lastPage);
-  }, [page, total, setPage]);
+  }, [page, pageSize, total, setPage]);
 
   // Xuất toàn bộ tài trợ theo bộ lọc hiện tại, không phụ thuộc trang đang xem.
   const handleExport = useCallback(async () => {
@@ -367,7 +371,7 @@ const Sponsor = () => {
       width: "5%",
       align: "center",
       render: (_value, record, index) =>
-        record.total ? "" : (page - 1) * PAGE_SIZE + index + 1,
+        record.total ? "" : (page - 1) * pageSize + index + 1,
     },
     {
       key: "customer",
@@ -454,6 +458,29 @@ const Sponsor = () => {
     ? "Bạn không có quyền xem tài trợ."
     : undefined;
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (dateRange.startDate || dateRange.endDate) {
+    const label =
+      dateRange.startDate && dateRange.endDate
+        ? `${formatShortDate(dateRange.startDate)} – ${formatShortDate(dateRange.endDate)}`
+        : dateRange.startDate
+          ? `Từ ${formatShortDate(dateRange.startDate)}`
+          : `Đến ${formatShortDate(dateRange.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Ngày tài trợ",
+      valueLabel: label,
+      onRemove: () => {
+        setDateRange({ startDate: "", endDate: "" });
+        setPage(1);
+      },
+    });
+  }
+
   return (
     <section
       className={"content " + styles.page}
@@ -462,25 +489,36 @@ const Sponsor = () => {
       <h1 id="sponsor-title" className="h1">
         Danh sách tài trợ
       </h1>
-      <div className={styles.toolbar}>
-        <DateRangePicker
-          label="Ngày tài trợ"
-          value={dateRange}
-          onChange={(value) => {
-            setDateRange(value);
-            setPage(1);
-          }}
-        />
-        <Search
-          value={searchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-          onChange={setSearchInput}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") flushSearch();
-          }}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() => {
+          setDateRange({ startDate: "", endDate: "" });
+          setPage(1);
+        }}
+        filters={
+          <DateRangePicker
+            label="Ngày tài trợ"
+            value={dateRange}
+            onChange={(value) => {
+              setDateRange(value);
+              setPage(1);
+            }}
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+            onChange={setSearchInput}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") flushSearch();
+            }}
+          />
+        }
+      />
       <Table
         columns={columns}
         data={loading ? [] : rows}
@@ -495,7 +533,7 @@ const Sponsor = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
           className={styles.pagination}
         />

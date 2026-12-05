@@ -11,6 +11,7 @@ import LoadingState from "../../../components/LoadingState/LoadingState";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { usePageSize } from "../../../context/PageSizeContext";
 import type { SearchMemberDto } from "../../../services/apiMeeting";
 import type { MemberKind } from "../../../types/typesClub";
 import {
@@ -24,8 +25,6 @@ import { getErrorMessage } from "../../../utils/errorMessage";
 import { useClubs } from "../../../hooks/useClubs";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
-
-const PAGE_SIZE = 6;
 
 // Chỉ hiện ô tích, giữ nhãn ẩn và ID riêng cho cả bảng desktop lẫn thẻ mobile.
 const SelectionCheckbox = ({ label, ...props }: CheckboxProps) => {
@@ -46,6 +45,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   const listPath = `/clubs/${encodeURIComponent(clubId)}/members/${kind}`;
   const goBack = useSafeBack(listPath);
   const { hasAllPermissions } = usePermission();
+  const pageSize = usePageSize();
   const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
   const {
     clubs,
@@ -73,11 +73,11 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   );
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(available.length / PAGE_SIZE)),
+    Math.max(1, Math.ceil(available.length / pageSize)),
   );
   const current = available.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
   const selectedPage = current.filter((member) =>
     selectedCodes.has(member.loginCode),
@@ -248,7 +248,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
       width: "calc(75px * var(--s))",
       align: "center",
       render: (_value, _member, index) =>
-        (currentPage - 1) * PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     { key: "loginCode", title: "Mã thành viên", dataIndex: "loginCode" },
     { key: "memberName", title: "Tên thành viên", dataIndex: "memberName" },
@@ -313,7 +313,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
         <div className={styles.pagination}>
           <Pagination
             total={available.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
             currentPage={currentPage}
             onChange={(value) => {
               if (!saving) setPage(value);

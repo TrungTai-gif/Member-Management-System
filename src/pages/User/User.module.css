@@ -3,6 +3,16 @@
   padding-bottom: var(--sp-40);
 }
 
+@media screen and (max-width: 1199px) {
+  .compactContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: var(--sp-28);
+  }
+}
+
 @media screen and (max-width: 767px) {
   .compactContent {
     flex: 1;

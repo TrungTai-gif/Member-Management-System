@@ -17,10 +17,14 @@ import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Status from "../../../components/Status/Status";
 import Search from "../../../components/Search/Search";
 import useTableParams from "../../../hooks/useTableParams";
 import { usePermission } from "../../../hooks/usePermission";
+import { usePageSize } from "../../../context/PageSizeContext";
 
 import { searchItems } from "../../../utils/search";
 
@@ -28,8 +32,6 @@ import styles from "./AdminAccount.module.css";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
-
-const PAGE_SIZE = 6;
 
 const STATUS_OPTIONS: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -46,6 +48,7 @@ type AdminAccountRow = AdminAccountModel & {
 function AdminAccount() {
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [accounts, setAccounts] = useState<AdminAccountModel[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -64,6 +67,7 @@ function AdminAccount() {
     setSearchInput,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       status: "",
@@ -162,14 +166,14 @@ function AdminAccount() {
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredAccounts.length / PAGE_SIZE),
+    Math.ceil(filteredAccounts.length / pageSize),
   );
   const safePage = Math.min(page, totalPages);
   // Lấy danh sách tài khoản theo trang hiện tại.
   const paginatedAccounts = useMemo(() => {
-    const startIndex = (safePage - 1) * PAGE_SIZE;
-    return filteredAccounts.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [filteredAccounts, safePage]);
+    const startIndex = (safePage - 1) * pageSize;
+    return filteredAccounts.slice(startIndex, startIndex + pageSize);
+  }, [filteredAccounts, safePage, pageSize]);
 
   // Tạo dữ liệu hiển thị tên vai trò trên bảng.
   const tableAccounts = useMemo<AdminAccountRow[]>(
@@ -225,7 +229,7 @@ function AdminAccount() {
       width: "6%",
       align: "center",
       render: (_value, _account, index) =>
-        (safePage - 1) * PAGE_SIZE + (index ?? 0) + 1,
+        (safePage - 1) * pageSize + (index ?? 0) + 1,
     },
     {
       key: "username",
@@ -315,35 +319,64 @@ function AdminAccount() {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.status) {
+    activeFilters.push({
+      key: "status",
+      label: "Trạng thái hoạt động",
+      valueLabel:
+        STATUS_OPTIONS.find((opt) => opt.value === filters.status)?.label ||
+        filters.status,
+      onRemove: () => setFilter("status", ""),
+    });
+  }
+  if (filters.role) {
+    activeFilters.push({
+      key: "role",
+      label: "Vai trò",
+      valueLabel:
+        roleOptions.find((opt) => opt.value === filters.role)?.label ||
+        filters.role,
+      onRemove: () => setFilter("role", ""),
+    });
+  }
+
   return (
     <>
       <div className="frame">
-        <div className={styles.toolbarArea}>
-          <div className={styles.filters}>
-            <Filter
-              label="Trạng thái hoạt động"
-              options={STATUS_OPTIONS}
-              value={filters.status}
-              onChange={(val) => setFilter("status", val)}
-              className={styles.filterItem}
-            />
+        <ResponsiveToolbar
+          tabletLayout="grid-2"
+          className={styles.toolbarArea}
+          activeFilters={activeFilters}
+          onClearFilters={() => setMultipleFilters({ status: "", role: "" })}
+          filters={
+            <>
+              <Filter
+                label="Trạng thái hoạt động"
+                options={STATUS_OPTIONS}
+                value={filters.status}
+                onChange={(val) => setFilter("status", val)}
+                className={styles.filterItem}
+              />
 
-            <Filter
-              label="Vai trò"
-              options={roleOptions}
-              value={filters.role}
-              onChange={(val) => setFilter("role", val)}
-              className={styles.filterItem}
+              <Filter
+                label="Vai trò"
+                options={roleOptions}
+                value={filters.role}
+                onChange={(val) => setFilter("role", val)}
+                className={styles.filterItem}
+              />
+            </>
+          }
+          search={
+            <Search
+              className={styles.searchBox}
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Từ khóa"
             />
-          </div>
-
-          <Search
-            className={styles.searchBox}
-            value={searchInput}
-            onChange={setSearchInput}
-            placeholder="Từ khóa"
-          />
-        </div>
+          }
+        />
 
         <Table<AdminAccountRow>
           columns={columns}
@@ -358,7 +391,7 @@ function AdminAccount() {
       <Pagination
         total={filteredAccounts.length}
         currentPage={safePage}
-        pageSize={PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
 

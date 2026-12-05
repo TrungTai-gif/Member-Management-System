@@ -31,6 +31,7 @@
 
 .fullScreen {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-gray-50, #f9fafb);
 }
 

@@ -2,6 +2,9 @@ import React, { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../../components/Search/Search";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
@@ -54,19 +57,57 @@ const downloadFeeAttachment = (file: File) => {
   }
 };
 
+const renderFeeNote = (record: FeeRow) => {
+  if (record.attachments?.length) {
+    return (
+      <>
+        {record.attachments.map((file, index) => (
+          <React.Fragment
+            key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+          >
+            {index > 0 && ", "}
+            <button
+              type="button"
+              className={styles.note}
+              onClick={() => downloadFeeAttachment(file)}
+            >
+              {file.name}
+            </button>
+          </React.Fragment>
+        ))}
+      </>
+    );
+  }
+
+  if (record.attachmentUrl) {
+    return (
+      <a
+        className={styles.note}
+        href={record.attachmentUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {record.note || "Tài liệu đính kèm"}
+      </a>
+    );
+  }
+
+  return record.note ? <span>{record.note}</span> : null;
+};
+
 const columns: TableColumn<FeeRow>[] = [
   {
     key: "year",
     title: "Năm",
     dataIndex: "year",
-    width: columnWidth(139),
+    width: columnWidth(100),
     align: "center",
   },
   {
     key: "paidDate",
     title: "Ngày đóng hội phí",
     dataIndex: "paidDate",
-    width: columnWidth(206),
+    width: columnWidth(180),
     align: "center",
   },
   {
@@ -75,12 +116,22 @@ const columns: TableColumn<FeeRow>[] = [
     dataIndex: "amountLabel",
     align: "right",
   },
-  { key: "content", title: "Nội dung", dataIndex: "content" },
-  { key: "recipient", title: "Người nhận", dataIndex: "recipient" },
+  {
+    key: "content",
+    title: "Nội dung",
+    dataIndex: "content",
+    hideOnTablet: true,
+  },
+  {
+    key: "recipient",
+    title: "Người nhận",
+    dataIndex: "recipient",
+    hideOnTablet: true,
+  },
   {
     key: "status",
     title: "Tình trạng",
-    width: columnWidth(220),
+    width: columnWidth(200),
     render: (_value, record) => (
       <Status text={record.status.label} status={record.status.type} />
     ),
@@ -89,44 +140,9 @@ const columns: TableColumn<FeeRow>[] = [
     key: "note",
     title: "Ghi chú",
     dataIndex: "note",
-    width: columnWidth(224),
-    render: (_value, record) => {
-      if (record.attachments?.length) {
-        return (
-          <>
-            {record.attachments.map((file, index) => (
-              <React.Fragment
-                key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              >
-                {index > 0 && ", "}
-                <button
-                  type="button"
-                  className={styles.note}
-                  onClick={() => downloadFeeAttachment(file)}
-                >
-                  {file.name}
-                </button>
-              </React.Fragment>
-            ))}
-          </>
-        );
-      }
-
-      if (record.attachmentUrl) {
-        return (
-          <a
-            className={styles.note}
-            href={record.attachmentUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {record.note || "Tài liệu đính kèm"}
-          </a>
-        );
-      }
-
-      return record.note ? <span>{record.note}</span> : null;
-    },
+    width: columnWidth(200),
+    hideOnTablet: true,
+    render: (_value, record) => renderFeeNote(record),
   },
 ];
 
@@ -251,6 +267,17 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     );
   }
 
+  const activeFilters: ActiveFilterChip[] = activeYear
+    ? [
+        {
+          key: "year",
+          label: "Năm",
+          valueLabel: activeYear,
+          onRemove: () => setFilter("year", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles.page}>
       <section className={styles.card}>
@@ -285,29 +312,71 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           </section>
         )}
 
-        <div className={styles.filterRow}>
-          <Filter
-            className={styles.year}
-            label="Năm"
-            options={yearOptions}
-            value={activeYear}
-            onChange={(val) => setFilter("year", val)}
-          />
-
-          <Search
-            className={styles.search}
-            value={searchInput}
-            onChange={setSearchInput}
-            placeholder="Từ khóa"
-          />
-        </div>
+        <ResponsiveToolbar
+          tabletLayout="single"
+          className={styles.filterRow}
+          activeFilters={activeFilters}
+          onClearFilters={() => setFilter("year", "")}
+          filters={
+            <Filter
+              className={styles.year}
+              label="Năm"
+              options={yearOptions}
+              value={activeYear}
+              onChange={(val) => setFilter("year", val)}
+            />
+          }
+          search={
+            <Search
+              className={styles.search}
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Từ khóa"
+            />
+          }
+        />
 
         <Table
           className={styles.table}
           columns={columns}
           data={filteredRecords}
           rowKey="id"
+          renderExpandedRow={(record) => {
+            const noteNode = renderFeeNote(record);
+            return (
+              <div className={styles.detailGrid}>
+                <div className={`${styles.detailItem} ${styles.detailFull}`}>
+                  <span className={styles.detailLabel}>Nội dung</span>
+                  <span className={styles.detailValue}>
+                    {record.content || "--"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Người nhận</span>
+                  <span className={styles.detailValue}>
+                    {record.recipient || "--"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>
+                    Ghi chú / Tệp đính kèm
+                  </span>
+                  <span className={styles.detailValue}>
+                    {noteNode ?? "--"}
+                  </span>
+                </div>
+              </div>
+            );
+          }}
         />
+
+        <div className={styles.actions}>
+          <Button
+            text="Đóng"
+            primary={false}
+            onClick={() => goBack(listPath)}
+          />
+        </div>
       </section>
     </div>
   );

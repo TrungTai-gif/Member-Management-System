@@ -1,7 +1,6 @@
 @media screen and (min-width: 768px) and (max-width: 1199px) {
   .list :global([class*="Table_wrapper"]) {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .list :global([class*="Table_wrapper"]) table {
@@ -25,87 +24,9 @@
   }
 }
 
-.list :global([class*="ListToolBar_toolbar"]) {
-  flex-wrap: wrap;
-}
-
-.list :global([class*="ListToolBar_filters"]) {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.list :global([class*="ListToolBar_searchWrapper"]) {
-  margin-left: 0;
-}
-
 .enterpriseTable :global([class*="Table_table"]) th:nth-child(2),
 .enterpriseTable :global([class*="Table_table"]) td:nth-child(2) {
   padding-right: 0;
-}
-
-@media screen and (max-width: 560px) {
-  .toolbar560 :global([class*="ListToolBar_toolbar"]) {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-
-  .toolbar560 :global([class*="ListToolBar_searchWrapper"]) {
-    order: -1;
-    flex: 0 0 auto;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .toolbar560 :global([class*="ListToolBar_filters"]) {
-    flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    align-items: end;
-    gap: var(--sp-08);
-    width: 100%;
-  }
-
-  .toolbar560 :global([class*="ListToolBar_filters"]) > *,
-  .toolbar560
-    :global([class*="ListToolBar_filters"])
-    :global([class*="Filter_filter-select-wrapper"]) {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-@media screen and (max-width: 767px) {
-  .toolbar767 :global([class*="ListToolBar_toolbar"]) {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-
-  .toolbar767 :global([class*="ListToolBar_searchWrapper"]) {
-    order: -1;
-    flex: 0 0 auto;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .toolbar767 :global([class*="ListToolBar_filters"]) {
-    flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: var(--sp-08);
-    width: 100%;
-  }
-
-  .toolbar767 :global([class*="ListToolBar_filters"]) > *,
-  .toolbar767
-    :global([class*="ListToolBar_filters"])
-    :global([class*="Filter_filter-select-wrapper"]) {
-    width: 100%;
-    min-width: 0;
-  }
 }
 
 @media screen and (max-width: 767px) {

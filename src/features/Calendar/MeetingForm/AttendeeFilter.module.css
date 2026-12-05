@@ -1,50 +1,9 @@
 .filter {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-16);
-  flex-wrap: wrap-reverse; /* khi không đủ chỗ, ô tìm kiếm xuống hàng thì nằm TRÊN các filter */
+  margin: 0;
 }
 
-.filter__selects {
-  display: flex;
-  gap: var(--sp-16);
-  flex-wrap: wrap;
-}
-
-@media (max-width: 767px) {
+@media (min-width: 1200px) {
   .filter {
-    align-items: stretch;
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .filter__selects {
-    order: 2;
-  }
-
-  .filter > :last-child {
-    order: 1;
-    width: 100%;
-    flex: 0 0 auto;
-    align-self: stretch;
-    box-sizing: border-box;
-    height: calc(44px * var(--s));
-    min-height: calc(44px * var(--s));
-    max-height: calc(44px * var(--s));
-  }
-}
-
-@media (max-width: 479px) {
-  .filter__selects {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-08);
-  }
-
-  .filter__selects > *,
-  .filter__selects :global([class*="Filter_filter-select-wrapper"]) {
-    width: 100%;
-    min-width: 0;
+    flex-wrap: wrap-reverse;
   }
 }

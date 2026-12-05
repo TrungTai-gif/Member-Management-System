@@ -14,6 +14,7 @@ import type {
 import { searchItems } from "../../../utils/search";
 
 import { useTableParams } from "../../../hooks/useTableParams";
+import { usePageSize } from "../../../context/PageSizeContext";
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
@@ -60,11 +61,13 @@ function CategoryList({
   searchPlaceholder,
   codeTitle,
   nameTitle,
-  pageSize = 6,
+  pageSize: propPageSize,
   canCreate = true,
   canView = true,
   canDelete = true,
 }: CategoryListProps) {
+  const defaultPageSize = usePageSize();
+  const pageSize = propPageSize ?? defaultPageSize;
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
 
@@ -110,6 +113,12 @@ function CategoryList({
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
+
+  useEffect(() => {
+    if (!loading && currentPage !== safePage) {
+      setCurrentPage(safePage);
+    }
+  }, [loading, currentPage, safePage, setCurrentPage]);
 
   const paginatedItems = useMemo(() => {
     const startIndex = (safePage - 1) * pageSize;
@@ -225,6 +234,7 @@ function CategoryList({
             <label className={styles["search-label"]}>Tìm kiếm</label>
 
             <Search
+              className={styles.search}
               value={searchInput}
               onChange={setSearchInput}
               placeholder={searchPlaceholder}

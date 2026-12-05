@@ -140,8 +140,10 @@
   cursor: pointer;
 }
 
-.uploader-remove:hover {
-  opacity: 0.85;
+@media (hover: hover) and (pointer: fine) {
+  .uploader-remove:hover {
+    opacity: 0.85;
+  }
 }
 
 .uploader-remove:focus-visible {

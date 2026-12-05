@@ -10,6 +10,9 @@ import DateRangePicker, {
 } from "../../components/DateRangePicker/DateRangePicker";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -22,6 +25,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { toast } from "../../utils/toast";
 import { usePermission } from "../../hooks/usePermission";
+import { usePageSize } from "../../context/PageSizeContext";
 import { formatDateTime, getStatus, pageNumber, statusLabels } from "./helpers";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -30,7 +34,6 @@ import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Activity.module.css";
 
 type ActivityRow = ActivityRecord & { startLabel: string; endLabel: string };
-const pageSize = 6;
 const SEARCH_DELAY_MS = 300;
 const statusTypes = {
   upcoming: "warning",
@@ -66,6 +69,7 @@ const Activity = () => {
   );
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
   const [records, setRecords] = useState<ActivityRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -153,7 +157,7 @@ const Activity = () => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [period, page, searchText, reload]);
+  }, [period, page, pageSize, searchText, reload]);
 
   const currentPage = pageNumber(total, page, pageSize);
   const rows: ActivityRow[] = records.map((activity) => ({
@@ -283,6 +287,29 @@ const Activity = () => {
     },
   ];
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (period.startDate || period.endDate) {
+    const label =
+      period.startDate && period.endDate
+        ? `${formatShortDate(period.startDate)} – ${formatShortDate(period.endDate)}`
+        : period.startDate
+          ? `Từ ${formatShortDate(period.startDate)}`
+          : `Đến ${formatShortDate(period.endDate)}`;
+    activeFilters.push({
+      key: "period",
+      label: "Thời gian",
+      valueLabel: label,
+      onRemove: () => {
+        setPeriod({ startDate: "", endDate: "" });
+        setPage(1);
+      },
+    });
+  }
+
   return (
     <section className={`content ${styles["list-card"]}`}>
       <h1 className="h1">Danh sách hoạt động</h1>
@@ -292,21 +319,32 @@ const Activity = () => {
         </p>
       )}
       <div className={`frame ${styles["list-content"]}`}>
-        <div className={styles.toolbar}>
-          <DateRangePicker
-            className={styles["period-control"]}
-            value={period}
-            onChange={(value) => {
-              setPeriod(value);
-              setPage(1);
-            }}
-          />
-          <Search
-            value={keyword}
-            onChange={setKeyword}
-            className={styles["search-control"]}
-          />
-        </div>
+        <ResponsiveToolbar
+          tabletLayout="single"
+          className={styles.toolbar}
+          activeFilters={activeFilters}
+          onClearFilters={() => {
+            setPeriod({ startDate: "", endDate: "" });
+            setPage(1);
+          }}
+          filters={
+            <DateRangePicker
+              className={styles["period-control"]}
+              value={period}
+              onChange={(value) => {
+                setPeriod(value);
+                setPage(1);
+              }}
+            />
+          }
+          search={
+            <Search
+              value={keyword}
+              onChange={setKeyword}
+              className={styles["search-control"]}
+            />
+          }
+        />
         <div className={styles["table-scroll"]}>
           <Table
             columns={columns}

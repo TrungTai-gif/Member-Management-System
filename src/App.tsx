@@ -8,12 +8,15 @@ import { router } from "./routers/main";
 import { RouterProvider } from "react-router-dom";
 import ToastContainer from "./components/ToastContainer/ToastContainer";
 import { AuthProvider } from "./context/AuthContext";
+import { PageSizeProvider } from "./context/PageSizeContext";
 
 function App() {
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
-      <ToastContainer />
+      <PageSizeProvider>
+        <RouterProvider router={router} />
+        <ToastContainer />
+      </PageSizeProvider>
     </AuthProvider>
   );
 }

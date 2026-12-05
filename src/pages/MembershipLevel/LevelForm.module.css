@@ -122,8 +122,28 @@
   margin-top: calc(50px * var(--s));
 }
 
-/* Tablet (768px - 1199px): bảng cuộn ngang, tiêu đề + nội dung hiện đầy đủ, không "..." */
+/* Tablet (768px - 1199px): bảng cuộn ngang, tiêu đề + nội dung hiện đầy đủ, không "..."; form 1 cột thoáng */
 @media screen and (min-width: 768px) and (max-width: 1199px) {
+  .search-field,
+  .search-field .search-control {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .control,
+  .description {
+    max-width: 100%;
+  }
+
+  .control :global([class*="input-control"]) {
+    width: 100%;
+  }
+
   .level-table {
     min-width: 0;
   }

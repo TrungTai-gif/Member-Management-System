@@ -8,19 +8,8 @@
   flex: 1;
   min-width: 0;
   background: var(--color-orange-50, #fff2e7);
+  overflow: hidden;
   overflow: clip;
-}
-
-.background-shape {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 150%;
-  /* max-height: 100%; */
-  pointer-events: none;
-  object-fit: cover;
-  z-index: 0;
 }
 
 /* Lớp phủ mờ khi mở Sidebar trên Mobile/Tablet */
@@ -51,6 +40,7 @@
   flex: 1;
   min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .main-body {
@@ -90,15 +80,8 @@
   Sidebar chuyển thành Drawer, giải phóng không gian cho Main
   ========================================================================== */
 @media screen and (max-width: 1199px) {
-  .profile-screen .button,
-  .profile-screen .global-action-bar .action-button,
-  .home-screen .global-action-bar .action-button {
+  .profile-screen .button {
     min-height: 40px;
-  }
-
-  .profile-screen .global-action-bar .action-button-icon,
-  .home-screen .global-action-bar .action-button-icon {
-    width: 24px;
   }
 
   .sidebar-backdrop {
@@ -120,24 +103,57 @@
     z-index: 50;
     margin-left: 0;
     margin-right: 0;
-    margin-bottom: var(--sp-10);
+    margin-bottom: var(--sp-12);
     padding: var(--sp-08) var(--sp-24);
-    background: var(--color-orange-50, #fff2e7);
-    /* border-radius: 0 0 var(--r-08) var(--r-08);
-    border-bottom: 1px solid rgba(255, 117, 6, 0.15);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 var(--sp-02) var(--sp-08) rgba(0, 0, 0, 0.04); */
+    background: rgba(255, 242, 231, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   .main-body {
-    gap: var(--sp-20);
+    align-items: stretch;
+    gap: 0;
   }
 
   .main-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     margin-left: var(--sp-24);
+    margin-right: var(--sp-24);
+    padding-bottom: calc(var(--sp-24) + env(safe-area-inset-bottom, 0px));
   }
+
+  .main-body:has(.global-action-bar) .main-content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
   .main-body:not(:has(.global-action-bar)) .main-content {
     margin-right: var(--sp-24);
+  }
+}
+
+/* Thanh hành động nổi (Floating Pill Bar) ở đáy cho Tablet / iPad (768px - 1199px) */
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .global-action-bar {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: calc(100vw - 48px);
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 117, 6, 0.22);
+    box-shadow: 0 8px 28px rgba(128, 59, 3, 0.14);
   }
 }
 
@@ -176,12 +192,12 @@
     flex: 1;
     margin-left: var(--sp-08);
     margin-right: var(--sp-08);
-    --mobile-content-min-h: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
+    --mobile-content-min-h: 0px;
     padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
   }
 
   .main-body:has(.global-action-bar) .main-content {
-    --mobile-content-min-h: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px));
+    --mobile-content-min-h: 0px;
     padding-bottom: calc(78px * var(--s) + env(safe-area-inset-bottom, 0px));
   }
 

@@ -49,3 +49,10 @@
     contain;
   cursor: pointer;
 }
+
+@media (max-width: 1199px) {
+  .time__inputs {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,321 @@
+.toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.filtersPanel {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.filtersInner {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.searchRow {
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.searchRowNoSearch {
+  display: none;
+}
+
+.searchSlot {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.filterToggleBtn,
+.activeChips,
+.mobilePanelFooter {
+  display: none;
+}
+
+/* ==========================================================================
+  TABLET & MOBILE (<= 1199px) — PHƯƠNG ÁN B ĐỒNG NHẤT
+  1 hàng gồm Search full rộng + nút Bộ lọc (có badge đếm) + chip lọc nhanh khi đóng.
+  Khi không có bộ lọc (VD: Câu lạc bộ > Đối tác), Search tự giãn full 100% cân đối.
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin: var(--sp-16) 0 var(--sp-16);
+  }
+
+  .searchRow {
+    order: -2;
+    display: flex;
+    width: 100%;
+    margin-left: 0;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .searchRowNoSearch {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .searchSlot {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .searchSlot > * {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .filterToggleBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-height: calc(44px * var(--s));
+    padding: 0 14px;
+    border-radius: var(--r-08);
+    border: 1px solid var(--color-gray-200, #c2c2c2);
+    background: var(--color-white, #fff);
+    color: var(--color-gray-700, #333);
+    font-family: var(--font);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-600);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .filterToggleActive {
+    border-color: var(--color-orange-500, #ff7506);
+    background: var(--color-orange-50, #fff2e7);
+    color: var(--color-orange-600, #bf5805);
+  }
+
+  .filterToggleIcon {
+    flex-shrink: 0;
+  }
+
+  .filterBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--color-orange-500, #ff7506);
+    color: var(--color-white, #fff);
+    font-size: 11px;
+    font-weight: var(--fw-700);
+    line-height: 1;
+  }
+
+  .activeChips {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-orange-200, #ffc89b);
+    background: var(--color-orange-50, #fff2e7);
+    color: var(--color-orange-700, #803b03);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: var(--fw-500);
+    cursor: pointer;
+  }
+
+  .chipText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chipClose {
+    color: var(--color-orange-500, #ff7506);
+    font-size: 15px;
+    font-weight: var(--fw-700);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .clearLink,
+  .clearFiltersBtn {
+    border: none;
+    background: transparent;
+    padding: 4px 6px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: var(--fw-600);
+    color: var(--color-orange-600, #bf5805);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .filtersPanel {
+    display: none;
+  }
+
+  .filtersPanelOpen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--r-12);
+    border: 1px solid var(--color-orange-200, #ffc89b);
+    background: var(--color-orange-50, #fff2e7);
+  }
+
+  .filtersPanelOpen .filtersInner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 14px;
+    width: 100%;
+  }
+
+  .tabletSingle .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tabletDateAndFilter .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  .tabletFilterAndDate .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  }
+
+  .filtersPanelOpen .filtersInner > *,
+  .filtersPanelOpen .filtersInner :global([class*="filter-select-wrapper"]),
+  .filtersPanelOpen .filtersInner :global([class*="dateFilter"]),
+  .filtersPanelOpen .filtersInner :global([class*="dateRange"]) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .filtersPanelOpen .filtersInner :global([class*="dateField"]) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .filtersPanelOpen .filtersInner :global([class*="datePicker"]) {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+
+  .mobilePanelFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 117, 6, 0.14);
+  }
+
+  .collapseFiltersBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-08);
+    border: 1px solid var(--color-orange-200, #ffc89b);
+    background: var(--color-white, #fff);
+    color: var(--color-orange-600, #bf5805);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: var(--fw-600);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .collapseFiltersBtn:active {
+    background: var(--color-orange-100, #ffe1c7);
+  }
+
+  .collapseIcon {
+    flex-shrink: 0;
+  }
+}
+
+@media screen and (max-width: 959px) {
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .toolbar {
+    margin: var(--sp-12) 0 var(--sp-12);
+  }
+
+  .searchRow {
+    gap: 8px;
+  }
+
+  .filterToggleBtn {
+    padding: 0 12px;
+  }
+
+  .filtersPanelOpen {
+    padding: 12px;
+  }
+
+  .filtersPanelOpen .filtersInner,
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner,
+  .tabletDateAndFilter .filtersPanelOpen .filtersInner,
+  .tabletFilterAndDate .filtersPanelOpen .filtersInner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}

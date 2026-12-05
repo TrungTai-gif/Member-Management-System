@@ -92,3 +92,20 @@
   color: var(--color-orange-700);
   font-weight: var(--fw-700);
 }
+
+@media (max-width: 1199px) {
+  .form__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .field__textarea {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+
+  .form__col :global([class*="input-control"]) {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+}

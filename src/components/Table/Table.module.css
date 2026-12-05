@@ -102,6 +102,112 @@
 }
 
 /* ==========================================================================
+  EXPANDABLE ROW (Xổ chi tiết ngay dưới dòng cho các trang Lịch sử)
+  ========================================================================== */
+.expandCol {
+  width: calc(76px * var(--s));
+}
+
+.expandCell {
+  width: calc(76px * var(--s));
+  padding-inline: var(--sp-08);
+  white-space: nowrap;
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-orange-500, #ff7506);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .expandBtn:hover {
+    background: var(--color-orange-100, #ffe3cd);
+  }
+}
+
+.expandBtn:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: 2px;
+}
+
+.expandBtnOpen {
+  background: transparent;
+  color: var(--color-orange-600, #bf5805);
+}
+
+.expandIcon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.expandBtnOpen .expandIcon {
+  transform: rotate(180deg);
+}
+
+.rowExpanded,
+.rowExpanded:hover {
+  background: var(--color-orange-50, #fff2e7);
+}
+
+.rowExpanded .td {
+  border-bottom: 0;
+}
+
+.expandedRow {
+  background: var(--color-orange-50, #fff2e7);
+}
+
+.expandedCell {
+  padding: 0 var(--sp-12) var(--sp-12);
+  border-bottom: 1px solid var(--color-orange-200, #ffc89b);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  height: auto;
+  max-width: none;
+}
+
+.expandedBox {
+  padding: var(--sp-12) var(--sp-14);
+  border: 1px solid var(--color-orange-200, #ffc89b);
+  border-radius: var(--r-08);
+  background: var(--color-white, #fff);
+  color: var(--color-gray-700, #333);
+}
+
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .hideOnTablet {
+    display: none;
+  }
+}
+
+.cardExpanded {
+  border-color: var(--color-orange-400, #ff9642);
+}
+
+.mobileExpandedBox {
+  margin-top: var(--sp-10);
+  padding: var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-orange-200, #ffc89b);
+  border-radius: var(--r-08);
+  background: var(--color-orange-50, #fff2e7);
+}
+
+/* ==========================================================================
   RESPONSIVE MOBILE (< 768px): TỰ ĐỘNG CHUYỂN TABLE THÀNH DANH SÁCH CARD
   ========================================================================== */
 @media screen and (max-width: 767px) {

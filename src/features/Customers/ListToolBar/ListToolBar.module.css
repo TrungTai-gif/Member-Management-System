@@ -1,27 +1,13 @@
 .toolbar {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-16);
   margin: var(--sp-22) 0 var(--sp-16);
 }
 
-.filters {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-16);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* Search mac dinh ben phai - giu layout cu */
 .searchWrapper {
   display: flex;
   flex-direction: column;
   gap: var(--sp-08);
-  flex: 0 0 calc(350px * var(--s));
-  margin-left: auto;
+  width: calc(350px * var(--s));
+  max-width: 100%;
 }
 
 .search {
@@ -29,22 +15,22 @@
   flex: none;
 }
 
-/* Nhãn tim kiem */
 .searchLabel {
   color: var(--color-orange-600, #bf5805);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
 }
 
-/* Layout rieng cho trang can Search ben trai */
 .toolbar-left {
   justify-content: flex-start;
 }
 
-.toolbar-left .filters {
-  display: none;
-}
-
 .search-wrapper-left {
   margin-left: 0;
+}
+
+@media screen and (max-width: 1199px) {
+  .searchWrapper {
+    width: 100%;
+  }
 }

@@ -32,6 +32,9 @@
   min-width: 0;
   overflow-x: auto;
 }
+.list-toolbar {
+  margin: 0;
+}
 .toolbar {
   display: flex;
   align-items: flex-end;
@@ -59,17 +62,12 @@
 @media (min-width: 768px) and (max-width: 1599px) {
   .table-scroll {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .club-table table,
   .member-table table {
     table-layout: auto;
     width: 100%;
-  }
-  .table-scroll {
-    overflow-x: auto;
-    scrollbar-gutter: stable;
   }
   .club-table th,
   .member-table th {
@@ -208,8 +206,10 @@
   transition: background-color 0.2s ease;
 }
 
-.remove-contact-btn:hover {
-  background-color: var(--FFE6E1);
+@media (hover: hover) and (pointer: fine) {
+  .remove-contact-btn:hover {
+    background-color: var(--FFE6E1);
+  }
 }
 
 .remove-contact-btn img,

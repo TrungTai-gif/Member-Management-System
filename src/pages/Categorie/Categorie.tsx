@@ -10,6 +10,9 @@ import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter, { type FilterOption } from "../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Pagination from "../../components/Pagination/Pagination";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Input from "../../components/Input/Input";
@@ -40,6 +43,7 @@ import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { useCategoryResource } from "../../hooks/useCategoryResource";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   createField,
   createIndustry,
@@ -119,7 +123,6 @@ type FieldPayload = {
   }>;
 };
 
-const CATEGORY_PAGE_SIZE = 6;
 const industryPath = "/settings/categories";
 const fieldPath = `${industryPath}/fields`;
 
@@ -214,6 +217,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
     simpleCategoryConfig[kind];
 
   const can = useCategoryPermission();
+  const pageSize = usePageSize();
   const listLabel =
     categorieTabs
       .find((tab) => tab.path === path)
@@ -249,8 +253,15 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
+
+  // Tự động đồng bộ URL về trang hợp lệ khi xóa dòng cuối của trang hoặc đổi pageSize.
+  useEffect(() => {
+    if (!loading && page !== currentPage) {
+      setPage(currentPage);
+    }
+  }, [loading, page, currentPage, setPage]);
 
   const columns: TableColumn<Industry>[] = [
     {
@@ -259,7 +270,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       width: "12%",
       align: "center",
       render: (_, __, index) =>
-        (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -330,8 +341,8 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
           loading
             ? []
             : filteredRecords.slice(
-                (currentPage - 1) * CATEGORY_PAGE_SIZE,
-                currentPage * CATEGORY_PAGE_SIZE,
+                (currentPage - 1) * pageSize,
+                currentPage * pageSize,
               )
         }
         rowKey="code"
@@ -342,7 +353,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
-        pageSize={CATEGORY_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
         className={styles.pagination}
       />
@@ -384,6 +395,7 @@ export const FieldList = () => {
   } = fieldResource;
 
   const can = useCategoryPermission();
+  const pageSize = usePageSize();
   const navigate = useNavigate();
 
   const {
@@ -423,8 +435,15 @@ export const FieldList = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
+
+  // Tự động đồng bộ URL về trang hợp lệ khi xóa dòng cuối của trang hoặc đổi pageSize.
+  useEffect(() => {
+    if (!loading && page !== currentPage) {
+      setPage(currentPage);
+    }
+  }, [loading, page, currentPage, setPage]);
 
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -448,7 +467,7 @@ export const FieldList = () => {
       width: "7%",
       align: "center",
       render: (_, __, index) =>
-        (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     { key: "code", title: "Mã lĩnh vực", dataIndex: "code", width: "13%" },
     { key: "name", title: "Tên lĩnh vực", dataIndex: "name", width: "21%" },
@@ -502,23 +521,42 @@ export const FieldList = () => {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = filters.industry
+    ? [
+        {
+          key: "industry",
+          label: "Ngành",
+          valueLabel:
+            industryNames.get(filters.industry) ?? filters.industry,
+          onRemove: () => setFilter("industry", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles.list}>
-      <div className={styles.fieldToolbar}>
-        <Filter
-          label="Ngành"
-          options={industryOptions}
-          value={filters.industry}
-          onChange={(value) => setFilter("industry", value)}
-        />
-
-        <Search
-          className={styles.search}
-          value={searchInput}
-          placeholder="Tìm bằng mã/tên lĩnh vực"
-          onChange={setSearchInput}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.fieldToolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() => setFilter("industry", "")}
+        filters={
+          <Filter
+            label="Ngành"
+            options={industryOptions}
+            value={filters.industry}
+            onChange={(value) => setFilter("industry", value)}
+          />
+        }
+        search={
+          <Search
+            className={styles.search}
+            value={searchInput}
+            placeholder="Tìm bằng mã/tên lĩnh vực"
+            onChange={setSearchInput}
+          />
+        }
+      />
 
       <Table
         columns={columns}
@@ -526,8 +564,8 @@ export const FieldList = () => {
           loading
             ? []
             : filteredRecords.slice(
-                (currentPage - 1) * CATEGORY_PAGE_SIZE,
-                currentPage * CATEGORY_PAGE_SIZE,
+                (currentPage - 1) * pageSize,
+                currentPage * pageSize,
               )
         }
         rowKey="code"
@@ -538,7 +576,7 @@ export const FieldList = () => {
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
-        pageSize={CATEGORY_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
         className={styles.pagination}
       />

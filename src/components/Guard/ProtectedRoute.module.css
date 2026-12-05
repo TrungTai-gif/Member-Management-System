@@ -4,6 +4,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   gap: 12px;
   background: var(--color-gray-50, #f9fafb);

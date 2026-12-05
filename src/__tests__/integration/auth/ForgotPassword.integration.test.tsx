@@ -434,3 +434,47 @@ describe("Quên mật khẩu: hoàn tất", () => {
     expect(router.state.location.pathname).toBe("/login");
   });
 });
+
+describe("Quên mật khẩu: điều hướng quay lại", () => {
+  test("bấm nút Back ở bước nhập email chuyển về /login", async () => {
+    const { router } = setupForgotPassword();
+
+    clickButton("Back");
+
+    expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/login");
+  });
+
+  test("bấm nút Back ở bước mã xác nhận quay lại bước email và xóa lỗi cũ", async () => {
+    setupForgotPassword();
+    await goToCodeStep();
+
+    clickButton("Tiếp theo");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Vui lòng nhập mã xác nhận",
+    );
+
+    clickButton("Back");
+
+    expect(await screen.findByPlaceholderText("Email")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("bấm nút Back ở bước đặt mật khẩu mới quay lại bước mã xác nhận", async () => {
+    setupForgotPassword();
+    await goToResetStep();
+
+    clickButton("Back");
+
+    expect(await screen.findByPlaceholderText("Mã xác nhận")).toBeVisible();
+  });
+
+  test("liên kết Quay lại đăng nhập ở bước email dẫn thẳng về /login", async () => {
+    const { router } = setupForgotPassword();
+
+    userEvent.click(screen.getByRole("link", { name: "Quay lại đăng nhập" }));
+
+    expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/login");
+  });
+});

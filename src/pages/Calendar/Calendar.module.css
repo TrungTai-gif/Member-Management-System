@@ -65,25 +65,34 @@
 
 @media (max-width: 1199px) {
   .calendar__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(188px * var(--s));
+    display: flex;
+    flex-direction: column;
     gap: var(--sp-16);
-    align-items: flex-start;
     max-width: 100%;
     overflow: visible;
+    margin-bottom: var(--sp-16);
   }
 
   .calendar__body > :first-child {
+    width: 100%;
     min-width: 0;
   }
 
   .calendar__body > :last-child {
     min-width: 0;
     width: 100%;
+    margin-top: 0;
   }
 
   .calendar__hint-panel {
-    margin-top: calc(78px * var(--s));
+    margin-top: 0;
+    padding: var(--sp-14) var(--sp-16);
+  }
+
+  .calendar__body :global([class*="DayEventPanel_panel"]) {
+    min-height: 0;
+    height: auto;
+    margin-top: 0;
   }
 }
 
