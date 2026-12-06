@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
+import Button from "../../components/Button/Button";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
@@ -56,7 +57,25 @@ const CalendarEdit: React.FC = () => {
       </div>
     );
   }
-  if (!item) return <p>Không tìm thấy lịch</p>;
+  if (!item) {
+    return (
+      <div className={styles.page}>
+        <section className="content not-found-card">
+          <h1 className="h1">Không tìm thấy lịch</h1>
+          <p className="not-found-message">
+            Lịch này không tồn tại hoặc đã bị xóa.
+          </p>
+          <div className="not-found-actions">
+            <Button
+              text="Quay lại"
+              primary={false}
+              onClick={() => goBack(calendarRoutes.meeting.list)}
+            />
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   const listRoute = calendarRoutes[item.type].list;
 

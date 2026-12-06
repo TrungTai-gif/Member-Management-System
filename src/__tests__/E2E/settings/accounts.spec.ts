@@ -19,10 +19,6 @@ const expectValue = async (field: Locator, expected: string) => {
   await expect.poll(() => fieldValue(field)).toBe(expected);
 };
 
-const expectFilled = async (field: Locator) => {
-  await expect.poll(() => fieldValue(field)).not.toMatch(/^-?$/);
-};
-
 test.skip(
   !hasAdminCredentials(),
   "Chưa cấu hình E2E_ADMIN_EMAIL và E2E_ADMIN_PASSWORD trong .env.e2e",

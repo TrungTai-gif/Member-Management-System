@@ -59,7 +59,7 @@
   width: 100%;
 }
 
-@media (min-width: 768px) and (max-width: 1599px) {
+@media (min-width: 768px) and (max-width: 1599.98px) {
   .table-scroll {
     overflow-x: auto;
   }
@@ -86,6 +86,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 120px;
+  }
+
+  .club-table td:has([class*="Status_status"]),
+  .member-table td:has([class*="Status_status"]) {
+    max-width: none;
   }
 }
 .pagination {
@@ -220,7 +225,7 @@
 }
 
 /* Tablet dùng một cột; độ rộng tối thiểu chỉ đặt bên trong vùng cuộn bảng. */
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .form-card,
   .notice-card,
   .list-card:not(.notice-card) {
@@ -230,10 +235,11 @@
 
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .selection-summary {
     justify-content: space-between;
     width: 100%;
@@ -269,11 +275,21 @@
   }
 
   .form-card {
+    gap: 12px;
     min-height: 0;
     max-width: 100%;
   }
 
+  .column {
+    gap: 12px;
+  }
+
+  .form-card > :global([class*="MobileFormHero"]) {
+    margin-bottom: 2px;
+  }
+
   .form-columns {
+    gap: 12px;
     padding-inline: 0;
   }
 

@@ -49,7 +49,8 @@
           "testing-library/prefer-screen-queries": "off",
           "testing-library/no-node-access": "off",
           "jest/valid-expect": "off",
-          "jest/no-conditional-expect": "off"
+          "jest/no-conditional-expect": "off",
+          "jest/valid-title": "off"
         }
       }
     ]

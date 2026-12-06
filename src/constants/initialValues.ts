@@ -82,7 +82,6 @@ export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
   organisationRole: "",
   position: "",
   terms: [],
-  attendanceRight: "no",
   activityStatus: "active",
   avatar: "",
 };

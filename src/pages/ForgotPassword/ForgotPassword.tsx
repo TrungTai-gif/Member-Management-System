@@ -178,6 +178,8 @@ const ForgotPassword = () => {
                     </span>
                     <Input
                       className={styles.authInput}
+                      name="email"
+                      autoComplete="email"
                       value={email}
                       onChange={setEmail}
                       placeholder="Email"
@@ -199,6 +201,7 @@ const ForgotPassword = () => {
                     </span>
                     <Input
                       className={styles.authInput}
+                      name="otp"
                       inputMode="numeric"
                       autoComplete="one-time-code"
                       value={code}
@@ -236,7 +239,9 @@ const ForgotPassword = () => {
                         className={`${styles.authInput} ${
                           showNewPassword ? "" : styles.masked
                         }`}
+                        name="newPassword"
                         type={showNewPassword ? "text" : "password"}
+                        autoComplete="new-password"
                         value={newPassword}
                         onChange={setNewPassword}
                         placeholder="Mật khẩu mới"
@@ -280,7 +285,9 @@ const ForgotPassword = () => {
                         className={`${styles.authInput} ${
                           showConfirmPassword ? "" : styles.masked
                         }`}
+                        name="confirmPassword"
                         type={showConfirmPassword ? "text" : "password"}
+                        autoComplete="new-password"
                         value={confirmPassword}
                         onChange={setConfirmPassword}
                         placeholder="Nhập lại mật khẩu mới"

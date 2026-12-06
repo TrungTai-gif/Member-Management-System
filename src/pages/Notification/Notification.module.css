@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .page :global([class*="Table_wrapper"]) {
     overflow-x: auto;
   }
@@ -68,13 +68,17 @@
     max-width: 120px;
   }
 
+  .page :global([class*="Table_td"]:has([class*="Status_status"])) {
+    max-width: none;
+  }
+
   .page :global([class*="Table_td"]:last-child) {
     max-width: none;
     overflow: visible;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .page {
     min-height: var(--mobile-content-min-h, auto);
   }

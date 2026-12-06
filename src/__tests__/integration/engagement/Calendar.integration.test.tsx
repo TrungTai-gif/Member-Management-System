@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { calendarRoutes } from "../../../routers/calendarRoutes";
 import { server } from "../../../mocks/server";
+import { MEDIA_QUERIES } from "../../../constants/breakpoints";
 import {
   mountMainLayoutRoutes,
   setupMswServer,
@@ -1366,5 +1367,34 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     const toasts = await screen.findAllByRole("status");
     expect(toasts).toHaveLength(1);
     expect(toasts[0]).toHaveTextContent("Lấy danh sách lịch thất bại");
+  });
+
+  test("IT-CAL-MOBILE-STEPPER: trên mobile nhấn Tiếp theo ở bước 1 không tự submit mà chuyển sang bước 2 Người tham dự", async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === MEDIA_QUERIES.mobile,
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+    }));
+
+    try {
+      mountCalendar("/calendar/meetings/create");
+      await fillForm("meeting", "Lịch họp Mobile Stepper");
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Tiếp theo →" }),
+      );
+
+      expect(api.posts).toHaveLength(0);
+      expect(
+        await screen.findByRole("heading", { name: "Người tham dự" }),
+      ).toBeVisible();
+      expect(screen.getByRole("button", { name: "Thêm" })).toBeVisible();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

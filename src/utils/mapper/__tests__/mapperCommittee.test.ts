@@ -20,7 +20,6 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
     organisationRole: "Phó Hiệu trưởng",
     position: "Chủ tịch",
     terms: ["Khóa I (2020-2023)", "Khóa II (2023-2026)"],
-    attendanceRight: "yes",
     activityStatus: "active",
     avatar: "data:image/png;base64,iVBORw0KGgo...",
   };

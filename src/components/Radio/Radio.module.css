@@ -69,6 +69,12 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .radio-option {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 /* Ẩn input mặc định nhưng vẫn giữ khả năng tương tác */
 .radio-input {
   position: absolute;
@@ -141,18 +147,27 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .radio-field {
-    /* flex-wrap: wrap; */
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .radio-label {
-    flex: 0 0 100%;
+    float: none;
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+    margin-bottom: var(--sp-08);
+  }
+
+  .radio-control {
+    flex: 0 0 auto;
     width: 100%;
   }
 
   .radio-options {
+    flex-wrap: wrap;
     gap: var(--sp-16);
   }
 }

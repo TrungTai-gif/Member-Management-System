@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { useEffect } from "react";
@@ -8,6 +8,7 @@ import type {
   PageAction,
 } from "../../../layouts/MainScreen/MainScreen";
 import { server } from "../../../mocks/server";
+import { MEDIA_QUERIES } from "../../../constants/breakpoints";
 import { userRoutes } from "../../../routers/userRoutes";
 import type { CurrentUser } from "../../../types/auth";
 import {
@@ -527,6 +528,113 @@ describe("MainScreen: Sidebar thu gọn trên màn hình nhỏ", () => {
 
     await screen.findByText("Nội dung Hồ sơ");
     expect(sidebar).not.toHaveClass("open");
+  });
+
+  test("vuốt từ trái sang phải bên trong màn hình mở Sidebar và vuốt sang trái để đóng trên Mobile/Tablet", async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query === MEDIA_QUERIES.tabletAndMobile,
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+
+    try {
+      setupLayout(["1.1"]);
+      await waitForLayout();
+      const sidebar = screen.getByRole("complementary");
+      expect(sidebar).not.toHaveClass("open");
+
+      // Vuốt từ vùng an toàn trong màn hình (>= 24px, không đụng rìa Back điện thoại)
+      fireEvent.touchStart(document.body, {
+        touches: [{ clientX: 60, clientY: 200 }],
+      });
+      fireEvent.touchMove(document.body, {
+        touches: [{ clientX: 80, clientY: 202 }],
+      });
+      fireEvent.touchMove(document.body, {
+        touches: [{ clientX: 200, clientY: 204 }],
+      });
+      fireEvent.touchEnd(document.body, {
+        changedTouches: [{ clientX: 200, clientY: 204 }],
+      });
+
+      expect(sidebar).toHaveClass("open");
+
+      // Vuốt sang trái để đóng lại
+      fireEvent.touchStart(sidebar, {
+        touches: [{ clientX: 200, clientY: 200 }],
+      });
+      fireEvent.touchMove(sidebar, {
+        touches: [{ clientX: 185, clientY: 201 }],
+      });
+      fireEvent.touchMove(sidebar, {
+        touches: [{ clientX: 60, clientY: 202 }],
+      });
+      fireEvent.touchEnd(sidebar, {
+        changedTouches: [{ clientX: 60, clientY: 202 }],
+      });
+
+      expect(sidebar).not.toHaveClass("open");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  test("không giành thao tác rìa Back điện thoại, vuốt dọc hoặc kích hoạt ở Desktop", async () => {
+    const originalMatchMedia = window.matchMedia;
+    let isSmallViewport = true;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: isSmallViewport && query === MEDIA_QUERIES.tabletAndMobile,
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+
+    try {
+      setupLayout(["1.1"]);
+      await waitForLayout();
+      const sidebar = screen.getByRole("complementary");
+
+      // Sát rìa trái màn hình (< 24px): chừa lại cho cử chỉ Quay lại của điện thoại
+      fireEvent.touchStart(document.body, {
+        touches: [{ clientX: 10, clientY: 200 }],
+      });
+      fireEvent.touchMove(document.body, {
+        touches: [{ clientX: 140, clientY: 202 }],
+      });
+      fireEvent.touchEnd(document.body, {
+        changedTouches: [{ clientX: 140, clientY: 202 }],
+      });
+      expect(sidebar).not.toHaveClass("open");
+
+      // Vuốt theo chiều dọc
+      fireEvent.touchStart(document.body, {
+        touches: [{ clientX: 80, clientY: 200 }],
+      });
+      fireEvent.touchMove(document.body, {
+        touches: [{ clientX: 88, clientY: 260 }],
+      });
+      fireEvent.touchEnd(document.body, {
+        changedTouches: [{ clientX: 88, clientY: 260 }],
+      });
+      expect(sidebar).not.toHaveClass("open");
+
+      // Màn hình Desktop (>= 1200px)
+      isSmallViewport = false;
+      fireEvent.touchStart(document.body, {
+        touches: [{ clientX: 80, clientY: 200 }],
+      });
+      fireEvent.touchMove(document.body, {
+        touches: [{ clientX: 220, clientY: 202 }],
+      });
+      fireEvent.touchEnd(document.body, {
+        changedTouches: [{ clientX: 220, clientY: 202 }],
+      });
+      expect(sidebar).not.toHaveClass("open");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });
 

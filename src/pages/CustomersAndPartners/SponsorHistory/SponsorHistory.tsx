@@ -460,14 +460,18 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
   if (isLoading || isError || isNotFound) {
     return (
-      <main className={`${styles.container} common content`}>
+      <main
+        className={`${styles.container} common content mobile-form-surface${
+          isLoading ? "" : " not-found-card"
+        }`}
+      >
         <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
         {isLoading ? (
           <LoadingState text="Đang tải lịch sử tài trợ..." />
         ) : (
           <>
             <p
-              className={styles.statusMessage}
+              className="not-found-message"
               role={isError ? "alert" : "status"}
             >
               {isError
@@ -475,9 +479,10 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
                   "Không thể tải lịch sử tài trợ. Vui lòng thử lại."
                 : "Không tìm thấy thông tin đối tượng."}
             </p>
-            <div className={styles.statusActions}>
+            <div className="not-found-actions">
               <Button
                 text={isError ? "Thử lại" : "Quay lại danh sách"}
+                primary={false}
                 onClick={() =>
                   isError ? retry() : goBack(listPathByType[type])
                 }
@@ -507,7 +512,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   }
 
   return (
-    <main className={`${styles.container} common content`}>
+    <main className={`${styles.container} common content mobile-form-surface`}>
       <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
 
       {/* Thông tin thành viên & Tổng đóng góp */}
@@ -626,7 +631,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         onChange={setPage}
       />
 
-      <div className={styles.statusActions}>
+      <div className={`${styles.statusActions} mobile-sticky-pill`}>
         <Button
           text="Đóng"
           primary={false}

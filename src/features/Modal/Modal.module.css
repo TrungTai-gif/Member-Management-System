@@ -46,3 +46,86 @@
   justify-content: center;
   gap: 16px;
 }
+
+@media (max-width: 767.98px) {
+  .sheetOverlay {
+    align-items: flex-end;
+    padding: 0;
+    background: rgb(29 36 51 / 45%);
+    animation: modalSheetFadeIn var(--duration-base, 200ms)
+      var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  }
+
+  .sheetModal.sheetModal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 90dvh;
+    padding: 10px 14px 16px;
+    gap: 12px;
+    border-radius: 24px 24px 0 0;
+    background: var(--color-white, #fff);
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
+    animation: modalSheetSlideUp var(--duration-modal, 300ms)
+      var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+
+  @keyframes modalSheetSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes modalSheetFadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheetOverlay,
+    .sheetModal.sheetModal {
+      animation: none;
+    }
+  }
+
+  .sheetGrabber {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-sheet-grabber, #d6c8ba);
+    margin: 0 auto 2px;
+    flex-shrink: 0;
+  }
+
+  .sheetTitle {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .sheetFooter {
+    position: sticky;
+    bottom: 0;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 117 6 / 22%);
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    gap: 8px;
+  }
+
+  .sheetFooter > button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0;
+    height: 40px;
+    border-radius: 999px !important;
+  }
+}

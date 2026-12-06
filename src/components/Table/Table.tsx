@@ -1,5 +1,6 @@
 import {
   Fragment,
+  isValidElement,
   useState,
   type Key,
   type KeyboardEvent,
@@ -359,6 +360,19 @@ function Table<T>({
             </div>
           ) : (
             <>
+              {regularRows.length > 0 &&
+                checkboxCol &&
+                isValidElement(checkboxCol.title) && (
+                  <div className={styles.mobileSelectAllBar}>
+                    <div className={styles.mobileSelectAllLeft}>
+                      {checkboxCol.title}
+                      <span className={styles.mobileSelectAllLabel}>
+                        Chọn tất cả
+                      </span>
+                    </div>
+                  </div>
+                )}
+
               {/* Render danh sách thẻ thông thường */}
               {regularRows.map((record, index) => {
                 const key = getRowKey(record, rowKey);

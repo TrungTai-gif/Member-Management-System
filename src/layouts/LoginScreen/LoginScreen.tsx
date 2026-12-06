@@ -101,10 +101,12 @@ const LoginScreen = () => {
               </span>
               <Input
                 className={styles.authInput}
+                name="username"
                 value={email}
                 onChange={setEmail}
                 placeholder="Tên đăng nhập"
                 type="text"
+                autoComplete="username"
               />
             </div>
 
@@ -117,11 +119,13 @@ const LoginScreen = () => {
                 className={`${styles.authInput} ${
                   showPassword ? "" : styles.masked
                 }`}
+                name="password"
                 value={password}
                 onChange={setPassword}
                 onKeyDown={handleShowPassword}
                 placeholder="Mật khẩu"
                 type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
               />
               {allowShowPassword && password.length > 0 && (
                 <button

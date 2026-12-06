@@ -6,6 +6,9 @@ import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import { emptyIndividual } from "../../../constants/initialValues";
 import type { Option } from "../../../constants/options";
 import {
@@ -88,6 +91,71 @@ const IndividualForm = ({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const isMobile = useIsMobile();
+
+  const steps = React.useMemo(
+    () => [
+      { key: "personal", shortLabel: "Cá nhân", label: "1. Thông tin cá nhân" },
+      { key: "industry", shortLabel: "Ngành nghề", label: "2. Ngành - Lĩnh vực" },
+      {
+        key: "board",
+        shortLabel: "BCH & TK",
+        label:
+          mode === "create"
+            ? "3. Ban chấp hành"
+            : "3. Ban chấp hành & Tài khoản",
+      },
+    ],
+    [mode],
+  );
+
+  const getStepForField = React.useCallback((field: string) => {
+    if (field === "industry" || field === "field") return 1;
+    if (
+      field === "isBoard" ||
+      field === "boardTitle" ||
+      field === "boardTerm" ||
+      field === "isActive"
+    ) {
+      return 2;
+    }
+    return 0;
+  }, []);
+
+  const validateStep = React.useCallback(
+    (stepIndex: number) => {
+      const allErrors = validateIndividual(values, mode);
+      const stepErrors: Errors = {};
+      Object.entries(allErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) {
+            delete next[key];
+          }
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+    [getStepForField, mode, values],
+  );
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   const { industries, fields } = useCategoryOptions({
     industries: true,
@@ -140,9 +208,16 @@ const IndividualForm = ({
 
   // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
   const handleSubmit = async () => {
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateIndividual(values, mode);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     setLoading(true);
     try {
       if (onSubmit) {
@@ -236,6 +311,32 @@ const IndividualForm = ({
           />
         )}
       </>
+    ) : showMobileStepper && mode === "create" ? (
+      <>
+        <Button
+          text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+          primary={false}
+          disabled={loading}
+          onClick={() =>
+            stepper.isFirstStep ? handleCancel() : stepper.goPrev()
+          }
+        />
+        {stepper.isLastStep ? (
+          <Button
+            key="mobile-step-submit"
+            type="submit"
+            text="Thêm"
+            loading={loading}
+          />
+        ) : (
+          <Button
+            key="mobile-step-next"
+            type="button"
+            text="Tiếp theo →"
+            onClick={() => stepper.goNext()}
+          />
+        )}
+      </>
     ) : (
       <>
         <Button
@@ -267,7 +368,18 @@ const IndividualForm = ({
         locked={readOnly}
         footer={footer}
       >
+        {showMobileStepper && (
+          <MobileFormStepper
+            steps={stepper.enrichedSteps}
+            activeStep={stepper.activeStep}
+            maxReachedStep={stepper.maxReachedStep}
+            mode={mode === "create" ? "linear" : "free"}
+            onStepChange={stepper.selectStep}
+          />
+        )}
+
         <div className={styles.columns}>
+          {showStep(0) && (
           <div className={styles.column}>
             <FormSection title="1. Thông tin cá nhân">
               {text("loginCode", "Mã đăng nhập", "Nhập mã Khách hàng", true)}
@@ -305,8 +417,11 @@ const IndividualForm = ({
               {text("unit", "Đơn vị", "Nhập đơn vị")}
             </FormSection>
           </div>
+          )}
 
+          {(showStep(1) || showStep(2)) && (
           <div className={styles.column}>
+            {showStep(1) && (
             <FormSection title="2. Ngành - Lĩnh vực">
               <Select
                 label="Ngành"
@@ -325,7 +440,9 @@ const IndividualForm = ({
                 readOnly={readOnly}
               />
             </FormSection>
+            )}
 
+            {showStep(2) && (
             <FormSection title="3. Ban chấp hành">
               <div className={styles.boardRadio}>
                 <Radio
@@ -370,8 +487,9 @@ const IndividualForm = ({
                 </>
               )}
             </FormSection>
+            )}
 
-            {mode !== "create" && (
+            {showStep(2) && mode !== "create" && (
               <FormSection title="4. Thông tin tài khoản">
                 <Input
                   label="Thông tin đăng nhập"
@@ -390,6 +508,7 @@ const IndividualForm = ({
               </FormSection>
             )}
           </div>
+          )}
         </div>
       </CustomerFormLayout>
     </form>

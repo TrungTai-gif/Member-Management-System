@@ -90,14 +90,14 @@ const NotificationDetail: React.FC = () => {
     );
   if (error || !item)
     return (
-      <div className={pageStyles.page}>
+      <div className={`${pageStyles.page} not-found-card`}>
         <h1 className="h1">Chi tiết thông báo</h1>
-        <p className={styles.stateMessage} role="alert">
+        <p className="not-found-message" role="alert">
           {error
             ? "Không thể tải thông tin thông báo."
             : "Không tìm thấy thông báo."}
         </p>
-        <div className={styles.stateActions}>
+        <div className="not-found-actions">
           <Button
             text="Quay lại"
             primary={false}
@@ -108,7 +108,9 @@ const NotificationDetail: React.FC = () => {
     );
 
   return (
-    <div className={pageStyles.page}>
+    <div
+      className={`${pageStyles.page} mobile-form-surface mobile-view-cards`}
+    >
       <h1 className="h1">Chi tiết thông báo</h1>
 
       <div className={styles.info}>
@@ -157,7 +159,7 @@ const NotificationDetail: React.FC = () => {
         />
       </div>
 
-      <div className={styles.actions}>
+      <div className={`${styles.actions} mobile-sticky-pill`}>
         <Button
           text="Đóng"
           primary={false}

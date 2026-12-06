@@ -5,6 +5,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { CertificateContextType } from "./CertificateLayout";
+import Button from "../../../components/Button/Button";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
@@ -241,11 +242,12 @@ function CertificateForm({ mode }: CertificateFormProps) {
   // Hien thi thong bao neu khong tim thay chung chi
   if (mode !== "create" && !certificate) {
     return (
-      <section>
-        <p>Không tìm thấy chứng chỉ.</p>
-        <button type="button" onClick={handleCancel}>
-          Quay lại
-        </button>
+      <section className="content not-found-card">
+        <h1 className="h1">Không tìm thấy chứng chỉ</h1>
+        <p className="not-found-message">Không tìm thấy chứng chỉ.</p>
+        <div className="not-found-actions">
+          <Button text="Quay lại" primary={false} onClick={handleCancel} />
+        </div>
       </section>
     );
   }

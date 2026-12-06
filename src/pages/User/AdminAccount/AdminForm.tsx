@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMatches, useNavigate, useParams } from "react-router-dom";
 import type { ChangeEvent } from "react";
+
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 import type { Role } from "../../../types/typesRole";
@@ -94,6 +98,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   const isCreate = mode === "create";
   const isView = mode === "view";
   const isEdit = mode === "edit";
+  const isMobile = useIsMobile();
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [account, setAccount] = useState<AdminAccountModel | null>(null);
@@ -251,8 +256,56 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   const validate = () => {
     const nextErrors = validateAdminAccount(values, isCreate);
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    return nextErrors;
   };
+
+  const steps = useMemo(
+    () => [
+      { key: "account", shortLabel: "Tài khoản", label: "1. Thông tin tài khoản" },
+      { key: "role", shortLabel: "Vai trò & Ảnh", label: "2. Vai trò & Ảnh đại diện" },
+    ],
+    [],
+  );
+
+  const getStepForField = (field: string) => {
+    if (
+      field === "phone" ||
+      field === "roleId" ||
+      field === "status" ||
+      field === "avatar"
+    ) {
+      return 1;
+    }
+    return 0;
+  };
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep: (stepIndex) => {
+      const nextErrors = validateAdminAccount(values, isCreate);
+      const stepErrors: FormErrors = {};
+      Object.entries(nextErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) delete next[key];
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+  });
+
+  const showMobileStepper = isMobile && !isView;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   // Kiểm tra một trường khi di chuyển bằng Enter qua helper validateAdminAccountField.
   const validateField = (field: string, input: HTMLInputElement) => {
@@ -304,7 +357,12 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
   // Lưu tài khoản mới qua API hoặc cập nhật tài khoản hiện tại.
   const handleSave = async () => {
-    if (!validate() || submitting) return;
+    if (submitting) return;
+    const nextErrors = validate();
+    if (Object.keys(nextErrors).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
 
     if (isCreate) {
       setSubmitting(true);
@@ -387,20 +445,36 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
   if (!isCreate && !account) {
     return (
-      <div className={styles.notFound}>
-        Không tìm thấy tài khoản.
-        <Button
-          text="Quay lại"
-          primary={false}
-          hover
-          onClick={() => goBack(ACCOUNT_PATH)}
-        />
+      <div className="not-found-inner">
+        <p className="not-found-message">Không tìm thấy tài khoản.</p>
+        <div className="not-found-actions">
+          <Button
+            text="Quay lại"
+            primary={false}
+            hover
+            onClick={() => goBack(ACCOUNT_PATH)}
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={styles.form}>
+    <div
+      className={[styles.form, isView ? "mobile-view-cards" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={isCreate ? "linear" : "free"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
       <form
         noValidate
         onKeyDown={handleKeyDown}
@@ -411,10 +485,12 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       >
         <div className={styles.formGrid}>
           {/* Cột thông tin tài khoản */}
+          {showStep(0) && (
           <div className={styles.formColumn}>
             <Input
               name="username"
               label="Tên đăng nhập"
+              autoComplete="off"
               value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
               placeholder={isCreate ? "Nhập tên đăng nhập" : ""}
@@ -426,6 +502,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
+              autoComplete="off"
               value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
               placeholder={!isView ? "Nhập tên người dùng" : ""}
@@ -438,6 +515,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="email"
               label="Email người dùng"
               type="email"
+              autoComplete="off"
               value={values.email}
               onChange={(value) => updateField("email", value)}
               placeholder={!isView ? "Nhập email người dùng" : ""}
@@ -474,13 +552,16 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               </>
             )}
           </div>
+          )}
 
           {/* Cột thông tin bổ sung */}
+          {showStep(1) && (
           <div className={styles.formColumn}>
             <Input
               name="phone"
               label="Số điện thoại"
               type="tel"
+              autoComplete="off"
               value={values.phone}
               onChange={(value) => updateField("phone", value)}
               placeholder={!isView ? "Vui lòng nhập số điện thoại" : ""}
@@ -634,26 +715,55 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               </div>
             </div>
           </div>
+          )}
         </div>
       </form>
 
-      <div className={styles.formActions}>
+      <div className={`${styles.formActions} mobile-sticky-pill`}>
         {isCreate ? (
-          <>
-            <Button
-              text="Hủy"
-              primary={false}
-              hover
-              disabled={submitting}
-              onClick={() => goBack(ACCOUNT_PATH)}
-            />
-            <Button
-              text="Thêm"
-              hover
-              loading={submitting}
-              onClick={handleSave}
-            />
-          </>
+          showMobileStepper ? (
+            <>
+              <Button
+                text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+                primary={false}
+                hover
+                disabled={submitting}
+                onClick={() =>
+                  stepper.isFirstStep ? goBack(ACCOUNT_PATH) : stepper.goPrev()
+                }
+              />
+              {stepper.isLastStep ? (
+                <Button
+                  text="Thêm"
+                  hover
+                  loading={submitting}
+                  onClick={handleSave}
+                />
+              ) : (
+                <Button
+                  text="Tiếp theo →"
+                  hover
+                  onClick={() => stepper.goNext()}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <Button
+                text="Hủy"
+                primary={false}
+                hover
+                disabled={submitting}
+                onClick={() => goBack(ACCOUNT_PATH)}
+              />
+              <Button
+                text="Thêm"
+                hover
+                loading={submitting}
+                onClick={handleSave}
+              />
+            </>
+          )
         ) : isEdit ? (
           <>
             <Button

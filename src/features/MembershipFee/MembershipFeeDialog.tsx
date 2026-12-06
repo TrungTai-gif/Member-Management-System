@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBottomSheetDrag } from "../../hooks/useBottomSheetDrag";
 import styles from "./MembershipFeeModal.module.css";
 
 type MembershipFeeDialogProps = {
   open: boolean;
   title: string;
   variant: "add" | "detail";
+  mobileSheet?: boolean;
   onClose: () => void;
   children: ReactNode;
   footer: ReactNode;
@@ -16,6 +18,7 @@ const MembershipFeeDialog = ({
   open,
   title,
   variant,
+  mobileSheet = false,
   onClose,
   children,
   footer,
@@ -23,10 +26,15 @@ const MembershipFeeDialog = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
+  const { sheetStyle, touchHandlers, reset } = useBottomSheetDrag({
+    enabled: mobileSheet,
+    onClose,
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
+    reset();
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
@@ -38,13 +46,21 @@ const MembershipFeeDialog = ({
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
         previousFocus.focus();
     };
-  }, [open]);
+  }, [open, reset]);
 
   if (!open) return null;
   return createPortal(
     <dialog
       ref={dialogRef}
-      className={`${styles.dialog} ${styles[variant]}`}
+      style={sheetStyle}
+      {...touchHandlers}
+      className={[
+        styles.dialog,
+        styles[variant],
+        mobileSheet ? styles.bottomSheet : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-labelledby={titleId}
       onCancel={(event) => {
         // Input tệp cũng phát sự kiện cancel và truyền lên dialog.
@@ -65,17 +81,35 @@ const MembershipFeeDialog = ({
       }}
     >
       <div className={styles.dialogContent}>
-        <h2
-          ref={titleRef}
-          id={titleId}
-          tabIndex={-1}
-          autoFocus
-          className={`h1 ${styles.title}`}
-        >
-          {title}
-        </h2>
+        {mobileSheet && (
+          <div
+            className={styles.sheetGrabber}
+            data-sheet-handle="true"
+            aria-hidden="true"
+          />
+        )}
+        <div className={styles.titleRow} data-sheet-handle="true">
+          <h2
+            ref={titleRef}
+            id={titleId}
+            tabIndex={-1}
+            autoFocus
+            className={`h1 ${styles.title}`}
+          >
+            {title}
+          </h2>
+        </div>
         <div className={styles.body}>{children}</div>
-        <div className={styles.actions}>{footer}</div>
+        <div
+          className={[
+            styles.actions,
+            mobileSheet ? styles.sheetActions : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {footer}
+        </div>
       </div>
     </dialog>,
     document.body,

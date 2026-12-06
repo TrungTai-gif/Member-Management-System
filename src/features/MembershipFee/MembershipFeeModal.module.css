@@ -43,8 +43,19 @@
   height: auto;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+}
+
 .title {
   margin: 0 0 var(--sp-40);
+}
+
+.sheetGrabber {
+  display: none;
 }
 
 .body {
@@ -90,14 +101,14 @@
   min-width: 0;
 }
 
-/* Điều chỉnh Input theo chiều rộng của cột */
+/* Äiá»u chá»‰nh Input theo chiá»u rá»™ng cá»§a cá»™t */
 .column > div:not(.field) > div {
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
-/* Điều chỉnh Select */
+/* Äiá»u chá»‰nh Select */
 .customerSelect {
   flex-direction: column;
   align-items: stretch;
@@ -120,7 +131,7 @@
   border-radius: var(--r-08);
 }
 
-/* Input tự động */
+/* Input tá»± Ä‘á»™ng */
 .automaticEmpty input:read-only {
   color: var(--color-gray-200);
 }
@@ -132,7 +143,7 @@
   line-height: normal;
 }
 
-/* Khu vực hội phí */
+/* Khu vá»±c há»™i phÃ­ */
 .fees {
   display: flex;
   flex-direction: column;
@@ -150,7 +161,7 @@
   margin-bottom: var(--sp-12);
 }
 
-/* Căn checkbox và label ngang hàng */
+/* CÄƒn checkbox vÃ  label ngang hÃ ng */
 .formGrid .fees > div > label,
 .formGrid .debtYears > div > label {
   display: inline-flex;
@@ -158,7 +169,7 @@
   gap: var(--sp-12);
 }
 
-/* Khung checkbox bên ngoài: 24x24px */
+/* Khung checkbox bÃªn ngoÃ i: 24x24px */
 .formGrid .fees > div > label > span:first-child,
 .formGrid .debtYears > div > label > span:first-child {
   position: relative;
@@ -187,14 +198,14 @@
   cursor: pointer;
 }
 
-/* Giữ nền trắng khi checkbox được chọn */
+/* Giá»¯ ná»n tráº¯ng khi checkbox Ä‘Æ°á»£c chá»n */
 .formGrid .fees > div > label > span:first-child > input:checked,
 .formGrid .debtYears > div > label > span:first-child > input:checked {
   border-color: var(--color-gray-700);
   background: var(--color-white);
 }
 
-/* Icon dấu tick bên trong: 18x18px */
+/* Icon dáº¥u tick bÃªn trong: 18x18px */
 .formGrid .fees > div > label > span:first-child > img,
 .formGrid .debtYears > div > label > span:first-child > img {
   position: absolute;
@@ -207,25 +218,25 @@
   pointer-events: none;
 }
 
-/* Hiện dấu tick khi được chọn */
+/* Hiá»‡n dáº¥u tick khi Ä‘Æ°á»£c chá»n */
 .fees > div > label > span:first-child > input:checked + img,
 .debtYears > div > label > span:first-child > input:checked + img {
   opacity: 1;
 }
 
-/* Ẩn dấu tick khi chưa chọn */
+/* áº¨n dáº¥u tick khi chÆ°a chá»n */
 .fees > div > label > span:first-child > input:not(:checked) + img,
 .debtYears > div > label > span:first-child > input:not(:checked) + img {
   opacity: 0;
 }
 
-/* Giữ chữ label đúng kích thước */
+/* Giá»¯ chá»¯ label Ä‘Ãºng kÃ­ch thÆ°á»›c */
 .fees > div > label > span:last-child,
 .debtYears > div > label > span:last-child {
   line-height: normal;
 }
 
-/* Hiển thị dấu cấm trên cả checkbox và label khi disabled */
+/* Hiá»ƒn thá»‹ dáº¥u cáº¥m trÃªn cáº£ checkbox vÃ  label khi disabled */
 .fees label:has(input:disabled) > span:first-child,
 .debtYears label:has(input:disabled) > span:first-child {
   cursor: not-allowed;
@@ -236,7 +247,7 @@
   cursor: not-allowed !important;
 }
 
-/* Danh sách năm còn nợ */
+/* Danh sÃ¡ch nÄƒm cÃ²n ná»£ */
 .debtYears {
   display: flex;
   flex-direction: column;
@@ -478,7 +489,7 @@
   color: var(--color-red-500);
 }
 
-/* Bảng chi tiết */
+/* Báº£ng chi tiáº¿t */
 .detailTable th {
   height: calc(64px * var(--s));
   background: var(--color-white);
@@ -501,7 +512,7 @@
   border-radius: var(--r-24);
 }
 
-/* Giữ cỡ chữ badge theo tỷ lệ thiết kế */
+/* Giá»¯ cá»¡ chá»¯ badge theo tá»· lá»‡ thiáº¿t káº¿ */
 .feeStatus > span {
   font-size: calc(14px * var(--s));
 }
@@ -531,7 +542,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .dialog {
     width: calc(100vw - 2 * var(--sp-12));
     max-width: calc(100vw - 2 * var(--sp-12));
@@ -582,5 +593,192 @@
   .attachmentList button {
     min-width: var(--sp-36);
     min-height: var(--sp-36);
+  }
+
+  /* Bottom Sheet cho Chi tiáº¿t há»™i phÃ­ trÃªn Mobile */
+  .bottomSheet {
+    margin: auto auto 0;
+    width: 100vw;
+    max-width: 100vw;
+    min-height: 0;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    background: var(--color-white, #fff);
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
+  }
+
+  .bottomSheet[open] {
+    animation: feeSheetSlideUp var(--duration-modal, 300ms)
+      var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+
+  .bottomSheet::backdrop {
+    background: rgb(29 36 51 / 45%);
+  }
+
+  .bottomSheet[open]::backdrop {
+    animation: feeSheetFadeIn var(--duration-base, 200ms)
+      var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  }
+
+  @keyframes feeSheetSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes feeSheetFadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bottomSheet[open],
+    .bottomSheet[open]::backdrop {
+      animation: none;
+    }
+  }
+
+  .bottomSheet .dialogContent {
+    padding: 10px 14px 16px;
+  }
+
+  .bottomSheet .sheetGrabber {
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-sheet-grabber, #d6c8ba);
+    margin: 0 auto 10px;
+  }
+
+  .bottomSheet .titleRow {
+    margin-bottom: 12px;
+  }
+
+  .bottomSheet .title {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .mobileDetail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feeChipsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: -6px;
+  }
+
+  .feeSectionTitle {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-orange-700, #803b03);
+  }
+
+  .feeEmpty {
+    margin: 0;
+    padding: 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-text-muted, #7a8299);
+    background: var(--color-white);
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+  }
+
+  .feeYearList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feeYearCard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+  }
+
+  .feeYearTop,
+  .feeYearBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .feeYearLabel {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-orange-700, #803b03);
+  }
+
+  .feeAmountLabel {
+    font-size: 12.5px;
+    color: var(--color-text-muted, #7a8299);
+  }
+
+  .feeAmountValue {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-strong, #1d2433);
+  }
+
+  .bottomSheet .sheetActions {
+    position: sticky;
+    bottom: 0;
+    margin-top: 14px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 117 6 / 22%);
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+  }
+
+  .bottomSheet .sheetActions > button {
+    flex: 1 1 0;
+    height: 40px;
+    border-radius: 999px;
+  }
+
+  .bottomSheet .formGrid {
+    gap: 10px;
+  }
+
+  .bottomSheet .column {
+    padding: 12px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    gap: 10px;
+  }
+
+  .bottomSheet .total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-card-divider, #f0e3d6);
   }
 }

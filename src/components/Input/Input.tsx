@@ -60,9 +60,19 @@ const Input = ({
   const errorId = error ? `${inputId}-error` : undefined;
 
   const isDate = type === "date";
+  const isReadOnlyBox = !isDate && readOnly && type !== "password";
   const resolvedInputMode =
     inputMode ??
     (type === "number" ? "numeric" : type === "tel" ? "tel" : undefined);
+  const resolvedAutoComplete =
+    autoComplete ??
+    (type === "password"
+      ? "new-password"
+      : type === "email"
+        ? "email"
+        : type === "tel"
+          ? "tel"
+          : "off");
   const strValue = String(value ?? "");
 
   const displayText = isDate ? formatDateToDisplay(strValue) : "";
@@ -106,12 +116,22 @@ const Input = ({
         styles[`input-position-${position}`]
       } ${className}`}
     >
-      {label && (
-        <label id={labelId} className={styles["input-label"]} htmlFor={inputId}>
-          {label}
-          {required && <span className={styles["input-required"]}> *</span>}
-        </label>
-      )}
+      {label &&
+        (isReadOnlyBox ? (
+          <span id={labelId} className={styles["input-label"]}>
+            {label}
+            {required && <span className={styles["input-required"]}> *</span>}
+          </span>
+        ) : (
+          <label
+            id={labelId}
+            className={styles["input-label"]}
+            htmlFor={inputId}
+          >
+            {label}
+            {required && <span className={styles["input-required"]}> *</span>}
+          </label>
+        ))}
 
       <div className={styles["input-control"]}>
         {isDate ? (
@@ -119,8 +139,10 @@ const Input = ({
             {/* Input date ẩn để hỗ trợ bật popup lịch */}
             <input
               ref={nativeDateRef}
+              id={`${inputId}-native`}
               type="date"
               tabIndex={-1}
+              autoComplete="off"
               value={strValue}
               max={max}
               disabled={readOnly}
@@ -168,7 +190,7 @@ const Input = ({
               </button>
             )}
           </div>
-        ) : readOnly && type !== "password" ? (
+        ) : isReadOnlyBox ? (
           <div
             id={inputId}
             role="textbox"
@@ -199,7 +221,7 @@ const Input = ({
             onChange={(event) => onChange(event.target.value)}
             spellCheck={false}
             onKeyDown={onKeyDown}
-            autoComplete={autoComplete}
+            autoComplete={resolvedAutoComplete}
             inputMode={resolvedInputMode}
             max={max}
           />

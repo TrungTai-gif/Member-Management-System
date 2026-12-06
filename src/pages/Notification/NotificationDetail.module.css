@@ -102,7 +102,7 @@
   margin-top: var(--sp-24);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .info {
     gap: var(--sp-20);
   }

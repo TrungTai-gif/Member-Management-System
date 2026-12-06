@@ -73,25 +73,29 @@
 /* ==========================================================================
   RESPONSIVE: HIỂN THỊ NÚT HAMBURGER TRÊN TABLET VÀ MOBILE (< 1200px)
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .hamburger-btn {
     display: flex;
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .header {
-    height: calc(55px * var(--s));
-    min-height: 44px;
+    min-height: 52px;
+    height: auto;
+    padding-block: var(--sp-04);
+    gap: var(--sp-10);
   }
 
   .hamburger-btn {
-    width: calc(36px * var(--s));
-    height: calc(36px * var(--s));
-    min-width: 34px;
-    min-height: 34px;
+    width: calc(38px * var(--s));
+    height: calc(38px * var(--s));
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+    border-color: var(--color-orange-200, #ffd8b8);
     padding: var(--sp-04);
-    gap: var(--sp-03);
+    gap: 4px;
   }
 }
 

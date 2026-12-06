@@ -24,7 +24,7 @@
  * <= 1199px (tablet): bảng cuộn ngang nên tiêu đề + nội dung hiện đầy đủ, không xuống dòng, không "...".
  * Cột tự giãn theo nội dung (table-layout: auto) thay vì chia theo width cố định.
  */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .attendee table {
     table-layout: auto;
     width: max-content;

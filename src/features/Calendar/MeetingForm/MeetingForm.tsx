@@ -2,12 +2,15 @@ import React, { useMemo, useRef, useState } from "react";
 import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import AttendeeTable from "../AttendeeTable/AttendeeTable";
 import Pagination from "../../../components/Pagination/Pagination";
 import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
 import { useAttendeeSearch } from "../../../hooks/useAttendeeSearch";
@@ -273,12 +276,63 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const setEmails = (extraEmails: ExtraEmail[]) =>
     setValues((prev) => ({ ...prev, extraEmails }));
 
+  const isMobile = useIsMobile();
+
+  const steps = useMemo(
+    () => [
+      { key: "info", shortLabel: "Thông tin", label: "1. Thông tin lịch" },
+      { key: "attendees", shortLabel: "Người tham dự", label: "2. Người tham dự" },
+    ],
+    [],
+  );
+
+  const getStepForField = (field: string) => {
+    if (field === "extraEmails" || field === "attendeeIds") return 1;
+    return 0;
+  };
+
+  const validateStep = (stepIndex: number) => {
+    const errs = validateMeetingForm(values, mode, kind);
+    const stepErrors: Record<string, string> = {};
+    Object.entries(errs).forEach(([key, msg]) => {
+      if (msg && getStepForField(key) === stepIndex) {
+        stepErrors[key] = msg;
+      }
+    });
+    setErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(next).forEach((key) => {
+        if (getStepForField(key) === stepIndex) delete next[key];
+      });
+      return { ...next, ...stepErrors };
+    });
+    return Object.keys(stepErrors).length === 0;
+  };
+
+  const stepper = useMobileStepForm({
+    mode: isEdit ? "edit" : "create",
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showStep = (stepIndex: number) =>
+    !isMobile || stepper.activeStep === stepIndex;
+
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (isMobile && !isEdit && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     if (submitting) return;
     const errs = validateMeetingForm(values, mode, kind);
     setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(errs);
+      return;
+    }
     setSubmitting(true);
     try {
       await onSubmit(values);
@@ -289,7 +343,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
   return (
     <form
-      className={styles.form}
+      className={`${styles.form} mobile-form-surface`}
       onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
       noValidate
@@ -298,6 +352,17 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         {isEdit ? text.editTitle : text.createTitle}
       </h1>
 
+      {isMobile && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={isEdit ? "free" : "linear"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
+      {showStep(0) && (
       <div className={styles["form__grid"]}>
         {/* Cột trái */}
         <div className={styles["form__col"]}>
@@ -379,7 +444,9 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           )}
         </div>
       </div>
+      )}
 
+      {showStep(1) && (
       <div className={styles["form__attendees"]}>
         <h2 className={styles["form__section"]}>Người tham dự</h2>
         <AttendeeFilter
@@ -416,19 +483,50 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           }
         />
       </div>
+      )}
 
-      <div className={styles["form__actions"]}>
-        <Button
-          text="Huỷ"
-          primary={false}
-          disabled={submitting}
-          onClick={onCancel}
-        />
-        <Button
-          text={isEdit ? "Cập nhật" : "Thêm"}
-          type="submit"
-          loading={submitting}
-        />
+      <div className={`${styles["form__actions"]} mobile-sticky-pill`}>
+        {isMobile && !isEdit ? (
+          <>
+            <Button
+              text={stepper.isFirstStep ? "Huỷ" : "← Quay lại"}
+              primary={false}
+              disabled={submitting}
+              onClick={() =>
+                stepper.isFirstStep ? onCancel() : stepper.goPrev()
+              }
+            />
+            {stepper.isLastStep ? (
+              <Button
+                key="mobile-step-submit"
+                text="Thêm"
+                type="submit"
+                loading={submitting}
+              />
+            ) : (
+              <Button
+                key="mobile-step-next"
+                text="Tiếp theo →"
+                type="button"
+                onClick={() => stepper.goNext()}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Button
+              text="Huỷ"
+              primary={false}
+              disabled={submitting}
+              onClick={onCancel}
+            />
+            <Button
+              text={isEdit ? "Cập nhật" : "Thêm"}
+              type="submit"
+              loading={submitting}
+            />
+          </>
+        )}
       </div>
     </form>
   );

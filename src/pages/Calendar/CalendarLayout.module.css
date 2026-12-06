@@ -9,7 +9,7 @@
   margin-bottom: var(--sp-15);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .calendar-layout {
     flex: 1;
     min-height: var(--mobile-content-min-h, auto);

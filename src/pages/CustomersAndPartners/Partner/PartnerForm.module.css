@@ -82,7 +82,7 @@
   background: var(--color-white);
 }
 
-/* Override chiều rộng label trong layout 2 cột của trang */
+/* Override chiá»u rá»™ng label trong layout 2 cá»™t cá»§a trang */
 .sectionCard :global(.input-position-left .input-label),
 .typeSection :global(.radio-label),
 .sectionCard :global(.radio-label),
@@ -92,7 +92,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Override chiều rộng control trong layout 2 cột của trang */
+/* Override chiá»u rá»™ng control trong layout 2 cá»™t cá»§a trang */
 .sectionCard :global(.input-control),
 .sectionCard :global(.radio-control),
 .typeSection :global(.radio-control),
@@ -233,8 +233,8 @@
   }
 }
 
-/* Tablet trở xuống: không chừa khoảng trống bên phải */
-@media (max-width: 1199px) {
+/* Tablet trá»Ÿ xuá»‘ng: khÃ´ng chá»«a khoáº£ng trá»‘ng bÃªn pháº£i */
+@media (max-width: 1199.98px) {
   .container {
     margin-right: 0;
   }
@@ -299,7 +299,7 @@
   display: block;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .container {
     display: flex;
     flex-direction: column;
@@ -318,19 +318,32 @@
 
   .formGrid {
     flex: 1;
+    gap: 12px;
+  }
+
+  .leftColumn,
+  .rightColumn {
+    gap: 12px;
+  }
+
+  .sectionGroup,
+  .typeBlock {
+    gap: 10px;
   }
 
   .title {
-    margin-bottom: var(--sp-16);
+    margin-bottom: var(--sp-12);
+    font-size: 20px;
   }
 
   .sectionCard,
   .typeSection {
     min-height: 0;
-    padding: var(--sp-12) 0 0;
-    border: 0;
-    border-top: 1px solid var(--color-gray-100);
-    border-radius: 0;
+    padding: 16px 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
   }
 
   .sectionCard :global(.input-position-left .input-label),

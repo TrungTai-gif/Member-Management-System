@@ -213,7 +213,9 @@ type ShellProps = {
   validate: () => Errors;
   onSave?: () => string | undefined | Promise<string | undefined>;
   onClose: () => void;
+  onBeforeSubmit?: () => boolean;
   children: ReactNode;
+  footer?: ReactNode;
   className?: string;
   saveLabel?: string;
 };
@@ -225,7 +227,9 @@ export const FormShell = ({
   validate,
   onSave,
   onClose,
+  onBeforeSubmit,
   children,
+  footer,
   className = "",
   saveLabel = "Thêm",
 }: ShellProps) => {
@@ -244,13 +248,22 @@ export const FormShell = ({
   };
   return (
     <form
-      className={`content ${styles["form-card"]} ${className}`}
+      className={[
+        "content",
+        styles["form-card"],
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       aria-busy={saving}
       onSubmit={async (event) => {
         event.preventDefault();
         if (readOnly || submitting.current) return;
+        if (onBeforeSubmit && !onBeforeSubmit()) return;
         const { submit, ...checked } = validate();
         setErrors(checked);
         if (submit) toast.error(submit);
@@ -277,14 +290,18 @@ export const FormShell = ({
     >
       <h1 className="h1">{title}</h1>
       {children}
-      <div className={styles["form-footer"]}>
-        <Button
-          text={readOnly ? "Đóng" : "Hủy"}
-          primary={false}
-          onClick={onClose}
-          disabled={saving}
-        />
-        {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
+      <div className={`${styles["form-footer"]} mobile-sticky-pill`}>
+        {footer ?? (
+          <>
+            <Button
+              text={readOnly ? "Đóng" : "Hủy"}
+              primary={false}
+              onClick={onClose}
+              disabled={saving}
+            />
+            {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
+          </>
+        )}
       </div>
     </form>
   );

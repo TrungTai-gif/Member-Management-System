@@ -63,7 +63,7 @@
   }
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .calendar__body {
     display: flex;
     flex-direction: column;
@@ -96,7 +96,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .calendar {
     padding-bottom: var(--sp-20);
   }

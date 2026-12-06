@@ -441,6 +441,10 @@ const MembershipFee = () => {
       <MembershipFeeDetailModal
         open={selectedLoginCode !== null}
         loginCode={selectedLoginCode}
+        memberName={
+          paymentRecords.find((item) => item.loginCode === selectedLoginCode)
+            ?.fullName
+        }
         onClose={() => setSelectedLoginCode(null)}
       />
     </section>

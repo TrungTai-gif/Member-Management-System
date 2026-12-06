@@ -130,11 +130,6 @@ export const committeeMemberTermOptions: Option[] = Array.from(
   (_, index) => ({ label: `NK ${index + 1}`, value: `NK ${index + 1}` }),
 );
 
-export const committeeMemberAttendanceOptions: Option[] = [
-  { label: "Có", value: "yes" },
-  { label: "Không", value: "no" },
-];
-
 export const committeeMemberActivityOptions: Option[] = [
   { label: "Đang hoạt động", value: "active" },
   { label: "Ngưng hoạt động", value: "inactive" },

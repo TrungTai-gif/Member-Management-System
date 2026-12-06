@@ -1,6 +1,5 @@
 import Button from "../../components/Button/Button";
 import { useSafeBack } from "../../hooks/useSafeBack";
-import styles from "./Activity.module.css";
 
 type NoticeProps = { title?: string; message?: string; backTo?: string };
 
@@ -12,10 +11,12 @@ const ActivityNotice = ({
 }: NoticeProps) => {
   const goBack = useSafeBack(backTo);
   return (
-    <section className={`content ${styles.card} ${styles["notice-card"]}`}>
+    <section className="content not-found-card">
       <h1 className="h1">{title}</h1>
-      <p role="status">{message}</p>
-      <div className={styles.footer}>
+      <p role="status" className="not-found-message">
+        {message}
+      </p>
+      <div className="not-found-actions">
         <Button text="Đóng" primary={false} onClick={() => goBack(backTo)} />
       </div>
     </section>

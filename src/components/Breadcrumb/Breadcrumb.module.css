@@ -65,7 +65,7 @@
 /* ==========================================================================
   RESPONSIVE TABLET & MOBILE
   ========================================================================== */
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .breadcrumb-link {
     font-size: var(--fs-16);
     white-space: nowrap;
@@ -76,37 +76,49 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .breadcrumb {
-    max-width: calc(100vw - 120px);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    max-width: 100%;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
     padding: 0;
   }
 
   .breadcrumb-item {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* Trên mobile thu gọn các cấp trước, chỉ ưu tiên hiển thị tên trang hiện tại */
-  .breadcrumb-item:not(:last-child) {
+  /* Trên mobile giữ tối đa cấp cha liền trước làm eyebrow; ẩn các cấp cũ hơn và dấu ngăn cách */
+  .breadcrumb-item:nth-last-child(n + 3),
+  .breadcrumb-icon {
     display: none;
   }
 
-  /* Ẩn chevron ngăn cách nếu các cấp trước đã bị ẩn */
-  .breadcrumb-item:last-child .breadcrumb-icon {
-    display: none;
+  .breadcrumb-item:nth-last-child(2) .breadcrumb-link,
+  .breadcrumb-item:nth-last-child(2) .breadcrumb-current {
+    display: block;
+    font-size: 11px;
+    font-weight: var(--fw-600);
+    line-height: 1.25;
+    color: var(--color-gray-500, #8a7364);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .breadcrumb-link {
-    font-size: var(--fs-14);
-  }
-
-  .breadcrumb-current {
-    font-size: var(--fs-16);
+  .breadcrumb-item:last-child .breadcrumb-current {
+    display: block;
+    font-size: var(--fs-17, 17px);
+    font-weight: var(--fw-700);
+    line-height: 1.25;
+    color: var(--color-orange-700, #803b03);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

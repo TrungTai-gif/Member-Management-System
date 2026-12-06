@@ -109,12 +109,12 @@
   margin: var(--sp-24) 0 0;
 }
 
-/* Filter đã tự có label, gap và chiều rộng 178px */
+/* Filter Ä‘Ã£ tá»± cÃ³ label, gap vÃ  chiá»u rá»™ng 178px */
 .year {
   flex-shrink: 0;
 }
 
-/* ---- BẢNG ---- */
+/* ---- Báº¢NG ---- */
 
 .table {
   margin-top: var(--sp-16);
@@ -150,7 +150,7 @@
   cursor: pointer;
 }
 
-/* Chi tiết mở rộng ngay dưới dòng */
+/* Chi tiáº¿t má»Ÿ rá»™ng ngay dÆ°á»›i dÃ²ng */
 .detailGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -182,7 +182,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- KHÔNG TÌM THẤY ---- */
+/* ---- KHÃ”NG TÃŒM THáº¤Y ---- */
 
 .empty {
   margin-top: var(--sp-24);
@@ -204,7 +204,7 @@
 
 /* ---- RESPONSIVE ---- */
 
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .member {
     width: 100%;
     padding: var(--sp-16) var(--sp-20);
@@ -220,7 +220,7 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .page {
     display: flex;
     flex-direction: column;
@@ -244,9 +244,13 @@
   }
 
   .member {
+    gap: 10px;
     margin-top: var(--sp-16);
-    padding: var(--sp-12);
-    border-radius: var(--r-12);
+    padding: 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
   }
 
   .actions {
@@ -261,16 +265,45 @@
     min-width: 0;
   }
 
-  .memberRow {
-    gap: var(--sp-12);
+  .memberRow,
+  .memberRowStatus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+  }
+
+  .memberRow:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .memberRow > span {
-    flex: 0 0 42%;
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted, #7a8299);
+  }
+
+  .memberRow > strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-strong, #1d2433);
+    text-align: left;
   }
 
   .detailGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detailLabel {
+    font-size: 1.3rem;
+  }
+
+  .detailValue {
+    font-size: var(--fs-14);
   }
 }
 

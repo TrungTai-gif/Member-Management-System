@@ -83,7 +83,7 @@
   backdrop-filter: blur(1px);
 }
 
-/* Khối hiển thị Table trên Desktop / Tablet */
+/* Khá»‘i hiá»ƒn thá»‹ Table trÃªn Desktop / Tablet */
 .desktopTable {
   display: block;
   width: 100%;
@@ -96,13 +96,13 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Danh sách Card trên Mobile (Mặc định ẩn trên màn hình to) */
+/* Danh sÃ¡ch Card trÃªn Mobile (Máº·c Ä‘á»‹nh áº©n trÃªn mÃ n hÃ¬nh to) */
 .mobileCardList {
   display: none;
 }
 
 /* ==========================================================================
-  EXPANDABLE ROW (Xổ chi tiết ngay dưới dòng cho các trang Lịch sử)
+  EXPANDABLE ROW (Xá»• chi tiáº¿t ngay dÆ°á»›i dÃ²ng cho cÃ¡c trang Lá»‹ch sá»­)
   ========================================================================== */
 .expandCol {
   width: calc(76px * var(--s));
@@ -189,7 +189,7 @@
   color: var(--color-gray-700, #333);
 }
 
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .hideOnTablet {
     display: none;
   }
@@ -208,9 +208,9 @@
 }
 
 /* ==========================================================================
-  RESPONSIVE MOBILE (< 768px): TỰ ĐỘNG CHUYỂN TABLE THÀNH DANH SÁCH CARD
+  RESPONSIVE MOBILE (< 768px): Tá»° Äá»˜NG CHUYá»‚N TABLE THÃ€NH DANH SÃCH CARD
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .hasCardMode {
     display: flex;
     flex-direction: column;
@@ -223,12 +223,12 @@
     max-width: 100% !important;
   }
 
-  /* Ẩn bảng ngang trên Mobile khi ở chế độ Card */
+  /* áº¨n báº£ng ngang trÃªn Mobile khi á»Ÿ cháº¿ Ä‘á»™ Card */
   .desktopTable {
     display: none;
   }
 
-  /* Hiện danh sách Card dạng cột */
+  /* Hiá»‡n danh sÃ¡ch Card dáº¡ng cá»™t */
   .mobileCardList {
     display: flex;
     flex-direction: column;
@@ -239,7 +239,30 @@
     max-width: 100% !important;
   }
 
-  /* Thẻ Card */
+  .mobileSelectAllBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--color-select-bar-border, #ffd8b5);
+    border-radius: var(--r-12);
+    background: var(--color-select-bar-bg, #fff8f1);
+  }
+
+  .mobileSelectAllLeft {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .mobileSelectAllLabel {
+    color: var(--color-orange-700, #803b03);
+    font-size: var(--fs-14);
+    font-weight: var(--fw-700);
+  }
+
+  /* Tháº» Card */
   .card,
   .cardClickable {
     display: flex;
@@ -283,7 +306,7 @@
     outline-offset: 2px;
   }
 
-  /* Header của Card */
+  /* Header cá»§a Card */
   .cardHeader {
     display: flex;
     justify-content: space-between;
@@ -336,7 +359,7 @@
     flex-shrink: 0;
   }
 
-  /* Body của Card */
+  /* Body cá»§a Card */
   .cardBody {
     display: flex;
     flex-direction: column;
@@ -378,7 +401,7 @@
   }
 
   /* ========================================================================
-    Thẻ Tổng Kết (Summary / Total Card)
+    Tháº» Tá»•ng Káº¿t (Summary / Total Card)
     ======================================================================== */
   .totalCard {
     display: flex;
@@ -453,6 +476,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .rowClickable,
   .card,
   .cardClickable {

@@ -5,9 +5,10 @@ import DecorativeBackground from "../../components/DecorativeBackground/Decorati
 import ActionButton, {
   ActionType,
 } from "../../components/ActionButton/ActionButton";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "../../components/Header/Header";
 import { useAuth } from "../../context/AuthContext";
+import { useSidebarSwipe } from "../../hooks/useSidebarSwipe";
 
 export type PageAction = {
   type: ActionType;
@@ -25,7 +26,20 @@ export type MainContext = {
 const MainScreen = () => {
   const [actions, setActionsState] = useState<PageAction[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
+
+  const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
+  const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
+
+  useSidebarSwipe({
+    isOpen: isSidebarOpen,
+    onOpen: openSidebar,
+    onClose: closeSidebar,
+    sidebarRef,
+    backdropRef,
+  });
 
   const setActions = useCallback((nextActions: PageAction[]) => {
     setActionsState(nextActions);
@@ -55,17 +69,19 @@ const MainScreen = () => {
 
       {/* Backdrop overlay khi mở Sidebar trên Mobile/Tablet */}
       <div
+        ref={backdropRef}
         className={`${styles["sidebar-backdrop"]} ${
           isSidebarOpen ? styles["backdrop-open"] : ""
         }`}
-        onClick={() => setIsSidebarOpen(false)}
+        onClick={closeSidebar}
         aria-hidden="true"
       />
 
       <Sidebar
+        ref={sidebarRef}
         className={styles.sidebar}
         isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        onClose={closeSidebar}
       />
 
       <div className={styles["main-right"]}>

@@ -32,6 +32,9 @@ import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 
 import styles from "./PartnerForm.module.css";
 import formStyles from "../CustomerForm.module.css";
@@ -271,7 +274,10 @@ const PartnerForm = ({
     const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
 
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
 
     if (onSubmit) {
       setLoading(true);
@@ -305,6 +311,92 @@ const PartnerForm = ({
   };
 
   const isIndividual = values.partnerType === "individual";
+  const isMobile = useIsMobile();
+
+  const steps = React.useMemo(() => {
+    if (isIndividual) {
+      const list = [
+        { key: "personal", shortLabel: "Cá nhân", label: "1. Thông tin cá nhân" },
+        { key: "industry", shortLabel: "Ngành nghề", label: "2. Ngành - Lĩnh vực" },
+      ];
+      if (mode !== "create") {
+        list.push({
+          key: "account",
+          shortLabel: "Tài khoản",
+          label: "3. Thông tin tài khoản",
+        });
+      }
+      return list;
+    }
+    return [
+      { key: "company", shortLabel: "Doanh nghiệp", label: "1–2. Doanh nghiệp & Ngành" },
+      { key: "leader", shortLabel: "Lãnh đạo", label: "3. Lãnh đạo đơn vị" },
+      {
+        key: "contacts",
+        shortLabel: "Liên hệ",
+        label:
+          mode === "create"
+            ? "4. Phụ trách kết nối"
+            : "4–5. Phụ trách & Tài khoản",
+      },
+    ];
+  }, [isIndividual, mode]);
+
+  const getStepForField = React.useCallback(
+    (field: string) => {
+      if (isIndividual) {
+        if (field.startsWith("industryInfo.")) return 1;
+        if (field === "isActive") return mode !== "create" ? 2 : 1;
+        return 0;
+      }
+      if (field.startsWith("leader")) return 1;
+      if (
+        field.startsWith("contact") ||
+        field.startsWith("additionalContacts.") ||
+        field === "isActive"
+      ) {
+        return 2;
+      }
+      return 0;
+    },
+    [isIndividual, mode],
+  );
+
+  const validateStep = React.useCallback(
+    (stepIndex: number) => {
+      const allErrors = validatePartner(values, additionalContacts);
+      const stepErrors: Record<string, string> = {};
+      Object.entries(allErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) {
+            delete next[key];
+          }
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+    [additionalContacts, getStepForField, values],
+  );
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
+
   const loginCodeForEdit = isIndividual
     ? values.personalInfo.loginCode
     : values.loginCode;
@@ -333,7 +425,15 @@ const PartnerForm = ({
   });
 
   return (
-    <div className={styles.container}>
+    <div
+      className={[
+        styles.container,
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className={styles.content}>
         <h1 className={styles.title}>{title ?? TITLES[mode]}</h1>
 
@@ -352,12 +452,23 @@ const PartnerForm = ({
             },
           })}
         >
+          {showMobileStepper && (
+            <MobileFormStepper
+              steps={stepper.enrichedSteps}
+              activeStep={stepper.activeStep}
+              maxReachedStep={stepper.maxReachedStep}
+              mode={mode === "create" ? "linear" : "free"}
+              onStepChange={stepper.selectStep}
+            />
+          )}
+
           <div
             className={`${styles.formGrid} ${
               readOnly ? styles.detailReadOnly : ""
             }`}
           >
             {/* CỘT TRÁI */}
+            {showStep(0) && (
             <div className={styles.leftColumn}>
               {/* Loại đối tác */}
               <section className={styles.sectionGroup}>
@@ -641,11 +752,16 @@ const PartnerForm = ({
                 </section>
               )}
             </div>
+            )}
 
             {/* CỘT PHẢI */}
+            {(isIndividual
+              ? showStep(1) || showStep(2)
+              : showStep(1) || showStep(2)) && (
             <div className={styles.rightColumn}>
               {isIndividual ? (
                 /* 2. Ngành - Lĩnh vực */
+                showStep(1) && (
                 <section className={styles.sectionGroup}>
                   <h2 className={styles.sectionTitle}>2. Ngành - Lĩnh vực</h2>
                   <div
@@ -675,9 +791,11 @@ const PartnerForm = ({
                     </div>
                   </div>
                 </section>
+                )
               ) : (
                 /* Doanh nghiệp: Lãnh đạo & Phụ trách kết nối */
                 <>
+                  {showStep(1) && (
                   <section className={styles.sectionGroup}>
                     <h2 className={styles.sectionTitle}>3. Lãnh đạo đơn vị</h2>
                     <div
@@ -743,7 +861,9 @@ const PartnerForm = ({
                       />
                     </div>
                   </section>
+                  )}
 
+                  {showStep(2) && (
                   <section className={styles.sectionGroup}>
                     <h2 className={styles.sectionTitle}>
                       4. Phụ trách kết nối
@@ -944,10 +1064,11 @@ const PartnerForm = ({
                       )}
                     </div>
                   </section>
+                  )}
                 </>
               )}
 
-              {mode !== "create" && (
+              {(isIndividual ? showStep(2) : showStep(2)) && mode !== "create" && (
                 <section className={styles.sectionGroup}>
                   <h2 className={styles.sectionTitle}>
                     {isIndividual ? "3" : "5"}. Thông tin tài khoản
@@ -981,10 +1102,11 @@ const PartnerForm = ({
                 </section>
               )}
             </div>
+            )}
           </div>
 
           {/* FOOTER ACTIONS TỰ ĐỘNG THEO MODE */}
-          <div className={styles.actions}>
+          <div className={`${styles.actions} mobile-sticky-pill`}>
             {mode === "view" ? (
               <>
                 <Button
@@ -1004,15 +1126,38 @@ const PartnerForm = ({
                 )}
               </>
             ) : mode === "create" ? (
-              <>
-                <Button
-                  text="Hủy"
-                  primary={false}
-                  disabled={loading}
-                  onClick={() => goBack("/customers/partners")}
-                />
-                <Button text="Thêm" loading={loading} onClick={handleSubmit} />
-              </>
+              showMobileStepper ? (
+                <>
+                  <Button
+                    text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+                    primary={false}
+                    disabled={loading}
+                    onClick={() =>
+                      stepper.isFirstStep
+                        ? goBack("/customers/partners")
+                        : stepper.goPrev()
+                    }
+                  />
+                  {stepper.isLastStep ? (
+                    <Button text="Thêm" loading={loading} onClick={handleSubmit} />
+                  ) : (
+                    <Button
+                      text="Tiếp theo →"
+                      onClick={() => stepper.goNext()}
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  <Button
+                    text="Hủy"
+                    primary={false}
+                    disabled={loading}
+                    onClick={() => goBack("/customers/partners")}
+                  />
+                  <Button text="Thêm" loading={loading} onClick={handleSubmit} />
+                </>
+              )
             ) : (
               <>
                 <Button

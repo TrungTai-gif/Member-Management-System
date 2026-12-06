@@ -16,7 +16,6 @@ export type CommitteeMemberFormState = {
   organisationRole: string;
   position: string;
   terms: string[];
-  attendanceRight: string;
   activityStatus: string;
   avatar: string;
 };

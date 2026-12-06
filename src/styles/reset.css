@@ -48,7 +48,6 @@ button:focus-visible,
 html {
   font-size: 62.5%;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
 }
 body {
   font-family: var(--font);
@@ -58,7 +57,6 @@ body {
   min-height: 100dvh;
   font-weight: 400;
   line-height: 1.25;
-  overscroll-behavior: none;
 }
 @media (pointer: coarse) {
   input,

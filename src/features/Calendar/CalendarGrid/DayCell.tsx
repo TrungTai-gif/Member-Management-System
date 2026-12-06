@@ -15,6 +15,9 @@ type DayCellProps = {
   onClick: (date: Date) => void;
 };
 
+// Số dòng tối đa hiện trong ô, khớp với nth-child trong DayCell.module.css
+const MAX_VISIBLE_EVENTS = 2;
+
 /** Một ô ngày trong lưới lịch */
 const DayCell: React.FC<DayCellProps> = ({
   date,
@@ -64,6 +67,12 @@ const DayCell: React.FC<DayCellProps> = ({
           />
         ))}
       </div>
+
+      {events.length > MAX_VISIBLE_EVENTS && (
+        <span className={styles.cell__more} aria-hidden="true">
+          ...
+        </span>
+      )}
     </div>
   );
 };

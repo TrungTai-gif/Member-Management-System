@@ -210,7 +210,15 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   };
 
   return (
-    <div className={styles["profile-form"]}>
+    <div
+      className={[
+        styles["profile-form"],
+        "mobile-form-surface",
+        !isEditing ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className={styles["profile-form-avatar"]}>
         <div className={styles["profile-form-avatar-wrap"]}>
           <button
@@ -237,6 +245,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           </button>
 
           <input
+            id="profile-avatar-upload"
+            name="avatar"
             ref={fileInputRef}
             type="file"
             accept="image/*"
@@ -254,6 +264,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         <div className={styles["profile-form-field"]}>
           <Input
             label="Tên người dùng"
+            name="fullName"
+            autoComplete="name"
             position="top"
             value={formData.name}
             onChange={(value) => {
@@ -269,6 +281,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         <div className={styles["profile-form-field"]}>
           <Input
             label="Tên đăng nhập"
+            name="username"
+            autoComplete="username"
             position="top"
             value={formData.username}
             onChange={() => {}}
@@ -279,6 +293,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         <div className={styles["profile-form-field"]}>
           <Input
             label="Số điện thoại"
+            name="phone"
+            autoComplete="tel"
             position="top"
             value={formData.phone}
             type="tel"
@@ -303,6 +319,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           <div className={styles["profile-form-password"]}>
             <input
               id="profile-password"
+              name="newPassword"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={
                 errors.password ? "profile-password-error" : undefined
@@ -377,6 +394,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         >
           <Input
             label="Email"
+            name="email"
+            autoComplete="email"
             position="top"
             value={formData.email}
             onChange={() => {}}
@@ -389,6 +408,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         >
           <Input
             label="Vai trò"
+            name="role"
+            autoComplete="off"
             position="top"
             value={formData.role}
             onChange={() => {}}
@@ -419,7 +440,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       </dialog>
 
       {isEditing && (
-        <div className={styles["profile-form-actions"]}>
+        <div
+          className={`${styles["profile-form-actions"]} mobile-sticky-pill`}
+        >
           <Button
             text="Hủy"
             primary={false}

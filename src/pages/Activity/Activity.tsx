@@ -231,7 +231,7 @@ const Activity = () => {
     {
       key: "status",
       title: "Trạng thái",
-      width: "max(128px, calc(160px * var(--s)))",
+      width: "max(150px, calc(160px * var(--s)))",
       render: (_value, activity) => {
         const status = getStatus(activity);
         return (

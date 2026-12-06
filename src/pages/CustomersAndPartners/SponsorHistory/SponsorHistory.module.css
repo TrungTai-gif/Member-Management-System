@@ -25,7 +25,7 @@
   margin: 0 0 var(--sp-24);
 }
 
-/* Thông tin thành viên & Tổng đóng góp (đồng bộ với Lịch sử đóng hội phí) */
+/* ThÃ´ng tin thÃ nh viÃªn & Tá»•ng Ä‘Ã³ng gÃ³p (Ä‘á»“ng bá»™ vá»›i Lá»‹ch sá»­ Ä‘Ã³ng há»™i phÃ­) */
 .memberCard {
   display: flex;
   flex-direction: column;
@@ -229,7 +229,7 @@
   outline-offset: 2px;
 }
 
-/* Chi tiết mở rộng ngay dưới dòng */
+/* Chi tiáº¿t má»Ÿ rá»™ng ngay dÆ°á»›i dÃ²ng */
 .detailGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -267,14 +267,14 @@
 }
 
 /* Man hinh nho */
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .container {
     flex: 0 0 auto;
     min-height: calc(542px * var(--s));
   }
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .memberCard {
     width: 100%;
     padding: var(--sp-16) var(--sp-20);
@@ -291,7 +291,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .tableContainer {
     overflow-x: visible;
   }
@@ -316,21 +316,54 @@
   }
 
   .memberCard {
-    padding: var(--sp-12);
-    border-radius: var(--r-12);
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
     margin-bottom: var(--sp-16);
   }
 
-  .memberRow {
-    gap: var(--sp-12);
+  .memberRow,
+  .memberRowStatus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+  }
+
+  .memberRow:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .memberRow > span {
-    flex: 0 0 42%;
+    flex: 0 0 auto;
+    width: auto;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted, #7a8299);
+  }
+
+  .memberRow > strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-strong, #1d2433);
+    text-align: left;
   }
 
   .detailGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detailLabel {
+    font-size: 1.3rem;
+  }
+
+  .detailValue {
+    font-size: var(--fs-14);
   }
 
   .statusActions {

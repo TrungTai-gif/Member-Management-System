@@ -68,7 +68,7 @@
   border-color: transparent;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .emails__row {
     grid-template-columns: auto auto minmax(0, 1fr);
     gap: var(--sp-08);

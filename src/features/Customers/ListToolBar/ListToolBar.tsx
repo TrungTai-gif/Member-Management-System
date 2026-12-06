@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import Search from "../../../components/Search/Search";
 import ResponsiveToolbar, {
   type ActiveFilterChip,
@@ -38,6 +38,7 @@ const ListToolbar = ({
   activeFilters,
   onClearFilters,
 }: ListToolbarProps) => {
+  const searchId = useId();
   const filterCount = React.Children.toArray(children).filter(Boolean).length;
   const hasFilters = searchPosition !== "left" && filterCount > 0;
   const resolvedLayout = tabletLayout ?? inferTabletLayout(filterCount);
@@ -59,9 +60,12 @@ const ListToolbar = ({
           }`}
         >
           {searchLabel && (
-            <label className={styles.searchLabel}>{searchLabel}</label>
+            <label className={styles.searchLabel} htmlFor={searchId}>
+              {searchLabel}
+            </label>
           )}
           <Search
+            id={searchId}
             className={styles.search}
             value={keyword}
             onChange={onKeywordChange}

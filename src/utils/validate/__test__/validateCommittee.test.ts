@@ -30,7 +30,6 @@ const makeForm = (
   organisationRole: "",
   position: "Chủ tịch",
   terms: ["2023-2028"],
-  attendanceRight: "",
   activityStatus: "",
   avatar: "",
   ...overrides,
@@ -117,7 +116,6 @@ describe("validateCommittee.ts", () => {
       "gender",
       "organisationName",
       "organisationRole",
-      "attendanceRight",
       "activityStatus",
       "cardCode",
     ] as Array<keyof CommitteeMemberFormState>)(
@@ -259,7 +257,6 @@ describe("validateCommittee.ts", () => {
             cardCode: "",
             organisationName: "",
             organisationRole: "",
-            attendanceRight: "",
             activityStatus: "",
             avatar: "",
           }),

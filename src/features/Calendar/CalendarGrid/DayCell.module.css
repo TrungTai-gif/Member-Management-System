@@ -1,7 +1,7 @@
 .cell {
   display: flex;
   flex-direction: column;
-  min-height: calc(102px * var(--s));
+  height: calc(102px * var(--s));
   overflow: hidden;
   background: var(--color-gray-50);
   border: 1px solid var(--F6F6F6);
@@ -44,10 +44,25 @@
 .cell__events {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-06);
-  padding: var(--sp-08);
+  gap: var(--sp-04);
+  padding: var(--sp-04) var(--sp-08);
   margin-inline: var(--sp-08);
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Chỉ hiện 2 dòng đầu, phần còn lại xem ở panel bên cạnh */
+.cell__events > :nth-child(n + 3) {
+  display: none;
+}
+
+.cell__more {
+  padding-inline: calc(var(--sp-08) + var(--sp-08) + 8px * var(--s));
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  line-height: 1;
+  color: var(--color-gray-500);
 }
 
 /* Ngày ngoài tháng */
@@ -86,9 +101,9 @@
   RESPONSIVE MOBILE (< 768px)
   Ô ngày dạng Mini: ẩn text sự kiện, chỉ hiển thị dấu chấm màu (Dot indicators)
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .cell {
-    min-height: calc(48px * var(--s));
+    height: calc(48px * var(--s));
     border-radius: var(--r-08);
     padding-bottom: var(--sp-02);
   }
@@ -140,7 +155,15 @@
   }
 
   /* Tối đa hiển thị 4 chấm màu để tránh tràn */
+  .cell__events > :nth-child(-n + 4) {
+    display: inline-flex;
+  }
+
   .cell__events > :nth-child(n + 5) {
+    display: none;
+  }
+
+  .cell__more {
     display: none;
   }
 

@@ -2,11 +2,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "../../components/Button/Button";
 import MemberSelect from "./MemberSelect";
+import MobileFormHero from "../../components/MobileForm/MobileFormHero";
 import { formatDate } from "../../utils/date";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import Input from "../../components/Input/Input";
 import inputStyles from "../../components/Input/Input.module.css";
 import ToastContainer from "../../components/ToastContainer/ToastContainer";
+import { useBottomSheetDrag } from "../../hooks/useBottomSheetDrag";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import type {
   SponsorCustomer,
   SponsorDisplayRecord,
@@ -274,7 +277,7 @@ const SponsorForm = ({
             required
             value={selectedCustomer ? selectedCustomer.code : "Tự động"}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`}
           />
           <Input
@@ -284,7 +287,7 @@ const SponsorForm = ({
               selectedCustomer ? (selectedCustomer.email ?? "") : "Tự động"
             }
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`}
           />
           <div
@@ -399,7 +402,7 @@ const SponsorForm = ({
             label="Thành tiền"
             value={amountText}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={`${styles.field} ${amountText === "Tự động" ? styles.automatic : ""}`}
           />
           <div
@@ -500,6 +503,7 @@ const SponsorDetail = ({
   record: SponsorDisplayRecord;
   onClose: () => void;
 }) => {
+  const isMobile = useIsMobile();
   const amount =
     record.quantity !== undefined && record.unitPrice !== undefined
       ? record.quantity * record.unitPrice
@@ -524,6 +528,87 @@ const SponsorDetail = ({
     }
   };
 
+  if (isMobile) {
+    const unitQtyText = [
+      record.unit,
+      record.quantity !== undefined && record.unitPrice !== undefined
+        ? `${record.quantity.toLocaleString("vi-VN")} × ${record.unitPrice.toLocaleString("vi-VN")} VNĐ`
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return (
+      <div className={`${styles.body} ${styles.mobileDetailBody}`}>
+        <MobileFormHero
+          name={record.customerName || record.memberCode || "Người tài trợ"}
+          code={record.customerName ? (record.memberCode ?? undefined) : undefined}
+          subtitle={
+            [record.email, record.date ? `Ngày: ${record.date}` : ""]
+              .filter(Boolean)
+              .join(" · ") || undefined
+          }
+          status={
+            amount !== undefined
+              ? {
+                type: "success",
+                text: `Thành tiền: ${amount.toLocaleString("vi-VN")} VNĐ`,
+              }
+              : undefined
+          }
+        />
+
+        <div className={styles.mobileCard}>
+          <div className={styles.mobileKv}>
+            <span className={styles.mobileK}>Nội dung tài trợ</span>
+            <span className={styles.mobileV}>
+              {record.sponsorContent || "-"}
+            </span>
+          </div>
+          <div className={styles.mobileKv}>
+            <span className={styles.mobileK}>Sản phẩm đóng góp</span>
+            <span className={styles.mobileV}>{record.product || "-"}</span>
+          </div>
+        </div>
+
+        <div className={styles.mobileCard}>
+          <div className={styles.mobileKv}>
+            <span className={styles.mobileK}>Đơn vị · Số lượng · Đơn giá</span>
+            <span className={styles.mobileV}>{unitQtyText || "-"}</span>
+          </div>
+          <div className={styles.mobileKv}>
+            <span className={styles.mobileK}>Đính kèm</span>
+            {record.fileNames?.length ? (
+              <div className={styles.mobileFileChips}>
+                {record.fileNames.map((fileName) => (
+                  <a
+                    key={fileName}
+                    className={styles.mobileFileChip}
+                    href={`/api/Sponsor/download/${record.id}/${encodeURIComponent(fileName)}`}
+                    download={fileName}
+                    title={fileName}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      void handleDownload(fileName);
+                    }}
+                  >
+                    {fileName}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <span className={styles.mobileV}>-</span>
+            )}
+          </div>
+        </div>
+
+        <div className={`${styles.actions} ${styles.sheetActions}`}>
+          <Button text="Đóng" primary={false} onClick={onClose} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.body}>
       <div className={styles.fields}>
@@ -532,42 +617,42 @@ const SponsorDetail = ({
             label="Người tài trợ (Tên Khách hàng)"
             value={record.customerName ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
             label="Mã thành viên"
             value={record.memberCode ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
             label="Email"
             value={record.email ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
             label="Ngày tài trợ"
             value={record.date ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
             label="Nội dung"
             value={record.sponsorContent ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
             label="Sản phẩm đóng góp"
             value={record.product ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
         </div>
@@ -576,7 +661,7 @@ const SponsorDetail = ({
             label="Đơn vị"
             value={record.unit ?? ""}
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
@@ -587,7 +672,7 @@ const SponsorDetail = ({
                 : `${record.unitPrice.toLocaleString("vi-VN")} VNĐ`
             }
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
@@ -598,7 +683,7 @@ const SponsorDetail = ({
                 : record.quantity.toLocaleString("vi-VN")
             }
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           <Input
@@ -609,7 +694,7 @@ const SponsorDetail = ({
                 : `${amount.toLocaleString("vi-VN")} VNĐ`
             }
             readOnly
-            onChange={() => {}}
+            onChange={() => { }}
             className={styles.field}
           />
           {record.fileNames?.length ? (
@@ -644,7 +729,7 @@ const SponsorDetail = ({
               label="Đính kèm"
               value=""
               readOnly
-              onChange={() => {}}
+              onChange={() => { }}
               className={styles.field}
             />
           )}
@@ -667,14 +752,23 @@ const SponsorModal = ({
   onClose,
   onSubmit,
 }: SponsorModalProps) => {
+  const isMobile = useIsMobile();
+  const useBottomSheet = isMobile;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const [pending, setPending] = useState(false);
+  const { sheetStyle, touchHandlers, reset } = useBottomSheetDrag({
+    enabled: useBottomSheet,
+    onClose: () => {
+      if (!pending) onClose();
+    },
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
+    reset();
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
@@ -686,13 +780,21 @@ const SponsorModal = ({
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
         previousFocus.focus();
     };
-  }, [open]);
+  }, [open, reset]);
 
   if (!open) return null;
   return createPortal(
     <dialog
       ref={dialogRef}
-      className={styles.dialog + (!record ? " " + styles.add : "")}
+      style={sheetStyle}
+      {...touchHandlers}
+      className={[
+        styles.dialog,
+        !record ? styles.add : "",
+        useBottomSheet ? styles.detailSheet : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-labelledby={titleId}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -711,15 +813,24 @@ const SponsorModal = ({
           onClose();
       }}
     >
-      <h2
-        ref={titleRef}
-        id={titleId}
-        tabIndex={-1}
-        autoFocus
-        className={"h1 " + styles.title}
-      >
-        {record ? "Chi tiết tài trợ" : "Thêm tài trợ"}
-      </h2>
+      {useBottomSheet && (
+        <div
+          className={styles.sheetGrabber}
+          data-sheet-handle="true"
+          aria-hidden="true"
+        />
+      )}
+      <div className={styles.titleRow} data-sheet-handle="true">
+        <h2
+          ref={titleRef}
+          id={titleId}
+          tabIndex={-1}
+          autoFocus
+          className={"h1 " + styles.title}
+        >
+          {record ? "Chi tiết tài trợ" : "Thêm tài trợ"}
+        </h2>
+      </div>
       {record ? (
         <SponsorDetail record={record} onClose={onClose} />
       ) : (

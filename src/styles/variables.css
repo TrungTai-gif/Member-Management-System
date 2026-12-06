@@ -5,7 +5,7 @@
   /* SCALE (Mặc định cho Desktop > 1600px theo chuẩn Figma) */
   --s: 1;
 
-  /* BREAKPOINTS */
+  /* BREAKPOINTS (giá trị dùng chung cho Mobile/Tablet/Desktop; dùng .98px ở cận trên) */
   --bp-320: 320px;
   --bp-480: 480px;
   --bp-768: 768px;
@@ -15,6 +15,12 @@
   --bp-1440: 1440px;
   --bp-1600: 1600px;
   --bp-1920: 1920px;
+  --bp-mobile-max: 767.98px;
+  --bp-tablet-min: 768px;
+  --bp-tablet-max: 1199.98px;
+  --bp-desktop-min: 1200px;
+  --bp-desktop-std-max: 1599.98px;
+  --bp-desktop-large-min: 1600px;
 
   /* FONT SIZE  */
   --fs-12: clamp(1rem, calc(1.2rem * var(--s)), 1.2rem);
@@ -167,6 +173,16 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-modal: 300ms;
+
+  /* MOBILE / CARD SURFACE TOKENS */
+  --color-card-border: #f0dfd0;
+  --color-card-divider: #f0e3d6;
+  --color-hero-tint: #fff6ed;
+  --color-select-bar-bg: #fff8f1;
+  --color-select-bar-border: #ffd8b5;
+  --color-sheet-grabber: #d6c8ba;
+  --color-text-muted: #7a8299;
+  --color-text-strong: #1d2433;
 }
 
 /* ==========================================================================
@@ -180,22 +196,22 @@
   }
 }
 
-/* 2. Màn hình Desktop tiêu chuẩn (1200px - 1599px) */
-@media screen and (max-width: 1599px) {
+/* 2. Màn hình Desktop tiêu chuẩn (1200px - 1599.98px) */
+@media screen and (max-width: 1599.98px) {
   :root {
     --s: 0.8;
   }
 }
 
-/* 3. Màn hình Tablet / iPad (768px - 1199px) */
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+/* 3. Màn hình Tablet / iPad (768px - 1199.98px) */
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   :root {
     --s: 0.9;
   }
 }
 
-/* 4. Màn hình Mobile (< 768px) */
-@media screen and (max-width: 767px) {
+/* 4. Màn hình Mobile (<= 767.98px) */
+@media screen and (max-width: 767.98px) {
   :root {
     --s: 0.9;
   }

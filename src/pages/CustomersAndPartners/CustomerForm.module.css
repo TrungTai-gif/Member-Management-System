@@ -6,7 +6,7 @@
  * Dùng selector theo [class*="..."] để override component chung mà không sửa component.
  * Có tiền tố "form" + class để thắng độ ưu tiên của các rule trong CSS trang.
  */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   /* Mỗi hàng: label trên, control dưới */
   form.mobileLabelTop [class*="input-field"],
   form.mobileLabelTop [class*="select-field"],
@@ -67,7 +67,7 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   form.mobileLabelTop {
     display: flex;
     flex-direction: column;
@@ -80,7 +80,7 @@
  * Tablet trở xuống (<= 1199px): khung form chiếm hết chiều ngang, không chừa
  * khoảng trống bên phải (CustomerFormLayout đang trừ sẵn lề phải trong width).
  */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   form.mobileLabelTop [class*="CustomerFormLayout_page"] {
     box-sizing: border-box;
     width: 100%;

@@ -12,6 +12,7 @@ import type {
 import { getUnpaidFeeYears } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { toast } from "../../utils/toast";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
@@ -45,6 +46,7 @@ const AddMembershipFeeForm = ({
   const [isLoadingYears, setIsLoadingYears] = useState(false);
   const [yearsError, setYearsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isMobile = useIsMobile();
 
   const [errors, setErrors] = useState<FormErrors>({});
 
@@ -215,6 +217,7 @@ const AddMembershipFeeForm = ({
       open
       title="Thêm hội phí"
       variant="add"
+      mobileSheet={isMobile}
       onClose={handleClose}
       footer={
         <>

@@ -100,11 +100,30 @@
   width: calc(6rem * var(--s));
 }
 
+/* Giữ chiều cao ô giờ, phút và ngày bằng nhau ở cả chế độ chỉ xem lẫn tùy chọn */
+.timeSmall input,
+.timeSmall [role="textbox"],
+.timeDate input[type="text"] {
+  box-sizing: border-box;
+  height: calc(4rem * var(--s));
+  min-height: calc(4rem * var(--s));
+}
+
 /* Số giờ / phút nằm giữa ô */
-.timeSmall input {
+.timeSmall input,
+.timeSmall [role="textbox"] {
   padding-right: var(--sp-04);
   padding-left: var(--sp-04);
   text-align: center;
+}
+
+.timeSmall [role="textbox"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: normal;
 }
 
 /* Ẩn nút lên/xuống của trình duyệt để chữ ở giữa ô, không bị che */

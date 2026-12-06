@@ -1,0 +1,85 @@
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-card-border, #f0dfd0);
+  border-left: 3.5px solid var(--color-orange-500, #ff7506);
+  background: var(--color-white, #ffffff);
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8f34 0%, #ff7506 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(255, 117, 6, 0.25);
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identity {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-orange-700, #803b03);
+  word-break: break-word;
+}
+
+.sub {
+  margin: 0;
+  font-size: 13px;
+  color: #667085;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.bottomRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.codeChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 117, 6, 0.1);
+  color: var(--color-orange-700, #803b03);
+  font-size: 12px;
+  font-weight: 700;
+}
+

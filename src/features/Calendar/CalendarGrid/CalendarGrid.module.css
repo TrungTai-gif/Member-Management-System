@@ -55,7 +55,7 @@
   RESPONSIVE MOBILE (< 768px)
   Co giãn lưới 7 cột vừa khít 100% màn hình điện thoại
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .grid {
     gap: var(--sp-06);
   }

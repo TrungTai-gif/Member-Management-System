@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-/* Tiêu đề phải đọc đủ; cột hẹp được xuống dòng thay vì hiện dấu ba chấm. */
+/* TiÃªu Ä‘á» pháº£i Ä‘á»c Ä‘á»§; cá»™t háº¹p Ä‘Æ°á»£c xuá»‘ng dÃ²ng thay vÃ¬ hiá»‡n dáº¥u ba cháº¥m. */
 .page th {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -122,7 +122,7 @@
   border-radius: calc(var(--r-08) * var(--s));
 }
 
-/* Chặn con trỏ nhấp nháy và viền focus ở chế độ Xem chi tiết nhưng vẫn giữ dấu cấm */
+/* Cháº·n con trá» nháº¥p nhÃ¡y vÃ  viá»n focus á»Ÿ cháº¿ Ä‘á»™ Xem chi tiáº¿t nhÆ°ng váº«n giá»¯ dáº¥u cáº¥m */
 .industryForm input:read-only,
 .industryForm textarea:read-only {
   cursor: not-allowed;
@@ -252,7 +252,8 @@
   width: 100%;
 }
 
-.subgroupFields label {
+.subgroupFields label,
+.subgroupFields [class*="input-label"] {
   font-weight: var(--fw-400);
 }
 
@@ -323,8 +324,8 @@
   font-size: var(--fs-12);
 }
 
-/* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
-@media (max-width: 1199px) {
+/* CÃ¹ng má»‘c tablet vá»›i Activity/Club; chá»‰ báº£ng cuá»™n, khÃ´ng kÃ©o rá»™ng cáº£ trang. */
+@media (max-width: 1199.98px) {
   .searchGroup {
     align-items: stretch;
   }
@@ -354,8 +355,8 @@
   }
 }
 
-/* Khi form còn nhãn ngang, Mô tả và Select dùng cùng cột nhãn với Input. */
-@media (min-width: 768px) and (max-width: 1199px) {
+/* Khi form cÃ²n nhÃ£n ngang, MÃ´ táº£ vÃ  Select dÃ¹ng cÃ¹ng cá»™t nhÃ£n vá»›i Input. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .industryForm {
     box-sizing: border-box;
     width: 100%;
@@ -371,7 +372,7 @@
     padding-top: var(--sp-12);
   }
 
-  /* Select chung đổi bố cục ở 768px; giữ nhãn ngang đồng nhất với các ô tại tablet. */
+  /* Select chung Ä‘á»•i bá»‘ cá»¥c á»Ÿ 768px; giá»¯ nhÃ£n ngang Ä‘á»“ng nháº¥t vá»›i cÃ¡c Ã´ táº¡i tablet. */
   .fieldSelect {
     flex-wrap: nowrap;
     align-items: flex-start;
@@ -388,7 +389,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .list {
     flex: 1;
     min-height: 0;
@@ -429,7 +430,7 @@
     min-width: 0;
   }
 
-  /* Input không có prop đổi vị trí theo breakpoint; chỉ đổi bố cục nhãn/control. */
+  /* Input khÃ´ng cÃ³ prop Ä‘á»•i vá»‹ trÃ­ theo breakpoint; chá»‰ Ä‘á»•i bá»‘ cá»¥c nhÃ£n/control. */
   .industryForm .input-field {
     flex-direction: column;
     align-items: stretch;
@@ -445,7 +446,7 @@
     width: 100%;
   }
 
-  /* Lỗi nằm dưới ô nhập, không tính vào chiều cao của input. */
+  /* Lá»—i náº±m dÆ°á»›i Ã´ nháº­p, khÃ´ng tÃ­nh vÃ o chiá»u cao cá»§a input. */
   .industryForm .formFields input[type="text"] {
     height: auto;
   }
@@ -496,5 +497,96 @@
   .subgroupInput > div,
   .subgroupInput .input-control {
     width: 100%;
+  }
+
+  .mobileSectionTitle {
+    margin: 4px 0 -4px;
+    color: var(--color-orange-700, #803b03);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .mobileDetailCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
+  }
+
+  .mobileKvRow {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+  }
+
+  .mobileKvRow:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .mobileKvLabel {
+    color: var(--color-text-muted, #7a8299);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .mobileKvValue {
+    color: var(--color-text-strong, #1d2433);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .mobileSubItem {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+  }
+
+  .mobileSubItem:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .mobileSubTop {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mobileSubIdx {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--color-orange-50, #fff2e7);
+    color: var(--color-orange-700, #803b03);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobileSubName {
+    color: var(--color-text-strong, #1d2433);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mobileSubDesc {
+    color: #5b6275;
+    font-size: 13px;
+    line-height: 1.38;
+  }
+
+  .mobileEmptyText {
+    margin: 0;
+    color: var(--color-text-muted, #7a8299);
+    font-size: 13.5px;
   }
 }

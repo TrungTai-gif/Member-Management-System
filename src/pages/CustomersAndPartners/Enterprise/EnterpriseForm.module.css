@@ -122,5 +122,13 @@
 @media (max-width: 1000px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .columns,
+  .column {
+    gap: 12px;
   }
 }

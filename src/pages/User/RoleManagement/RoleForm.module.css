@@ -181,7 +181,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .page {
     flex: 1;
     min-height: 0;
@@ -190,29 +190,31 @@
   .formGrid {
     flex: 1;
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .infoBox,
   .permissionBox {
     min-height: 0;
-    padding: var(--sp-12) 0 0;
-    border: 0;
-    border-top: 1px solid var(--color-gray-100);
-    border-radius: 0;
+    padding: 16px 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
   }
 
   .infoBox :global([class*="input-control"]) {
     width: 100%;
   }
 
-  /* Nhãn nằm trên ô nhập */
+  /* NhÃ£n náº±m trÃªn Ã´ nháº­p */
   .infoBox :global([class*="input-field"][class*="input-position-left"]) {
     flex-direction: column;
     align-items: stretch;
     gap: var(--sp-04);
   }
 
-  .infoBox :global(label[class*="input-label"]) {
+  .infoBox :global([class*="input-label"]) {
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;

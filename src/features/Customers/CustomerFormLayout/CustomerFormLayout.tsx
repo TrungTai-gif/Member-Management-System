@@ -5,6 +5,7 @@ import styles from "./CustomerFormLayout.module.css";
 type CustomerFormLayoutProps = {
   title: string;
   locked?: boolean;
+  viewMode?: boolean;
   loading?: boolean;
   loadingText?: string;
   footer?: React.ReactNode;
@@ -15,14 +16,23 @@ type CustomerFormLayoutProps = {
 const CustomerFormLayout = ({
   title,
   locked = false,
+  viewMode = false,
   loading = false,
   loadingText = "Đang tải dữ liệu...",
   footer = null,
   children,
 }: CustomerFormLayoutProps) => {
   return (
-    <div className={styles.page}>
-      <h1 className="h1">{title}</h1>
+    <div
+      className={[
+        styles.page,
+        "mobile-form-surface",
+        locked || viewMode ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <h1 className={`h1 ${styles.title}`}>{title}</h1>
 
       {loading ? (
         <LoadingState text={loadingText} />
@@ -32,7 +42,9 @@ const CustomerFormLayout = ({
             {children}
           </fieldset>
 
-          {footer && <div className={styles.footer}>{footer}</div>}
+          {footer && (
+            <div className={`${styles.footer} mobile-sticky-pill`}>{footer}</div>
+          )}
         </>
       )}
     </div>

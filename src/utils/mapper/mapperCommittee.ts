@@ -80,7 +80,6 @@ export const mapApiToFormCommittee = (
     organisationRole: dataBe.organisationRole ?? "",
     position: dataBe.leaderPosition ?? dataBe.position ?? "",
     terms: handleTerms(dataBe.incumbency, dataBe.period),
-    attendanceRight: "no",
     activityStatus: dataBe.operationStatus === true ? "active" : "inactive",
     avatar: dataBe.avatarUrl ?? "",
   };

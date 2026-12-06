@@ -42,6 +42,7 @@ import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { useCategoryResource } from "../../hooks/useCategoryResource";
 import { usePageSize } from "../../context/PageSizeContext";
 import {
@@ -661,6 +662,8 @@ const FieldForm = ({
 
   const readOnly = mode === "view";
   const isEdit = mode === "edit";
+  const isMobile = useIsMobile();
+  const isMobileView = isMobile && readOnly;
 
   const detailPath = record
     ? `${fieldPath}/${encodeURIComponent(record.code)}`
@@ -672,6 +675,10 @@ const FieldForm = ({
   const [industryCode, setIndustryCode] = useState<string>(
     record?.industryCode ?? "",
   );
+  const industryLabel =
+    industries.find((item) => item.value === industryCode)?.label ||
+    industryCode ||
+    "-";
   const [groups, setGroups] = useState<FieldGroupRecord[]>(() => {
     if (record?.groups && record.groups.length > 0) {
       return record.groups;
@@ -721,7 +728,15 @@ const FieldForm = ({
 
   return (
     <form
-      className={`content ${styles.industryForm} ${styles.fieldForm}`}
+      className={[
+        "content",
+        styles.industryForm,
+        styles.fieldForm,
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
       onSubmit={async (event) => {
@@ -802,7 +817,60 @@ const FieldForm = ({
             : "Chỉnh sửa lĩnh vực"}
       </h1>
 
-      <div className={styles.formColumns}>
+      {isMobileView ? (
+        <>
+          <h2 className={styles.mobileSectionTitle}>1. Thông tin lĩnh vực</h2>
+          <div className={styles.mobileDetailCard}>
+            <div className={styles.mobileKvRow}>
+              <span className={styles.mobileKvLabel}>
+                Tên lĩnh vực <span className={inputStyles["input-required"]}>*</span>
+              </span>
+              <span className={styles.mobileKvValue}>{name || "-"}</span>
+            </div>
+            <div className={styles.mobileKvRow}>
+              <span className={styles.mobileKvLabel}>
+                Mã lĩnh vực <span className={inputStyles["input-required"]}>*</span>
+              </span>
+              <span className={styles.mobileKvValue}>{code || "-"}</span>
+            </div>
+            <div className={styles.mobileKvRow}>
+              <span className={styles.mobileKvLabel}>
+                Ngành <span className={inputStyles["input-required"]}>*</span>
+              </span>
+              <span className={styles.mobileKvValue}>{industryLabel}</span>
+            </div>
+            <div className={styles.mobileKvRow}>
+              <span className={styles.mobileKvLabel}>Mô tả</span>
+              <span className={styles.mobileKvValue}>{description || "-"}</span>
+            </div>
+          </div>
+
+          <h2 className={styles.mobileSectionTitle}>
+            2. Nhóm con ({groups.length})
+          </h2>
+          <div className={styles.mobileDetailCard}>
+            {groups.length === 0 ? (
+              <p className={styles.mobileEmptyText}>Chưa có nhóm con.</p>
+            ) : (
+              groups.map((group, index) => (
+                <div key={index} className={styles.mobileSubItem}>
+                  <div className={styles.mobileSubTop}>
+                    <span className={styles.mobileSubIdx}>#{index + 1}</span>
+                    <span className={styles.mobileSubName}>
+                      {group.name || "-"}
+                    </span>
+                  </div>
+                  <span className={styles.mobileSubDesc}>
+                    {group.description || "-"}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.formColumns}>
         <div className={styles.formFields}>
           <Input
             id={`${id}-name`}
@@ -953,8 +1021,10 @@ const FieldForm = ({
           )}
         </div>
       </div>
+        </>
+      )}
 
-      <div className={styles.formActions}>
+      <div className={`${styles.formActions} mobile-sticky-pill`}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
@@ -1068,6 +1138,8 @@ const CategoryForm = ({
 
   const readOnly = mode === "view";
   const isEdit = mode === "edit";
+  const isMobile = useIsMobile();
+  const isMobileView = isMobile && readOnly;
 
   const detailPath = record
     ? `${path}/${encodeURIComponent(record.code)}`
@@ -1083,7 +1155,14 @@ const CategoryForm = ({
 
   return (
     <form
-      className={`content ${styles.industryForm}`}
+      className={[
+        "content",
+        styles.industryForm,
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
       onSubmit={async (event) => {
@@ -1138,60 +1217,81 @@ const CategoryForm = ({
         {`${mode === "create" ? "Thêm" : readOnly ? "Chi tiết" : "Chỉnh sửa"} ${label}`}
       </h1>
 
-      <div className={styles.formColumns}>
-        <div className={styles.formFields}>
-          <Input
-            id={`${id}-name`}
-            name="name"
-            label={nameTitle}
-            required
-            placeholder={`Nhập ${nameTitle.charAt(0).toLowerCase()}${nameTitle.slice(1)}`}
-            value={name}
-            readOnly={readOnly || submitting}
-            onChange={(text) => {
-              setName(text);
-              setErrors((previous) => ({ ...previous, name: undefined }));
-            }}
-            error={errors.name}
-          />
-
-          <Input
-            id={`${id}-code`}
-            name="code"
-            label={codeTitle}
-            required
-            placeholder={`Nhập ${codeTitle.charAt(0).toLowerCase()}${codeTitle.slice(1)}`}
-            value={code}
-            readOnly={readOnly || isEdit || submitting}
-            onChange={(text) => {
-              setCode(text);
-              setErrors((previous) => ({ ...previous, code: undefined }));
-            }}
-            error={errors.code}
-          />
+      {isMobileView ? (
+        <div className={styles.mobileDetailCard}>
+          <div className={styles.mobileKvRow}>
+            <span className={styles.mobileKvLabel}>
+              {nameTitle} <span className={inputStyles["input-required"]}>*</span>
+            </span>
+            <span className={styles.mobileKvValue}>{name || "-"}</span>
+          </div>
+          <div className={styles.mobileKvRow}>
+            <span className={styles.mobileKvLabel}>
+              {codeTitle} <span className={inputStyles["input-required"]}>*</span>
+            </span>
+            <span className={styles.mobileKvValue}>{code || "-"}</span>
+          </div>
+          <div className={styles.mobileKvRow}>
+            <span className={styles.mobileKvLabel}>Mô tả</span>
+            <span className={styles.mobileKvValue}>{description || "-"}</span>
+          </div>
         </div>
+      ) : (
+        <div className={styles.formColumns}>
+          <div className={styles.formFields}>
+            <Input
+              id={`${id}-name`}
+              name="name"
+              label={nameTitle}
+              required
+              placeholder={`Nhập ${nameTitle.charAt(0).toLowerCase()}${nameTitle.slice(1)}`}
+              value={name}
+              readOnly={readOnly || submitting}
+              onChange={(text) => {
+                setName(text);
+                setErrors((previous) => ({ ...previous, name: undefined }));
+              }}
+              error={errors.name}
+            />
 
-        <div className={styles.descriptionField}>
-          <label
-            htmlFor={`${id}-description`}
-            className={inputStyles["input-label"]}
-          >
-            Mô tả
-          </label>
+            <Input
+              id={`${id}-code`}
+              name="code"
+              label={codeTitle}
+              required
+              placeholder={`Nhập ${codeTitle.charAt(0).toLowerCase()}${codeTitle.slice(1)}`}
+              value={code}
+              readOnly={readOnly || isEdit || submitting}
+              onChange={(text) => {
+                setCode(text);
+                setErrors((previous) => ({ ...previous, code: undefined }));
+              }}
+              error={errors.code}
+            />
+          </div>
 
-          <textarea
-            id={`${id}-description`}
-            name="description"
-            className={`${inputStyles["input-element"]} ${styles.description}`}
-            placeholder={readOnly ? "-" : "Nhập mô tả"}
-            readOnly={readOnly || submitting}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
+          <div className={styles.descriptionField}>
+            <label
+              htmlFor={`${id}-description`}
+              className={inputStyles["input-label"]}
+            >
+              Mô tả
+            </label>
+
+            <textarea
+              id={`${id}-description`}
+              name="description"
+              className={`${inputStyles["input-element"]} ${styles.description}`}
+              placeholder={readOnly ? "-" : "Nhập mô tả"}
+              readOnly={readOnly || submitting}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className={styles.formActions}>
+      <div className={`${styles.formActions} mobile-sticky-pill`}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
@@ -1218,13 +1318,13 @@ const MissingCategory = ({ label, path }: { label: string; path: string }) => {
   const goBack = useSafeBack(path);
 
   return (
-    <section className={`content ${styles.industryForm}`}>
+    <section className="content not-found-card">
       <h1 className="h1">Không tìm thấy {label}</h1>
-      <p role="status" className={styles.statusText}>
+      <p role="status" className="not-found-message">
         Dữ liệu không tồn tại hoặc đã bị xóa.
       </p>
 
-      <div className={styles.formActions}>
+      <div className="not-found-actions">
         <Button text="Đóng" primary={false} onClick={() => goBack(path)} />
       </div>
     </section>

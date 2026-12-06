@@ -61,7 +61,11 @@ function User() {
   const visibleTabs = userTabs.filter((tab) => hasPermission(tab.permision));
 
   return (
-    <div className={`content${hideTabs ? ` ${styles.compactContent}` : ""}`}>
+    <div
+      className={`content${
+        hideTabs ? ` ${styles.compactContent} mobile-form-surface` : ""
+      }`}
+    >
       <h1 className="h1">{title}</h1>
       {!hideTabs && (
         <div className={styles.tabs}>

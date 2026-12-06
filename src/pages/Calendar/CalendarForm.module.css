@@ -12,7 +12,7 @@
   min-height: calc(542px * var(--s));
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .page {
     display: flex;
     flex-direction: column;

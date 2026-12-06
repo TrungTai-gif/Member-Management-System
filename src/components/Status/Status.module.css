@@ -4,7 +4,9 @@
   align-items: center;
   width: fit-content;
   max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+  overflow: hidden;
 
   padding: var(--sp-06) var(--sp-12);
   gap: var(--sp-08);
@@ -18,12 +20,16 @@
 }
 
 .status__text {
+  min-width: 0;
+  flex: 1 1 auto;
   font-family: var(--font);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
   line-height: 120%;
 
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: inherit;
 }
 
@@ -49,4 +55,14 @@
   border-color: var(--color-red-status);
   background: var(--FFE6E1);
   border-radius: 40px;
+}
+
+@media screen and (max-width: 767.98px) {
+  .status__text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    text-align: left;
+  }
 }

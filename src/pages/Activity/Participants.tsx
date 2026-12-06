@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Filter from "../../components/Filter/Filter";
@@ -24,6 +24,7 @@ import type {
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePageSize } from "../../context/PageSizeContext";
 import ActivityNotice from "./ActivityNotice";
 import {
@@ -43,6 +44,7 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   const goBack = useSafeBack(`/activities/${activity.id}`);
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const isMobile = useIsMobile();
   const pageSize = usePageSize();
   const [audience, setAudience] = useState<Audience | "all">("all");
   const [page, setPage] = useState(1);
@@ -63,35 +65,44 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   );
 
   // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
+  const exportCsv = useCallback(
+    () =>
+      downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
+        [
+          "STT",
+          "Mã Khách hàng",
+          "Tên Khách hàng",
+          "Email",
+          "Trạng thái tham gia",
+          "Thời gian tham gia",
+        ],
+        ...filtered.map((person, index) => [
+          String(index + 1),
+          person.code,
+          person.name,
+          person.email,
+          participantStatus(activity, person).label,
+          participantTime(activity, person),
+        ]),
+      ]),
+    [activity, filtered],
+  );
+
   useEffect(() => {
+    if (isMobile) {
+      setActions([]);
+      return () => setActions([]);
+    }
     const actions: PageAction[] = [];
     if (hasPermission("7.1")) {
       actions.push({
         type: "export",
-        onClick: () =>
-          downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
-            [
-              "STT",
-              "Mã Khách hàng",
-              "Tên Khách hàng",
-              "Email",
-              "Trạng thái tham gia",
-              "Thời gian tham gia",
-            ],
-            ...filtered.map((person, index) => [
-              String(index + 1),
-              person.code,
-              person.name,
-              person.email,
-              participantStatus(activity, person).label,
-              participantTime(activity, person),
-            ]),
-          ]),
+        onClick: exportCsv,
       });
     }
     setActions(actions);
     return () => setActions([]);
-  }, [activity, filtered, setActions, hasPermission]);
+  }, [exportCsv, setActions, hasPermission, isMobile]);
 
   const columns: TableColumn<ParticipantRow>[] = [
     {
@@ -134,15 +145,27 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   ];
 
   return (
-    <section className={`content ${styles["people-card"]}`}>
+    <section className={`content ${styles["people-card"]} mobile-form-surface`}>
       <h1 className="h1">Danh sách Khách hàng</h1>
       <div className={styles.stats}>
         {[
-          { label: "Tổng số Khách hàng", value: counts.total },
-          { label: "Số lượng Khách hàng tham gia", value: counts.attended },
-          { label: "Số lượng Khách hàng không tham gia", value: counts.absent },
+          {
+            label: isMobile ? "Tổng số" : "Tổng số Khách hàng",
+            value: counts.total,
+            tone: "stat-total",
+          },
+          {
+            label: isMobile ? "Tham gia" : "Số lượng Khách hàng tham gia",
+            value: counts.attended,
+            tone: "stat-attended",
+          },
+          {
+            label: isMobile ? "Vắng mặt" : "Số lượng Khách hàng không tham gia",
+            value: counts.absent,
+            tone: "stat-absent",
+          },
         ].map((stat) => (
-          <div className={styles.stat} key={stat.label}>
+          <div className={`${styles.stat} ${styles[stat.tone]}`} key={stat.tone}>
             <h2 className={styles["stat-label"]}>{stat.label}</h2>
             <p className={styles["stat-value"]}>{stat.value}</p>
           </div>
@@ -176,12 +199,15 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
             onChange={setPage}
           />
         )}
-        <div className={styles.footer}>
+        <div className={`${styles.footer} mobile-sticky-pill`}>
           <Button
             text="Đóng"
             primary={false}
             onClick={() => goBack(`/activities/${activity.id}`)}
           />
+          {isMobile && hasPermission("7.1") && (
+            <Button text="Xuất file (.csv)" onClick={exportCsv} />
+          )}
         </div>
       </div>
     </section>

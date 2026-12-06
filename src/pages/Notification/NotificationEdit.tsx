@@ -84,16 +84,18 @@ const NotificationEdit: React.FC = () => {
 
   if (error || !item) {
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} not-found-card`}>
         <h1 className="h1">Chỉnh sửa thông báo</h1>
-        <p role="alert">
+        <p className="not-found-message" role="alert">
           {error || "Không tìm thấy thông báo."}
         </p>
-        <Button
-          text="Quay lại"
-          primary={false}
-          onClick={() => goBack(notificationRoutes.list)}
-        />
+        <div className="not-found-actions">
+          <Button
+            text="Quay lại"
+            primary={false}
+            onClick={() => goBack(notificationRoutes.list)}
+          />
+        </div>
       </div>
     );
   }

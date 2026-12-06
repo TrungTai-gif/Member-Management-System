@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Button from "../../components/Button/Button";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import MobileFormHero from "../../components/MobileForm/MobileFormHero";
 import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { getPaymentStatus } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
@@ -13,10 +16,12 @@ import styles from "./MembershipFeeModal.module.css";
 type MembershipFeeDetailModalProps = {
   open: boolean;
   loginCode: string | null;
+  memberName?: string;
   onClose: () => void;
 };
 
-const formatAmount = (amount: number) => `${amount.toLocaleString("vi-VN")}đ`;
+const formatAmount = (amount?: number | null) =>
+  `${Number(amount ?? 0).toLocaleString("vi-VN")}đ`;
 
 // Các cột thông tin hội phí theo năm.
 const columns: TableColumn<PaymentYearStatus>[] = [
@@ -51,10 +56,23 @@ const columns: TableColumn<PaymentYearStatus>[] = [
 const MembershipFeeDetailModal = ({
   open,
   loginCode,
+  memberName,
   onClose,
 }: MembershipFeeDetailModalProps) => {
+  const isMobile = useIsMobile();
   const [fees, setFees] = useState<PaymentYearStatus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  const summary = useMemo(() => {
+    let paid = 0;
+    let unpaid = 0;
+    fees.forEach((fee) => {
+      const value = Number(fee.amountOfMoney ?? 0);
+      if (fee.isPaid) paid += value;
+      else unpaid += value;
+    });
+    return { paid, unpaid };
+  }, [fees]);
 
   // Lấy trạng thái đóng hội phí theo mã thành viên.
   useEffect(() => {
@@ -105,10 +123,66 @@ const MembershipFeeDetailModal = ({
       open={open && loginCode !== null}
       title="Chi tiết hội phí"
       variant="detail"
+      mobileSheet={isMobile}
       onClose={onClose}
       footer={<Button text="Đóng" primary={false} onClick={onClose} />}
     >
-      {isLoading ? (
+      {isMobile ? (
+        <div className={styles.mobileDetail}>
+          <MobileFormHero
+            name={memberName || loginCode || "Hội viên"}
+            code={loginCode ?? undefined}
+          />
+
+          {!isLoading && fees.length > 0 && (
+            <div className={styles.feeChipsRow}>
+              <Status
+                status="success"
+                text={`Đã đóng: ${formatAmount(summary.paid)}`}
+              />
+              {summary.unpaid > 0 && (
+                <Status
+                  status="warning"
+                  text={`Còn thiếu: ${formatAmount(summary.unpaid)}`}
+                />
+              )}
+            </div>
+          )}
+
+          <h3 className={styles.feeSectionTitle}>
+            Chi tiết đóng hội phí theo năm
+          </h3>
+
+          {isLoading ? (
+            <LoadingState text="Đang tải chi tiết hội phí..." />
+          ) : fees.length === 0 ? (
+            <p className={styles.feeEmpty}>Chưa có dữ liệu hội phí.</p>
+          ) : (
+            <div className={styles.feeYearList}>
+              {fees.map((fee) => (
+                <div key={fee.year} className={styles.feeYearCard}>
+                  <div className={styles.feeYearTop}>
+                    <strong className={styles.feeYearLabel}>
+                      Năm {fee.year}
+                    </strong>
+                    <Status
+                      text={fee.isPaid ? "Đã hoàn thành" : "Chưa hoàn thành"}
+                      status={fee.isPaid ? "success" : "warning"}
+                      className={styles.feeStatus}
+                    />
+                  </div>
+                  <div className={styles.feeYearBottom}>
+                    <span className={styles.feeAmountLabel}>Hội phí (VNĐ)</span>
+                    <strong className={styles.feeAmountValue}>
+                      {formatAmount(fee.amountOfMoney)}
+                    </strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : isLoading ? (
         <Table
           columns={columns}
           data={[]}

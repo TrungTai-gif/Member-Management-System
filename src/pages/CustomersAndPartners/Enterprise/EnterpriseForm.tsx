@@ -8,6 +8,9 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import {
   emptyContact,
   emptyEnterprise,
@@ -101,6 +104,87 @@ const EnterpriseForm = ({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const isMobile = useIsMobile();
+
+  const steps = React.useMemo(
+    () => [
+      { key: "basic", shortLabel: "Doanh nghiệp", label: "1. Thông tin doanh nghiệp" },
+      { key: "business", shortLabel: "Ngành & Quy mô", label: "2–5. Ngành, Thị trường & Quy mô" },
+      { key: "leader", shortLabel: "Lãnh đạo", label: "6–7. Chứng chỉ & Lãnh đạo" },
+      {
+        key: "contacts",
+        shortLabel: "Liên hệ",
+        label:
+          mode === "create"
+            ? "8–9. Phụ trách & Câu lạc bộ"
+            : "8–10. Phụ trách, CLB & Tài khoản",
+      },
+    ],
+    [mode],
+  );
+
+  const getStepForField = React.useCallback((field: string) => {
+    if (
+      field === "industry" ||
+      field === "field" ||
+      field === "markets" ||
+      field === "targetCustomers" ||
+      field === "size"
+    ) {
+      return 1;
+    }
+    if (
+      field === "certificate" ||
+      field === "award" ||
+      field === "commendation" ||
+      field.startsWith("leader.")
+    ) {
+      return 2;
+    }
+    if (
+      field.startsWith("contacts.") ||
+      field === "clubs" ||
+      field === "isActive"
+    ) {
+      return 3;
+    }
+    return 0;
+  }, []);
+
+  const validateStep = React.useCallback(
+    (stepIndex: number) => {
+      const allErrors = validateEnterprise(values, mode);
+      const stepErrors: Errors = {};
+      Object.entries(allErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) {
+            delete next[key];
+          }
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+    [getStepForField, mode, values],
+  );
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   const { industries, fields, markets, targetCustomers, certificates, clubs } =
     useCategoryOptions({
@@ -230,9 +314,16 @@ const EnterpriseForm = ({
 
   // handleSubmit
   const handleSubmit = async () => {
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateEnterprise(values, mode);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     setLoading(true);
     try {
       if (onSubmit) {
@@ -301,6 +392,36 @@ const EnterpriseForm = ({
           />
         )}
       </>
+    ) : showMobileStepper && mode === "create" ? (
+      <>
+        <Button
+          text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+          primary={false}
+          disabled={loading}
+          onClick={() => {
+            if (stepper.isFirstStep) {
+              goBack("/customers/enterprise");
+            } else {
+              stepper.goPrev();
+            }
+          }}
+        />
+        {stepper.isLastStep ? (
+          <Button
+            key="mobile-step-submit"
+            type="submit"
+            text="Thêm"
+            loading={loading}
+          />
+        ) : (
+          <Button
+            key="mobile-step-next"
+            type="button"
+            text="Tiếp theo →"
+            onClick={() => stepper.goNext()}
+          />
+        )}
+      </>
     ) : (
       <>
         <Button
@@ -338,9 +459,21 @@ const EnterpriseForm = ({
         locked={readOnly}
         footer={footer}
       >
+        {showMobileStepper && (
+          <MobileFormStepper
+            steps={stepper.enrichedSteps}
+            activeStep={stepper.activeStep}
+            maxReachedStep={stepper.maxReachedStep}
+            mode={mode === "create" ? "linear" : "free"}
+            onStepChange={stepper.selectStep}
+          />
+        )}
+
         <div className={styles.columns}>
           {/* ============================ CỘT TRÁI ============================ */}
+          {(showStep(0) || showStep(1)) && (
           <div className={styles.column}>
+            {showStep(0) && (
             <FormSection title="1. Thông tin doanh nghiệp">
               {text(
                 "loginCode",
@@ -424,7 +557,10 @@ const EnterpriseForm = ({
               )}
               {text("email", "Email", "Nhập email", true)}
             </FormSection>
+            )}
 
+            {showStep(1) && (
+            <>
             <FormSection title="2. Ngành - Lĩnh vực">
               <Select
                 label="Ngành"
@@ -478,10 +614,16 @@ const EnterpriseForm = ({
                 onChange={(v) => set("size", v)}
               />
             </FormSection>
+            </>
+            )}
           </div>
+          )}
 
           {/* ============================ CỘT PHẢI ============================ */}
+          {(showStep(2) || showStep(3)) && (
           <div className={styles.column}>
+            {showStep(2) && (
+            <>
             <FormSection title="6. Chứng chỉ và giải thưởng">
               <Select
                 label="Chứng chỉ"
@@ -510,7 +652,11 @@ const EnterpriseForm = ({
                 required={["email"]}
               />
             </FormSection>
+            </>
+            )}
 
+            {showStep(3) && (
+            <>
             <FormSection title="8. Phụ trách kết nối">
               {values.contacts.map((contact, index) => (
                 <div
@@ -612,7 +758,10 @@ const EnterpriseForm = ({
                 )}
               </FormSection>
             )}
+            </>
+            )}
           </div>
+          )}
         </div>
       </CustomerFormLayout>
     </form>

@@ -1,9 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
+import MobileFormHero from "../../components/MobileForm/MobileFormHero";
+import MobileFormStepper from "../../components/MobileForm/MobileFormStepper";
 import Select from "../../components/Select/Select";
+import type { StatusType } from "../../components/Status/Status";
 import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../hooks/useMobileStepForm";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import type {
@@ -18,8 +23,10 @@ import {
   audienceValues,
   createGuest,
   formatDateTime,
+  getStatus,
   pageItems,
   pageNumber,
+  statusLabels,
   validateActivity,
   validateTimes,
 } from "./helpers";
@@ -236,6 +243,65 @@ const ActivityForm = ({
   const [fileHref, setFileHref] = useState("");
   const selectedFile = values.attachment?.file;
   const allSelected = values.audience.length === audienceValues.length;
+  const isMobile = useIsMobile();
+  const isMobileView = isMobile && readOnly;
+  const activityStatus = getStatus(values);
+  const heroStatusType: StatusType =
+    activityStatus === "ongoing"
+      ? "success"
+      : activityStatus === "ended"
+        ? "error"
+        : "warning";
+  const selectedAudienceLabels = allSelected
+    ? ["Tất cả"]
+    : audienceOptions
+        .filter((option) => values.audience.includes(option.value as Audience))
+        .map((option) => option.label);
+
+  const steps = useMemo(
+    () => [
+      { key: "info", shortLabel: "Thông tin", label: "1. Thông tin hoạt động" },
+      {
+        key: "participants",
+        shortLabel: "Tham dự",
+        label: "2. Đối tượng & Khách mời",
+      },
+    ],
+    [],
+  );
+
+  const getStepForField = (field: string) => {
+    if (field === "audience" || field.startsWith("guests.")) return 1;
+    return 0;
+  };
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep: (stepIndex) => {
+      const nextErrors = validateActivity(values, mode === "create");
+      const stepErrors: ActivityErrors = {};
+      Object.entries(nextErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) delete next[key];
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   // Chọn tất cả hoặc bỏ từng nhóm qua Select multiple sẵn có, không sửa component chung.
   const changeAudience = (next: string | string[]) => {
@@ -289,9 +355,16 @@ const ActivityForm = ({
   // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
   const handleSave = async () => {
     if (readOnly || savePending.current) return;
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+    if (Object.keys(nextErrors).length) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     savePending.current = true;
     setSaving(true);
     try {
@@ -334,16 +407,28 @@ const ActivityForm = ({
     const dateField = key === "startsAt" || key === "endsAt";
     return (
       <div className={styles.field} key={key}>
-        <label
-          id={`${fieldId}-${key}-label`}
-          htmlFor={`${fieldId}-${key}`}
-          className={styles["field-label"]}
-        >
-          {label}
-          {key === "name" && (
-            <span className={inputStyles["input-required"]}> *</span>
-          )}
-        </label>
+        {readOnly ? (
+          <span
+            id={`${fieldId}-${key}-label`}
+            className={styles["field-label"]}
+          >
+            {label}
+            {key === "name" && (
+              <span className={inputStyles["input-required"]}> *</span>
+            )}
+          </span>
+        ) : (
+          <label
+            id={`${fieldId}-${key}-label`}
+            htmlFor={`${fieldId}-${key}`}
+            className={styles["field-label"]}
+          >
+            {label}
+            {key === "name" && (
+              <span className={inputStyles["input-required"]}> *</span>
+            )}
+          </label>
+        )}
         <div
           className={
             dateField && !readOnly
@@ -383,7 +468,14 @@ const ActivityForm = ({
 
   return (
     <form
-      className={`content ${styles.card}`}
+      className={[
+        "content",
+        styles.card,
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       onSubmit={(event) => {
@@ -392,7 +484,120 @@ const ActivityForm = ({
       }}
     >
       <h1 className="h1">{titles[mode]}</h1>
-      <div className={styles["form-columns"]}>
+
+      {isMobileView && (
+        <MobileFormHero
+          name={values.name}
+          status={{
+            type: heroStatusType,
+            text: statusLabels[activityStatus],
+          }}
+        />
+      )}
+
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={mode === "create" ? "linear" : "free"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
+      {isMobileView ? (
+        <>
+          <h2 className={styles["mobile-section-title"]}>
+            1. Thông tin hoạt động
+          </h2>
+          <div className={styles["form-panel"]}>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>
+                Thời gian bắt đầu
+              </span>
+              <span className={styles["mobile-kv-value"]}>
+                {formatDateTime(values.startsAt) || "-"}
+              </span>
+            </div>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>
+                Thời gian kết thúc
+              </span>
+              <span className={styles["mobile-kv-value"]}>
+                {formatDateTime(values.endsAt) || "-"}
+              </span>
+            </div>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>Địa điểm</span>
+              <span className={styles["mobile-kv-value"]}>
+                {values.location || "-"}
+              </span>
+            </div>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>
+                Nội dung hoạt động
+              </span>
+              <span className={styles["mobile-kv-value"]}>
+                {values.content || "-"}
+              </span>
+            </div>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>File đính kèm</span>
+              {fileHref ? (
+                <a
+                  id={`${fieldId}-file`}
+                  href={fileHref}
+                  download={values.attachment?.name}
+                  className={styles["file-link"]}
+                >
+                  {values.attachment?.name}
+                </a>
+              ) : (
+                <span
+                  id={`${fieldId}-file`}
+                  className={styles["mobile-kv-muted"]}
+                  title={values.attachment ? "Tệp chưa khả dụng" : undefined}
+                >
+                  {values.attachment?.name || "Không có tệp đính kèm"}
+                </span>
+              )}
+            </div>
+            <div className={styles["mobile-kv-row"]}>
+              <span className={styles["mobile-kv-label"]}>
+                Đối tượng được tham gia
+              </span>
+              <span className={styles["mobile-kv-value"]}>
+                {selectedAudienceLabels.join(", ") || "-"}
+              </span>
+            </div>
+          </div>
+
+          <h2 className={styles["mobile-section-title"]}>
+            2. Người ngoài hệ thống
+          </h2>
+          <div className={styles["mobile-guest-card"]}>
+            {values.guests.length > 0 ? (
+              values.guests.map((guest) => (
+                <div key={guest.id} className={styles["mobile-guest-row"]}>
+                  <span className={styles["mobile-guest-name"]}>
+                    {guest.name || "-"}
+                  </span>
+                  <span className={styles["mobile-guest-email"]}>
+                    {guest.email || "-"}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <span className={styles["mobile-guest-empty"]}>
+                Không có người ngoài hệ thống
+              </span>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles["form-columns"]}>
+        {showStep(0) && (
         <div className={styles["form-panel"]}>
           {renderText("name", "Tên hoạt động", "Nhập tên hoạt động")}
           {renderText("startsAt", "Thời gian bắt đầu", "Chọn ngày giờ bắt đầu")}
@@ -400,12 +605,16 @@ const ActivityForm = ({
           {renderText("location", "Địa điểm", "Nhập địa điểm")}
           {renderText("content", "Nội dung hoạt động", "Nhập nội dung")}
           <div className={styles.field}>
-            <label
-              htmlFor={`${fieldId}-file`}
-              className={styles["field-label"]}
-            >
-              File đính kèm
-            </label>
+            {readOnly ? (
+              <span className={styles["field-label"]}>File đính kèm</span>
+            ) : (
+              <label
+                htmlFor={`${fieldId}-file`}
+                className={styles["field-label"]}
+              >
+                File đính kèm
+              </label>
+            )}
             <div className={inputStyles["input-control"]}>
               {readOnly ? (
                 fileHref ? (
@@ -428,17 +637,35 @@ const ActivityForm = ({
                 )
               ) : (
                 <>
-                  <button
-                    id={`${fieldId}-file`}
-                    type="button"
-                    disabled={saving}
-                    className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""}`}
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    {values.attachment?.name || "Tải lên"}
-                  </button>
+                  <div className={styles["file-picker-row"]}>
+                    <button
+                      id={`${fieldId}-file`}
+                      type="button"
+                      disabled={saving}
+                      className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""} ${values.attachment ? styles["file-has-clear"] : ""}`}
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      {values.attachment?.name || "Tải lên"}
+                    </button>
+                    {values.attachment && (
+                      <button
+                        type="button"
+                        className={styles["file-clear"]}
+                        disabled={saving}
+                        aria-label="Xóa tệp đính kèm"
+                        onClick={() => {
+                          changeValues({ ...values, attachment: null });
+                          if (fileInput.current) fileInput.current.value = "";
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
                   <input
                     ref={fileInput}
+                    id={`${fieldId}-file-input`}
+                    name="attachment"
                     type="file"
                     hidden
                     onChange={(event) => {
@@ -465,6 +692,8 @@ const ActivityForm = ({
             </div>
           </div>
         </div>
+        )}
+        {showStep(1) && (
         <div className={styles["form-panel"]}>
           <div
             className={styles.field}
@@ -474,16 +703,23 @@ const ActivityForm = ({
               errors.audience ? `${fieldId}-audience-error` : undefined
             }
           >
-            <label
-              id={`${fieldId}-audience-label`}
-              htmlFor={`${fieldId}-audience`}
-              className={styles["field-label"]}
-            >
-              Đối tượng được tham gia
-              {!readOnly && (
+            {readOnly ? (
+              <span
+                id={`${fieldId}-audience-label`}
+                className={styles["field-label"]}
+              >
+                Đối tượng được tham gia
+              </span>
+            ) : (
+              <label
+                id={`${fieldId}-audience-label`}
+                htmlFor={`${fieldId}-audience`}
+                className={styles["field-label"]}
+              >
+                Đối tượng được tham gia
                 <span className={inputStyles["input-required"]}> *</span>
-              )}
-            </label>
+              </label>
+            )}
             <div className={styles["field-control"]}>
               {readOnly ? (
                 <Input
@@ -536,7 +772,9 @@ const ActivityForm = ({
             />
           )}
         </div>
+        )}
       </div>
+      {showStep(1) && (
       <GuestTable
         guests={values.guests}
         errors={errors}
@@ -565,20 +803,59 @@ const ActivityForm = ({
           )
         }
       />
-      <div className={`${styles.footer} ${styles["form-footer"]}`}>
-        <Button
-          text={readOnly ? "Đóng" : "Hủy"}
-          primary={false}
-          disabled={!readOnly && saving}
-          onClick={onClose}
-        />
-        {!readOnly && (
-          <Button
-            text={mode === "create" ? "Thêm" : "Cập nhật"}
-            type="submit"
-            loading={saving}
-            className={mode === "edit" ? styles["update-button"] : undefined}
-          />
+      )}
+        </>
+      )}
+      <div className={`${styles.footer} ${styles["form-footer"]} mobile-sticky-pill`}>
+        {showMobileStepper && mode === "create" ? (
+          <>
+            <Button
+              text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+              primary={false}
+              disabled={saving}
+              onClick={() =>
+                stepper.isFirstStep ? onClose() : stepper.goPrev()
+              }
+            />
+            {stepper.isLastStep ? (
+              <Button
+                key="mobile-step-submit"
+                text="Thêm"
+                type="submit"
+                loading={saving}
+              />
+            ) : (
+              <Button
+                key="mobile-step-next"
+                text="Tiếp theo →"
+                type="button"
+                onClick={() => stepper.goNext()}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Button
+              text={readOnly ? "Đóng" : "Hủy"}
+              primary={false}
+              disabled={!readOnly && saving}
+              onClick={onClose}
+            />
+            {isMobileView && onParticipants && (
+              <Button
+                text="Danh sách KH"
+                onClick={onParticipants}
+              />
+            )}
+            {!readOnly && (
+              <Button
+                text={mode === "create" ? "Thêm" : "Cập nhật"}
+                type="submit"
+                loading={saving}
+                className={mode === "edit" ? styles["update-button"] : undefined}
+              />
+            )}
+          </>
         )}
       </div>
     </form>

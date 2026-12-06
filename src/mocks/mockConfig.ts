@@ -31,10 +31,6 @@ export const mockConfig = {
   meeting: getMockFlag("meeting", process.env.REACT_APP_MOCK_MEETING),
   search: getMockFlag("search", process.env.REACT_APP_MOCK_SEARCH),
   memberFee: getMockFlag("memberFee", process.env.REACT_APP_MOCK_MEMBER_FEE),
-  membershipLevel: getMockFlag(
-    "membershipLevel",
-    process.env.REACT_APP_MOCK_MEMBERSHIP_LEVEL,
-  ),
   payment: getMockFlag("payment", process.env.REACT_APP_MOCK_PAYMENT),
   sponsor: getMockFlag("sponsor", process.env.REACT_APP_MOCK_SPONSOR),
   category: getMockFlag("category", process.env.REACT_APP_MOCK_CATEGORY),
@@ -44,7 +40,6 @@ export const mockConfig = {
     process.env.REACT_APP_MOCK_NOTIFICATION,
   ),
   document: getMockFlag("document", process.env.REACT_APP_MOCK_DOCUMENT),
-  contact: getMockFlag("contact", process.env.REACT_APP_MOCK_CONTACT),
 };
 
 // Kiểm tra endpoint có được chuyển tiếp (passthrough) ra backend thật hay không

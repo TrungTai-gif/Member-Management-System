@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { KeyboardEvent } from "react";
 
@@ -6,8 +6,11 @@ import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import LoadingState from "../../../components/LoadingState/LoadingState";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
 import { toast } from "../../../utils/toast";
@@ -63,6 +66,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   const isCreate = mode === "create";
   const isView = mode === "view";
   const isEdit = mode === "edit";
+  const isMobile = useIsMobile();
   const roleId = Number(id);
 
   const [role, setRole] = useState<Role | null>(null);
@@ -164,8 +168,8 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
       permissionIds: checked
         ? Array.from(new Set([...current.permissionIds, ...groupPermissionIds]))
         : current.permissionIds.filter(
-            (permId) => !groupPermissionIds.includes(permId),
-          ),
+          (permId) => !groupPermissionIds.includes(permId),
+        ),
     }));
   };
 
@@ -196,7 +200,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   };
 
   // Kiem tra thong tin bat buoc truoc khi luu.
-  const validate = () => {
+  const buildErrors = (): RoleErrors => {
     const trimmedCode = values.code.trim();
     const trimmedName = values.name.trim();
     let codeError = "";
@@ -205,13 +209,36 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     } else if (checkDuplicateCode(trimmedCode)) {
       codeError = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
     }
-    const nextErrors: RoleErrors = {
+    return {
       code: codeError,
       name: trimmedName ? "" : "Vui lòng nhập tên vai trò",
     };
-    setErrors(nextErrors);
-    return !nextErrors.code && !nextErrors.name;
   };
+
+  const steps = useMemo(
+    () => [
+      { key: "info", shortLabel: "Thông tin", label: "1. Thông tin vai trò" },
+      { key: "permissions", shortLabel: "Phân quyền", label: "2. Phân quyền" },
+    ],
+    [],
+  );
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField: () => 0,
+    validateStep: (stepIndex) => {
+      if (stepIndex !== 0) return true;
+      const nextErrors = buildErrors();
+      setErrors(nextErrors);
+      return !nextErrors.code && !nextErrors.name;
+    },
+  });
+
+  const showMobileStepper = isMobile && !isView;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   // Kiem tra tung truong khi nhan Enter.
   const validateField = (field: string): boolean => {
@@ -236,7 +263,13 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
 
   // Luu vai tro moi hoac cap nhat vai tro hien tai qua API.
   const handleSubmit = async () => {
-    if (isView || submitting || !validate()) return;
+    if (isView || submitting) return;
+    const nextErrors = buildErrors();
+    setErrors(nextErrors);
+    if (nextErrors.code || nextErrors.name) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     try {
       setSubmitting(true);
       if (isEdit && id) {
@@ -286,9 +319,9 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   // Hien thi thong bao khi khong tim thay vai tro o che do xem hoac sua.
   if (!isCreate && !role) {
     return (
-      <div className={styles.page}>
-        <p>Không tìm thấy vai trò.</p>
-        <div className={styles.footer}>
+      <div className={`${styles.page} not-found-inner`}>
+        <p className="not-found-message">Không tìm thấy vai trò.</p>
+        <div className="not-found-actions">
           <Button
             text="Đóng"
             primary={false}
@@ -301,7 +334,21 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   }
 
   return (
-    <div className={styles.page}>
+    <div
+      className={[styles.page, isView ? "mobile-view-cards" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={isCreate ? "linear" : "free"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
       <form
         noValidate
         onKeyDown={handleFormKeyDown}
@@ -311,95 +358,99 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
         }}
       >
         <div className={styles.formGrid}>
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Thông tin</h2>
-            <div className={styles.infoBox}>
-              <Input
-                name="name"
-                label="Tên vai trò"
-                value={values.name}
-                onChange={(value) => updateField("name", value)}
-                placeholder="Nhập tên vai trò"
-                readOnly={isView}
-                required
-                error={isView ? undefined : errors.name}
-              />
-              <Input
-                name="code"
-                label="Mã vai trò"
-                value={values.code}
-                onChange={(value) => updateField("code", value)}
-                placeholder="Nhập mã vai trò"
-                readOnly={isView}
-                required
-                error={isView ? undefined : errors.code}
-              />
-            </div>
-          </section>
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Phân quyền</h2>
-            <div className={styles.permissionBox}>
-              <div className={styles.permissionList}>
-                {systemPermissionGroups.map((group) => {
-                  const groupPermissionIds = group.permissions.map((p) => p.id);
-                  const selectedCount = groupPermissionIds.filter((id) =>
-                    values.permissionIds.includes(id),
-                  ).length;
-                  const isAllSelected =
-                    group.permissions.length > 0 &&
-                    selectedCount === group.permissions.length;
-                  const isPartiallySelected =
-                    selectedCount > 0 && !isAllSelected;
-                  return (
-                    <div className={styles.permissionGroup} key={group.id}>
-                      <h3 className={styles.groupTitle}>{group.name}</h3>
-                      <div
-                        className={styles.permissionContent}
-                        data-checkbox-group={group.id}
-                        role="group"
-                        aria-label={group.name}
-                      >
-                        <div className={styles.selectAll}>
-                          <Checkbox
-                            id={`group-${group.id}-all`}
-                            label="Chọn tất cả"
-                            checked={isAllSelected}
-                            indeterminate={isPartiallySelected}
-                            disabled={isView}
-                            onChange={(event) =>
-                              handleToggleAll(group.id, event.target.checked)
-                            }
-                          />
-                        </div>
-                        <div className={styles.permissionItems}>
-                          {group.permissions.map((permission) => (
+          {showStep(0) && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Thông tin</h2>
+              <div className={styles.infoBox}>
+                <Input
+                  name="name"
+                  label="Tên vai trò"
+                  value={values.name}
+                  onChange={(value) => updateField("name", value)}
+                  placeholder="Nhập tên vai trò"
+                  readOnly={isView}
+                  required
+                  error={isView ? undefined : errors.name}
+                />
+                <Input
+                  name="code"
+                  label="Mã vai trò"
+                  value={values.code}
+                  onChange={(value) => updateField("code", value)}
+                  placeholder="Nhập mã vai trò"
+                  readOnly={isView}
+                  required
+                  error={isView ? undefined : errors.code}
+                />
+              </div>
+            </section>
+          )}
+          {showStep(1) && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Phân quyền</h2>
+              <div className={styles.permissionBox}>
+                <div className={styles.permissionList}>
+                  {systemPermissionGroups.map((group) => {
+                    const groupPermissionIds = group.permissions.map((p) => p.id);
+                    const selectedCount = groupPermissionIds.filter((id) =>
+                      values.permissionIds.includes(id),
+                    ).length;
+                    const isAllSelected =
+                      group.permissions.length > 0 &&
+                      selectedCount === group.permissions.length;
+                    const isPartiallySelected =
+                      selectedCount > 0 && !isAllSelected;
+                    return (
+                      <div className={styles.permissionGroup} key={group.id}>
+                        <h3 className={styles.groupTitle}>{group.name}</h3>
+                        <div
+                          className={styles.permissionContent}
+                          data-checkbox-group={group.id}
+                          role="group"
+                          aria-label={group.name}
+                        >
+                          <div className={styles.selectAll}>
                             <Checkbox
-                              key={permission.id}
-                              id={`permission-${permission.id}`}
-                              label={permission.title}
-                              checked={values.permissionIds.includes(
-                                permission.id,
-                              )}
+                              id={`group-${group.id}-all`}
+                              label="Chọn tất cả"
+                              checked={isAllSelected}
+                              indeterminate={isPartiallySelected}
                               disabled={isView}
                               onChange={(event) =>
-                                handleTogglePermission(
-                                  permission.id,
-                                  event.target.checked,
-                                )
+                                handleToggleAll(group.id, event.target.checked)
                               }
                             />
-                          ))}
+                          </div>
+                          <div className={styles.permissionItems}>
+                            {group.permissions.map((permission) => (
+                              <Checkbox
+                                key={permission.id}
+                                id={`permission-${permission.id}`}
+                                label={permission.title}
+                                checked={values.permissionIds.includes(
+                                  permission.id,
+                                )}
+                                disabled={isView}
+                                onChange={(event) =>
+                                  handleTogglePermission(
+                                    permission.id,
+                                    event.target.checked,
+                                  )
+                                }
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
       </form>
-      <div className={styles.footer}>
+      <div className={`${styles.footer} mobile-sticky-pill`}>
         {isView && (
           <>
             <Button
@@ -431,24 +482,53 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
             />
           </>
         )}
-        {isCreate && (
-          <>
-            <Button
-              text="Hủy"
-              primary={false}
-              hover
-              disabled={submitting}
-              onClick={handleCancel}
-            />
-            <Button
-              text="Thêm"
-              primary
-              hover
-              loading={submitting}
-              onClick={handleSubmit}
-            />
-          </>
-        )}
+        {isCreate &&
+          (showMobileStepper ? (
+            <>
+              <Button
+                text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+                primary={false}
+                hover
+                disabled={submitting}
+                onClick={() =>
+                  stepper.isFirstStep ? handleCancel() : stepper.goPrev()
+                }
+              />
+              {stepper.isLastStep ? (
+                <Button
+                  text="Thêm"
+                  primary
+                  hover
+                  loading={submitting}
+                  onClick={handleSubmit}
+                />
+              ) : (
+                <Button
+                  text="Tiếp theo →"
+                  primary
+                  hover
+                  onClick={() => stepper.goNext()}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <Button
+                text="Hủy"
+                primary={false}
+                hover
+                disabled={submitting}
+                onClick={handleCancel}
+              />
+              <Button
+                text="Thêm"
+                primary
+                hover
+                loading={submitting}
+                onClick={handleSubmit}
+              />
+            </>
+          ))}
       </div>
     </div>
   );

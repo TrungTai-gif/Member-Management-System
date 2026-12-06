@@ -28,7 +28,7 @@
   background-color: var(--color-white);
 }
 
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .page {
     box-sizing: border-box;
     width: 100%;
@@ -36,13 +36,18 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .page {
     flex: 1;
     min-height: var(--mobile-content-min-h, auto);
-    gap: var(--sp-16);
-    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    gap: 14px;
+    padding: 14px 12px var(--sp-24);
     border-radius: var(--r-12);
+  }
+
+  .title {
+    font-size: 20px;
+    margin-bottom: 2px;
   }
 
   .page > :global([class*="LoadingState_wrapper"]),
@@ -54,12 +59,5 @@
     flex-direction: row;
     flex-wrap: nowrap;
     gap: var(--sp-12);
-    margin-top: auto;
-    padding-top: var(--sp-24);
-  }
-
-  .footer > button {
-    flex: 0 1 calc(140px * var(--s));
-    min-width: 0;
   }
 }

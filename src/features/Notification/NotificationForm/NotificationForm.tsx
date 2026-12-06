@@ -3,6 +3,9 @@ import styles from "./NotificationForm.module.css";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Button from "../../../components/Button/Button";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import RichTextEditor from "../RichTextEditor/RichTextEditor";
 import { mergeNotificationRecipients } from "../../../utils/notificationRecipients";
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
@@ -118,9 +121,22 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     });
   };
 
-  const handleSubmit = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (submitting) return;
+  const isMobile = useIsMobile();
+
+  const steps = useMemo(
+    () => [
+      { key: "content", shortLabel: "Nội dung", label: "1. Thông tin & Nội dung" },
+      { key: "recipients", shortLabel: "Người nhận", label: "2. Danh sách người nhận" },
+    ],
+    [],
+  );
+
+  const getStepForField = useCallback((field: string) => {
+    if (field === "recipients" || field === "extraEmails") return 1;
+    return 0;
+  }, []);
+
+  const validateAll = useCallback(() => {
     const errs = validateNotificationForm(values, mode);
     if (
       values.channel === "email" &&
@@ -131,8 +147,54 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     ) {
       errs.recipients = "Người nhận được chọn phải có địa chỉ email hợp lệ.";
     }
+    return errs;
+  }, [knownRecipients, mode, values]);
+
+  const validateStep = useCallback(
+    (stepIndex: number) => {
+      const errs = validateAll();
+      const stepErrors: Record<string, string> = {};
+      Object.entries(errs).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) delete next[key];
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+    [getStepForField, validateAll],
+  );
+
+  const stepper = useMobileStepForm({
+    mode: isEdit ? "edit" : "create",
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showStep = (stepIndex: number) =>
+    !isMobile || stepper.activeStep === stepIndex;
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (isMobile && !isEdit && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
+    if (submitting) return;
+    const errs = validateAll();
     setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(errs);
+      return;
+    }
     setSubmitting(true);
     try {
       await onSubmit(values);
@@ -155,7 +217,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
 
   return (
     <form
-      className={styles.form}
+      className={`${styles.form} mobile-form-surface`}
       onSubmit={handleSubmit}
       onKeyDown={formKeyDown}
       noValidate
@@ -164,6 +226,17 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         {isEdit ? "Chỉnh sửa thông báo" : "Thêm thông báo mới"}
       </h1>
 
+      {isMobile && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={isEdit ? "free" : "linear"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
+      {showStep(0) && (
       <div className={styles.fields}>
         {/* Tiêu đề */}
         <div className={styles.row}>
@@ -275,12 +348,13 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
 
         {/* Nội dung */}
         <div className={styles.row}>
-          <label className={styles.label} htmlFor="notification-content">
+          <span id="notification-content-label" className={styles.label}>
             Nội dung
-          </label>
+          </span>
           <div className={styles.control}>
             <RichTextEditor
               id="notification-content"
+              aria-labelledby="notification-content-label"
               value={values.content}
               error={errors.content}
               onChange={(html) => setField("content", html)}
@@ -288,8 +362,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Người nhận */}
+      {showStep(1) && (
       <div className={styles.recipients}>
         <h2 className={styles.section}>Người nhận</h2>
         <RecipientPicker
@@ -307,24 +383,55 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
           compact={values.sendMode === "custom"}
         />
       </div>
+      )}
 
       {errors.submit && (
         <p className={styles.error} role="alert">
           {errors.submit}
         </p>
       )}
-      <div className={styles.actions}>
-        <Button
-          text="Huỷ"
-          primary={false}
-          disabled={submitting}
-          onClick={onCancel}
-        />
-        <Button
-          text={isEdit ? "Lưu" : "Gửi"}
-          type="submit"
-          loading={submitting}
-        />
+      <div className={`${styles.actions} mobile-sticky-pill`}>
+        {isMobile && !isEdit ? (
+          <>
+            <Button
+              text={stepper.isFirstStep ? "Huỷ" : "← Quay lại"}
+              primary={false}
+              disabled={submitting}
+              onClick={() =>
+                stepper.isFirstStep ? onCancel() : stepper.goPrev()
+              }
+            />
+            {stepper.isLastStep ? (
+              <Button
+                key="mobile-step-submit"
+                text="Gửi"
+                type="submit"
+                loading={submitting}
+              />
+            ) : (
+              <Button
+                key="mobile-step-next"
+                text="Tiếp theo →"
+                type="button"
+                onClick={() => stepper.goNext()}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Button
+              text="Huỷ"
+              primary={false}
+              disabled={submitting}
+              onClick={onCancel}
+            />
+            <Button
+              text={isEdit ? "Lưu" : "Gửi"}
+              type="submit"
+              loading={submitting}
+            />
+          </>
+        )}
       </div>
     </form>
   );

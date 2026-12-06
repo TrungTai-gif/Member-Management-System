@@ -64,6 +64,12 @@
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
+@media (pointer: coarse) {
+  .select-trigger {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 /* FOCUS / OPEN: KHÔNG ĐỔI BORDER KHI HOVER */
 .select-trigger:focus-visible,
 .select-trigger-open {
@@ -298,7 +304,7 @@
 }
 
 /* RESPONSIVE */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .select-field {
     flex-wrap: wrap;
     align-items: flex-start;

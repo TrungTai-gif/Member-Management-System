@@ -7,6 +7,9 @@ import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import Section from "../../../features/Customers/FormSection/FormSection";
+import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
@@ -16,7 +19,6 @@ import { formatPhoneInput } from "../../../utils/formatCustomer";
 import { emptyCommitteeMemberForm } from "../../../constants/initialValues";
 import {
   committeeMemberActivityOptions as activityOptions,
-  committeeMemberAttendanceOptions as attendanceOptions,
   committeeMemberTermOptions as termOptions,
 } from "../../../constants/options";
 import styles from "./CommitteeForm.module.css";
@@ -88,6 +90,64 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   const avatarId = useId();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const termId = useId();
+  const isMobile = useIsMobile();
+
+  const steps = React.useMemo(
+    () => [
+      { key: "personal", shortLabel: "Cá nhân", label: "1. Thông tin cá nhân" },
+      { key: "unit", shortLabel: "Đơn vị", label: "2. Thông tin đơn vị" },
+      {
+        key: "position",
+        shortLabel: "Chức vụ",
+        label:
+          mode === "create"
+            ? "3. Chức vụ hội"
+            : "3. Chức vụ & Tài khoản",
+      },
+    ],
+    [mode],
+  );
+
+  const getStepForField = React.useCallback((field: string) => {
+    if (field === "organisationName" || field === "organisationRole") return 1;
+    if (field === "position" || field === "terms" || field === "activityStatus") {
+      return 2;
+    }
+    return 0;
+  }, []);
+
+  const validateStep = React.useCallback(
+    (stepIndex: number) => {
+      const allErrors = validateCommittee(form, mode);
+      const stepErrors: FormErrors = {};
+      (Object.keys(allErrors) as (keyof FormErrors)[]).forEach((key) => {
+        if (allErrors[key] && getStepForField(key) === stepIndex) {
+          stepErrors[key] = allErrors[key];
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        (Object.keys(next) as (keyof FormErrors)[]).forEach((key) => {
+          if (getStepForField(key) === stepIndex) {
+            delete next[key];
+          }
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+    [form, getStepForField, mode],
+  );
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep,
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
 
   // Giải phóng URL xem trước do form tạo khi rời trang.
   useEffect(() => {
@@ -199,9 +259,16 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const handleSubmit = async () => {
     if (readOnly) return;
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateCommittee(form, mode);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     setLoading(true);
     try {
       if (mode === "create" && onSubmit) {
@@ -216,29 +283,71 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
     }
   };
 
-  const footer = (
-    <>
-      <Button
-        text={readOnly ? "Đóng" : "Huỷ"}
-        primary={false}
-        hover
-        disabled={!readOnly && loading}
-        onClick={() => goBack()}
-      />
-      {!readOnly && (
+  const footer =
+    showMobileStepper && mode === "create" ? (
+      <>
         <Button
-          text={editing ? "Lưu" : "Thêm"}
+          text={stepper.isFirstStep ? "Huỷ" : "← Quay lại"}
+          primary={false}
           hover
-          type="submit"
-          loading={loading}
+          disabled={loading}
+          onClick={() => (stepper.isFirstStep ? goBack() : stepper.goPrev())}
         />
-      )}
-    </>
-  );
+        {stepper.isLastStep ? (
+          <Button
+            key="mobile-step-submit"
+            text="Thêm"
+            hover
+            type="submit"
+            loading={loading}
+          />
+        ) : (
+          <Button
+            key="mobile-step-next"
+            text="Tiếp theo →"
+            hover
+            type="button"
+            onClick={() => stepper.goNext()}
+          />
+        )}
+      </>
+    ) : (
+      <>
+        <Button
+          text={readOnly ? "Đóng" : "Huỷ"}
+          primary={false}
+          hover
+          disabled={!readOnly && loading}
+          onClick={() => goBack()}
+        />
+        {!readOnly && (
+          <Button
+            text={editing ? "Lưu" : "Thêm"}
+            hover
+            type="submit"
+            loading={loading}
+          />
+        )}
+      </>
+    );
+
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   const content = (
     <>
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={mode === "create" ? "linear" : "free"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
       <div className={styles.columns}>
+        {showStep(0) && (
         <Section title="1. Thông tin cá nhân" className={styles.personal}>
           {renderInput("loginCode", "Mã đăng nhập", {
             required: true,
@@ -381,8 +490,11 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
             )}
           </div>
         </Section>
+        )}
 
+        {(showStep(1) || showStep(2)) && (
         <div className={styles.column}>
+          {showStep(1) && (
           <Section title="2. Thông tin đơn vị" className={styles.organisation}>
             {renderInput("organisationName", "Tên đơn vị", {
               placeholder: "Nhập tên đơn vị",
@@ -391,7 +503,9 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
               placeholder: "Nhập chức vụ",
             })}
           </Section>
+          )}
 
+          {showStep(2) && (
           <Section title="3. Chức vụ hội" className={styles.position}>
             {renderInput(
               "position",
@@ -451,18 +565,12 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                     )}
                   </div>
                 </div>
-                <Radio
-                  label="Quyền điểm danh"
-                  name="attendanceRight"
-                  options={attendanceOptions}
-                  value={form.attendanceRight}
-                  onChange={(value) => updateField("attendanceRight", value)}
-                />
               </>
             )}
           </Section>
+          )}
 
-          {mode !== "create" && (
+          {showStep(2) && mode !== "create" && (
             <Section title="4. Thông tin tài khoản">
               {renderInput("loginCode", "Thông tin đăng nhập", {
                 placeholder: "Nhập thông tin đăng nhập",
@@ -497,6 +605,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
             </Section>
           )}
         </div>
+        )}
       </div>
     </>
   );
@@ -511,7 +620,11 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         handleSubmit();
       }}
     >
-      <CustomerFormLayout title={titles[mode]} footer={footer}>
+      <CustomerFormLayout
+        title={titles[mode]}
+        viewMode={readOnly}
+        footer={footer}
+      >
         {mode === "create" ? (
           <div className={styles["create-fields"]}>{content}</div>
         ) : (

@@ -5,11 +5,11 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { BREAKPOINTS } from "../constants/breakpoints";
 
 export const MIN_PAGE_SIZE = 6;
 export const MAX_PAGE_SIZE = 20;
 
-const MOBILE_BREAKPOINT = 768;
 const TABLE_CHROME_HEIGHT = 500;
 const ESTIMATED_ROW_HEIGHT = 52;
 const RESIZE_DEBOUNCE_MS = 250;
@@ -21,7 +21,7 @@ export const calculatePageSize = (
   if (
     !Number.isFinite(viewportHeight) ||
     !Number.isFinite(viewportWidth) ||
-    viewportWidth < MOBILE_BREAKPOINT
+    viewportWidth < BREAKPOINTS.tabletMin
   ) {
     return MIN_PAGE_SIZE;
   }

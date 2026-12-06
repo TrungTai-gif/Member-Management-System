@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useId, useRef } from "react";
 import styles from "./ActionButton.module.css";
 
 import addIcon from "../../assets/icons/u_plus.svg";
@@ -67,6 +67,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   className = "",
 }) => {
   const action = actionConfig[type];
+  const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isDisabled = disabled || loading;
   const label = text ?? action.text;
@@ -113,6 +114,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       </button>
       {type === "upload" && (
         <input
+          id={fileInputId}
           ref={fileInputRef}
           type="file"
           hidden

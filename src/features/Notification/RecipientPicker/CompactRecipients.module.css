@@ -39,7 +39,7 @@
  * <= 1199px (tablet): bảng cuộn ngang nên tiêu đề + nội dung hiện đầy đủ, không xuống dòng, không "...".
  * Cột tự giãn theo nội dung (table-layout: auto) thay vì chia theo % cố định.
  */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .table table {
     table-layout: auto;
     width: max-content;
@@ -139,7 +139,7 @@
   line-height: 1;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .row {
     grid-template-columns: auto auto minmax(0, 1fr);
     gap: var(--sp-08);

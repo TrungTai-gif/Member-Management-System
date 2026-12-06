@@ -201,7 +201,7 @@
   }
 }
 
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .container {
     top: calc(var(--sp-16) + env(safe-area-inset-top, 0px));
     right: calc(var(--sp-16) + env(safe-area-inset-right, 0px));
@@ -217,7 +217,7 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .container {
     top: calc(var(--sp-12) + env(safe-area-inset-top, 0px));
     right: calc(var(--sp-12) + env(safe-area-inset-right, 0px));

@@ -21,6 +21,7 @@ type RichTextEditorProps = {
   placeholder?: string;
   error?: string;
   id?: string;
+  "aria-labelledby"?: string;
 };
 
 type MenuName = "color" | "case" | null;
@@ -65,6 +66,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   placeholder = "Say something",
   error,
   id,
+  "aria-labelledby": ariaLabelledBy,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -376,6 +378,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           suppressContentEditableWarning
           role="textbox"
           aria-multiline="true"
+          aria-labelledby={ariaLabelledBy}
           aria-invalid={Boolean(error)}
           onInput={emit}
           onBlur={emit}

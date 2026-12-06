@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import Table from "../../../components/Table/Table";
@@ -66,6 +66,7 @@ function CategoryList({
   canView = true,
   canDelete = true,
 }: CategoryListProps) {
+  const searchId = useId();
   const defaultPageSize = usePageSize();
   const pageSize = propPageSize ?? defaultPageSize;
   const navigate = useNavigate();
@@ -231,9 +232,12 @@ function CategoryList({
       <div className={`frame ${styles["list-frame"]}`}>
         <div className={styles["toolbar-area"]}>
           <div className={styles["search-wrapper"]}>
-            <label className={styles["search-label"]}>Tìm kiếm</label>
+            <label className={styles["search-label"]} htmlFor={searchId}>
+              Tìm kiếm
+            </label>
 
             <Search
+              id={searchId}
               className={styles.search}
               value={searchInput}
               onChange={setSearchInput}

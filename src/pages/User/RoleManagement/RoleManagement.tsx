@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Table from "../../../components/Table/Table";
@@ -23,6 +23,7 @@ import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 // Màn hình quản lý danh sách vai trò và phân quyền.
 function RoleManagement() {
+  const searchId = useId();
   const navigate = useNavigate();
   const [roles, setRoles] = useState<Role[]>([]);
   const { hasPermission } = usePermission();
@@ -174,9 +175,12 @@ function RoleManagement() {
       <div className="frame">
         <div className={styles.toolbarArea}>
           <div className={styles.searchWrapper}>
-            <label className={styles.searchLabel}>Tìm kiếm</label>
+            <label className={styles.searchLabel} htmlFor={searchId}>
+              Tìm kiếm
+            </label>
 
             <Search
+              id={searchId}
               className={styles.searchBox}
               value={searchInput}
               onChange={setSearchInput}

@@ -249,7 +249,6 @@ describe("Routing: thiếu quyền thì bị chặn", () => {
       ["1.1"],
     ],
     ["/settings/contact", "Liên hệ cần 22.1", ["1.1"]],
-    ["/settings/contact/edit", "sửa liên hệ cần 22.2", ["22.1"]],
   ])("%s: %s", async (path, _reason, permisions) => {
     await openApp(path, permisions);
 

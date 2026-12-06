@@ -59,7 +59,7 @@
   RESPONSIVE TABLET & MOBILE (< 1200px & < 768px)
   Cho phép vuốt ngang các tab mượt mà, không làm tràn chiều ngang trang
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .tab-navigation {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -79,7 +79,7 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .tab-navigation {
     margin-top: var(--sp-12);
     gap: var(--sp-06);

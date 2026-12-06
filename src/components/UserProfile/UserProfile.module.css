@@ -73,7 +73,7 @@
   RESPONSIVE MOBILE (< 768px)
   Thu gọn chỉ hiển thị Avatar trên Header Mobile
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .user-info {
     display: none;
   }
@@ -81,8 +81,9 @@
   .user-avatar {
     width: calc(36px * var(--s));
     height: calc(36px * var(--s));
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 36px;
+    min-height: 36px;
+    border: 2px solid var(--color-orange-200, #ffe2c8);
   }
 
   .user-profile {
