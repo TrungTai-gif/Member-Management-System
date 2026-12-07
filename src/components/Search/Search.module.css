@@ -1,6 +1,26 @@
+.search-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  width: calc(350px * var(--s));
+  max-width: 100%;
+  min-width: 0;
+  font-family: var(--font);
+}
+
+.search-label {
+  color: var(--color-orange-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
 .search {
   display: flex;
-  width: calc(350px * var(--s));
+  box-sizing: border-box;
+  width: 100%;
   height: calc(44px * var(--s));
 
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
@@ -55,4 +75,10 @@
   width: calc(20px * var(--s));
   aspect-ratio: 1;
   flex-shrink: 0;
+}
+
+@media screen and (max-width: 767.98px) {
+  .search-label {
+    display: none;
+  }
 }

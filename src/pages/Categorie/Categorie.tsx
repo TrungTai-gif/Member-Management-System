@@ -327,7 +327,6 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   return (
     <div className={styles.list}>
       <div className={styles.searchGroup}>
-        <span className={styles.searchLabel}>Tìm kiếm</span>
         <Search
           className={styles.search}
           value={searchInput}

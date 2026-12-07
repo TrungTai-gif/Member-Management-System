@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React from "react";
 import Search from "../../../components/Search/Search";
 import ResponsiveToolbar, {
   type ActiveFilterChip,
@@ -10,7 +10,7 @@ type ListToolbarProps = {
   children?: React.ReactNode;
   keyword: string;
   onKeywordChange: (value: string) => void;
-  searchLabel?: string;
+  searchLabel?: string | false;
   searchPosition?: "left" | "right";
   searchPlaceholder?: string;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
@@ -38,7 +38,6 @@ const ListToolbar = ({
   activeFilters,
   onClearFilters,
 }: ListToolbarProps) => {
-  const searchId = useId();
   const filterCount = React.Children.toArray(children).filter(Boolean).length;
   const hasFilters = searchPosition !== "left" && filterCount > 0;
   const resolvedLayout = tabletLayout ?? inferTabletLayout(filterCount);
@@ -59,14 +58,9 @@ const ListToolbar = ({
             searchPosition === "left" ? styles["search-wrapper-left"] : ""
           }`}
         >
-          {searchLabel && (
-            <label className={styles.searchLabel} htmlFor={searchId}>
-              {searchLabel}
-            </label>
-          )}
           <Search
-            id={searchId}
             className={styles.search}
+            label={searchLabel ?? "Tìm kiếm"}
             value={keyword}
             onChange={onKeywordChange}
             placeholder={searchPlaceholder}

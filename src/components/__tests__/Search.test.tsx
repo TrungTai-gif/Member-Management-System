@@ -73,4 +73,18 @@ describe("Search", () => {
     expect(input).toHaveValue("Alta");
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  test("renders default 'Tìm kiếm' label associated with input and allows overriding or hiding it", () => {
+    const onChange = jest.fn();
+    const { rerender } = render(<Search value="" onChange={onChange} />);
+    expect(screen.getByLabelText("Tìm kiếm")).toBeInTheDocument();
+
+    rerender(<Search value="" label="Lọc nhanh" onChange={onChange} />);
+    expect(screen.queryByLabelText("Tìm kiếm")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Lọc nhanh")).toBeInTheDocument();
+
+    rerender(<Search value="" label={false} onChange={onChange} />);
+    expect(screen.queryByText("Lọc nhanh")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+  });
 });
