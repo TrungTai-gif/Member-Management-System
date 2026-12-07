@@ -16,6 +16,11 @@
   font-weight: var(--fw-700);
 }
 
+.time__required {
+  color: var(--color-red-700);
+  font-weight: var(--fw-500);
+}
+
 .time__inputs {
   display: flex;
   align-items: flex-start;
@@ -50,7 +55,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 1199px) {
   .time__inputs {
     flex: 1 1 auto;
     max-width: 100%;

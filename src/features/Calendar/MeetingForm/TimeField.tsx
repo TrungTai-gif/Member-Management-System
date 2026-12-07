@@ -11,6 +11,7 @@ type TimeFieldProps = {
   hourError?: string;
   minuteError?: string;
   error?: string;
+  required?: boolean; // Hiện dấu * đỏ cạnh nhãn
   onChange: (name: string, value: string) => void;
 };
 
@@ -24,11 +25,15 @@ const TimeField: React.FC<TimeFieldProps> = ({
   hourError,
   minuteError,
   error,
+  required = false,
   onChange,
 }) => {
   return (
     <div className={styles.time}>
-      <span className={styles["time__label"]}>{label}</span>
+      <span className={styles["time__label"]}>
+        {label}
+        {required && <span className={styles["time__required"]}> *</span>}
+      </span>
 
       <div className={styles["time__inputs"]}>
         <div className={styles["time__small"]}>
