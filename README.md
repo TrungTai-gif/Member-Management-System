@@ -1,29 +1,52 @@
 # Member Management System (HCA - Alta)
 
-Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alta)**, hỗ trợ quản lý hội viên, đối tác, câu lạc bộ, sự kiện, lịch họp, hội phí, tài trợ, thông báo và phân quyền người dùng.
+Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alta)**, hỗ trợ quản lý hội viên, đối tác, câu lạc bộ, hoạt động/sự kiện, lịch họp, hội phí, tài trợ, thông báo và phân quyền người dùng (PBAC) với giao diện responsive đầy đủ trên **Desktop**, **Tablet** và **Mobile**.
 
 ---
 
-## Công nghệ sử dụng
+## Công nghệ & Kiến trúc
 
-- **Frontend:** React 19, TypeScript, React Router 7, CSS Modules
-- **API & Mock:** OpenAPI TypeScript Codegen, Mock Service Worker (MSW)
-- **Kiểm thử & CI:** Jest, React Testing Library, ESLint, GitHub Actions
+- **Frontend:** React 19, TypeScript, React Router 7 (`createBrowserRouter`), CSS Modules & Design Tokens (`--s`), bộ UI Component tự xây dựng (Table, Filter, Search, DateRangePicker, Pagination, Select, Modal/BottomSheet).
+- **API & Xác thực:** OpenAPI TypeScript Codegen (`swagger.json` → `src/services/generated`), Adapter/Mapper chuẩn hóa DTO ↔ Form State, xác thực qua HttpOnly Cookie (`credentials: "include"`).
+- **Mock & Phát triển độc lập:** Mock Service Worker (**MSW v2**) hỗ trợ bật/tắt riêng từng phân hệ qua `.env.local` hoặc `localStorage`.
+- **Kiểm thử & CI/CD:** Jest, React Testing Library, Playwright (E2E Desktop & Mobile), ESLint, TypeScript (`tsc --noEmit`), GitHub Actions, Vercel.
 
 ---
 
 ## Các phân hệ chính
 
-- **Khách hàng & Đối tác:** Ban chấp hành, Doanh nghiệp, Cá nhân, Đối tác
-- **Hoạt động & Cộng đồng:** Câu lạc bộ, Hoạt động/Sự kiện, Lịch họp & Sự kiện, Thông báo, Kho tài liệu
-- **Tài chính:** Hội phí, Tài trợ
-- **Hệ thống & Phân quyền:** Quản lý vai trò, Tài khoản quản trị, Hạng thành viên, Danh mục hệ thống, Thông tin liên hệ
+- **Xác thực & Trang chủ:** Đăng nhập, Quên mật khẩu, Trang chủ (`/`), Hồ sơ cá nhân (`/profile`), trang phân quyền/lỗi (`403`, `404`).
+- **Khách hàng & Đối tác:** Ban chấp hành, Khách hàng doanh nghiệp, Khách hàng cá nhân, Đối tác (doanh nghiệp & cá nhân), Lịch sử tài trợ & Lịch sử đóng hội phí theo từng hội viên, xuất CSV.
+- **Hoạt động & Cộng đồng:**
+  - **Câu lạc bộ:** Danh sách CLB, thành viên tham gia & quản lý liên kết thành viên.
+  - **Hoạt động:** Quản lý hoạt động, danh sách khách tham gia, Kho tài liệu đính kèm (`FileArchive`).
+  - **Lịch:** Quản lý Lịch họp & Lịch sự kiện, chọn/lọc người tham dự.
+  - **Thông báo:** Soạn và gửi thông báo theo nhóm thành viên/bộ lọc.
+- **Tài chính:**
+  - **Quản lý hội phí:** Theo dõi tình trạng đóng hội phí, ghi nhận đóng phí một/nhiều năm, tra cứu chi tiết theo năm, xuất CSV.
+  - **Quản lý tài trợ:** Ghi nhận và theo dõi lịch sử tài trợ của các nhóm thành viên, xuất CSV.
+- **Cài đặt & Phân quyền (PBAC):**
+  - **Danh mục hệ thống (5 tab):** Ngành, Lĩnh vực (kèm nhóm lĩnh vực), Thị trường, Khách hàng mục tiêu, Chứng chỉ.
+  - **Quản lý người dùng:** Quản lý vai trò (phân quyền chi tiết theo từng màn hình/thao tác) & Tài khoản quản trị.
+  - **Thông tin liên hệ:** Cấu hình thông tin liên hệ của Hội.
+
+---
+
+## Cấu trúc thư mục chính (`src/`)
+
+- `components/`: Các UI component dùng chung (`Table`, `Filter`, `Search`, `ResponsiveToolbar`, `DateRangePicker`, `Pagination`, `Select`, `Input`, `ProtectedRoute`...).
+- `features/`: Các cụm nghiệp vụ theo module (`Calendar`, `Customers`, `FileArchive`, `MembershipFee`, `Notification`, `ProfileForm`, `Sponsor`).
+- `pages/` & `routers/`: Các trang màn hình và định tuyến phân quyền theo từng phân hệ.
+- `services/`: Client API tự sinh từ OpenAPI (`services/generated`) và các tầng adapter gọi API + xử lý `AbortSignal`.
+- `hooks/` & `context/`: Custom hooks (`useTableParams`, `usePermission`, `useCategoryOptions`, `useFeeHistory`, `useIsMobile`...) và context (`AuthContext`, `PageSizeContext`).
+- `mocks/`: Dữ liệu mẫu (`mocks/data/`) và handlers MSW (`mocks/handlers/`) điều khiển qua `mockConfig.ts`.
+- `__tests__/`: Integration tests (`__tests__/integration/`) và E2E tests Playwright (`__tests__/E2E/`, xem hướng dẫn riêng tại `src/__tests__/E2E/README.md`).
 
 ---
 
 ## Chạy dự án ở local
 
-Yêu cầu **Node.js >= 18** (khuyến nghị **Node 20**).
+Yêu cầu **Node.js >= 18** (khuyến nghị **Node 20** như cấu hình CI).
 
 ```bash
 git clone https://github.com/TrungTai-gif/Member-Management-System.git
@@ -33,24 +56,23 @@ cp .env.example .env.local
 npm start
 ```
 
-Mở trình duyệt tại `http://localhost:3000`.
+Mở trình duyệt tại http://localhost:3000.
 
 ### Bật / tắt Mock Data (MSW)
-Chỉnh trong `.env.local`:
-- `REACT_APP_ENABLE_MSW=true`: dùng dữ liệu mẫu (không cần Backend).
-- `REACT_APP_ENABLE_MSW=false`: gọi trực tiếp Backend qua proxy mặc định `https://alta-api.local:5094` trong `package.json`.
 
-Có thể bật/tắt riêng từng phân hệ trong `.env.local` (xem `.env.example`).
+Chỉnh trong `.env.local`:
+
+- `REACT_APP_ENABLE_MSW=true`: dùng dữ liệu mẫu MSW (không cần Backend).
+- `REACT_APP_ENABLE_MSW=false`: gọi trực tiếp Backend qua proxy mặc định `https://alta-api.local:5094` trong `package.json` (hoặc cấu hình `REACT_APP_API_URL` khi deploy).
+
+Có thể bật/tắt MSW riêng cho từng phân hệ bằng các biến `REACT_APP_MOCK_*` (xem `.env.example`).
+
+### Swagger & Sinh API Client
+
+- **Swagger UI local mặc định:** https://localhost:5094/swagger/index.html (hoặc https://alta-api.local:5094/swagger/index.html).
+- **Schema offline trong repo:** `swagger.json` (có thể cập nhật lại client bằng `npm run codegen`; mặc định tải từ `SWAGGER_URL` hoặc `https://localhost:5094/swagger/v1/swagger.json` và fallback về `swagger.json` nếu không kết nối được Backend).
 
 ### Tài khoản đăng nhập mẫu
-
-**Khi gọi Backend (DB thật):**
-
-| Email | Mật khẩu | Vai trò |
-| :--- | :--- | :--- |
-| `admin@hca.com.vn` | `admin123!` | Toàn quyền |
-| `quantri@hca.com.vn` | `admin123!` | Toàn quyền |
-| `vophuongnghi@gmail.com` | `abc123!` | Chỉ xem |
 
 **Khi bật Mock (MSW):**
 
@@ -60,22 +82,28 @@ Có thể bật/tắt riêng từng phân hệ trong `.env.local` (xem `.env.exa
 | `admin.hca@alta.com.vn` | `Password123!` | Toàn quyền |
 | `ketoan.hca@alta.com.vn` | `Password123!` | Tài chính & Hội phí |
 
+*(Khi gọi Backend thật, sử dụng tài khoản được cấp trên môi trường local/staging).*
+
 ---
 
 ## Các lệnh thường dùng
 
 | Lệnh | Mục đích |
 | :--- | :--- |
-| `npm start` | Chạy môi trường dev tại `:3000` |
-| `npm test` | Chạy test ở chế độ watch |
-| `npm run test:ci` | Chạy toàn bộ unit test & integration test một lần (123 suites / 4,743 tests) |
-| `npm run type-check` | Kiểm tra lỗi TypeScript |
-| `npm run lint` | Kiểm tra ESLint |
+| `npm start` | Chạy môi trường dev tại http://localhost:3000 |
+| `npm run type-check` | Kiểm tra lỗi TypeScript (`tsc --noEmit`) |
+| `npm run lint` | Kiểm tra ESLint (`src/**/*.{ts,tsx}`) |
+| `npm run lint:fix` | Tự động sửa lỗi ESLint có thể fix |
+| `npm test` | Chạy unit & integration test ở chế độ watch |
+| `npm run test:ci` | Chạy toàn bộ unit & integration test một lần (`123` suites / `4,640` tests) |
 | `npm run build` | Đóng gói bản production ra thư mục `build/` |
-| `npm run serve:build` | Chạy thử bản `build/` ở local kèm proxy `/api/*` tới Backend |
-| `npm run codegen` | Cập nhật client API từ `swagger.json` |
+| `npm run serve:build` | Chạy thử bản `build/` ở local kèm reverse proxy `/api/*` tới Backend |
+| `npm run codegen` | Tải `swagger.json` (nếu có server) và sinh lại client trong `src/services/generated` |
+| `npm run e2e` | Chạy toàn bộ E2E test Playwright (Desktop & Mobile Chrome) |
+| `npm run e2e:ui` | Mở giao diện Playwright UI Mode |
+| `npm run e2e:headed` | Chạy E2E với cửa sổ trình duyệt hiển thị |
 
-Trước khi tạo PR, chạy nhanh để đảm bảo qua CI (GitHub Actions chạy `CI=true`):
+Trước khi tạo PR, chạy kiểm tra đầy đủ theo pipeline CI (`.github/workflows/ci.yml`):
 
 ```bash
 npm run type-check && npm run lint && npm run test:ci && npm run build

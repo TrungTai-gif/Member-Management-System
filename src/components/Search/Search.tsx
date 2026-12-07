@@ -4,6 +4,7 @@ import searchIcon from "../../assets/icons/fi_search.svg";
 type SearchProps = {
   id?: string;
   name?: string;
+  label?: string | false;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -14,6 +15,7 @@ type SearchProps = {
 const Search: React.FC<SearchProps> = ({
   id,
   name = "search",
+  label = "Tìm kiếm",
   value,
   onChange,
   placeholder = "Từ khóa",
@@ -24,19 +26,26 @@ const Search: React.FC<SearchProps> = ({
   const inputId = id ?? generatedId;
 
   return (
-    <div className={`${styles.search} ${className}`}>
-      <input
-        id={inputId}
-        name={name}
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete="off"
-        className={styles["search-input"]}
-        onKeyDown={onKeyDown}
-      />
-      <img src={searchIcon} alt="" className={styles["search-icon"]} />
+    <div className={`${styles["search-wrapper"]} ${className}`}>
+      {label && (
+        <label className={styles["search-label"]} htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      <div className={styles.search}>
+        <input
+          id={inputId}
+          name={name}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoComplete="off"
+          className={styles["search-input"]}
+          onKeyDown={onKeyDown}
+        />
+        <img src={searchIcon} alt="" className={styles["search-icon"]} />
+      </div>
     </div>
   );
 };

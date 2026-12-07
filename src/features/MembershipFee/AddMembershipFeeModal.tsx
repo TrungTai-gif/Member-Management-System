@@ -280,7 +280,12 @@ const AddMembershipFeeForm = ({
           />
 
           <fieldset className={styles.fees}>
-            <legend className={styles.label}>Hội phí</legend>
+            <legend className={styles.label}>
+              Hội phí{" "}
+              <span className={styles.required} aria-hidden="true">
+                *
+              </span>
+            </legend>
 
             {isLoadingYears && (
               <LoadingState
