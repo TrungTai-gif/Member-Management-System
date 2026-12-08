@@ -367,7 +367,15 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
       {/* Người nhận */}
       {showStep(1) && (
       <div className={styles.recipients}>
-        <h2 className={styles.section}>Người nhận</h2>
+        <div className={styles["recipients-header"]}>
+          <h2 className={styles.section}>Người nhận</h2>
+          <span
+            className={`${styles["selected-count"]} ${values.recipientIds.length ? styles["selected-count-active"] : ""}`}
+            aria-live="polite"
+          >
+            {`Đã chọn ${values.recipientIds.length}`}
+          </span>
+        </div>
         <RecipientPicker
           attendees={knownRecipients}
           serverPagination={serverPagination}

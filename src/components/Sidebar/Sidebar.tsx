@@ -211,7 +211,6 @@ const Sidebar = forwardRef<HTMLElement, SidebarProps>(
           <div className={styles["sidebar-logo"]}>
             <img src={Logo} alt="Alta Software" />
           </div>
-          <span className={styles["sidebar-brand-name"]}>HCA Portal</span>
         </div>
         {onClose && (
           <button

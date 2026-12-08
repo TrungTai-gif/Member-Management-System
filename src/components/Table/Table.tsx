@@ -54,6 +54,11 @@ export interface TableProps<T> {
   loading?: boolean;
   error?: boolean;
   emptyText?: string;
+  /**
+   * Nội dung hiển thị bên phải thanh "Chọn tất cả" trên Mobile
+   * (chỉ áp dụng khi mobileMode="card"), ví dụ số lượng đã chọn.
+   */
+  mobileSelectAllExtra?: ReactNode;
 }
 
 function getRowKey<T>(record: T, rowKey: TableProps<T>["rowKey"]): Key {
@@ -74,6 +79,7 @@ function Table<T>({
   loading = false,
   error = false,
   emptyText = "Không có dữ liệu phù hợp",
+  mobileSelectAllExtra,
 }: TableProps<T>) {
   const [expandedKeys, setExpandedKeys] = useState<Set<Key>>(() => new Set());
   const hasExpand = Boolean(renderExpandedRow);
@@ -370,6 +376,7 @@ function Table<T>({
                         Chọn tất cả
                       </span>
                     </div>
+                    {mobileSelectAllExtra}
                   </div>
                 )}
 

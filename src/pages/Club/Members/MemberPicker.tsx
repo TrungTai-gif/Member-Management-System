@@ -255,32 +255,21 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
     { key: "email", title: "Email", dataIndex: "email" },
     { key: "memberType", title: "Loại thành viên", dataIndex: "memberType" },
   ];
+  const selectedCount = (
+    <span
+      className={`${styles["selected-count"]} ${selectedCodes.size ? styles["selected-count-active"] : ""}`}
+      aria-live="polite"
+    >
+      {`Đã chọn ${selectedCodes.size}`}
+    </span>
+  );
   return (
     <section className={`content ${styles["list-card"]}`} aria-busy={saving}>
       <h1 className="h1">Thêm thành viên</h1>
       <div className={styles["list-body"]}>
         <div className={styles.toolbar}>
           <div className={styles["selection-summary"]}>
-            <div className={styles["mobile-selection"]}>
-              <SelectionCheckbox
-                label="Chọn tất cả"
-                disabled={saving || loading || !current.length}
-                checked={
-                  current.length > 0 && selectedPage.length === current.length
-                }
-                indeterminate={
-                  selectedPage.length > 0 &&
-                  selectedPage.length < current.length
-                }
-                onChange={(event) => selectPage(event.target.checked)}
-              />
-            </div>
-            <span
-              className={`${styles["selected-count"]} ${selectedCodes.size ? styles["selected-count-active"] : ""}`}
-              aria-live="polite"
-            >
-              {`Đã chọn ${selectedCodes.size} thành viên`}
-            </span>
+            {selectedCount}
           </div>
           <Search
             value={searchInput}
@@ -301,6 +290,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
             rowKey="loginCode"
             loading={loading}
             className={styles["member-table"]}
+            mobileSelectAllExtra={selectedCount}
             emptyText={
               error
                 ? "Không thể tải danh sách thành viên."

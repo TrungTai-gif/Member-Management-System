@@ -104,6 +104,14 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
     startIndex,
   ]);
 
+  const mobileSelectAllExtra = isSelect ? (
+    <span
+      className={`${styles["selected-count"]} ${selectedIds.length ? styles["selected-count-active"] : ""}`}
+    >
+      {`Đã chọn ${selectedIds.length}`}
+    </span>
+  ) : undefined;
+
   return (
     <div className={styles.attendee}>
       <Table<Attendee>
@@ -111,6 +119,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         data={attendees}
         rowKey="id"
         loading={loading}
+        mobileSelectAllExtra={mobileSelectAllExtra}
       />
 
       {pagination}

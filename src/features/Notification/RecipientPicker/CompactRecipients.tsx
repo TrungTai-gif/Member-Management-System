@@ -91,6 +91,13 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
         loading={loading}
         rowKey="id"
         className={styles.table}
+        mobileSelectAllExtra={
+          <span
+            className={`${styles["selected-count"]} ${selectedIds.length ? styles["selected-count-active"] : ""}`}
+          >
+            {`Đã chọn ${selectedIds.length}`}
+          </span>
+        }
       />
 
       {allowExtraEmails && (

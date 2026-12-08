@@ -392,7 +392,9 @@ describe("Club – thêm và gỡ liên kết thành viên", () => {
     await userEvent.click(within(screen.getByRole("navigation", { name: "Phân trang" })).getByRole("button", { name: "2" }));
     const last = await within(table).findByRole("row", { name: /DN007/ }, { timeout: 5000 });
     await userEvent.click(within(last).getByRole("checkbox"));
-    expect(screen.getByText("Đã chọn 2 thành viên")).toBeInTheDocument();
+    screen.getAllByText(/^Đã chọn \d+$/).forEach((selectionSummary) => {
+      expect(selectionSummary).toHaveTextContent(/^Đã chọn 2$/);
+    });
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/clubs/CL001/members/enterprise"), { timeout: 5000 });
     await screen.findByRole("heading", { name: "Danh sách thành viên" }, { timeout: 5000 });
@@ -406,11 +408,15 @@ describe("Club – thêm và gỡ liên kết thành viên", () => {
     const table = await screen.findByRole("table", {}, { timeout: 5000 }); await within(table).findByText("DN001", {}, { timeout: 5000 });
     const all = within(table).getByRole("checkbox", { name: "Tất cả" });
     await userEvent.click(all);
-    expect(screen.getByText("Đã chọn 2 thành viên")).toBeInTheDocument();
+    screen.getAllByText(/^Đã chọn \d+$/).forEach((selectionSummary) => {
+      expect(selectionSummary).toHaveTextContent(/^Đã chọn 2$/);
+    });
     await userEvent.click(within(within(table).getByRole("row", { name: /DN001/ })).getByRole("checkbox"));
     expect(all).toBePartiallyChecked();
     await userEvent.click(all); await userEvent.click(all);
-    expect(screen.getByText("Đã chọn 0 thành viên")).toBeInTheDocument();
+    screen.getAllByText(/^Đã chọn \d+$/).forEach((selectionSummary) => {
+      expect(selectionSummary).toHaveTextContent(/^Đã chọn 0$/);
+    });
     expect(screen.getByRole("button", { name: "Thêm" })).toBeDisabled();
   });
   test("IT-CLUB-03-ADD-ERROR: thêm thất bại không điều hướng thành công", async () => {

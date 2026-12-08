@@ -25,10 +25,6 @@
   justify-content: center;
 }
 
-.sidebar-brand-name {
-  display: none;
-}
-
 /* Logo */
 .sidebar-logo {
   display: flex;
@@ -309,14 +305,6 @@
     justify-content: flex-start;
     gap: var(--sp-10);
     min-width: 0;
-  }
-
-  .sidebar-brand-name {
-    display: block;
-    font-size: var(--fs-16);
-    font-weight: var(--fw-700);
-    color: var(--color-orange-700, #803b03);
-    white-space: nowrap;
   }
 
   .sidebar-logo img {

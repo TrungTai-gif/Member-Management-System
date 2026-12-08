@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
-import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import ResponsiveToolbar, {
@@ -63,19 +61,11 @@ const MembershipFee = () => {
     setSearchInput,
     filters,
     setFilter,
-    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       status: "",
-      startDate: "",
-      endDate: "",
     },
   });
-
-  const dateRange: DateRangeValue = {
-    startDate: filters.startDate,
-    endDate: filters.endDate,
-  };
 
   const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -336,35 +326,18 @@ const MembershipFee = () => {
     },
   ];
 
-  const formatShortDate = (iso: string) => {
-    const parts = iso.split("-");
-    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
-  };
-  const activeFilters: ActiveFilterChip[] = [];
-  if (filters.startDate || filters.endDate) {
-    const label =
-      filters.startDate && filters.endDate
-        ? `${formatShortDate(filters.startDate)} – ${formatShortDate(filters.endDate)}`
-        : filters.startDate
-          ? `Từ ${formatShortDate(filters.startDate)}`
-          : `Đến ${formatShortDate(filters.endDate)}`;
-    activeFilters.push({
-      key: "dateRange",
-      label: "Thời gian",
-      valueLabel: label,
-      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
-    });
-  }
-  if (filters.status) {
-    activeFilters.push({
-      key: "status",
-      label: "Trạng thái",
-      valueLabel:
-        statusOptions.find((opt) => opt.value === filters.status)?.label ??
-        filters.status,
-      onRemove: () => setFilter("status", ""),
-    });
-  }
+  const activeFilters: ActiveFilterChip[] = filters.status
+    ? [
+        {
+          key: "status",
+          label: "Trạng thái",
+          valueLabel:
+            statusOptions.find((opt) => opt.value === filters.status)?.label ??
+            filters.status,
+          onRemove: () => setFilter("status", ""),
+        },
+      ]
+    : [];
 
   return (
     <section
@@ -376,33 +349,18 @@ const MembershipFee = () => {
       </h1>
 
       <ResponsiveToolbar
-        tabletLayout="date-and-filter"
+        tabletLayout="single"
         className={styles.toolbar}
         activeFilters={activeFilters}
-        onClearFilters={() =>
-          setMultipleFilters({ status: "", startDate: "", endDate: "" })
-        }
+        onClearFilters={() => setFilter("status", "")}
         filters={
-          <>
-            <DateRangePicker
-              label="Thời gian"
-              value={dateRange}
-              onChange={(val) => {
-                setMultipleFilters({
-                  startDate: val.startDate,
-                  endDate: val.endDate,
-                });
-              }}
-            />
-
-            <Filter
-              label="Trạng thái"
-              options={statusOptions}
-              value={filters.status}
-              className={styles.statusFilter}
-              onChange={(val) => setFilter("status", val)}
-            />
-          </>
+          <Filter
+            label="Trạng thái"
+            options={statusOptions}
+            value={filters.status}
+            className={styles.statusFilter}
+            onChange={(val) => setFilter("status", val)}
+          />
         }
         search={
           <Search

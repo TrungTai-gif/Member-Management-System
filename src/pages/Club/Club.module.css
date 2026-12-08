@@ -98,9 +98,6 @@
   justify-content: center;
   margin-top: auto;
 }
-.mobile-selection {
-  display: none;
-}
 .selection-control {
   display: inline-flex;
   vertical-align: middle;
@@ -241,17 +238,7 @@
 
 @media (max-width: 767.98px) {
   .selection-summary {
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .selected-count {
-    margin-left: auto;
-  }
-
-  .mobile-selection {
-    display: flex;
-    align-items: center;
+    display: none;
   }
   .table-scroll {
     display: flex;

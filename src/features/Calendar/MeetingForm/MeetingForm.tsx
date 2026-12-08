@@ -448,7 +448,15 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
       {showStep(1) && (
       <div className={styles["form__attendees"]}>
-        <h2 className={styles["form__section"]}>Người tham dự</h2>
+        <div className={styles["form__attendees-header"]}>
+          <h2 className={styles["form__section"]}>Người tham dự</h2>
+          <span
+            className={`${styles["selected-count"]} ${values.attendeeIds.length ? styles["selected-count-active"] : ""}`}
+            aria-live="polite"
+          >
+            {`Đã chọn ${values.attendeeIds.length}`}
+          </span>
+        </div>
         <AttendeeFilter
           options={filterOptions}
           filters={filters}
