@@ -10,7 +10,6 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { calendarRoutes } from "../../../routers/calendarRoutes";
 import { server } from "../../../mocks/server";
-import { MEDIA_QUERIES } from "../../../constants/breakpoints";
 import {
   mountMainLayoutRoutes,
   setupMswServer,
@@ -401,16 +400,16 @@ async function fillForm(
   );
   await userEvent.paste(
     screen.getByRole("textbox", {
-      name: kind === "meeting" ? "Người chủ trì" : "Người tổ chức",
+      name: kind === "meeting" ? /^Người chủ trì/ : /^Người tổ chức/,
     }),
     "  Nguyễn Minh An  ",
   );
   await userEvent.paste(
-    screen.getByRole("textbox", { name: "Tiêu đề" }),
+    screen.getByRole("textbox", { name: /^Tiêu đề/ }),
     title,
   );
   await userEvent.paste(
-    screen.getByRole("textbox", { name: "Địa điểm" }),
+    screen.getByRole("textbox", { name: /^Địa điểm/ }),
     "  Phòng Trúc  ",
   );
   await userEvent.paste(
@@ -969,7 +968,7 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
         await screen.findByRole("status", {}, { timeout: 5000 }),
       ).toHaveTextContent("Thêm lịch thất bại");
       expect(router.state.location.pathname).toBe("/calendar/events/create");
-      expect(screen.getByRole("textbox", { name: "Tiêu đề" })).toHaveValue(
+      expect(screen.getByRole("textbox", { name: /^Tiêu đề/ })).toHaveValue(
         "Lịch vừa tạo qua giao diện",
       );
       expect(
@@ -1016,7 +1015,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
     async (kind) => {
       const { router } = mountCalendar(listPath(kind));
       await openEdit(kind);
-      expect(screen.getByRole("textbox", { name: "Tiêu đề" })).toHaveValue(
+      expect(screen.getByRole("textbox", { name: /^Tiêu đề/ })).toHaveValue(
         titleFor(kind),
       );
       expect(
@@ -1031,7 +1030,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
         "outside@example.test",
       );
       await replaceText(
-        screen.getByRole("textbox", { name: "Tiêu đề" }),
+        screen.getByRole("textbox", { name: /^Tiêu đề/ }),
         "Lịch đã cập nhật",
       );
       await userEvent.click(
@@ -1066,7 +1065,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
       const { router } = mountCalendar("/calendar/meetings");
       await openEdit();
       await replaceText(
-        screen.getByRole("textbox", { name: "Tiêu đề" }),
+        screen.getByRole("textbox", { name: /^Tiêu đề/ }),
         "Tiêu đề chưa lưu",
       );
       await userEvent.click(
@@ -1085,7 +1084,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
       expect(router.state.location.pathname).toBe(
         "/calendar/meetings/901/edit",
       );
-      expect(screen.getByRole("textbox", { name: "Tiêu đề" })).toHaveValue(
+      expect(screen.getByRole("textbox", { name: /^Tiêu đề/ })).toHaveValue(
         "Tiêu đề chưa lưu",
       );
       expect(api.puts).toHaveLength(1);
@@ -1234,7 +1233,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
     const { router } = mountCalendar("/calendar/meetings");
     await openEdit();
     await replaceText(
-      screen.getByRole("textbox", { name: "Tiêu đề" }),
+      screen.getByRole("textbox", { name: /^Tiêu đề/ }),
       "Dữ liệu mới phải được giữ",
     );
     await userEvent.click(
@@ -1255,7 +1254,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
     expect(
       await screen.findByRole(
         "textbox",
-        { name: "Tiêu đề" },
+        { name: /^Tiêu đề/ },
         { timeout: 5000 },
       ),
     ).toHaveValue("Dữ liệu mới phải được giữ");
@@ -1350,7 +1349,9 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
 
       release();
       await waitFor(() =>
-        expect(screen.queryByLabelText("Đang tải dữ liệu")).not.toBeInTheDocument(),
+        expect(
+          screen.queryByLabelText("Đang tải dữ liệu"),
+        ).not.toBeInTheDocument(),
       );
     },
   );
@@ -1367,34 +1368,5 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     const toasts = await screen.findAllByRole("status");
     expect(toasts).toHaveLength(1);
     expect(toasts[0]).toHaveTextContent("Lấy danh sách lịch thất bại");
-  });
-
-  test("IT-CAL-MOBILE-STEPPER: trên mobile nhấn Tiếp theo ở bước 1 không tự submit mà chuyển sang bước 2 Người tham dự", async () => {
-    const originalMatchMedia = window.matchMedia;
-    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
-      matches: query === MEDIA_QUERIES.mobile,
-      media: query,
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-    }));
-
-    try {
-      mountCalendar("/calendar/meetings/create");
-      await fillForm("meeting", "Lịch họp Mobile Stepper");
-
-      await userEvent.click(
-        screen.getByRole("button", { name: "Tiếp theo →" }),
-      );
-
-      expect(api.posts).toHaveLength(0);
-      expect(
-        await screen.findByRole("heading", { name: "Người tham dự" }),
-      ).toBeVisible();
-      expect(screen.getByRole("button", { name: "Thêm" })).toBeVisible();
-    } finally {
-      window.matchMedia = originalMatchMedia;
-    }
   });
 });

@@ -33,6 +33,11 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
   const attendeeIds = options.filter((item) => !item.includes("@"));
   const extraEmails = options.filter((item) => item.includes("@"));
   const start = data.meetingStart ?? "";
+  const confirms = Object.fromEntries(
+    (data.joinMeetings ?? [])
+      .filter((j) => j.memberCode)
+      .map((j) => [j.memberCode as string, "joined" as const]),
+  );
   return {
     id: String(data.meetingId ?? ""),
     type: data.meetingType === "event" ? "event" : "meeting",
@@ -44,6 +49,7 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     end: durationToEnd(start, data.meetingDuration),
     attendeeIds,
     extraEmails,
+    confirms,
   };
 };
 
