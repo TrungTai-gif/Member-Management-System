@@ -1165,6 +1165,11 @@ describe("Notification – PUT edit persistence and guards", () => {
     expect(api.puts).toHaveLength(1);
     expect(api.reads).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Huỷ" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Đồng ý",
+      }),
+    );
     expect(await notificationRow()).toBeInTheDocument();
     await userEvent.click(
       within(await notificationRow()).getByRole("button", {
@@ -1279,6 +1284,11 @@ describe("Notification – PUT edit persistence and guards", () => {
     await changeEditTitle();
     setContent("<p>Không lưu nội dung này</p>");
     await userEvent.click(screen.getByRole("button", { name: "Huỷ" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Đồng ý",
+      }),
+    );
     expect(await notificationRow()).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/notifications");
     expect(api.notifications).toEqual([makeNotification()]);

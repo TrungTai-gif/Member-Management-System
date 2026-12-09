@@ -35,6 +35,7 @@ test("[E2E-NGAN-05-VALIDATION] empty committee form and malformed email do not s
   await expect(page.getByText(/Email không đúng định dạng/)).toBeVisible();
   expect(audit.network.filter(item => item.method === "POST")).toHaveLength(0);
   await page.getByRole("button", { name: /^(Hủy|Huỷ|Đóng)$/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Đồng ý", exact: true }).click();
   await expect(page).toHaveURL(/\/customers$/);
 });
 

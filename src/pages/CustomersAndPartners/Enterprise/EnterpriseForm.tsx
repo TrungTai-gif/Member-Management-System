@@ -37,6 +37,7 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./EnterpriseForm.module.css";
@@ -102,9 +103,21 @@ const EnterpriseForm = ({
   const [values, setValues] = useState<EnterpriseFormValues>(
     () => initialValues ?? emptyEnterprise(),
   );
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot(initialValues ?? emptyEnterprise()),
+  );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const isMobile = useIsMobile();
+
+  const cancelTarget =
+    mode === "edit" && values.loginCode
+      ? `/customers/enterprise/${encodeURIComponent(values.loginCode)}`
+      : "/customers/enterprise";
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: !readOnly && toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: () => goBack(cancelTarget),
+  });
 
   const steps = React.useMemo(
     () => [
@@ -400,7 +413,7 @@ const EnterpriseForm = ({
           disabled={loading}
           onClick={() => {
             if (stepper.isFirstStep) {
-              goBack("/customers/enterprise");
+              requestCancel();
             } else {
               stepper.goPrev();
             }
@@ -428,13 +441,7 @@ const EnterpriseForm = ({
           text="Hủy"
           primary={false}
           disabled={loading}
-          onClick={() => {
-            goBack(
-              mode === "edit" && values.loginCode
-                ? `/customers/enterprise/${encodeURIComponent(values.loginCode)}`
-                : "/customers/enterprise",
-            );
-          }}
+          onClick={requestCancel}
         />
         <Button
           type="submit"
@@ -764,6 +771,7 @@ const EnterpriseForm = ({
           )}
         </div>
       </CustomerFormLayout>
+      {cancelModal}
     </form>
   );
 };

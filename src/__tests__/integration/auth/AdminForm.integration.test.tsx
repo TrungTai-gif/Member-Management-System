@@ -729,6 +729,8 @@ describe("Form tài khoản: chỉnh sửa", () => {
       "Không được lưu",
     );
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(

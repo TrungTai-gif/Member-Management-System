@@ -6,6 +6,7 @@ import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
 import { useAuth } from "../../context/AuthContext";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import { getMyProfile, updateMyProfile } from "../../services/apiAuth";
 import { isAbortError } from "../../services/apiHelper";
 import { toast } from "../../utils/toast";
@@ -125,6 +126,16 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     setShowPassword(false);
     onCancel();
   };
+  const isDirty =
+    isEditing &&
+    (Boolean(avatarFile) ||
+      newPassword !== "" ||
+      avatarUrl !== savedAvatar ||
+      toFormSnapshot(formData) !== toFormSnapshot(savedData));
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty,
+    onConfirmCancel: handleCancel,
+  });
   // Lưu thông tin và ảnh đại diện qua AdminAccountService (/api/AdminAccount/{username}).
   const handleSave = async () => {
     if (submitting) return;
@@ -447,7 +458,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             text="Hủy"
             primary={false}
             disabled={submitting}
-            onClick={handleCancel}
+            onClick={requestCancel}
           />
           <Button
             text="Lưu"
@@ -457,6 +468,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
       )}
+      {cancelModal}
     </div>
   );
 };

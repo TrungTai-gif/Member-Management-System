@@ -437,6 +437,9 @@ describe("Sponsor Integration (IT-SPON-01, IT-SPON-02)", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Hủy", hidden: true }),
     );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Đồng ý", hidden: true }),
+    );
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Thêm mới" }),

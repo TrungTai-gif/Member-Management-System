@@ -11,6 +11,7 @@ import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
 import { useAttendeeSearch } from "../../../hooks/useAttendeeSearch";
@@ -73,7 +74,14 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const [values, setValues] = useState<MeetingFormValues>(
     initialValues ?? createEmptyForm(),
   );
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot(initialValues ?? createEmptyForm()),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: onCancel,
+  });
   // Từ khóa, bộ lọc và trang hiện tại (đồng bộ với URL; đổi lọc / từ khóa tự về trang 1)
   const {
     page,
@@ -513,7 +521,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
               primary={false}
               disabled={submitting}
               onClick={() =>
-                stepper.isFirstStep ? onCancel() : stepper.goPrev()
+                stepper.isFirstStep ? requestCancel() : stepper.goPrev()
               }
             />
             {stepper.isLastStep ? (
@@ -538,7 +546,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
               text="Huỷ"
               primary={false}
               disabled={submitting}
-              onClick={onCancel}
+              onClick={requestCancel}
             />
             <Button
               text={isEdit ? "Cập nhật" : "Thêm"}
@@ -548,6 +556,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           </>
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };

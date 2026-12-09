@@ -1,3 +1,6 @@
+@value select-required from "../../../components/Select/Select.module.css";
+@value radio-required from "../../../components/Radio/Radio.module.css";
+
 .formGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -234,6 +237,12 @@
   background: var(--color-white, #fff);
   box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033, rgb(0 0 0 / 20%));
   cursor: pointer;
+}
+
+.roleSelect .select-required,
+.statusRadio .radio-required {
+  margin-left: 0.25em;
+  color: var(--color-red-700);
 }
 
 @media (hover: hover) and (pointer: fine) {

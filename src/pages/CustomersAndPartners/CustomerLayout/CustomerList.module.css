@@ -33,6 +33,31 @@
   padding-right: 0;
 }
 
+@media screen and (min-width: 1200px) {
+  .enterpriseList :global([class*="ResponsiveToolbar_toolbar"]) {
+    flex-wrap: wrap;
+  }
+
+  .enterpriseList :global([class*="ResponsiveToolbar_filtersPanel"]) {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .enterpriseList :global([class*="ResponsiveToolbar_filtersInner"]) {
+    flex-wrap: nowrap;
+  }
+
+  .enterpriseList
+    :global([class*="ResponsiveToolbar_filtersInner"])
+    :global([class*="filter-label"]) {
+    white-space: nowrap;
+  }
+
+  .enterpriseList :global([class*="ResponsiveToolbar_searchRow"]) {
+    margin-left: 0;
+  }
+}
+
 @media screen and (max-width: 767.98px) {
   .list :global([class*="Table_cardValue"]) {
     min-width: 0;

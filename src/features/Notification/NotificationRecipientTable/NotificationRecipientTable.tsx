@@ -37,13 +37,15 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
         key: "confirm",
         title: "Xác nhận tham gia",
         width: "15%",
-        render: (_v, record) =>
-          record.confirm ? (
+        render: (_v, record) => {
+          const confirm = record.confirm ?? "pending";
+          return (
             <Status
-              text={confirmLabel[record.confirm]}
-              status={confirmType[record.confirm]}
+              text={confirmLabel[confirm]}
+              status={confirmType[confirm]}
             />
-          ) : null,
+          );
+        },
       },
     ],
     [],

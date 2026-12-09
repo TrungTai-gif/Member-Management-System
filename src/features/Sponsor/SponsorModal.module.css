@@ -1,5 +1,6 @@
 @value input-label, input-control, input-element from "../../components/Input/Input.module.css";
 @value select-label, select-control, select-trigger from "../../components/Select/Select.module.css";
+@value select-label, select-required, select-control, select-trigger from "../../components/Select/Select.module.css";
 
 .dialog {
   position: fixed;
@@ -105,6 +106,11 @@
 
 .field .select-trigger {
   padding-right: var(--sp-12);
+}
+
+.field .select-required {
+  margin-left: 0.25em;
+  color: var(--color-red-700);
 }
 
 .automatic .input-element {

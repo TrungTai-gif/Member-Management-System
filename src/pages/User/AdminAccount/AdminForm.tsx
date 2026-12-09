@@ -5,6 +5,7 @@ import type { ChangeEvent } from "react";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 import type { Role } from "../../../types/typesRole";
@@ -355,6 +356,19 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
     );
   };
 
+  const baselineValues = isCreate ? INITIAL_VALUES : savedValues;
+  const baselineAvatar = isCreate ? "" : savedAvatar;
+  const isDirty =
+    !isView &&
+    (Boolean(avatarFile) ||
+      avatar !== baselineAvatar ||
+      toFormSnapshot(values) !== toFormSnapshot(baselineValues));
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty,
+    onConfirmCancel: () =>
+      isEdit ? handleCancelEdit() : goBack(ACCOUNT_PATH),
+  });
+
   // Lưu tài khoản mới qua API hoặc cập nhật tài khoản hiện tại.
   const handleSave = async () => {
     if (submitting) return;
@@ -490,6 +504,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="username"
               label="Tên đăng nhập"
+              required={isCreate}
               autoComplete="off"
               value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
@@ -502,6 +517,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
+              required={!isView}
               autoComplete="off"
               value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
@@ -515,6 +531,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="email"
               label="Email người dùng"
               type="email"
+              required={!isView}
               autoComplete="off"
               value={values.email}
               onChange={(value) => updateField("email", value)}
@@ -530,6 +547,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   id="admin-password"
                   name="password"
                   label={isCreate ? "Mật khẩu" : "Mật khẩu mới"}
+                  required={isCreate}
                   value={values.password}
                   onChange={(value) => updateField("password", value)}
                   placeholder={isCreate ? "Nhập mật khẩu" : "Nhập mật khẩu mới"}
@@ -540,6 +558,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   id="admin-confirm-password"
                   name="confirmPassword"
                   label={isCreate ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
+                  required={isCreate}
                   value={values.confirmPassword}
                   onChange={(value) => updateField("confirmPassword", value)}
                   placeholder={
@@ -561,6 +580,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="phone"
               label="Số điện thoại"
               type="tel"
+              required={!isView}
               autoComplete="off"
               value={values.phone}
               onChange={(value) => updateField("phone", value)}
@@ -574,6 +594,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               {!isView ? (
                 <Select
                   label="Vai trò"
+                  required
                   options={roleOptions}
                   value={values.roleId}
                   onChange={(value) =>
@@ -607,6 +628,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 <>
                   <Radio
                     label="Trạng thái"
+                    required
                     name="account-status"
                     options={STATUS_OPTIONS}
                     value={values.status}
@@ -729,7 +751,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 hover
                 disabled={submitting}
                 onClick={() =>
-                  stepper.isFirstStep ? goBack(ACCOUNT_PATH) : stepper.goPrev()
+                  stepper.isFirstStep ? requestCancel() : stepper.goPrev()
                 }
               />
               {stepper.isLastStep ? (
@@ -754,7 +776,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 primary={false}
                 hover
                 disabled={submitting}
-                onClick={() => goBack(ACCOUNT_PATH)}
+                onClick={requestCancel}
               />
               <Button
                 text="Thêm"
@@ -771,7 +793,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               primary={false}
               hover
               disabled={submitting}
-              onClick={handleCancelEdit}
+              onClick={requestCancel}
             />
             <Button
               text="Lưu"
@@ -794,6 +816,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           </>
         )}
       </div>
+      {cancelModal}
     </div>
   );
 }

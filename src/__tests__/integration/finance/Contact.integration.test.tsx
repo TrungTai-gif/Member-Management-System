@@ -97,7 +97,7 @@ describe("Contact Integration (IT-CONTACT-01)", () => {
     );
     expect(screen.getByLabelText("Email")).toHaveTextContent("hca@hca.org.vn");
     expect(screen.getByLabelText("Địa chỉ")).toHaveTextContent(
-      "224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh",
+      "224 Điện Biên Phủ, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
     );
     expect(screen.getByLabelText("Vĩ độ, kinh độ")).toHaveTextContent(
       "10.782095897064256, 106.68896174907589",

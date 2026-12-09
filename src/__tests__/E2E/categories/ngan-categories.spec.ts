@@ -23,6 +23,7 @@ for (const category of categories) {
     await expect(page.getByText(/Vui lòng nhập/).filter({ visible: true }).first()).toBeVisible();
     expect(audit.network.filter(item => item.method === "POST" && new URL(item.url).pathname === category.api)).toHaveLength(0);
     await page.getByRole("button", { name: "Hủy", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Đồng ý", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${category.route.replaceAll("/", "\\/")}(\\?.*)?$`));
   });
 

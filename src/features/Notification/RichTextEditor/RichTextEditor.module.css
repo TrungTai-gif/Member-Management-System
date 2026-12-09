@@ -164,6 +164,13 @@
   outline: none;
   overflow-wrap: anywhere;
 }
+
+@media (pointer: coarse) {
+  .placeholder,
+  .content {
+    font-size: max(16px, var(--fs-16));
+  }
+}
 /*Khôi phục in đậm và in nghiêng */
 .content b,
 .content strong {

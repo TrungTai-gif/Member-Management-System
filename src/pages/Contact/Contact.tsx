@@ -18,7 +18,7 @@ const DEFAULT_CONTACT_INFO = {
   fanpage: "https://www.facebook.com/HCAVietNam",
   email: "hca@hca.org.vn",
   address:
-    "224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh",
+    "224 Điện Biên Phủ, Phường Xuân Hòa, Thành phố Hồ Chí Minh",
   coordinates: "10.782095897064256, 106.68896174907589",
 } as const;
 

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "../../components/Header/Header";
 import { useAuth } from "../../context/AuthContext";
 import { useSidebarSwipe } from "../../hooks/useSidebarSwipe";
+import { useMobileKeyboardPill } from "../../hooks/useMobileKeyboardPill";
 
 export type PageAction = {
   type: ActionType;
@@ -54,6 +55,8 @@ const MainScreen = () => {
   useEffect(() => {
     setIsSidebarOpen(false);
   }, [location.pathname]);
+
+  useMobileKeyboardPill(location.pathname);
 
   return (
     <div

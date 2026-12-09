@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import Button from "../../../components/Button/Button";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
@@ -89,8 +90,18 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   const previewUrlRef = useRef("");
   const avatarId = useId();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot(initialValues ?? emptyCommitteeMemberForm),
+  );
   const termId = useId();
   const isMobile = useIsMobile();
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      !readOnly &&
+      (avatarFile !== null || toFormSnapshot(form) !== initialSnapshot),
+    onConfirmCancel: () => goBack(),
+  });
 
   const steps = React.useMemo(
     () => [
@@ -291,7 +302,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
           primary={false}
           hover
           disabled={loading}
-          onClick={() => (stepper.isFirstStep ? goBack() : stepper.goPrev())}
+          onClick={() => (stepper.isFirstStep ? requestCancel() : stepper.goPrev())}
         />
         {stepper.isLastStep ? (
           <Button
@@ -318,7 +329,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
           primary={false}
           hover
           disabled={!readOnly && loading}
-          onClick={() => goBack()}
+          onClick={readOnly ? () => goBack() : requestCancel}
         />
         {!readOnly && (
           <Button
@@ -631,6 +642,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
           content
         )}
       </CustomerFormLayout>
+      {cancelModal}
     </form>
   );
 };

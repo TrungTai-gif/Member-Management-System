@@ -149,7 +149,7 @@ describe("Tài khoản quản trị: hiển thị danh sách", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("tài khoản chưa từng truy cập hiện Chưa có, tài khoản đã truy cập hiện ngày giờ", async () => {
+  test("không hiển thị cột Truy cập lần cuối trên bảng tài khoản quản trị", async () => {
     serveAccounts([
       makeAccount(1, { lastAccess: null }),
       makeAccount(2, { lastAccess: "2026-11-22T08:00:00Z" }),
@@ -160,11 +160,9 @@ describe("Tài khoản quản trị: hiển thị danh sách", () => {
     await within(table).findByText("nguoidung01@alta.com.vn");
 
     expect(
-      within(rowOf(table, "nguoidung01@alta.com.vn")).getByText("Chưa có"),
-    ).toBeVisible();
-    expect(
-      within(rowOf(table, "nguoidung02@alta.com.vn")).getByText(/22\/11\/2026/),
-    ).toBeVisible();
+      within(table).queryByRole("columnheader", { name: "Truy cập lần cuối" }),
+    ).not.toBeInTheDocument();
+    expect(within(table).queryByText("Chưa có")).not.toBeInTheDocument();
   });
 
   test("máy chủ lỗi 500 hiện thông báo và trạng thái lỗi trong bảng", async () => {

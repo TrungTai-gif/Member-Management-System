@@ -295,6 +295,11 @@ describe("Club – tạo, chi tiết, xác nhận xóa", () => {
   test("IT-CLUB-01-CANCEL: hủy không POST và về danh sách", async () => {
     const { router } = setupClub("/clubs/new"); await fillClub();
     await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Đồng ý",
+      }),
+    );
     await findClubRow(); expect(router.state.location.pathname).toBe("/clubs");
     expect(api.posts).toHaveLength(0);
   });

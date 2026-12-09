@@ -66,6 +66,12 @@
   color: var(--color-gray-200);
 }
 
+@media (pointer: coarse) {
+  .dateText {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 .dateIcon {
   flex: 0 0 auto;
   width: var(--sp-24);

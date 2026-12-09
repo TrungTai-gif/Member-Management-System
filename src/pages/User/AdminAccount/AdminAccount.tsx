@@ -10,7 +10,6 @@ import {
   getListAdminAccount,
 } from "../../../services/apiAdminAccount";
 import { toast } from "../../../utils/toast";
-import { formatVietnamDateTime } from "../../../utils/date";
 
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
@@ -235,45 +234,36 @@ function AdminAccount() {
       key: "username",
       title: "Tên đăng nhập",
       dataIndex: "username",
-      width: "15%",
+      width: "18%",
     },
     {
       key: "fullName",
       title: "Tên người dùng",
       dataIndex: "fullName",
-      width: "14%",
+      width: "18%",
     },
     {
       key: "phone",
       title: "Số điện thoại",
       dataIndex: "phone",
-      width: "13%",
+      width: "15%",
     },
     {
       key: "role",
       title: "Vai trò",
       dataIndex: "role",
-      width: "15%",
+      width: "17%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "17%",
+      width: "18%",
       render: (_value, account) => (
         <Status
           text={account.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}
           status={account.isActive ? "success" : "error"}
         />
       ),
-    },
-    {
-      key: "lastAccess",
-      title: "Truy cập lần cuối",
-      dataIndex: "lastAccess",
-      width: "15%",
-      render: (val) =>
-        (typeof val === "string" ? formatVietnamDateTime(val) : undefined) ||
-        "Chưa có",
     },
     {
       key: "actions",

@@ -47,7 +47,7 @@ const makeEvent = (id = 1, extra: Partial<EventDto> = {}): EventDto => ({
 });
 const makeMember = (
   index: number,
-  memberType = "Enterprise"
+  memberType = "Enterprise",
 ): SearchMemberDto => ({
   loginCode: `KH${index}`,
   memberName: `Khách mời ${index}`,
@@ -79,7 +79,7 @@ const deferred = () => {
 // Fresh storage per case; default MSW module arrays are never mutated.
 const setupActivityApi = (
   initial = [makeEvent()],
-  members: SearchMemberDto[] = []
+  members: SearchMemberDto[] = [],
 ) => {
   const records: EventDto[] = JSON.parse(JSON.stringify(initial));
   const reads: URL[] = [],
@@ -95,7 +95,7 @@ const setupActivityApi = (
       const date = new Date(value);
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
         2,
-        "0"
+        "0",
       )}-${String(date.getDate()).padStart(2, "0")}`;
     };
     return records.filter(
@@ -105,8 +105,8 @@ const setupActivityApi = (
         (keyword === "___@_@___" ||
           [item.eventTitle, item.eventLocation, item.eventOrganizer].some(
             (value) =>
-              value?.toLocaleLowerCase().includes(keyword.toLocaleLowerCase())
-          ))
+              value?.toLocaleLowerCase().includes(keyword.toLocaleLowerCase()),
+          )),
     );
   };
   server.use(
@@ -129,7 +129,7 @@ const setupActivityApi = (
     }),
     http.get("/api/Event/:id", () => {
       throw new Error(
-        "Activity detail must use the paged lookup, not GET /Event/:id"
+        "Activity detail must use the paged lookup, not GET /Event/:id",
       );
     }),
     http.post("/api/Event", async ({ request }) => {
@@ -150,7 +150,7 @@ const setupActivityApi = (
       if (index < 0)
         return HttpResponse.json(
           { message: "Hoạt động không tồn tại" },
-          { status: 404 }
+          { status: 404 },
         );
       records[index] = { ...records[index], ...body };
       return HttpResponse.json(records[index]);
@@ -162,7 +162,7 @@ const setupActivityApi = (
       if (index < 0) return HttpResponse.json(false);
       records.splice(index, 1);
       return HttpResponse.json(true);
-    })
+    }),
   );
   return { records, reads, counts, searches, posts, puts, deletes };
 };
@@ -176,7 +176,7 @@ const findRow = async (name: string | RegExp = "Hoạt động tích hợp 1") =
   within(await screen.findByRole("table", {}, { timeout: 5000 })).findByRole(
     "row",
     { name: typeof name === "string" ? new RegExp(name) : name },
-    { timeout: 5000 }
+    { timeout: 5000 },
   );
 const paste = async (element: HTMLElement, text: string) => {
   await userEvent.click(element);
@@ -189,8 +189,8 @@ const chooseAudience = async (label = "Ban chấp hành") => {
   await userEvent.click(
     within(screen.getByRole("group", { name: "Chọn đối tượng" })).getByRole(
       "checkbox",
-      { name: label }
-    )
+      { name: label },
+    ),
   );
   await userEvent.click(screen.getByRole("heading", { level: 1 }));
 };
@@ -198,25 +198,25 @@ const fillCreate = async (name = "Hoạt động vừa tạo") => {
   await screen.findByRole(
     "heading",
     { name: "Thêm hoạt động", level: 1 },
-    { timeout: 5000 }
+    { timeout: 5000 },
   );
   await paste(screen.getByRole("textbox", { name: /^Tên hoạt động/ }), name);
-  fireEvent.change(screen.getByLabelText("Thời gian bắt đầu"), {
+  fireEvent.change(screen.getByLabelText(/^Thời gian bắt đầu/), {
     target: { value: "2090-01-15T10:00" },
   });
-  fireEvent.change(screen.getByLabelText("Thời gian kết thúc"), {
+  fireEvent.change(screen.getByLabelText(/^Thời gian kết thúc/), {
     target: { value: "2090-01-15T12:00" },
   });
   await chooseAudience();
 };
 const openDelete = async (name = "Hoạt động tích hợp 1") => {
   await userEvent.click(
-    within(await findRow(name)).getByRole("button", { name: `Xóa ${name}` })
+    within(await findRow(name)).getByRole("button", { name: `Xóa ${name}` }),
   );
   return screen.findByRole(
     "dialog",
     { name: `Bạn có muốn xóa ${name}?` },
-    { timeout: 5000 }
+    { timeout: 5000 },
   );
 };
 
@@ -235,17 +235,17 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     expect(within(row).getByText("Nội dung riêng 1")).toBeInTheDocument();
     expect(within(row).getByText("Chưa diễn ra")).toBeInTheDocument();
     expect(
-      within(row).getByRole("link", { name: "Cập nhật Hoạt động tích hợp 1" })
+      within(row).getByRole("link", { name: "Cập nhật Hoạt động tích hợp 1" }),
     ).toHaveAttribute("href", "/activities/1/edit");
     const ongoing = await findRow("Hoạt động tích hợp 2"),
       ended = await findRow("Hoạt động tích hợp 3");
     expect(within(ongoing).getByText("Đang diễn ra")).toBeInTheDocument();
     expect(within(ended).getByText("Đã kết thúc")).toBeInTheDocument();
     expect(
-      within(ongoing).queryByRole("button", { name: /Xóa/ })
+      within(ongoing).queryByRole("button", { name: /Xóa/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(ended).queryByRole("link", { name: /Cập nhật/ })
+      within(ended).queryByRole("link", { name: /Cập nhật/ }),
     ).not.toBeInTheDocument();
     expect(api.reads.map((url) => url.pathname)).toEqual([
       "/api/Event/events/1900-01-01/2999-12-31/1/6",
@@ -261,43 +261,43 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     mountActivity();
     expect(
       await within(
-        await screen.findByRole("table", {}, { timeout: 5000 })
-      ).findByText("Không có dữ liệu phù hợp", {}, { timeout: 5000 })
+        await screen.findByRole("table", {}, { timeout: 5000 }),
+      ).findByText("Không có dữ liệu phù hợp", {}, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("navigation", { name: "Phân trang" })
+      screen.queryByRole("navigation", { name: "Phân trang" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
   test("LIST-ERROR: a matched HTTP 500 replaces rows with error state and a real toast", async () => {
     server.use(
       http.get(listPath, () =>
-        HttpResponse.json({ message: "Danh sách tạm ngưng" }, { status: 500 })
-      )
+        HttpResponse.json({ message: "Danh sách tạm ngưng" }, { status: 500 }),
+      ),
     );
     mountActivity();
     expect(
-      await screen.findByRole("status", {}, { timeout: 5000 })
+      await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Danh sách tạm ngưng");
     expect(
       await within(screen.getByRole("table")).findByText(
         "Không thể tải dữ liệu",
         {},
-        { timeout: 5000 }
-      )
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(
-      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 1")
+      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 1"),
     ).not.toBeInTheDocument();
   });
   test("COUNT-SHAPE: an invalid count cannot present a successful partial list", async () => {
     server.use(http.get(countPath, () => HttpResponse.json({ count: "7" })));
     mountActivity();
     expect(
-      await screen.findByRole("status", {}, { timeout: 5000 })
+      await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Số lượng hoạt động không hợp lệ");
     expect(
-      within(screen.getByRole("table")).getByText("Không thể tải dữ liệu")
+      within(screen.getByRole("table")).getByText("Không thể tải dữ liệu"),
     ).toBeInTheDocument();
   });
   test("SEARCH: debounces, trims and encodes the keyword and resets page 2", async () => {
@@ -305,9 +305,9 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
       Array.from({ length: 7 }, (_, index) =>
         makeEvent(
           index + 1,
-          index === 6 ? { eventTitle: "Kết nối Việt & An" } : {}
-        )
-      )
+          index === 6 ? { eventTitle: "Kết nối Việt & An" } : {},
+        ),
+      ),
     );
     mountActivity();
     await findRow();
@@ -317,20 +317,20 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     await waitFor(
       () =>
         expect(
-          api.reads[api.reads.length - 1].searchParams.get("searchText")
+          api.reads[api.reads.length - 1].searchParams.get("searchText"),
         ).toBe("Việt & An"),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     const row = await findRow("Kết nối Việt & An");
     expect(within(row).getByRole("cell", { name: "1" })).toBeInTheDocument();
     expect(api.reads[api.reads.length - 1].pathname).toMatch(/\/1\/6$/);
     expect(
-      api.counts[api.counts.length - 1].searchParams.get("searchText")
+      api.counts[api.counts.length - 1].searchParams.get("searchText"),
     ).toBe("Việt & An");
     expect(
       api.reads.filter(
-        (url) => url.searchParams.get("searchText") === "Việt & An"
-      )
+        (url) => url.searchParams.get("searchText") === "Việt & An",
+      ),
     ).toHaveLength(1);
   });
   test("PERIOD: a date interval filters overlapping events and reaches both endpoints", async () => {
@@ -346,36 +346,36 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     await paste(screen.getByRole("textbox", { name: "Từ ngày" }), "15/01/2090");
     await paste(
       screen.getByRole("textbox", { name: "Đến ngày" }),
-      "15/01/2090"
+      "15/01/2090",
     );
     await waitFor(
       () =>
         expect(api.counts[api.counts.length - 1].pathname).toBe(
-          "/api/Event/count/2090-01-15/2090-01-15"
+          "/api/Event/count/2090-01-15/2090-01-15",
         ),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await findRow();
     expect(
-      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 2")
+      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 2"),
     ).not.toBeInTheDocument();
     expect(api.reads[api.reads.length - 1].pathname).toBe(
-      "/api/Event/events/2090-01-15/2090-01-15/1/6"
+      "/api/Event/events/2090-01-15/2090-01-15/1/6",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Mở lịch từ ngày" })
+      screen.getByRole("button", { name: "Mở lịch từ ngày" }),
     );
     await userEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: "Xóa khoảng ngày",
-      })
+      }),
     );
     await waitFor(
       () =>
         expect(api.counts[api.counts.length - 1].pathname).toBe(
-          "/api/Event/count/1900-01-01/2999-12-31"
+          "/api/Event/count/1900-01-01/2999-12-31",
         ),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await findRow("Hoạt động tích hợp 2");
     expect(screen.getByRole("textbox", { name: "Từ ngày" })).toHaveValue("");
@@ -404,7 +404,7 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     });
     try {
       api = setupActivityApi(
-        Array.from({ length: 7 }, (_, index) => makeEvent(index + 1))
+        Array.from({ length: 7 }, (_, index) => makeEvent(index + 1)),
       );
       mountActivity("/activities?page=999");
       await findRow();
@@ -416,7 +416,7 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
       });
       expect(screen.getByRole("button", { name: "2" })).toHaveAttribute(
         "aria-current",
-        "page"
+        "page",
       );
       const row = await findRow("Hoạt động tích hợp 7");
       expect(within(row).getByRole("cell", { name: "7" })).toBeInTheDocument();
@@ -454,7 +454,7 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
           }),
         ]);
       }),
-      http.get(countPath, () => HttpResponse.json(1))
+      http.get(countPath, () => HttpResponse.json(1)),
     );
     mountActivity();
     await findRow("Ban đầu");
@@ -471,7 +471,7 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
       });
       expect(await findRow("Kết quả mới")).toBeInTheDocument();
       expect(
-        within(screen.getByRole("table")).queryByText("Kết quả cũ")
+        within(screen.getByRole("table")).queryByText("Kết quả cũ"),
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     } finally {
@@ -486,37 +486,37 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
         permisions: [],
       });
       expect(
-        await screen.findByText("Trang không có quyền", {}, { timeout: 5000 })
+        await screen.findByText("Trang không có quyền", {}, { timeout: 5000 }),
       ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe("/403");
       expect(api.reads).toEqual([]);
       expect(api.counts).toEqual([]);
       expect(api.posts).toEqual([]);
-    }
+    },
   );
   test("VIEWER: hides mutations while keeping readable detail links", async () => {
     mountActivity("/activities", { ...activityUser, permisions: ["7.1"] });
     const row = await findRow();
     expect(
-      screen.queryByRole("button", { name: "Thêm hoạt động" })
+      screen.queryByRole("button", { name: "Thêm hoạt động" }),
     ).not.toBeInTheDocument();
     expect(
-      within(row).queryByRole("button", { name: /Xóa/ })
+      within(row).queryByRole("button", { name: /Xóa/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(row).queryByRole("link", { name: /Cập nhật/ })
+      within(row).queryByRole("link", { name: /Cập nhật/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(row).getByRole("link", { name: "Chi tiết Hoạt động tích hợp 1" })
+      within(row).getByRole("link", { name: "Chi tiết Hoạt động tích hợp 1" }),
     ).toHaveAttribute("href", "/activities/1");
   });
   test("SESSION: a matched module 401 clears the verified session and redirects", async () => {
     server.use(
-      http.get(listPath, () => new HttpResponse(null, { status: 401 }))
+      http.get(listPath, () => new HttpResponse(null, { status: 401 })),
     );
     const { router } = mountActivity();
     expect(
-      await screen.findByText("Trang đăng nhập", {}, { timeout: 5000 })
+      await screen.findByText("Trang đăng nhập", {}, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
     expect(localStorage.getItem("currentUser")).toBeNull();
@@ -528,36 +528,36 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const { router } = mountActivity();
     await findRow();
     await userEvent.click(
-      screen.getByRole("button", { name: "Thêm hoạt động" })
+      screen.getByRole("button", { name: "Thêm hoạt động" }),
     );
     await fillCreate("  Hoạt động vừa tạo  ");
     await paste(
       screen.getByRole("textbox", { name: "Địa điểm" }),
-      "  Phòng A  "
+      "  Phòng A  ",
     );
     await chooseAudience("Tất cả");
     await userEvent.click(
-      screen.getByRole("button", { name: "+ Thêm người nhận" })
+      screen.getByRole("button", { name: "+ Thêm người nhận" }),
     );
     const table = screen.getByRole("table");
     await paste(
       within(table).getByRole("textbox", { name: "Họ và tên người tham dự 1" }),
-      "  Hà | An  "
+      "  Hà | An  ",
     );
     await paste(
       within(table).getByRole("textbox", { name: "Email người tham dự 1" }),
-      "  ha@example.test  "
+      "  ha@example.test  ",
     );
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
     await waitFor(() => expect(api.posts).toHaveLength(1), { timeout: 5000 });
     await waitFor(
       () => expect(router.state.location.pathname).toBe("/activities"),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     const row = await findRow("Hoạt động vừa tạo");
     expect(api.posts).toHaveLength(1);
@@ -580,24 +580,24 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     });
     expect(router.state.historyAction).toBe("POP");
     await userEvent.click(
-      within(row).getByRole("link", { name: "Chi tiết Hoạt động vừa tạo" })
+      within(row).getByRole("link", { name: "Chi tiết Hoạt động vừa tạo" }),
     );
     await screen.findByRole(
       "heading",
       { name: "Chi tiết hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(
       await within(screen.getByRole("main")).findByText(
         "Hoạt động vừa tạo",
         {},
-        { timeout: 5000 }
-      )
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(
       within(await screen.findByRole("table", {}, { timeout: 5000 })).getByText(
-        "ha@example.test"
-      )
+        "ha@example.test",
+      ),
     ).toBeInTheDocument();
   });
   test("REQUIRED: blank name and missing audience block POST, then correction clears errors", async () => {
@@ -605,27 +605,60 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await screen.findByRole(
       "heading",
       { name: "Thêm hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await paste(screen.getByRole("textbox", { name: /^Tên hoạt động/ }), "   ");
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
     expect(
-      screen.getByText("Vui lòng nhập tên hoạt động.")
+      screen.getByText("Vui lòng nhập tên hoạt động."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Vui lòng chọn đối tượng được tham gia.")
+      screen.getByText("Vui lòng chọn đối tượng được tham gia."),
     ).toBeInTheDocument();
     expect(api.posts).toEqual([]);
     await paste(
       screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
-      "Đã sửa"
+      "Đã sửa",
     );
     await chooseAudience();
     expect(
-      screen.queryByText("Vui lòng nhập tên hoạt động.")
+      screen.queryByText("Vui lòng nhập tên hoạt động."),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText("Vui lòng chọn đối tượng được tham gia.")
+      screen.queryByText("Vui lòng chọn đối tượng được tham gia."),
+    ).not.toBeInTheDocument();
+  });
+  test("REQUIRED-TIME: blank start and end block POST, then picking both clears the errors", async () => {
+    mountActivity("/activities/new");
+    await screen.findByRole(
+      "heading",
+      { name: "Thêm hoạt động", level: 1 },
+      { timeout: 5000 },
+    );
+    await paste(
+      screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
+      "Thiếu thời gian",
+    );
+    await chooseAudience();
+    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+    expect(
+      screen.getByText("Vui lòng chọn thời gian bắt đầu."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Vui lòng chọn thời gian kết thúc."),
+    ).toBeInTheDocument();
+    expect(api.posts).toEqual([]);
+    fireEvent.change(screen.getByLabelText(/^Thời gian bắt đầu/), {
+      target: { value: "2090-01-15T10:00" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Thời gian kết thúc/), {
+      target: { value: "2090-01-15T12:00" },
+    });
+    expect(
+      screen.queryByText("Vui lòng chọn thời gian bắt đầu."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Vui lòng chọn thời gian kết thúc."),
     ).not.toBeInTheDocument();
   });
   test.each([
@@ -644,38 +677,38 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     async ({ start, end, error }) => {
       mountActivity("/activities/new");
       await fillCreate();
-      fireEvent.change(screen.getByLabelText("Thời gian bắt đầu"), {
+      fireEvent.change(screen.getByLabelText(/^Thời gian bắt đầu/), {
         target: { value: start },
       });
-      fireEvent.change(screen.getByLabelText("Thời gian kết thúc"), {
+      fireEvent.change(screen.getByLabelText(/^Thời gian kết thúc/), {
         target: { value: end },
       });
       await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
       expect(screen.getByText(error)).toBeInTheDocument();
       expect(api.posts).toEqual([]);
-    }
+    },
   );
   test("GUEST: validates added guest fields; removing the invalid guest permits saving", async () => {
     mountActivity("/activities/new");
     await fillCreate();
     await userEvent.click(
-      screen.getByRole("button", { name: "+ Thêm người nhận" })
+      screen.getByRole("button", { name: "+ Thêm người nhận" }),
     );
     let table = screen.getByRole("table");
     await paste(
       within(table).getByRole("textbox", { name: "Email người tham dự 1" }),
-      "sai-email"
+      "sai-email",
     );
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
     expect(
-      within(table).getByText("Vui lòng nhập họ và tên.")
+      within(table).getByText("Vui lòng nhập họ và tên."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole("textbox", { name: "Email người tham dự 1" })
+      within(table).getByRole("textbox", { name: "Email người tham dự 1" }),
     ).toHaveAttribute("aria-invalid", "true");
     expect(api.posts).toEqual([]);
     await userEvent.click(
-      within(table).getByRole("button", { name: "Xóa người tham dự 1" })
+      within(table).getByRole("button", { name: "Xóa người tham dự 1" }),
     );
     table = screen.getByRole("table");
     expect(within(table).queryByRole("textbox")).not.toBeInTheDocument();
@@ -683,40 +716,40 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await findRow("Hoạt động vừa tạo");
     expect(api.posts[0].eventOptions).toEqual(["committee"]);
   });
   test("DETAIL: resolves past 1000 records and displays readonly content instead of a fake editable form", async () => {
     api = setupActivityApi(
-      Array.from({ length: 1001 }, (_, index) => makeEvent(index + 1))
+      Array.from({ length: 1001 }, (_, index) => makeEvent(index + 1)),
     );
     mountActivity("/activities/1001");
     expect(
       await within(
-        await screen.findByRole("main", {}, { timeout: 5000 })
-      ).findByText("Hoạt động tích hợp 1001", {}, { timeout: 5000 })
+        await screen.findByRole("main", {}, { timeout: 5000 }),
+      ).findByText("Hoạt động tích hợp 1001", {}, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(
-      within(screen.getByRole("main")).getByText("Nội dung riêng 1001")
+      within(screen.getByRole("main")).getByText("Nội dung riêng 1001"),
     ).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getAllByRole("textbox")).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ textContent: "Hoạt động tích hợp 1001" }),
-      ])
+      ]),
     );
     expect(
       within(screen.getByRole("main"))
         .getAllByRole("textbox")
-        .every((field) => field.getAttribute("aria-readonly") === "true")
+        .every((field) => field.getAttribute("aria-readonly") === "true"),
     ).toBe(true);
     expect(api.reads.map((url) => url.pathname)).toEqual([
       "/api/Event/events/1900-01-01/2999-12-31/1/1000",
       "/api/Event/events/1900-01-01/2999-12-31/2/1000",
     ]);
     expect(
-      screen.queryByRole("button", { name: "Cập nhật" })
+      screen.queryByRole("button", { name: "Cập nhật" }),
     ).not.toBeInTheDocument();
   });
   test("EDIT: prefilled data produces the real numeric PUT and keeps the original organizer", async () => {
@@ -724,7 +757,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const name = await screen.findByRole(
       "textbox",
       { name: /^Tên hoạt động/ },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(name).toHaveValue("Hoạt động tích hợp 1");
     await paste(name, "  Hoạt động đã cập nhật  ");
@@ -732,12 +765,12 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await waitFor(() => expect(api.puts).toHaveLength(1), { timeout: 5000 });
     await waitFor(
       () => expect(router.state.location.pathname).toBe("/activities"),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await findRow("Hoạt động đã cập nhật");
     expect(api.puts).toHaveLength(1);
@@ -759,17 +792,22 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const main = within(await screen.findByRole("main", {}, { timeout: 5000 }));
     await main.findByText("Hoạt động tích hợp 1", {}, { timeout: 5000 });
     expect(
-      main.getByRole("textbox", { name: /^Tên hoạt động/ })
+      main.getByRole("textbox", { name: /^Tên hoạt động/ }),
     ).toBeInTheDocument();
   });
   test("CANCEL: leaving a dirty create form does not POST", async () => {
     const { router } = mountActivity("/activities/new");
     await fillCreate();
     await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Đồng ý",
+      }),
+    );
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await findRow();
     expect(router.state.location.pathname).toBe("/activities");
@@ -784,27 +822,27 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
             ? HttpResponse.json(false)
             : HttpResponse.json(
                 { message: "Không lưu được hoạt động" },
-                { status: 500 }
-              )
-        )
+                { status: 500 },
+              ),
+        ),
       );
       const { router } = mountActivity("/activities/new");
       await fillCreate();
       await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
       expect(
-        await screen.findByRole("status", {}, { timeout: 5000 })
+        await screen.findByRole("status", {}, { timeout: 5000 }),
       ).toHaveTextContent(/Thêm hoạt động thất bại/);
       await waitFor(
         () =>
           expect(screen.getByRole("button", { name: "Thêm" })).toBeEnabled(),
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
       expect(router.state.location.pathname).toBe("/activities/new");
       expect(
-        screen.getByRole("textbox", { name: /^Tên hoạt động/ })
+        screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
       ).toHaveValue("Hoạt động vừa tạo");
       expect(
-        screen.queryByText("Đã thêm Hoạt động vừa tạo")
+        screen.queryByText("Đã thêm Hoạt động vừa tạo"),
       ).not.toBeInTheDocument();
       server.use(
         http.post("/api/Event", async ({ request }) => {
@@ -812,22 +850,22 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
           api.posts.push(body);
           api.records.unshift({ ...body, eventId: 2 });
           return new HttpResponse(null, { status: 204 });
-        })
+        }),
       );
       await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
       await waitFor(() => expect(api.posts).toHaveLength(1), { timeout: 5000 });
       await waitFor(
         () => expect(router.state.location.pathname).toBe("/activities"),
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
       await screen.findByRole(
         "heading",
         { name: "Danh sách hoạt động", level: 1 },
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
       await findRow("Hoạt động vừa tạo");
       expect(api.posts).toHaveLength(1);
-    }
+    },
   );
   test("DELETE-CANCEL: dismissing confirmation leaves the event and sends no DELETE", async () => {
     mountActivity();
@@ -838,32 +876,32 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     expect(
       within(screen.getByRole("table")).getByRole("link", {
         name: "Chi tiết Hoạt động tích hợp 1",
-      })
+      }),
     ).toBeInTheDocument();
   });
   test("DELETE: confirmation deletes the last row of page 2 and returns to page 1", async () => {
     api = setupActivityApi(
-      Array.from({ length: 7 }, (_, index) => makeEvent(index + 1))
+      Array.from({ length: 7 }, (_, index) => makeEvent(index + 1)),
     );
     mountActivity();
     await findRow();
     await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
     const dialog = await openDelete("Hoạt động tích hợp 7");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Đồng ý" })
+      within(dialog).getByRole("button", { name: "Đồng ý" }),
     );
     await waitFor(() => expect(api.deletes).toEqual([7]), { timeout: 5000 });
     await waitFor(
       () => expect(api.reads[api.reads.length - 1].pathname).toMatch(/\/1\/6$/),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(await findRow()).toBeInTheDocument();
     expect(api.deletes).toEqual([7]);
     expect(
-      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 7")
+      within(screen.getByRole("table")).queryByText("Hoạt động tích hợp 7"),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("navigation", { name: "Phân trang" })
+      screen.queryByRole("navigation", { name: "Phân trang" }),
     ).not.toBeInTheDocument();
   });
   test("DELETE-ERROR: a false response leaves the row and does not reload or claim success", async () => {
@@ -872,15 +910,15 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const dialog = await openDelete();
     const readsBefore = api.reads.length;
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Đồng ý" })
+      within(dialog).getByRole("button", { name: "Đồng ý" }),
     );
     expect(
-      await screen.findByRole("status", {}, { timeout: 5000 })
+      await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Xóa hoạt động thất bại");
     expect(await findRow()).toBeInTheDocument();
     expect(api.reads).toHaveLength(readsBefore);
     expect(
-      screen.queryByText("Đã xóa Hoạt động tích hợp 1")
+      screen.queryByText("Đã xóa Hoạt động tích hợp 1"),
     ).not.toBeInTheDocument();
   });
   test.each(["ongoing", "ended"])(
@@ -897,35 +935,35 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
         await screen.findByText(
           "Chỉ có thể cập nhật hoạt động chưa diễn ra.",
           {},
-          { timeout: 5000 }
-        )
+          { timeout: 5000 },
+        ),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Cập nhật" })
+        screen.queryByRole("button", { name: "Cập nhật" }),
       ).not.toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Đóng" }));
       await screen.findByRole(
         "heading",
         { name: "Chi tiết hoạt động", level: 1 },
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
       expect(
         await within(screen.getByRole("main")).findByText(
           "Hoạt động tích hợp 1",
           {},
-          { timeout: 5000 }
-        )
+          { timeout: 5000 },
+        ),
       ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe("/activities/1");
       expect(api.puts).toEqual([]);
-    }
+    },
   );
   test("STATUS-RACE: an event starting while the edit form is open blocks PUT", async () => {
     mountActivity("/activities/1/edit");
     await screen.findByRole(
       "textbox",
       { name: /^Tên hoạt động/ },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     jest
       .spyOn(Date, "now")
@@ -935,12 +973,12 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(
-      await screen.findByRole("status", {}, { timeout: 5000 })
+      await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Chỉ có thể cập nhật hoạt động chưa diễn ra.");
     await waitFor(
       () =>
         expect(screen.getByRole("button", { name: "Cập nhật" })).toBeEnabled(),
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(api.puts).toEqual([]);
   });
@@ -952,7 +990,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
         submissions += 1;
         await release.promise;
         return HttpResponse.json(false);
-      })
+      }),
     );
     mountActivity("/activities/new");
     await fillCreate();
@@ -976,7 +1014,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
   });
   test("KEEP-PAGE: navigates back to page 2 after viewing or editing an item on page 2", async () => {
     api = setupActivityApi(
-      Array.from({ length: 7 }, (_, index) => makeEvent(index + 1))
+      Array.from({ length: 7 }, (_, index) => makeEvent(index + 1)),
     );
     mountActivity();
     await findRow();
@@ -984,12 +1022,12 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const row7 = await findRow("Hoạt động tích hợp 7");
 
     await userEvent.click(
-      within(row7).getByRole("link", { name: "Cập nhật Hoạt động tích hợp 7" })
+      within(row7).getByRole("link", { name: "Cập nhật Hoạt động tích hợp 7" }),
     );
     const nameInput = await screen.findByRole(
       "textbox",
       { name: /^Tên hoạt động/ },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     await paste(nameInput, "Hoạt động trang 2 đã sửa");
     await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
@@ -997,12 +1035,12 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(await findRow("Hoạt động trang 2 đã sửa")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "2" })).toHaveAttribute(
       "aria-current",
-      "page"
+      "page",
     );
   });
 });
@@ -1010,7 +1048,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
 describe("IT-ACT-03 – participants, enrichment and export", () => {
   const members = () =>
     Array.from({ length: 9 }, (_, index) =>
-      makeMember(index + 1, index < 7 ? "Individual" : "IndividualPartner")
+      makeMember(index + 1, index < 7 ? "Individual" : "IndividualPartner"),
     );
   test("ENRICH: joins by normalized code, derives attendance and renders global totals", async () => {
     api = setupActivityApi([makeParticipantEvent()], members());
@@ -1019,13 +1057,13 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     expect(within(row).getByText("guest1@example.test")).toBeInTheDocument();
     expect(within(row).getByText("Tham gia")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Tổng số Khách hàng\s*9/
+      /Tổng số Khách hàng\s*9/,
     );
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Số lượng Khách hàng tham gia\s*6/
+      /Số lượng Khách hàng tham gia\s*6/,
     );
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Số lượng Khách hàng không tham gia\s*3/
+      /Số lượng Khách hàng không tham gia\s*3/,
     );
     expect(api.searches.map((url) => url.pathname)).toEqual([
       "/api/Search/0/___%40_%40___/___%40_%40___/___%40_%40___/___%40_%40___/1/1000",
@@ -1039,21 +1077,21 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     await findRow(/Khách mời 1\b/);
     await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
     expect(
-      within(await findRow(/Khách mời 7\b/)).getByRole("cell", { name: "7" })
+      within(await findRow(/Khách mời 7\b/)).getByRole("cell", { name: "7" }),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Đối tượng" }));
     await userEvent.click(
-      screen.getByRole("option", { name: "Đối tác cá nhân" })
+      screen.getByRole("option", { name: "Đối tác cá nhân" }),
     );
     const row = await findRow(/Khách mời 8\b/);
     expect(within(row).getByRole("cell", { name: "1" })).toBeInTheDocument();
     expect(within(row).getByText("Không tham gia")).toBeInTheDocument();
     expect(within(row).getByText("--")).toBeInTheDocument();
     expect(
-      screen.queryByRole("navigation", { name: "Phân trang" })
+      screen.queryByRole("navigation", { name: "Phân trang" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Tổng số Khách hàng\s*9/
+      /Tổng số Khách hàng\s*9/,
     );
     expect(api.reads).toHaveLength(1);
     expect(api.searches).toHaveLength(1);
@@ -1065,10 +1103,10 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     expect(within(row).getByText("Chưa bắt đầu")).toBeInTheDocument();
     expect(within(row).getByText("--")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Số lượng Khách hàng tham gia\s*0/
+      /Số lượng Khách hàng tham gia\s*0/,
     );
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Số lượng Khách hàng không tham gia\s*0/
+      /Số lượng Khách hàng không tham gia\s*0/,
     );
   });
   test("CSV: exports every filtered page with correct event filename, quoting and URL cleanup", async () => {
@@ -1079,11 +1117,11 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       downloadedName = "";
     const originalCreate = Object.getOwnPropertyDescriptor(
       URL,
-      "createObjectURL"
+      "createObjectURL",
     );
     const originalRevoke = Object.getOwnPropertyDescriptor(
       URL,
-      "revokeObjectURL"
+      "revokeObjectURL",
     );
     const create = jest.fn((blob: Blob) => {
       csvBlob = blob;
@@ -1108,10 +1146,10 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       await findRow(/Khách, "Một"/);
       await userEvent.click(screen.getByRole("button", { name: "Đối tượng" }));
       await userEvent.click(
-        screen.getByRole("option", { name: "Khách hàng cá nhân" })
+        screen.getByRole("option", { name: "Khách hàng cá nhân" }),
       );
       await userEvent.click(
-        screen.getByRole("button", { name: "Xuất file (.csv)" })
+        screen.getByRole("button", { name: "Xuất file (.csv)" }),
       );
       expect(create).toHaveBeenCalledTimes(1);
       expect(csvBlob).toBeInstanceOf(Blob);
@@ -1123,11 +1161,11 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       });
       expect(downloadedName).toBe("khach-hang-tham-gia-1.csv");
       expect(text).toContain(
-        '"Mã Khách hàng","Tên Khách hàng","Email","Trạng thái tham gia","Thời gian tham gia"'
+        '"Mã Khách hàng","Tên Khách hàng","Email","Trạng thái tham gia","Thời gian tham gia"',
       );
       expect(text).toContain('"Khách, ""Một"""');
       expect(text).toContain(
-        '"7","KH7","Khách mời 7","guest7@example.test","Không tham gia",""'
+        '"7","KH7","Khách mời 7","guest7@example.test","Không tham gia",""',
       );
       expect(text).not.toContain("guest8@example.test");
       expect(text.split("\r\n")).toHaveLength(8);
@@ -1144,40 +1182,40 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
   test("EMPTY-NAVIGATION: no participants skips Search and closes through the real detail route", async () => {
     const { router } = mountActivity("/activities/1");
     await within(
-      await screen.findByRole("main", {}, { timeout: 5000 })
+      await screen.findByRole("main", {}, { timeout: 5000 }),
     ).findByText("Hoạt động tích hợp 1", {}, { timeout: 5000 });
     await userEvent.click(
-      screen.getByRole("button", { name: "Danh sách Khách hàng" })
+      screen.getByRole("button", { name: "Danh sách Khách hàng" }),
     );
     await screen.findByRole(
       "heading",
       { name: "Danh sách Khách hàng", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(
       await within(screen.getByRole("table")).findByText(
         "Không có dữ liệu phù hợp",
         {},
-        { timeout: 5000 }
-      )
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(api.searches).toEqual([]);
     const header = screen.getByRole("banner");
     expect(
-      within(header).getByRole("link", { name: "Chi tiết hoạt động" })
+      within(header).getByRole("link", { name: "Chi tiết hoạt động" }),
     ).toHaveAttribute("href", "/activities/1");
     await userEvent.click(screen.getByRole("button", { name: "Đóng" }));
     await screen.findByRole(
       "heading",
       { name: "Chi tiết hoạt động", level: 1 },
-      { timeout: 5000 }
+      { timeout: 5000 },
     );
     expect(
       await within(screen.getByRole("main")).findByText(
         "Hoạt động tích hợp 1",
         {},
-        { timeout: 5000 }
-      )
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/activities/1");
   });
@@ -1188,8 +1226,8 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       await screen.findByRole(
         "heading",
         { name: "Không tìm thấy hoạt động" },
-        { timeout: 5000 }
-      )
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(api.searches).toEqual([]);
@@ -1200,16 +1238,16 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       http.get(searchPath, () =>
         HttpResponse.json(
           { message: "Không đọc được hội viên" },
-          { status: 500 }
-        )
-      )
+          { status: 500 },
+        ),
+      ),
     );
     mountActivity("/activities/1/participants");
     const row = await findRow(/KH2\b/);
     expect(within(row).getAllByText("--")).toHaveLength(2);
     expect(within(row).getByText("Tham gia")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Tổng số Khách hàng\s*9/
+      /Tổng số Khách hàng\s*9/,
     );
   });
   test("ID-RACE: delayed enrichment for the previous event cannot replace a new participant list", async () => {
@@ -1223,7 +1261,7 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
         await release.promise;
         finished.resolve();
         return HttpResponse.json(members());
-      })
+      }),
     );
     const { router } = mountActivity("/activities/1/participants");
     try {
@@ -1236,29 +1274,29 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       await screen.findByRole(
         "heading",
         { name: "Danh sách Khách hàng", level: 1 },
-        { timeout: 5000 }
+        { timeout: 5000 },
       );
       expect(
         await within(screen.getByRole("table")).findByText(
           "Không có dữ liệu phù hợp",
           {},
-          { timeout: 5000 }
-        )
+          { timeout: 5000 },
+        ),
       ).toBeInTheDocument();
       await act(async () => {
         release.resolve();
         await finished.promise;
       });
       expect(
-        within(screen.getByRole("table")).queryByText("Khách mời 1")
+        within(screen.getByRole("table")).queryByText("Khách mời 1"),
       ).not.toBeInTheDocument();
       expect(screen.getByRole("main")).toHaveTextContent(
-        /Tổng số Khách hàng\s*0/
+        /Tổng số Khách hàng\s*0/,
       );
       expect(
         within(screen.getByRole("banner")).getByRole("link", {
           name: "Chi tiết hoạt động",
-        })
+        }),
       ).toHaveAttribute("href", "/activities/2");
     } finally {
       release.resolve();

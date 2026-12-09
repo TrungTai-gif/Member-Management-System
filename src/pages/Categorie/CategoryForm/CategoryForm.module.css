@@ -103,6 +103,12 @@
   color: var(--color-gray-300);
 }
 
+@media (pointer: coarse) {
+  .description-input {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 .form-actions {
   display: flex;
   flex-shrink: 0;

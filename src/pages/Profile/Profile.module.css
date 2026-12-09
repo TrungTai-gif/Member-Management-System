@@ -231,6 +231,12 @@
   font-family: var(--font);
   font-size: var(--fs-14);
 }
+
+@media (pointer: coarse) {
+  .profile-form-password input {
+    font-size: max(16px, var(--fs-14));
+  }
+}
 /* hiá»ƒn thi va áº©n mk */
 .profile-form-password input[aria-invalid="true"] {
   border-color: var(--DC2626);

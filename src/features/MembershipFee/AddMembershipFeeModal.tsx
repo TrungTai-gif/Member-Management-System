@@ -13,6 +13,7 @@ import { getUnpaidFeeYears } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { toast } from "../../utils/toast";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useUnsavedCancel } from "../../hooks/useUnsavedCancel";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
@@ -206,9 +207,18 @@ const AddMembershipFeeForm = ({
     }
   };
 
+  const isDirty = Boolean(
+    customer || paidDate || content.trim() || selectedYears.length > 0,
+  );
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty,
+    onConfirmCancel: onClose,
+    portal: false,
+  });
+
   const handleClose = () => {
     if (!isSubmitting) {
-      onClose();
+      requestCancel();
     }
   };
 
@@ -236,6 +246,7 @@ const AddMembershipFeeForm = ({
         </>
       }
     >
+      {cancelModal}
       <div className={styles.formGrid}>
         <div className={styles.column}>
           <div className={styles.field}>

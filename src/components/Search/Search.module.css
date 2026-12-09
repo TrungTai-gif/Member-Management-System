@@ -71,6 +71,13 @@
   line-height: normal;
 }
 
+@media (pointer: coarse) {
+  .search-input,
+  .search-input::placeholder {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 .search-icon {
   width: calc(20px * var(--s));
   aspect-ratio: 1;

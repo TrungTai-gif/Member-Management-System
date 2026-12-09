@@ -2,6 +2,7 @@
 @value radio-field, radio-label, radio-control, radio-options from "../../components/Radio/Radio.module.css";
 @value filter-select-wrapper, filter-options from "../../components/Filter/Filter.module.css";
 @value select-control from "../../components/Select/Select.module.css";
+@value searchRow from "../../components/ResponsiveToolbar/ResponsiveToolbar.module.css";
 
 .list-card,
 .form-card,
@@ -48,8 +49,8 @@
   gap: var(--sp-16);
   min-width: 0;
 }
-.search-toolbar {
-  justify-content: flex-end;
+.list-toolbar > .searchRow:only-child {
+  margin-left: 0;
 }
 .search-control {
   max-width: 100%;

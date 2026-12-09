@@ -174,6 +174,17 @@
   margin-top: calc(40px * var(--s));
 }
 
+.required {
+  color: var(--color-red-700);
+  font-weight: var(--fw-500);
+}
+
+.permissionError {
+  margin: 0 0 var(--sp-08);
+  color: var(--color-red-700);
+  font-size: var(--fs-14);
+}
+
 @media (max-width: 1024px) {
   .formGrid {
     grid-template-columns: minmax(0, 1fr);

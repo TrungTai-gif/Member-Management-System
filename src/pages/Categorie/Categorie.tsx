@@ -33,6 +33,7 @@ import type {
 import { searchItems } from "../../utils/search";
 import { toast } from "../../utils/toast";
 import { isAbortError } from "../../services/apiHelper";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { useTableParams } from "../../hooks/useTableParams";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
@@ -689,6 +690,31 @@ const FieldForm = ({
           { name: "", description: "" },
         ];
   });
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot({
+      name: record?.name ?? "",
+      code: record?.code ?? "",
+      description: record?.description ?? "",
+      industryCode: record?.industryCode ?? "",
+      groups:
+        record?.groups && record.groups.length > 0
+          ? record.groups
+          : readOnly
+            ? []
+            : [
+                { name: "", description: "" },
+                { name: "", description: "" },
+              ],
+    }),
+  );
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      !readOnly &&
+      toFormSnapshot({ name, code, description, industryCode, groups }) !==
+        initialSnapshot,
+    onConfirmCancel: () => goBack(isEdit ? detailPath : fieldPath),
+  });
 
   const [errors, setErrors] = useState<
     Partial<Record<"name" | "code" | "industryCode", string>>
@@ -1028,7 +1054,11 @@ const FieldForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => goBack(isEdit ? detailPath : fieldPath)}
+          onClick={
+            readOnly
+              ? () => goBack(isEdit ? detailPath : fieldPath)
+              : requestCancel
+          }
         />
 
         {(!readOnly || can("16.3")) && (
@@ -1042,6 +1072,7 @@ const FieldForm = ({
           />
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };
@@ -1147,6 +1178,20 @@ const CategoryForm = ({
   const [name, setName] = useState(record?.name ?? "");
   const [code, setCode] = useState(record?.code ?? "");
   const [description, setDescription] = useState(record?.description ?? "");
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot({
+      name: record?.name ?? "",
+      code: record?.code ?? "",
+      description: record?.description ?? "",
+    }),
+  );
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      !readOnly &&
+      toFormSnapshot({ name, code, description }) !== initialSnapshot,
+    onConfirmCancel: () => goBack(isEdit ? detailPath : path),
+  });
 
   const [errors, setErrors] = useState<
     Partial<Record<"name" | "code", string>>
@@ -1295,7 +1340,9 @@ const CategoryForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => goBack(isEdit ? detailPath : path)}
+          onClick={
+            readOnly ? () => goBack(isEdit ? detailPath : path) : requestCancel
+          }
         />
 
         {(!readOnly || can(permissions.edit)) && (
@@ -1309,6 +1356,7 @@ const CategoryForm = ({
           />
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };

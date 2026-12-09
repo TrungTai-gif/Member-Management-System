@@ -23,6 +23,7 @@ const HOME_GROUP = "Chức năng trang chủ";
 const FEE_GROUP = "Chức năng hội phí";
 const ROLE_GROUP = "Chức năng cài đặt - Quản lý vai trò";
 const DUPLICATE_CODE = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
+const REQUIRED_PERMISSION_MSG = "Vui lòng chọn ít nhất một quyền";
 
 const VIEW_ONLY = ["13.1"];
 const VIEW_AND_DELETE = ["13.1", "13.2"];
@@ -490,7 +491,7 @@ describe("Quản lý vai trò: thêm vai trò", () => {
       .forEach((checkbox) => expect(checkbox).not.toBeChecked());
   });
 
-  test("gửi form trống hiện lỗi hai ô và không gọi API", async () => {
+  test("gửi form trống hiện lỗi các trường bắt buộc và không gọi API", async () => {
     const { calls } = serveRoles([makeRole(1)]);
     setupRoles(VIEW_AND_CREATE, createPath);
     await waitForRoleList(calls);
@@ -499,6 +500,7 @@ describe("Quản lý vai trò: thêm vai trò", () => {
 
     expect(await screen.findByText("Vui lòng nhập tên vai trò")).toBeVisible();
     expect(screen.getByText("Vui lòng nhập mã vai trò")).toBeVisible();
+    expect(screen.getByText(REQUIRED_PERMISSION_MSG)).toBeVisible();
     expect(calls.created).toHaveLength(0);
   });
 
@@ -509,6 +511,7 @@ describe("Quản lý vai trò: thêm vai trò", () => {
 
     userEvent.type(nameInput(), "   ");
     userEvent.type(codeInput(), "VT0100");
+    userEvent.click(permissionIn(FEE_GROUP, "Xem danh sách"));
     userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(await screen.findByText("Vui lòng nhập tên vai trò")).toBeVisible();
@@ -522,10 +525,31 @@ describe("Quản lý vai trò: thêm vai trò", () => {
 
     userEvent.type(nameInput(), "Vai trò mới");
     userEvent.type(codeInput(), " vt0001 ");
+    userEvent.click(permissionIn(FEE_GROUP, "Xem danh sách"));
     userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(await screen.findByText(DUPLICATE_CODE)).toBeVisible();
     expect(calls.created).toHaveLength(0);
+  });
+
+  test("không chọn quyền nào bị chặn, hiện lỗi và xóa lỗi ngay khi chọn quyền", async () => {
+    const { calls } = serveRoles([makeRole(1)]);
+    setupRoles(VIEW_AND_CREATE, createPath);
+    await waitForRoleList(calls);
+
+    userEvent.type(nameInput(), "Vai trò chưa phân quyền");
+    userEvent.type(codeInput(), "VT0100");
+    userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+
+    expect(await screen.findByText(REQUIRED_PERMISSION_MSG)).toBeVisible();
+    expect(calls.created).toHaveLength(0);
+
+    userEvent.click(permissionIn(FEE_GROUP, "Xem danh sách"));
+    await waitFor(() =>
+      expect(
+        screen.queryByText(REQUIRED_PERMISSION_MSG),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   test("Chọn tất cả của nhóm chuyển giữa chưa chọn, chọn một phần và chọn hết", async () => {
@@ -590,6 +614,7 @@ describe("Quản lý vai trò: thêm vai trò", () => {
 
     userEvent.type(nameInput(), "Vai trò mới");
     userEvent.type(codeInput(), "VT0100");
+    userEvent.click(permissionIn(FEE_GROUP, "Xem danh sách"));
     userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(await screen.findByText("Thêm vai trò thất bại")).toBeVisible();
@@ -608,8 +633,8 @@ describe("Quản lý vai trò: thêm vai trò", () => {
           id: 9,
           code: "VT0100",
           name: "Vai trò mới",
-          permisions: [],
-          permissionIds: [],
+          permisions: ["8.1"],
+          permissionIds: ["8.1"],
         });
       }),
     );
@@ -617,6 +642,7 @@ describe("Quản lý vai trò: thêm vai trò", () => {
     await waitForRoleList(calls);
     userEvent.type(nameInput(), "Vai trò mới");
     userEvent.type(codeInput(), "VT0100");
+    userEvent.click(permissionIn(FEE_GROUP, "Xem danh sách"));
     const submit = screen.getByRole("button", { name: "Thêm" });
 
     userEvent.click(submit);
@@ -634,6 +660,8 @@ describe("Quản lý vai trò: thêm vai trò", () => {
     userEvent.type(nameInput(), "Vai trò nháp");
 
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(USERS_PATH),
@@ -816,6 +844,20 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
     expect(calls.updated).toHaveLength(0);
   });
 
+  test("bỏ chọn hết quyền rồi bấm Lưu bị chặn và không gọi API", async () => {
+    const { calls } = serveRoles(roles);
+    setupRoles(VIEW_AND_EDIT, editPath);
+    await screen.findByDisplayValue("Kế toán");
+
+    userEvent.click(permissionIn(HOME_GROUP, "Xem danh sách"));
+    userEvent.click(permissionIn(HOME_GROUP, "Tải tập tin"));
+    userEvent.click(permissionIn(ROLE_GROUP, "Xem danh sách vai trò"));
+    userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    expect(await screen.findByText(REQUIRED_PERMISSION_MSG)).toBeVisible();
+    expect(calls.updated).toHaveLength(0);
+  });
+
   test("bấm Hủy bỏ thay đổi, về trang chi tiết và không gọi API", async () => {
     const { calls } = serveRoles(roles);
     const { router } = setupRoles(VIEW_AND_EDIT, editPath);
@@ -824,6 +866,8 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
     userEvent.type(nameInput(), "Tên chưa lưu");
 
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${USERS_PATH}/roles/2`),

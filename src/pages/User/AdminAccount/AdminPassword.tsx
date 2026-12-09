@@ -11,6 +11,7 @@ type AdminPasswordProps = {
   label: string;
   value: string;
   placeholder: string;
+  required?: boolean;
   error?: string;
   onChange: (value: string) => void;
 };
@@ -21,13 +22,13 @@ function AdminPassword({
   label,
   value,
   placeholder,
+  required,
   error,
   onChange,
 }: AdminPasswordProps) {
   const [visible, setVisible] = useState(false);
   const errorId = `${id}-error`;
 
-  // An hoac hien noi dung mat khau.
   const togglePassword = () => {
     setVisible((current) => !current);
   };
@@ -36,6 +37,12 @@ function AdminPassword({
     <div className={styles.passwordRow}>
       <label className={styles.passwordLabel} htmlFor={id}>
         {label}
+        {required && (
+          <span className={styles.passwordRequired} aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
       </label>
 
       <div className={styles.passwordControl}>
@@ -50,6 +57,7 @@ function AdminPassword({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
+            aria-required={required || undefined}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             autoComplete="new-password"

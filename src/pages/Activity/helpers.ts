@@ -133,6 +133,18 @@ export const validateActivity = (
   // Giữ quy tắc thời gian riêng của Activity, sau đó kiểm tra các trường bắt buộc.
   const errors = validateTimes(values, futureOnly);
   checkRequired(errors, "name", values.name, "Vui lòng nhập tên hoạt động.");
+  checkRequired(
+    errors,
+    "startsAt",
+    values.startsAt,
+    "Vui lòng chọn thời gian bắt đầu.",
+  );
+  checkRequired(
+    errors,
+    "endsAt",
+    values.endsAt,
+    "Vui lòng chọn thời gian kết thúc.",
+  );
   if (!values.audience.length)
     errors.audience = "Vui lòng chọn đối tượng được tham gia.";
   values.guests.forEach((guest) => {

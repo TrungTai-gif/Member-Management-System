@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { server } from "../../../mocks/server";
@@ -405,6 +405,8 @@ describe("Hồ sơ cá nhân: chỉnh sửa", () => {
     userEvent.type(passwordInput(), "matkhau-nhap-do");
 
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     expect(
       await screen.findByRole("button", { name: "Chỉnh sửa" }),

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
 
@@ -19,6 +19,7 @@ import {
 } from "../../../utils/validate/validateCategory";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
@@ -228,6 +229,24 @@ function CertificateForm({ mode }: CertificateFormProps) {
     );
   };
 
+  const initialValues = useMemo<CategoryValues>(
+    () =>
+      mode === "create" || !certificate
+        ? EMPTY_VALUES
+        : {
+            code: certificate.code,
+            name: certificate.name,
+            description: certificate.description || "",
+          },
+    [mode, certificate],
+  );
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      mode !== "detail" &&
+      toFormSnapshot(values) !== toFormSnapshot(initialValues),
+    onConfirmCancel: handleCancel,
+  });
+
   if (mode !== "create" && loading && !certificate) {
     return (
       <section className="content">
@@ -253,30 +272,33 @@ function CertificateForm({ mode }: CertificateFormProps) {
   }
 
   return (
-    <CategoryForm
-      mode={mode}
-      title={
-        mode === "create"
-          ? "Thêm chứng chỉ"
-          : mode === "detail"
-            ? "Chi tiết chứng chỉ"
-            : "Chỉnh sửa chứng chỉ"
-      }
-      itemName="chứng chỉ"
-      values={values}
-      errors={errors}
-      submitting={submitting}
-      onChange={handleChange}
-      onSubmit={handleSave}
-      onCancel={handleCancel}
-      onEdit={() =>
-        navigate(
-          `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId ?? "")}/edit`,
-        )
-      }
-      canEdit={hasPermission("19.3")}
-      onKeyDown={handleKeyDown}
-    />
+    <>
+      <CategoryForm
+        mode={mode}
+        title={
+          mode === "create"
+            ? "Thêm chứng chỉ"
+            : mode === "detail"
+              ? "Chi tiết chứng chỉ"
+              : "Chỉnh sửa chứng chỉ"
+        }
+        itemName="chứng chỉ"
+        values={values}
+        errors={errors}
+        submitting={submitting}
+        onChange={handleChange}
+        onSubmit={handleSave}
+        onCancel={mode === "detail" ? handleCancel : requestCancel}
+        onEdit={() =>
+          navigate(
+            `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId ?? "")}/edit`,
+          )
+        }
+        canEdit={hasPermission("19.3")}
+        onKeyDown={handleKeyDown}
+      />
+      {cancelModal}
+    </>
   );
 }
 

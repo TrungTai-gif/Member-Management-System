@@ -13,6 +13,7 @@ import { normalizeText } from "../../utils/search";
 import { mapFormToApiClub } from "../../utils/mapper/mapperClub";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
@@ -52,9 +53,15 @@ const ClubFields = ({
   const { hasAllPermissions } = usePermission();
   const saveController = useRef<AbortController | null>(null);
   const [values, setValues] = useState(initialValues);
+  const [initialSnapshot] = useState(() => toFormSnapshot(initialValues));
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode !== "create";
   const isMobile = useIsMobile();
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: !readOnly && toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: () => goBack("/clubs"),
+  });
 
   const steps = [
     { key: "basic", shortLabel: "Thông tin", label: "1. Thông tin cơ bản" },
@@ -190,7 +197,7 @@ const ClubFields = ({
       readOnly={readOnly}
       setErrors={setErrors}
       validate={validate}
-      onClose={() => goBack("/clubs")}
+      onClose={readOnly ? () => goBack("/clubs") : requestCancel}
       onBeforeSubmit={() => {
         if (showMobileStepper && !stepper.isLastStep) {
           stepper.goNext();
@@ -206,7 +213,7 @@ const ClubFields = ({
               text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
               primary={false}
               onClick={() =>
-                stepper.isFirstStep ? goBack("/clubs") : stepper.goPrev()
+                stepper.isFirstStep ? requestCancel() : stepper.goPrev()
               }
             />
             {stepper.isLastStep ? (
@@ -290,6 +297,7 @@ const ClubFields = ({
         </div>
         )}
       </div>
+      {cancelModal}
     </FormShell>
   );
 };

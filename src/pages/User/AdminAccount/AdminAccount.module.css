@@ -91,6 +91,13 @@
   font-style: italic;
 }
 
+@media (pointer: coarse) {
+  .searchInput,
+  .searchInput::placeholder {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 .searchIcon {
   width: calc(20px * var(--s));
   aspect-ratio: 1;

@@ -494,7 +494,7 @@ const EnterpriseCustomer = () => {
 
   return (
     <>
-      <div className={`frame ${styles.list}`}>
+      <div className={`frame ${styles.list} ${styles.enterpriseList}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}

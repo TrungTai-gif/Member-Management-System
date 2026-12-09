@@ -48,7 +48,245 @@
     />
   </head>
   <body>
-    <noscript>Vui lòng bật JavaScript để sử dụng Hệ thống Quản lý Hội viên HCA – Alta Software.</noscript>
+    <noscript>
+      <style>
+        .noscript-page,
+        .noscript-page * {
+          box-sizing: border-box;
+        }
+        .noscript-page {
+          margin: 0;
+          min-height: 100vh;
+          min-height: 100dvh;
+          padding: 32px 48px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+          color: #1e293b;
+          background:
+            radial-gradient(circle at 8% 12%, rgba(255, 117, 6, 0.1) 0%, transparent 32%),
+            radial-gradient(circle at 92% 88%, rgba(255, 117, 6, 0.12) 0%, transparent 36%),
+            #fff9f4;
+        }
+        .noscript-header {
+          display: flex;
+          align-items: center;
+        }
+        .noscript-header svg {
+          height: 44px;
+          width: auto;
+        }
+        .noscript-main {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 16px 0;
+        }
+        .noscript-card {
+          width: 100%;
+          max-width: 640px;
+          background: #ffffff;
+          border: 1px solid #f4e2d3;
+          border-radius: 20px;
+          box-shadow: 0 18px 48px rgba(128, 59, 3, 0.08);
+          padding: 36px 44px 40px;
+          text-align: center;
+        }
+        .noscript-illus {
+          width: 280px;
+          height: 200px;
+          margin: 0 auto 20px;
+          border-radius: 16px;
+          overflow: hidden;
+        }
+        .noscript-illus img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .noscript-badge {
+          display: inline-block;
+          padding: 5px 14px;
+          border-radius: 999px;
+          background: #fff2e7;
+          border: 1px solid #ffc89b;
+          color: #bf5805;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.3px;
+          margin-bottom: 12px;
+        }
+        .noscript-title {
+          margin: 0 0 10px;
+          font-size: 26px;
+          font-weight: 700;
+          line-height: 1.3;
+          color: #1e293b;
+        }
+        .noscript-desc {
+          margin: 0 0 22px;
+          font-size: 15.5px;
+          line-height: 1.6;
+          color: #475569;
+        }
+        .noscript-steps {
+          text-align: left;
+          background: #fff9f4;
+          border: 1px solid #ffe1c7;
+          border-radius: 12px;
+          padding: 16px 20px;
+          margin-bottom: 24px;
+        }
+        .noscript-steps-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #bf5805;
+          margin-bottom: 8px;
+        }
+        .noscript-steps ol {
+          margin: 0;
+          padding-left: 20px;
+          font-size: 14px;
+          line-height: 1.7;
+          color: #334155;
+        }
+        .noscript-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          height: 44px;
+          padding: 0 28px;
+          border-radius: 8px;
+          background: #ff7506;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 600;
+          text-decoration: none;
+          box-shadow: 0 6px 16px rgba(255, 117, 6, 0.28);
+        }
+        .noscript-btn:hover {
+          background: #e66700;
+        }
+        .noscript-footer {
+          text-align: center;
+          font-size: 13px;
+          color: #94a3b8;
+        }
+        @media (max-width: 767.98px) {
+          .noscript-page {
+            padding: 20px 16px 24px;
+            gap: 12px;
+          }
+          .noscript-header {
+            justify-content: center;
+          }
+          .noscript-header svg {
+            height: 38px;
+          }
+          .noscript-main {
+            padding: 4px 0;
+          }
+          .noscript-card {
+            border-radius: 16px;
+            padding: 24px 18px;
+            box-shadow: 0 12px 32px rgba(128, 59, 3, 0.08);
+          }
+          .noscript-illus {
+            width: 210px;
+            height: 150px;
+            margin-bottom: 14px;
+          }
+          .noscript-badge {
+            font-size: 11.5px;
+            padding: 4px 12px;
+            margin-bottom: 10px;
+          }
+          .noscript-title {
+            font-size: 20px;
+            margin-bottom: 8px;
+          }
+          .noscript-desc {
+            font-size: 14px;
+            line-height: 1.55;
+            margin-bottom: 16px;
+          }
+          .noscript-steps {
+            padding: 12px 14px;
+            margin-bottom: 18px;
+          }
+          .noscript-steps-title,
+          .noscript-steps ol {
+            font-size: 13px;
+          }
+          .noscript-steps ol {
+            line-height: 1.6;
+            padding-left: 18px;
+          }
+          .noscript-btn {
+            width: 100%;
+          }
+          .noscript-footer {
+            font-size: 12px;
+          }
+        }
+      </style>
+      <div class="noscript-page">
+        <header class="noscript-header">
+          <svg width="80" height="97" viewBox="0 0 80 97" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alta Software">
+            <path d="M5.58865 96.8622L5.21161 95.7493H2.53649L2.12842 96.8622H0.0117188L3.10445 89.1602H4.65559L7.72445 96.8622H5.58865ZM3.89911 91.5575H3.86809L3.07343 94.1884H4.69138L3.89911 91.5575Z" fill="black" />
+            <path d="M8.5625 96.8622V89.1602H10.5313V95.1345H12.815V96.8622H8.5625Z" fill="black" />
+            <path d="M15.7217 90.8879V96.8622H13.753V90.8879H12.2305V89.1602H17.2323V90.8879H15.7217Z" fill="black" />
+            <path d="M22.0379 96.8622L21.6608 95.7493H18.9857L18.5776 96.8622H16.4609L19.5537 89.1602H21.1048L24.1737 96.8622H22.0379ZM20.3483 91.5575H20.3173L19.5226 94.1884H21.1406L20.3483 91.5575Z" fill="black" />
+            <path d="M31.3952 96.35C30.9441 96.7838 30.3977 97.0006 29.7557 97.0006C29.0685 97.0006 28.5029 96.7909 28.0614 96.3691C27.6175 95.9497 27.3908 95.3968 27.3789 94.7081H28.1521C28.195 95.7686 28.7296 96.2976 29.7533 96.2976C30.1829 96.2976 30.548 96.1523 30.8463 95.8615C31.1517 95.5636 31.3045 95.199 31.3045 94.7701C31.3045 94.3054 31.1231 93.9336 30.7604 93.6524C30.6148 93.5404 30.4311 93.438 30.2115 93.3426C30.0445 93.2759 29.8369 93.2044 29.5863 93.1305C29.2641 93.0352 29.0064 92.9447 28.8131 92.8613C28.5554 92.754 28.343 92.6301 28.1783 92.4943C27.7846 92.1678 27.5865 91.7031 27.5865 91.0978C27.5865 90.4973 27.7989 90.004 28.2237 89.6084C28.6413 89.2223 29.152 89.0293 29.7557 89.0293C30.3523 89.0293 30.8558 89.2271 31.2663 89.6227C31.6839 90.0254 31.8915 90.5259 31.8915 91.1216H31.1183C31.1183 90.7427 30.9847 90.4162 30.7222 90.1398C30.4525 89.8634 30.1304 89.7228 29.7557 89.7228C29.3667 89.7228 29.0374 89.8515 28.7702 90.1041C28.4981 90.359 28.3645 90.6784 28.3645 91.0644C28.3645 91.5124 28.5721 91.8508 28.9849 92.0844C29.1377 92.1702 29.3357 92.2512 29.5791 92.3298L30.1948 92.5109C30.7819 92.6873 31.2329 92.9494 31.5527 93.2997C31.9058 93.6858 32.0824 94.1648 32.0824 94.7367C32.08 95.3754 31.8533 95.9139 31.3952 96.35Z" fill="black" />
+            <path d="M39.7232 95.8395C38.9214 96.6116 37.9668 96.9977 36.8572 96.9977C35.7642 96.9977 34.8168 96.614 34.0078 95.8491C33.1893 95.0698 32.7812 94.1356 32.7812 93.049C32.7812 91.9313 33.1798 90.9781 33.9768 90.1941C34.7715 89.4148 35.7308 89.0264 36.8572 89.0264C37.9692 89.0264 38.9261 89.4124 39.728 90.1845C40.5393 90.9638 40.9426 91.9051 40.9426 93.0085C40.9426 94.1142 40.5369 95.0579 39.7232 95.8395ZM39.1934 90.6945C38.5419 90.0487 37.7616 89.7246 36.8572 89.7246C35.9408 89.7246 35.1605 90.0511 34.5161 90.7064C33.8742 91.3594 33.5544 92.1434 33.5544 93.0537C33.5544 93.9426 33.8838 94.7052 34.5424 95.3462C35.1939 95.9825 35.9647 96.2995 36.8572 96.2995C37.7592 96.2995 38.5372 95.9801 39.1886 95.3391C39.8425 94.698 40.1694 93.9259 40.1694 93.0228C40.1694 92.1172 39.8449 91.3403 39.1934 90.6945Z" fill="black" />
+            <path d="M42.8865 89.8608V92.6513H45.8933V93.3472H42.8865V96.8622H42.1133V89.1602H46.0102V89.8608H42.8865Z" fill="black" />
+            <path d="M49.2392 89.8608V96.8622H48.466V89.8608H46.6953V89.1602H51.0003V89.8608H49.2392Z" fill="black" />
+            <path d="M58.7579 96.8622H57.7771L56.0828 90.5471H56.0589L54.3742 96.8622H53.3814L51.1836 89.1602H51.9759L53.8587 95.8708H53.8802L55.7177 89.1602H56.4336L58.2806 95.8613H58.3021L60.185 89.1602H60.9677L58.7579 96.8622Z" fill="black" />
+            <path d="M67.4535 96.8622L66.3343 94.2694H62.7524L61.6284 96.8622H60.8242L64.115 89.1602H64.9789L68.2912 96.8622H67.4535ZM64.5517 90.0395L63.0412 93.576H66.0337L64.5517 90.0395Z" fill="black" />
+            <path d="M73.7066 93.28C73.2747 93.7114 72.733 93.9473 72.0791 93.9926L74.2555 96.8642H73.2842L70.6688 93.3801L71.504 93.373C71.8524 93.3634 72.1268 93.3253 72.3273 93.261C73.1744 93.0036 73.5992 92.4603 73.5992 91.631C73.5992 90.9494 73.3176 90.4585 72.7545 90.1511C72.5349 90.0319 72.2915 89.9509 72.0266 89.908C71.8309 89.877 71.5708 89.8627 71.2534 89.8627H69.9099V96.8642H69.1367V89.1621H71.0959C71.2677 89.1621 71.4252 89.1645 71.5637 89.1716C71.7426 89.1812 71.9073 89.1955 72.0576 89.2122C72.4371 89.2598 72.7497 89.3408 72.9931 89.4552C73.9095 89.8961 74.3676 90.6277 74.3676 91.65C74.3676 92.2958 74.1457 92.8392 73.7066 93.28Z" fill="black" />
+            <path d="M75.4609 96.8622V89.1602H79.6776V89.8608H76.2341V92.6251H79.5679V93.3257H76.2341V96.1663H79.6776V96.8622H75.4609Z" fill="black" />
+            <path d="M79.6543 14.1976C77.4397 14.1976 75.471 14.1976 73.717 14.1976C72.9176 15.7156 71.3259 16.7522 69.4884 16.7522C67.6509 16.7522 66.0592 15.7156 65.2621 14.1976C59.5587 14.1976 59.5587 14.1976 59.5587 14.1976C59.5587 14.1976 59.8546 58.4033 37.3011 61.7062C36.8572 61.7467 36.4062 61.7682 35.9528 61.7682C27.7914 61.7682 21.174 55.16 21.174 47.0075C21.174 38.8551 27.7914 32.2469 35.9528 32.2469C37.8547 32.2469 39.6707 32.6091 41.3412 33.262C41.3125 33.2525 41.2863 33.2406 41.2577 33.2287C41.2577 33.2287 41.4104 33.2811 41.6777 33.3955C41.8829 33.4813 42.0857 33.5742 42.2886 33.6695C42.1 33.5814 41.9115 33.4932 41.7206 33.4122C43.1691 34.0246 47.7486 36.2623 51.3687 41.3764C51.8794 41.0713 57.5709 26.1129 55.4088 17.0215C49.7841 13.354 43.0641 11.2188 35.843 11.2188C16.0553 11.2235 0.0117188 27.2448 0.0117188 47.0075C0.0117188 66.7702 16.0553 82.7915 35.8454 82.7915C49.1398 82.7915 60.7447 75.5613 66.9302 64.8233C66.9302 64.8233 80.2938 46.264 79.6543 14.1976Z" fill="#FF7506" />
+            <path d="M58.5039 78.4283V82.806H79.6781V44.2695C76.0938 58.1461 69.0898 71.8439 58.5039 78.4283Z" fill="url(#noscript_p0)" />
+            <path d="M69.4921 7.21352C71.8069 7.21352 73.7374 8.85783 74.1741 11.0407C76.0164 11.2385 77.8539 11.5483 79.6795 11.982L69.3871 0L59.3047 11.9606C61.1159 11.5364 62.9558 11.229 64.81 11.0336C65.2515 8.85544 67.1797 7.21352 69.4921 7.21352Z" fill="url(#noscript_p1)" />
+            <path d="M35.8477 82.7916C49.1421 82.7916 60.747 75.5614 66.9325 64.8234C66.9325 64.8234 80.2961 46.2641 79.6566 14.1953C77.442 14.1953 75.4733 14.1953 73.7193 14.1953C72.9198 15.7133 71.3281 16.75 69.4906 16.75C67.6531 16.75 66.0614 15.7133 65.2644 14.1953C59.561 14.1953 59.561 14.1953 59.561 14.1953C59.561 14.1953 59.8569 58.401 37.3033 61.704L35.8477 82.7916Z" fill="url(#noscript_p2)" />
+            <path d="M37.3011 61.7062C36.9885 61.7467 36.4062 61.7682 35.9528 61.7682C27.7914 61.7682 21.174 55.16 21.174 47.0075C21.174 38.8551 27.7914 32.2469 35.9528 32.2469C37.8547 32.2469 39.6707 32.6091 41.3412 33.262C41.3125 33.2525 41.2863 33.2406 41.2577 33.2287C41.2577 33.2287 41.4104 33.2811 41.6777 33.3955C41.8829 33.4813 42.0857 33.5742 42.2886 33.6695C42.1 33.5814 41.9115 33.4932 41.7206 33.4122C43.1691 34.0246 47.7486 36.2623 51.3687 41.3764C51.8794 41.0713 57.5709 26.1129 55.4088 17.0215C49.7841 13.354 43.0641 11.2188 35.843 11.2188C16.0553 11.2235 0.0117188 27.2448 0.0117188 47.0075C0.0117188 66.7702 16.0553 82.7915 35.8454 82.7915C49.1398 82.7915 60.7447 75.5613 66.9302 64.8233C66.9302 64.8233 73.0297 56.6327 76.91 40.4636C67.6604 52.5982 54.1703 61.2916 37.3011 61.7062Z" fill="url(#noscript_p3)" />
+            <path d="M11.8867 73.6177C7.72488 61.4713 7.79408 33.3774 35.9508 32.2478C37.7406 32.2431 39.6688 32.6101 41.3392 33.263C41.3106 33.2535 41.2843 33.2416 41.2557 33.2297C41.2557 33.2297 41.4084 33.2821 41.6757 33.3965C41.8809 33.4823 42.0838 33.5752 42.2866 33.6705C42.0981 33.5823 41.9096 33.4942 41.7187 33.4131C43.1672 34.0256 47.7466 36.2633 51.3667 41.3773C51.8774 41.0723 57.5689 26.1138 55.4068 17.0225C49.7822 13.3549 43.0622 11.2197 35.841 11.2197C16.0557 11.2245 0.0121432 27.2458 0.0121432 47.0085C0.0121432 47.0085 -0.846948 62.5627 11.8867 73.6177Z" fill="url(#noscript_p4)" />
+            <defs>
+              <linearGradient id="noscript_p0" x1="71.2717" y1="65.7152" x2="82.2723" y2="76.7312" gradientUnits="userSpaceOnUse"><stop stop-color="#C84614" /><stop offset="1" stop-color="#FF7506" /></linearGradient>
+              <linearGradient id="noscript_p1" x1="76.0233" y1="12.7155" x2="63.4452" y2="5.44049" gradientUnits="userSpaceOnUse"><stop stop-color="#C84614" /><stop offset="1" stop-color="#FF7506" /></linearGradient>
+              <linearGradient id="noscript_p2" x1="57.3968" y1="61.4825" x2="58.8813" y2="17.0965" gradientUnits="userSpaceOnUse"><stop stop-color="#C84614" /><stop offset="1" stop-color="#FF7506" /></linearGradient>
+              <linearGradient id="noscript_p3" x1="16.7678" y1="40.7353" x2="42.5375" y2="49.2319" gradientUnits="userSpaceOnUse"><stop stop-color="#C84614" /><stop offset="1" stop-color="#FF7506" /></linearGradient>
+              <linearGradient id="noscript_p4" x1="56.2847" y1="30.1791" x2="13.7818" y2="44.8998" gradientUnits="userSpaceOnUse"><stop stop-color="#C84614" /><stop offset="1" stop-color="#FF7506" /></linearGradient>
+            </defs>
+          </svg>
+        </header>
+        <main class="noscript-main">
+          <section class="noscript-card">
+            <div class="noscript-illus">
+              <img src="%PUBLIC_URL%/noscript-js.jpg" alt="Trình duyệt đang tắt JavaScript" />
+            </div>
+            <div class="noscript-badge">JAVASCRIPT ĐANG BỊ TẮT</div>
+            <h1 class="noscript-title">Vui lòng bật JavaScript để tiếp tục</h1>
+            <p class="noscript-desc">
+              <strong>Hệ thống Quản lý Hội viên HCA – Alta Software</strong> sử dụng JavaScript để tải dữ liệu và vận hành các chức năng quản trị trực tuyến.
+            </p>
+            <div class="noscript-steps">
+              <div class="noscript-steps-title">Hướng dẫn bật nhanh trên trình duyệt:</div>
+              <ol>
+                <li>Mở <strong>Cài đặt (Settings)</strong> → <strong>Quyền riêng tư &amp; bảo mật</strong></li>
+                <li>Chọn <strong>Cài đặt trang web (Site settings)</strong> → <strong>JavaScript</strong></li>
+                <li>Chọn <strong>Cho phép (Sites can use JavaScript)</strong> rồi bấm nút bên dưới</li>
+              </ol>
+            </div>
+            <a href="" class="noscript-btn">Tải lại trang</a>
+          </section>
+        </main>
+        <footer class="noscript-footer">Copyright © 2026 Alta Software · HCA Member Portal</footer>
+      </div>
+    </noscript>
     <div id="root"></div>
   </body>
 </html>

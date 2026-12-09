@@ -30,6 +30,7 @@ import { validatePartner } from "../../../utils/validate/validatePartner";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
@@ -106,8 +107,28 @@ const PartnerForm = ({
   const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
     () => initialContacts ?? [],
   );
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot({
+      values: initialValues ?? createEmptyValues(),
+      additionalContacts: initialContacts ?? [],
+    }),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState<boolean>(false);
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      !readOnly &&
+      toFormSnapshot({ values, additionalContacts }) !== initialSnapshot,
+    onConfirmCancel: () =>
+      goBack(
+        mode === "edit" && (initialValues?.loginCode || values.loginCode)
+          ? `/customers/partners/${encodeURIComponent(
+              initialValues?.loginCode || values.loginCode,
+            )}`
+          : "/customers/partners",
+      ),
+  });
 
   const clearError = (field: string) => {
     // Xóa lỗi của một trường trong danh sách lỗi.
@@ -1134,7 +1155,7 @@ const PartnerForm = ({
                     disabled={loading}
                     onClick={() =>
                       stepper.isFirstStep
-                        ? goBack("/customers/partners")
+                        ? requestCancel()
                         : stepper.goPrev()
                     }
                   />
@@ -1153,7 +1174,7 @@ const PartnerForm = ({
                     text="Hủy"
                     primary={false}
                     disabled={loading}
-                    onClick={() => goBack("/customers/partners")}
+                    onClick={requestCancel}
                   />
                   <Button text="Thêm" loading={loading} onClick={handleSubmit} />
                 </>
@@ -1164,18 +1185,13 @@ const PartnerForm = ({
                   text="Hủy"
                   primary={false}
                   disabled={loading}
-                  onClick={() =>
-                    goBack(
-                      loginCodeForEdit
-                        ? `/customers/partners/${loginCodeForEdit}`
-                        : "/customers/partners",
-                    )
-                  }
+                  onClick={requestCancel}
                 />
                 <Button text="Lưu" loading={loading} onClick={handleSubmit} />
               </>
             )}
           </div>
+          {cancelModal}
         </form>
       </div>
     </div>

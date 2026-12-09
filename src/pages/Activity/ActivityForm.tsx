@@ -9,6 +9,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import type {
@@ -239,7 +240,12 @@ const ActivityForm = ({
     ...initialValues,
     guests: initialValues.guests.map((guest) => ({ ...guest })),
   }));
+  const [initialSnapshot] = useState(() => toFormSnapshot(initialValues));
   const [errors, setErrors] = useState<ActivityErrors>({});
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: !readOnly && toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: onClose,
+  });
   const [fileHref, setFileHref] = useState("");
   const selectedFile = values.attachment?.file;
   const allSelected = values.audience.length === audienceValues.length;
@@ -405,6 +411,7 @@ const ActivityForm = ({
     placeholder: string,
   ) => {
     const dateField = key === "startsAt" || key === "endsAt";
+    const required = key === "name" || dateField;
     return (
       <div className={styles.field} key={key}>
         {readOnly ? (
@@ -413,7 +420,7 @@ const ActivityForm = ({
             className={styles["field-label"]}
           >
             {label}
-            {key === "name" && (
+            {required && (
               <span className={inputStyles["input-required"]}> *</span>
             )}
           </span>
@@ -424,7 +431,7 @@ const ActivityForm = ({
             className={styles["field-label"]}
           >
             {label}
-            {key === "name" && (
+            {required && (
               <span className={inputStyles["input-required"]}> *</span>
             )}
           </label>
@@ -452,7 +459,7 @@ const ActivityForm = ({
               )
             }
             placeholder={placeholder}
-            required={key === "name"}
+            required={required}
             readOnly={readOnly}
             error={errors[key]}
           />
@@ -597,216 +604,238 @@ const ActivityForm = ({
       ) : (
         <>
           <div className={styles["form-columns"]}>
-        {showStep(0) && (
-        <div className={styles["form-panel"]}>
-          {renderText("name", "Tên hoạt động", "Nhập tên hoạt động")}
-          {renderText("startsAt", "Thời gian bắt đầu", "Chọn ngày giờ bắt đầu")}
-          {renderText("endsAt", "Thời gian kết thúc", "Chọn ngày giờ kết thúc")}
-          {renderText("location", "Địa điểm", "Nhập địa điểm")}
-          {renderText("content", "Nội dung hoạt động", "Nhập nội dung")}
-          <div className={styles.field}>
-            {readOnly ? (
-              <span className={styles["field-label"]}>File đính kèm</span>
-            ) : (
-              <label
-                htmlFor={`${fieldId}-file`}
-                className={styles["field-label"]}
-              >
-                File đính kèm
-              </label>
-            )}
-            <div className={inputStyles["input-control"]}>
-              {readOnly ? (
-                fileHref ? (
-                  <a
-                    id={`${fieldId}-file`}
-                    href={fileHref}
-                    download={values.attachment?.name}
-                    className={styles["file-readonly"]}
-                  >
-                    {values.attachment?.name}
-                  </a>
-                ) : (
-                  <span
-                    id={`${fieldId}-file`}
-                    className={`${styles["file-readonly"]} ${styles["file-unavailable"]}`}
-                    title={values.attachment ? "Tệp chưa khả dụng" : undefined}
-                  >
-                    {values.attachment?.name || "Không có tệp đính kèm"}
-                  </span>
-                )
-              ) : (
-                <>
-                  <div className={styles["file-picker-row"]}>
-                    <button
-                      id={`${fieldId}-file`}
-                      type="button"
-                      disabled={saving}
-                      className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""} ${values.attachment ? styles["file-has-clear"] : ""}`}
-                      onClick={() => fileInput.current?.click()}
+            {showStep(0) && (
+              <div className={styles["form-panel"]}>
+                {renderText("name", "Tên hoạt động", "Nhập tên hoạt động")}
+                {renderText(
+                  "startsAt",
+                  "Thời gian bắt đầu",
+                  "Chọn ngày giờ bắt đầu",
+                )}
+                {renderText(
+                  "endsAt",
+                  "Thời gian kết thúc",
+                  "Chọn ngày giờ kết thúc",
+                )}
+                {renderText("location", "Địa điểm", "Nhập địa điểm")}
+                {renderText("content", "Nội dung hoạt động", "Nhập nội dung")}
+                <div className={styles.field}>
+                  {readOnly ? (
+                    <span className={styles["field-label"]}>File đính kèm</span>
+                  ) : (
+                    <label
+                      htmlFor={`${fieldId}-file`}
+                      className={styles["field-label"]}
                     >
-                      {values.attachment?.name || "Tải lên"}
-                    </button>
-                    {values.attachment && (
-                      <button
-                        type="button"
-                        className={styles["file-clear"]}
-                        disabled={saving}
-                        aria-label="Xóa tệp đính kèm"
-                        onClick={() => {
-                          changeValues({ ...values, attachment: null });
-                          if (fileInput.current) fileInput.current.value = "";
-                        }}
-                      >
-                        ×
-                      </button>
+                      File đính kèm
+                    </label>
+                  )}
+                  <div className={inputStyles["input-control"]}>
+                    {readOnly ? (
+                      fileHref ? (
+                        <a
+                          id={`${fieldId}-file`}
+                          href={fileHref}
+                          download={values.attachment?.name}
+                          className={styles["file-readonly"]}
+                        >
+                          {values.attachment?.name}
+                        </a>
+                      ) : (
+                        <span
+                          id={`${fieldId}-file`}
+                          className={`${styles["file-readonly"]} ${styles["file-unavailable"]}`}
+                          title={
+                            values.attachment ? "Tệp chưa khả dụng" : undefined
+                          }
+                        >
+                          {values.attachment?.name || "Không có tệp đính kèm"}
+                        </span>
+                      )
+                    ) : (
+                      <>
+                        <div className={styles["file-picker-row"]}>
+                          <button
+                            id={`${fieldId}-file`}
+                            type="button"
+                            disabled={saving}
+                            className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""} ${values.attachment ? styles["file-has-clear"] : ""}`}
+                            onClick={() => fileInput.current?.click()}
+                          >
+                            {values.attachment?.name || "Tải lên"}
+                          </button>
+                          {values.attachment && (
+                            <button
+                              type="button"
+                              className={styles["file-clear"]}
+                              disabled={saving}
+                              aria-label="Xóa tệp đính kèm"
+                              onClick={() => {
+                                changeValues({ ...values, attachment: null });
+                                if (fileInput.current)
+                                  fileInput.current.value = "";
+                              }}
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          ref={fileInput}
+                          id={`${fieldId}-file-input`}
+                          name="attachment"
+                          type="file"
+                          hidden
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file)
+                              changeValues({
+                                ...values,
+                                attachment: { name: file.name, file },
+                              });
+                            event.target.value = "";
+                          }}
+                        />
+                        {fileHref && (
+                          <a
+                            href={fileHref}
+                            download={values.attachment?.name}
+                            className={styles["file-download"]}
+                          >
+                            Tải tệp đính kèm
+                          </a>
+                        )}
+                      </>
                     )}
                   </div>
-                  <input
-                    ref={fileInput}
-                    id={`${fieldId}-file-input`}
-                    name="attachment"
-                    type="file"
-                    hidden
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file)
-                        changeValues({
-                          ...values,
-                          attachment: { name: file.name, file },
-                        });
-                      event.target.value = "";
-                    }}
-                  />
-                  {fileHref && (
-                    <a
-                      href={fileHref}
-                      download={values.attachment?.name}
-                      className={styles["file-download"]}
-                    >
-                      Tải tệp đính kèm
-                    </a>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-        )}
-        {showStep(1) && (
-        <div className={styles["form-panel"]}>
-          <div
-            className={styles.field}
-            role="group"
-            aria-labelledby={`${fieldId}-audience-label`}
-            aria-describedby={
-              errors.audience ? `${fieldId}-audience-error` : undefined
-            }
-          >
-            {readOnly ? (
-              <span
-                id={`${fieldId}-audience-label`}
-                className={styles["field-label"]}
-              >
-                Đối tượng được tham gia
-              </span>
-            ) : (
-              <label
-                id={`${fieldId}-audience-label`}
-                htmlFor={`${fieldId}-audience`}
-                className={styles["field-label"]}
-              >
-                Đối tượng được tham gia
-                <span className={inputStyles["input-required"]}> *</span>
-              </label>
+                </div>
+              </div>
             )}
-            <div className={styles["field-control"]}>
-              {readOnly ? (
-                <Input
-                  id={`${fieldId}-audience`}
+            {showStep(1) && (
+              <div className={styles["form-panel"]}>
+                <div
+                  className={styles.field}
+                  role="group"
                   aria-labelledby={`${fieldId}-audience-label`}
-                  name="audience"
-                  value={
-                    allSelected
-                      ? "Tất cả"
-                      : audienceOptions
-                          .filter((option) =>
-                            values.audience.includes(option.value as Audience),
-                          )
-                          .map((option) => option.label)
-                          .join(", ")
+                  aria-describedby={
+                    errors.audience ? `${fieldId}-audience-error` : undefined
                   }
-                  onChange={() => undefined}
-                  readOnly
-                />
-              ) : (
-                <Select
-                  id={`${fieldId}-audience`}
-                  name="audience"
-                  options={audienceOptions}
-                  multiple
-                  value={
-                    allSelected ? ["all", ...values.audience] : values.audience
-                  }
-                  onChange={changeAudience}
-                  placeholder="Chọn đối tượng"
-                  required
-                />
-              )}
-              {errors.audience && (
-                <span
-                  id={`${fieldId}-audience-error`}
-                  className={inputStyles["input-error-message"]}
-                  role="alert"
                 >
-                  {errors.audience}
-                </span>
-              )}
-            </div>
+                  {readOnly ? (
+                    <span
+                      id={`${fieldId}-audience-label`}
+                      className={styles["field-label"]}
+                    >
+                      Đối tượng được tham gia
+                    </span>
+                  ) : (
+                    <label
+                      id={`${fieldId}-audience-label`}
+                      htmlFor={`${fieldId}-audience`}
+                      className={styles["field-label"]}
+                    >
+                      Đối tượng được tham gia
+                      <span className={inputStyles["input-required"]}> *</span>
+                    </label>
+                  )}
+                  <div className={styles["field-control"]}>
+                    {readOnly ? (
+                      <Input
+                        id={`${fieldId}-audience`}
+                        aria-labelledby={`${fieldId}-audience-label`}
+                        name="audience"
+                        value={
+                          allSelected
+                            ? "Tất cả"
+                            : audienceOptions
+                                .filter((option) =>
+                                  values.audience.includes(
+                                    option.value as Audience,
+                                  ),
+                                )
+                                .map((option) => option.label)
+                                .join(", ")
+                        }
+                        onChange={() => undefined}
+                        readOnly
+                      />
+                    ) : (
+                      <Select
+                        id={`${fieldId}-audience`}
+                        name="audience"
+                        options={audienceOptions}
+                        multiple
+                        value={
+                          allSelected
+                            ? ["all", ...values.audience]
+                            : values.audience
+                        }
+                        onChange={changeAudience}
+                        placeholder="Chọn đối tượng"
+                        required
+                      />
+                    )}
+                    {errors.audience && (
+                      <span
+                        id={`${fieldId}-audience-error`}
+                        className={inputStyles["input-error-message"]}
+                        role="alert"
+                      >
+                        {errors.audience}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {readOnly && onParticipants && (
+                  <Button
+                    text="Danh sách Khách hàng"
+                    className={styles["participants-button"]}
+                    onClick={onParticipants}
+                  />
+                )}
+              </div>
+            )}
           </div>
-          {readOnly && onParticipants && (
-            <Button
-              text="Danh sách Khách hàng"
-              className={styles["participants-button"]}
-              onClick={onParticipants}
+          {showStep(1) && (
+            <GuestTable
+              guests={values.guests}
+              errors={errors}
+              readOnly={readOnly}
+              disabled={saving}
+              showPagination={mode === "edit"}
+              addLabel={
+                mode === "create" ? "Thêm người nhận" : "Thêm người tham dự"
+              }
+              onAdd={() =>
+                changeValues({
+                  ...values,
+                  guests: [...values.guests, createGuest()],
+                })
+              }
+              onRemove={(id) =>
+                changeValues({
+                  ...values,
+                  guests: values.guests.filter((guest) => guest.id !== id),
+                })
+              }
+              onChange={(id, field, value) =>
+                changeValues(
+                  {
+                    ...values,
+                    guests: values.guests.map((guest) =>
+                      guest.id === id ? { ...guest, [field]: value } : guest,
+                    ),
+                  },
+                  { [`guests.${id}.${field}`]: value },
+                )
+              }
             />
           )}
-        </div>
-        )}
-      </div>
-      {showStep(1) && (
-      <GuestTable
-        guests={values.guests}
-        errors={errors}
-        readOnly={readOnly}
-        disabled={saving}
-        showPagination={mode === "edit"}
-        addLabel={mode === "create" ? "Thêm người nhận" : "Thêm người tham dự"}
-        onAdd={() =>
-          changeValues({ ...values, guests: [...values.guests, createGuest()] })
-        }
-        onRemove={(id) =>
-          changeValues({
-            ...values,
-            guests: values.guests.filter((guest) => guest.id !== id),
-          })
-        }
-        onChange={(id, field, value) =>
-          changeValues(
-            {
-              ...values,
-              guests: values.guests.map((guest) =>
-                guest.id === id ? { ...guest, [field]: value } : guest,
-              ),
-            },
-            { [`guests.${id}.${field}`]: value },
-          )
-        }
-      />
-      )}
         </>
       )}
-      <div className={`${styles.footer} ${styles["form-footer"]} mobile-sticky-pill`}>
+      <div
+        className={`${styles.footer} ${styles["form-footer"]} mobile-sticky-pill`}
+      >
         {showMobileStepper && mode === "create" ? (
           <>
             <Button
@@ -814,7 +843,7 @@ const ActivityForm = ({
               primary={false}
               disabled={saving}
               onClick={() =>
-                stepper.isFirstStep ? onClose() : stepper.goPrev()
+                stepper.isFirstStep ? requestCancel() : stepper.goPrev()
               }
             />
             {stepper.isLastStep ? (
@@ -839,25 +868,25 @@ const ActivityForm = ({
               text={readOnly ? "Đóng" : "Hủy"}
               primary={false}
               disabled={!readOnly && saving}
-              onClick={onClose}
+              onClick={readOnly ? onClose : requestCancel}
             />
             {isMobileView && onParticipants && (
-              <Button
-                text="Danh sách KH"
-                onClick={onParticipants}
-              />
+              <Button text="Danh sách KH" onClick={onParticipants} />
             )}
             {!readOnly && (
               <Button
                 text={mode === "create" ? "Thêm" : "Cập nhật"}
                 type="submit"
                 loading={saving}
-                className={mode === "edit" ? styles["update-button"] : undefined}
+                className={
+                  mode === "edit" ? styles["update-button"] : undefined
+                }
               />
             )}
           </>
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };

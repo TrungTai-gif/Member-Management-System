@@ -71,6 +71,7 @@ test("[E2E-NGAN-02-REQUIRED] empty/whitespace club fields block POST and cancel 
   await page.getByRole("button", { name: "Thêm", exact: true }).click();
   expect(audit.network.filter(item => item.method === "POST")).toHaveLength(0);
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Đồng ý", exact: true }).click();
   await expect(page).toHaveURL(/\/clubs$/);
 });
 

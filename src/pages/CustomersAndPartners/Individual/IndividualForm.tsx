@@ -37,6 +37,7 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./IndividualForm.module.css";
@@ -89,9 +90,17 @@ const IndividualForm = ({
   const [values, setValues] = useState<IndividualFormState>(
     () => initialValues ?? emptyIndividual(),
   );
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot(initialValues ?? emptyIndividual()),
+  );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const isMobile = useIsMobile();
+
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: !readOnly && toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: () => handleCancel(),
+  });
 
   const steps = React.useMemo(
     () => [
@@ -318,7 +327,7 @@ const IndividualForm = ({
           primary={false}
           disabled={loading}
           onClick={() =>
-            stepper.isFirstStep ? handleCancel() : stepper.goPrev()
+            stepper.isFirstStep ? requestCancel() : stepper.goPrev()
           }
         />
         {stepper.isLastStep ? (
@@ -343,7 +352,7 @@ const IndividualForm = ({
           text="Hủy"
           primary={false}
           disabled={loading}
-          onClick={handleCancel}
+          onClick={requestCancel}
         />
         <Button
           type="submit"
@@ -511,6 +520,7 @@ const IndividualForm = ({
           )}
         </div>
       </CustomerFormLayout>
+      {cancelModal}
     </form>
   );
 };
