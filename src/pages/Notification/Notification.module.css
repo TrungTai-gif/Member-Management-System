@@ -15,6 +15,15 @@
   margin: var(--sp-24) 0 var(--sp-16);
 }
 
+@media screen and (min-width: 1200px) {
+  .toolbar,
+  .toolbar :global([class*="ResponsiveToolbar_filtersPanel"]),
+  .toolbar :global([class*="ResponsiveToolbar_filtersInner"]),
+  .toolbar :global([class*="ResponsiveToolbar_searchRow"]) {
+    align-items: flex-start;
+  }
+}
+
 .rowActions {
   display: flex;
   justify-content: center;
