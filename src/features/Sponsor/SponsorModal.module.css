@@ -128,7 +128,7 @@
 
 .dateControl:focus-within,
 .fileControl:focus-within {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
 }
 
 .dateButton,

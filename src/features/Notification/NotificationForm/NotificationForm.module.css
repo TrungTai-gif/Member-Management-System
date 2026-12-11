@@ -227,3 +227,15 @@
     display: none;
   }
 }
+
+:global([data-theme="dark"]) .selected-count {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-soft-strong);
+  color: var(--color-brand-strong);
+}
+
+:global([data-theme="dark"]) .selected-count-active {
+  border-color: var(--color-accent-500);
+  background: var(--color-accent-500);
+  color: var(--color-white);
+}

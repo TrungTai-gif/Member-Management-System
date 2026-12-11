@@ -91,7 +91,7 @@
 
 .iconButton:focus-visible,
 .addSubgroup:focus-visible {
-  outline: var(--sp-02) solid var(--color-hca-red-500);
+  outline: var(--sp-02) solid var(--color-accent-500);
   outline-offset: var(--sp-02);
 }
 
@@ -226,7 +226,7 @@
   left: 50%;
   width: var(--sp-01);
   height: calc(143px * var(--s));
-  background: var(--color-hca-red-200);
+  background: var(--color-accent-200);
 }
 
 .subgroupHeader {
@@ -320,8 +320,10 @@
 .fieldError {
   display: block;
   margin-top: var(--sp-04);
+  margin-left: calc(150px * var(--s) + var(--sp-10));
   color: var(--DC2626);
-  font-size: var(--fs-12);
+  font-size: var(--fs-14);
+  line-height: 1.5;
 }
 
 /* CÃ¹ng má»‘c tablet vá»›i Activity/Club; chá»‰ báº£ng cuá»™n, khÃ´ng kÃ©o rá»™ng cáº£ trang. */
@@ -390,6 +392,10 @@
 }
 
 @media (max-width: 767.98px) {
+  .fieldError {
+    margin-left: 0;
+  }
+
   .list {
     flex: 1;
     min-height: 0;

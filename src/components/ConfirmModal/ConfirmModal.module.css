@@ -53,7 +53,7 @@
 }
 
 .modal-header.warning {
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
 }
 
 .modal-header.danger {
@@ -105,7 +105,7 @@
 
 .confirm-modal .modal-cancel-button {
   background: var(--color-surface);
-  border: 1.5px solid var(--color-hca-red-500);
+  border: 1.5px solid var(--color-accent-500);
   color: var(--color-brand-text);
 }
 

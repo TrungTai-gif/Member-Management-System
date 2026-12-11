@@ -92,6 +92,15 @@
   --r-24: calc(2.4rem * var(--s));
 
   /* COLORS */
+  --color-orange-50: #fff2e7;
+  --color-orange-100: #ffe3cd;
+  --color-orange-200: #ffc89b;
+  --color-orange-300: #ffac6a;
+  --color-orange-400: #ff9138;
+  --color-orange-500: #ff7506;
+  --color-orange-600: #bf5805;
+  --color-orange-700: #803b03;
+  --color-orange-rgb: 255 117 6;
   --color-hca-red-50: #FFF1F2;
   --color-hca-red-100: #FFE4E6;
   --color-hca-red-200: #FECACA;
@@ -117,7 +126,7 @@
   /*them moi */
   --color-gray-800: #5d5d5d;
 
-  --color-text: #111315;
+  --color-text: #1e0d03;
   --color-green-50: #E1FFE4;
   --color-yellow-50: #FFEEDF;
   --color-red-50: #FFE6E1;
@@ -181,42 +190,68 @@
   --color-card-border: #E0E0E0;
   --color-card-divider: #E0E0E0;
   --color-hero-tint: #F6F6F6;
-  --color-select-bar-bg: #FFF1F2;
-  --color-select-bar-border: #FECACA;
+  --color-select-bar-bg: #FFF8F1;
+  --color-select-bar-border: #FFE3CD;
   --color-sheet-grabber: #C2C2C2;
   --color-text-muted: #7a8299;
   --color-text-strong: #1d2433;
 
   /* Theme roles: palette colors above stay unchanged. */
   color-scheme: light;
-  --color-bg: var(--color-hca-red-50);
+  --color-accent-50: var(--color-orange-50);
+  --color-accent-100: var(--color-orange-100);
+  --color-accent-200: var(--color-orange-200);
+  --color-accent-300: var(--color-orange-300);
+  --color-accent-400: var(--color-orange-400);
+  --color-accent-500: var(--color-orange-500);
+  --color-accent-600: var(--color-orange-600);
+  --color-accent-700: var(--color-orange-700);
+  --color-accent-rgb: var(--color-orange-rgb);
+  --color-page-tint: var(--color-orange-100);
+  --artwork-filter: none;
+
+  --color-bg: var(--color-orange-50);
   --color-surface: var(--color-white);
   --color-surface-rgb: 255 255 255;
   --color-surface-muted-rgb: 246 246 246;
   --icon-filter: none;
   --color-surface-muted: var(--F6F6F6);
-  --color-table-head: var(--color-hca-red-100);
+  --color-table-head: var(--color-orange-100);
   --color-surface-subtle: #FFFCFA;
-  --color-hover: #FFF7F7;
-  --color-heading: var(--color-hca-red-700);
-  --color-brand-strong: var(--color-hca-red-700);
-  --color-active: var(--color-hca-red-500);
-  --color-brand-text: var(--color-hca-red-500);
-  --color-brand-text-hover: var(--color-hca-red-600);
-  --color-brand-soft: var(--color-hca-red-50);
-  --color-brand-soft-strong: var(--color-hca-red-100);
-  --color-brand-border: var(--color-hca-red-200);
-  --color-brand-border-soft: var(--color-hca-red-100);
-  --color-decorative: var(--color-hca-red-200);
+  --color-hover: #FFF7EF;
+  --color-heading: var(--color-orange-700);
+  --color-brand-strong: var(--color-orange-700);
+  --color-active: var(--color-orange-500);
+  --color-brand-text: var(--color-orange-500);
+  --color-brand-text-hover: var(--color-orange-600);
+  --color-brand-soft: var(--color-orange-50);
+  --color-brand-soft-strong: var(--color-orange-100);
+  --color-brand-border: var(--color-orange-200);
+  --color-brand-border-soft: var(--color-orange-100);
+  --color-decorative: var(--color-orange-100);
+  --color-auth-decorative: var(--color-orange-200);
   --color-error-text: var(--color-red-800);
   --color-toast-text: #111315;
   --color-toast-close: #333333;
 
 }
 
-/* Toggle this attribute; HCA is the default theme. */
+/* Light keeps the original orange palette; dark keeps HCA red accents. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --color-accent-50: var(--color-hca-red-50);
+  --color-accent-100: var(--color-hca-red-100);
+  --color-accent-200: var(--color-hca-red-200);
+  --color-accent-300: var(--color-hca-red-300);
+  --color-accent-400: var(--color-hca-red-400);
+  --color-accent-500: var(--color-hca-red-500);
+  --color-accent-600: var(--color-hca-red-600);
+  --color-accent-700: var(--color-hca-red-700);
+  --color-accent-rgb: var(--color-hca-red-rgb);
+  --color-page-tint: var(--color-bg);
+  --color-auth-decorative: #68333B;
+  --artwork-filter: hue-rotate(-30deg);
+
   --color-bg: #121315;
   --color-surface: #1C1E22;
   --color-surface-rgb: 28 30 34;

@@ -138,7 +138,7 @@
     margin: 0 !important;
     padding: 6px !important;
     border-radius: 999px;
-    border: 1px solid rgb(var(--color-hca-red-rgb) / 0.22);
+    border: 1px solid rgb(var(--color-accent-rgb) / 0.22);
     background: rgb(var(--color-surface-rgb) / 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -275,4 +275,57 @@
     height: 42px;
     border-radius: 999px;
   }
+}
+
+/* Keep original orange artwork in light mode without recoloring HCA logos. */
+:root:not([data-theme="dark"]) img[src*="Calendar."] {
+  content: url("../assets/icons/light/Calendar.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="Component1."] {
+  content: url("../assets/icons/light/Component1.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="Component2."] {
+  content: url("../assets/icons/light/Component2.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="Down."] {
+  content: url("../assets/icons/light/Down.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="LockOrange."] {
+  content: url("../assets/icons/light/LockOrange.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="MailOrange."] {
+  content: url("../assets/icons/light/MailOrange.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="Vector."] {
+  content: url("../assets/icons/light/Vector.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="fi_download."] {
+  content: url("../assets/icons/light/fi_download.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="fi_edit."] {
+  content: url("../assets/icons/light/fi_edit.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="fi_info."] {
+  content: url("../assets/icons/light/fi_info.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="fi_search."] {
+  content: url("../assets/icons/light/fi_search.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="u_plus."] {
+  content: url("../assets/icons/light/u_plus.svg");
+}
+
+:root:not([data-theme="dark"]) img[src*="Login-illustration."] {
+  content: url("../assets/images/light/Login-illustration.svg");
 }

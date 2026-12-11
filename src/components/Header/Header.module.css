@@ -42,7 +42,7 @@
 @media (hover: hover) and (pointer: fine) {
   .hamburger-btn:hover {
     background: var(--color-brand-soft);
-    border-color: var(--color-hca-red-500);
+    border-color: var(--color-accent-500);
   }
 }
 
@@ -52,7 +52,7 @@
 }
 
 .hamburger-btn:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -62,7 +62,7 @@
   min-width: 18px;
   height: calc(2px * var(--s));
   min-height: 2px;
-  background-color: var(--color-hca-red-500);
+  background-color: var(--color-accent-500);
   border-radius: var(--r-04);
 }
 
@@ -145,8 +145,8 @@
 }
 
 .theme-switch[aria-checked="true"]::before {
-  border-color: var(--color-hca-red-500);
-  background: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
+  background: var(--color-accent-500);
 }
 
 .theme-thumb {
@@ -160,7 +160,7 @@
   height: 24px;
   border-radius: 50%;
   background: var(--color-white);
-  color: var(--color-hca-red-700);
+  color: var(--color-accent-700);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: left var(--duration-fast) var(--ease-out);
 }

@@ -65,7 +65,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .sidebar-close-btn:hover {
-    background: var(--color-hca-red-500);
+    background: var(--color-accent-500);
     color: var(--color-white);
   }
 }
@@ -75,7 +75,7 @@
 }
 
 .sidebar-close-btn:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .sidebar-link.active {
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
   color: var(--color-white);
   opacity: 1;
   font-weight: var(--fw-500);
@@ -133,7 +133,7 @@
 
 .sidebar-link:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -166,7 +166,7 @@
 
 .sidebar-settings.active {
   opacity: 1;
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
   color: var(--color-white);
   font-weight: var(--fw-500);
 }
@@ -186,7 +186,7 @@
 
 .sidebar-settings:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -241,7 +241,7 @@
 
 .sidebar-sublink:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -345,7 +345,7 @@
   .sidebar-settings.active {
     color: var(--color-white);
     font-weight: var(--fw-600);
-    box-shadow: 0 4px 12px rgb(var(--color-hca-red-rgb) / 0.24);
+    box-shadow: 0 4px 12px rgb(var(--color-accent-rgb) / 0.24);
   }
 
   .sidebar-subnav {

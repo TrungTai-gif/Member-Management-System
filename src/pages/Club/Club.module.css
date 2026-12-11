@@ -161,7 +161,7 @@
 
 .contact-group + .contact-group,
 .contact-add {
-  border-top: 1px solid var(--color-hca-red-500);
+  border-top: 1px solid var(--color-accent-500);
   margin-top: var(--sp-08);
 }
 .contact-add {
@@ -187,7 +187,7 @@
   flex-shrink: 0;
   width: var(--sp-24);
   height: var(--sp-24);
-  background-color: var(--color-hca-red-600);
+  background-color: var(--color-accent-600);
   mask: url("../../assets/icons/Component1.svg") center / contain no-repeat;
 }
 
@@ -365,4 +365,16 @@
     flex: 0 1 calc(140px * var(--s));
     min-width: 0;
   }
+}
+
+:global([data-theme="dark"]) .selected-count {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-soft-strong);
+  color: var(--color-brand-strong);
+}
+
+:global([data-theme="dark"]) .selected-count-active {
+  border-color: var(--color-accent-500);
+  background: var(--color-accent-500);
+  color: var(--color-white);
 }

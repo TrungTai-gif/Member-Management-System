@@ -38,7 +38,7 @@
 }
 
 .iconButton:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
   border-radius: var(--r-04);
 }

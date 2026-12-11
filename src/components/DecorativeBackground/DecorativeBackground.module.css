@@ -7,7 +7,7 @@
 }
 
 .auth {
-  color: var(--color-decorative);
+  color: var(--color-auth-decorative);
 }
 
 .auth .shape {

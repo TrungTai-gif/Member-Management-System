@@ -31,7 +31,7 @@ const Header: React.FC<HeaderProps> = ({ user, onToggleSidebar }) => {
       // Theme switching still works when browser storage is unavailable.
     }
     const color = getComputedStyle(document.documentElement)
-      .getPropertyValue(darkTheme ? "--color-bg" : "--color-hca-red-500")
+      .getPropertyValue(darkTheme ? "--color-bg" : "--color-accent-500")
       .trim();
     if (color) {
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);

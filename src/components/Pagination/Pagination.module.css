@@ -44,12 +44,12 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 1px;
 }
 
 .active {
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
   color: var(--color-white);
   font-weight: var(--fw-700);
   cursor: default;

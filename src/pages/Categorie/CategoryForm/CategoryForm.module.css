@@ -87,8 +87,8 @@
 }
 
 .description-input:focus:not([readonly]) {
-  outline: 1px solid var(--color-hca-red-500);
-  border-color: var(--color-hca-red-500);
+  outline: 1px solid var(--color-accent-500);
+  border-color: var(--color-accent-500);
 }
 
 .description-input[readonly] {

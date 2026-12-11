@@ -37,7 +37,7 @@
 
 .spinner {
   border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--color-hca-red-500);
+  border-top-color: var(--color-accent-500);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;

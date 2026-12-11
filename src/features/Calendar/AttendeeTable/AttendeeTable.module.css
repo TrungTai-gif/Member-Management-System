@@ -5,7 +5,7 @@
 }
 
 .attendee :global([class*="Table_wrapper"]) {
-  border-bottom: 1px solid var(--color-hca-red-500);
+  border-bottom: 1px solid var(--color-accent-500);
 }
 
 /* Desktop (>= 1200px): tiêu đề cột xuống dòng thay vì bị cắt "..." (48px của bảng chung là chiều cao tối thiểu) */
@@ -90,4 +90,16 @@
   border-color: var(--color-brand-border-soft);
   background: var(--color-brand-soft);
   color: var(--color-brand-strong);
+}
+
+:global([data-theme="dark"]) .selected-count {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-soft-strong);
+  color: var(--color-brand-strong);
+}
+
+:global([data-theme="dark"]) .selected-count-active {
+  border-color: var(--color-accent-500);
+  background: var(--color-accent-500);
+  color: var(--color-white);
 }

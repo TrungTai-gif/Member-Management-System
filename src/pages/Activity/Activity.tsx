@@ -29,7 +29,7 @@ import { usePageSize } from "../../context/PageSizeContext";
 import { formatDateTime, getStatus, pageNumber, statusLabels } from "./helpers";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
-import infoIcon from "../../assets/icons/info.png";
+import infoIcon from "../../assets/icons/fi_info.svg";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Activity.module.css";
 

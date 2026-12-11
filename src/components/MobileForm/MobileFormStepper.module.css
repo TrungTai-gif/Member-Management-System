@@ -58,7 +58,7 @@
 }
 
 .linearItemDone:not(:last-child)::after {
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
 }
 
 .circle {
@@ -83,10 +83,10 @@
 }
 
 .linearItemActive .circle {
-  background: var(--color-hca-red-500);
-  border-color: var(--color-hca-red-500);
+  background: var(--color-accent-500);
+  border-color: var(--color-accent-500);
   color: #ffffff;
-  box-shadow: 0 0 0 4px rgb(var(--color-hca-red-rgb) / 0.16);
+  box-shadow: 0 0 0 4px rgb(var(--color-accent-rgb) / 0.16);
 }
 
 .linearItemDone .circle {
@@ -187,10 +187,10 @@
 
 .freeTabActive {
   background: var(--color-brand-soft);
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
   color: var(--color-brand-strong);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgb(var(--color-hca-red-rgb) / 0.12);
+  box-shadow: 0 2px 8px rgb(var(--color-accent-rgb) / 0.12);
 }
 
 .freeTabError:not(.freeTabActive) {
@@ -215,7 +215,7 @@
 
 .freeTab:focus-visible,
 .linearItem:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 

@@ -64,7 +64,7 @@ describe("Header", () => {
 });
 
 describe("Header theme switch", () => {
-  test("starts in HCA light mode when no theme is selected", () => {
+  test("starts in light mode when no theme is selected", () => {
     showHeader(user);
     expect(screen.getByRole("switch", { name: "Giao diện tối" })).not.toBeChecked();
     expect(document.documentElement).toHaveAttribute("data-theme", "light");

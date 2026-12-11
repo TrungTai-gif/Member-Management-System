@@ -36,12 +36,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .search:hover {
-    border-color: var(--color-hca-red-500);
+    border-color: var(--color-accent-500);
   }
 }
 
 .search:focus-within {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
 }
 
 @media (prefers-reduced-motion: reduce) {

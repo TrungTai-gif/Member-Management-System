@@ -74,7 +74,7 @@
 
 /* Focus */
 .input-element:focus {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
 }
 
 @media (pointer: coarse) {

@@ -109,7 +109,7 @@
   }
 
   .filterToggleActive {
-    border-color: var(--color-hca-red-500);
+    border-color: var(--color-accent-500);
     background: var(--color-brand-soft);
     color: var(--color-brand-text-hover);
   }
@@ -126,7 +126,7 @@
     height: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--color-hca-red-500);
+    background: var(--color-accent-500);
     color: var(--color-white);
     font-size: 11px;
     font-weight: var(--fw-700);
@@ -252,7 +252,7 @@
     justify-content: space-between;
     gap: 10px;
     padding-top: 8px;
-    border-top: 1px solid rgb(var(--color-hca-red-rgb) / 0.14);
+    border-top: 1px solid rgb(var(--color-accent-rgb) / 0.14);
   }
 
   .collapseFiltersBtn {

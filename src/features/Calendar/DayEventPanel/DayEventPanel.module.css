@@ -4,7 +4,7 @@
   height: calc(642px * var(--s));
   overflow: hidden;
   background: var(--color-brand-soft);
-  border: 1px solid var(--color-hca-red-500);
+  border: 1px solid var(--color-accent-500);
   border-radius: var(--r-08);
   margin-top: calc(78px * var(--s));
 }
@@ -16,7 +16,7 @@
   padding: var(--sp-06) var(--sp-12);
   font-family: var(--font);
   color: var(--color-white);
-  background: var(--color-hca-red-500);
+  background: var(--color-accent-500);
 }
 
 .panel__lunar {
@@ -39,7 +39,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-hca-red-300) transparent;
+  scrollbar-color: var(--color-accent-300) transparent;
 }
 
 .panel__empty {

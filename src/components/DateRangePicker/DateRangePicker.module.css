@@ -39,12 +39,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .datePicker:hover {
-    border-color: var(--color-hca-red-500);
+    border-color: var(--color-accent-500);
   }
 }
 
 .datePicker:focus-within {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
 }
 
 .dateText {
@@ -103,7 +103,7 @@
 }
 
 .calendarButton:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 

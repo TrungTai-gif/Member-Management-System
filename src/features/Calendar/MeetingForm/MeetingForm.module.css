@@ -66,7 +66,7 @@
 }
 
 .field__textarea:focus {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-accent-500);
   outline: none;
 }
 
@@ -145,4 +145,16 @@
   .selected-count {
     display: none;
   }
+}
+
+:global([data-theme="dark"]) .selected-count {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-soft-strong);
+  color: var(--color-brand-strong);
+}
+
+:global([data-theme="dark"]) .selected-count-active {
+  border-color: var(--color-accent-500);
+  background: var(--color-accent-500);
+  color: var(--color-white);
 }

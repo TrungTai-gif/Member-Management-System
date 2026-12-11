@@ -56,7 +56,7 @@
 .rowClickable:focus-visible {
   background: var(--color-gray-50);
   outline: none;
-  box-shadow: inset 3px 0 0 var(--color-hca-red-500);
+  box-shadow: inset 3px 0 0 var(--color-accent-500);
 }
 
 .empty {
@@ -138,7 +138,7 @@
 }
 
 .expandBtn:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-accent-500);
   outline-offset: 2px;
 }
 
@@ -196,7 +196,7 @@
 }
 
 .cardExpanded {
-  border-color: var(--color-hca-red-400);
+  border-color: var(--color-accent-400);
 }
 
 .mobileExpandedBox {
@@ -288,21 +288,21 @@
   @media (hover: hover) and (pointer: fine) {
     .cardClickable:hover {
       background: var(--color-brand-soft);
-      border-color: var(--color-hca-red-300);
+      border-color: var(--color-accent-300);
       transform: translateY(calc(-2px * var(--s)));
-      box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-hca-red-rgb) / 0.12);
+      box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-accent-rgb) / 0.12);
     }
   }
 
   .cardClickable:active {
     background: var(--color-brand-soft);
-    border-color: var(--color-hca-red-300);
+    border-color: var(--color-accent-300);
     transform: scale(0.985);
-    box-shadow: 0 var(--sp-02) var(--sp-06) rgb(var(--color-hca-red-rgb) / 0.1);
+    box-shadow: 0 var(--sp-02) var(--sp-06) rgb(var(--color-accent-rgb) / 0.1);
   }
 
   .cardClickable:focus-visible {
-    outline: 2px solid var(--color-hca-red-500);
+    outline: 2px solid var(--color-accent-500);
     outline-offset: 2px;
   }
 
@@ -312,7 +312,7 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: var(--sp-08);
-    border-bottom: 1px solid var(--color-hca-red-50);
+    border-bottom: 1px solid var(--color-accent-50);
     gap: var(--sp-08);
   }
 
@@ -407,9 +407,9 @@
     display: flex;
     flex-direction: column;
     background: var(--color-brand-soft-strong);
-    border: 1.5px solid var(--color-hca-red-500);
+    border: 1.5px solid var(--color-accent-500);
     border-radius: var(--r-12);
-    box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-hca-red-rgb) / 0.12);
+    box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-accent-rgb) / 0.12);
     padding: var(--sp-14) var(--sp-16);
     width: 100%;
     box-sizing: border-box;
