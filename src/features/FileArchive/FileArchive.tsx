@@ -313,6 +313,7 @@ const FileArchive: React.FC = () => {
     <div className={styles["file-archive"]}>
       <ResponsiveToolbar
         tabletLayout="single"
+        className={styles["file-archive-toolbar"]}
         activeFilters={activeFilters}
         onClearFilters={() => setFilter("format", "")}
         filters={

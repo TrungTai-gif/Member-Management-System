@@ -27,7 +27,7 @@ const Oops: React.FC = () => {
       />
 
       <header className={styles["oops-header"]}>
-        <img className={styles["oops-logo"]} src={logo} alt="HCA - Hội Tin học TP.HCM" />
+        <img className={styles["oops-logo"]} src={logo} alt="Alta Software" />
       </header>
 
       <section className={styles["oops-content"]}>
