@@ -57,8 +57,8 @@ export const editorFontSizes = [
 
 export const editorColors = [
   "#333333",
-  "#D22128",
-  "#991B20",
+  "#ff7506",
+  "#803b03",
   "#c1393e",
   "#0bda06",
   "#0083b3",

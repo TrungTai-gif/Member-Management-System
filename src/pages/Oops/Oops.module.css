@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--color-bg);
+  background-color: var(--color-orange-100);
   font-family: var(--font);
 }
 
@@ -19,8 +19,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: hue-rotate(-30deg);
-  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -33,8 +31,8 @@
 
 .oops-logo {
   display: block;
-  width: calc(220px * var(--s));
-  height: auto;
+  width: calc(146px * var(--s));
+  height: calc(176px * var(--s));
   object-fit: contain;
 }
 
@@ -54,7 +52,6 @@
 }
 
 .oops-illustration {
-  filter: hue-rotate(-30deg);
   display: block;
   width: min(calc(562px * var(--s)), 100%);
   height: auto;
@@ -64,7 +61,7 @@
 .oops-title {
   max-width: 100%;
   margin: var(--sp-28) 0 0;
-  color: var(--color-heading);
+  color: var(--color-orange-600);
   font-size: var(--fs-48);
   font-weight: var(--fw-700);
   line-height: normal;
@@ -89,7 +86,7 @@
 }
 
 .oops-content .oops-back-button:focus-visible {
-  outline: 2px solid var(--color-hca-red-600);
+  outline: 2px solid var(--color-orange-600);
   outline-offset: 3px;
 }
 
@@ -115,8 +112,8 @@
   }
 
   .oops-logo {
-    width: calc(180px * var(--s));
-    height: auto;
+    width: calc(73px * var(--s));
+    height: calc(88px * var(--s));
   }
 
   .oops-content {
@@ -163,8 +160,8 @@
   }
 
   .oops-logo {
-    width: calc(150px * var(--s));
-    height: auto;
+    width: calc(51px * var(--s));
+    height: calc(62px * var(--s));
   }
 
   .oops-content {
@@ -204,14 +201,4 @@
   .oops-content .oops-back-button {
     width: min(320px, 100%);
   }
-}
-
-:global([data-theme="dark"]) .oops-logo {
-  background: var(--color-white);
-  border-radius: var(--r-04);
-  box-shadow: 0 0 0 var(--sp-08) var(--color-white);
-}
-
-:global([data-theme="dark"]) .oops-background {
-  opacity: 0.08;
 }

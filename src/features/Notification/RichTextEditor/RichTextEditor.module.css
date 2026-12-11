@@ -36,7 +36,6 @@
 }
 
 .tool img {
-  filter: var(--icon-filter);
   display: block;
   width: calc(2rem * var(--s));
   height: calc(2rem * var(--s));
@@ -59,7 +58,7 @@
 }
 
 .tool:focus-visible {
-  outline: 2px solid var(--color-hca-red-500);
+  outline: 2px solid var(--color-orange-500);
 }
 
 .divider {
@@ -88,7 +87,7 @@
   flex-direction: column;
   min-width: calc(8rem * var(--s));
   padding: var(--sp-04);
-  background: var(--color-surface);
+  background: var(--color-white);
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
   box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 10%);
@@ -116,8 +115,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .menuItem:hover {
-    background: var(--color-brand-soft);
-    color: var(--color-brand-text-hover);
+    background: var(--color-orange-50);
+    color: var(--color-orange-600);
   }
 }
 
@@ -135,7 +134,7 @@
   min-height: calc(20.3rem * var(--s));
   border: 1px solid var(--color-gray-100);
   border-radius: 0 0 var(--r-08) var(--r-08);
-  background: var(--color-surface);
+  background: var(--color-white);
 }
 
 .editor--error .area,
@@ -144,7 +143,7 @@
 }
 
 .area:focus-within {
-  border-color: var(--color-hca-red-500);
+  border-color: var(--color-orange-500);
 }
 
 .placeholder {

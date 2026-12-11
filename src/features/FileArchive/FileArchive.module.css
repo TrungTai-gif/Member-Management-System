@@ -9,6 +9,11 @@
   min-width: 0;
 }
 
+/* BỘ LỌC VÀ TÌM KIẾM */
+.file-archive-toolbar {
+  margin: 0 0 var(--sp-16);
+}
+
 .file-archive-filter {
   flex-shrink: 0;
 }
@@ -37,7 +42,7 @@
 }
 
 .file-archive-download {
-  color: var(--color-brand-text);
+  color: var(--color-orange-500);
 }
 
 .file-archive-delete {
