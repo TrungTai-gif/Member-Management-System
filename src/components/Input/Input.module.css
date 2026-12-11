@@ -189,7 +189,7 @@
   height: calc(2rem * var(--s));
   margin-left: auto;
   padding: 0;
-  background: url("../../assets/icons/Calendar.svg") no-repeat center / contain;
+  background: var(--calendar-icon) no-repeat center / contain;
   cursor: pointer;
   opacity: 1;
 }

@@ -50,7 +50,7 @@
   width: calc(2rem * var(--s));
   height: calc(2rem * var(--s));
   padding: 0;
-  background: url("../../../assets/icons/Calendar.svg") no-repeat center /
+  background: var(--calendar-icon) no-repeat center /
     contain;
   cursor: pointer;
 }

@@ -124,7 +124,7 @@
   width: 100%;
   max-width: 100%;
   padding-right: calc(40px * var(--s));
-  background-image: url("../../assets/icons/Calendar.svg");
+  background-image: var(--calendar-icon);
   background-repeat: no-repeat;
   background-position: right var(--sp-12) center;
   background-size: calc(20px * var(--s));

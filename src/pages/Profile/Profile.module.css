@@ -106,8 +106,7 @@
   border: 0;
   border-radius: 50%;
 
-  background: url("../../assets/icons/profile-camera-background.svg") center /
-    100% 100% no-repeat;
+  background: color-mix(in srgb, var(--color-accent-600) 85%, transparent);
   color: var(--color-white);
   cursor: pointer;
 }

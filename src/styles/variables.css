@@ -109,8 +109,6 @@
   --color-hca-red-500: #D22128;
   --color-hca-red-600: #B71C23;
   --color-hca-red-700: #991B20;
-  --color-hca-red-800: #7F1D22;
-  --color-hca-red-900: #4C0C10;
   --color-hca-red-rgb: 210 33 40;
   /*them moi */
 
@@ -199,7 +197,6 @@
   /* Theme roles: palette colors above stay unchanged. */
   color-scheme: light;
   --color-accent-50: var(--color-orange-50);
-  --color-accent-100: var(--color-orange-100);
   --color-accent-200: var(--color-orange-200);
   --color-accent-300: var(--color-orange-300);
   --color-accent-400: var(--color-orange-400);
@@ -209,6 +206,7 @@
   --color-accent-rgb: var(--color-orange-rgb);
   --color-page-tint: var(--color-orange-100);
   --artwork-filter: none;
+  --calendar-icon: url("../assets/icons/light/Calendar.svg");
 
   --color-bg: var(--color-orange-50);
   --color-surface: var(--color-white);
@@ -240,7 +238,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-accent-50: var(--color-hca-red-50);
-  --color-accent-100: var(--color-hca-red-100);
   --color-accent-200: var(--color-hca-red-200);
   --color-accent-300: var(--color-hca-red-300);
   --color-accent-400: var(--color-hca-red-400);
@@ -251,6 +248,7 @@
   --color-page-tint: var(--color-bg);
   --color-auth-decorative: #68333B;
   --artwork-filter: hue-rotate(-30deg);
+  --calendar-icon: url("../assets/icons/Calendar.svg");
 
   --color-bg: #121315;
   --color-surface: #1C1E22;
