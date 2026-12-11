@@ -497,3 +497,40 @@ describe("Đăng nhập: ẩn hiện mật khẩu", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("Đăng nhập: xác thực 2 bước (2FA)", () => {
+  test("lưu username vào phiên sau bước 2 ngay cả khi response 2FA không trả trường username", async () => {
+    server.use(
+      http.post("/api/Authenticate", () =>
+        HttpResponse.json({
+          requiresTwoFactor: true,
+          tempToken: "temp-token-2fa",
+        }),
+      ),
+      http.post("/api/2fa/verify-login", () =>
+        HttpResponse.json({
+          token: "",
+          fullName: ADMIN.fullName,
+          roleName: "Quản trị hệ thống",
+          permisions: ["14.1"],
+        }),
+      ),
+    );
+    await setupLoginForm();
+
+    loginAs(ADMIN.userName, ADMIN.password!);
+
+    const otpInput = await screen.findByPlaceholderText(
+      "Nhập mã 6 số Authenticator",
+    );
+    userEvent.type(otpInput, "123456");
+    userEvent.click(screen.getByRole("button", { name: "Xác nhận OTP" }));
+
+    expect(await screen.findByText("Trang chủ")).toBeVisible();
+    expect(readStoredUser(localStorage)).toMatchObject({
+      fullName: ADMIN.fullName,
+      username: ADMIN.userName,
+      roleName: "Quản trị hệ thống",
+    });
+  });
+});

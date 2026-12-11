@@ -5,11 +5,18 @@ import pageStyles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import LoadingState from "../../components/LoadingState/LoadingState";
+import Status from "../../components/Status/Status";
+import Table, { type TableColumn } from "../../components/Table/Table";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
 import { channelLabel, notificationRoutes } from "../../constants/notification";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
-import { getNotificationById } from "../../services/apiNotification";
+import {
+  getNotificationById,
+  getNotificationRecipients as getNotificationDeliveryLogs,
+  retryFailedNotification,
+} from "../../services/apiNotification";
+import type { NotificationRecipientLog } from "../../services/generated";
 import { formatSendTime } from "../../utils/notification";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import { toast } from "../../utils/toast";
@@ -23,6 +30,8 @@ const NotificationDetail: React.FC = () => {
 
   const [item, setItem] = useState<NotificationItem | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [deliveryLogs, setDeliveryLogs] = useState<NotificationRecipientLog[]>([]);
+  const [retrying, setRetrying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -35,10 +44,20 @@ const NotificationDetail: React.FC = () => {
       getNotificationById(id, controller.signal),
       getNotificationRecipients(controller.signal),
     ])
-      .then(([n, a]) => {
+      .then(async ([n, a]) => {
         if (controller.signal.aborted) return;
         setItem(n);
         setAttendees(a);
+        if (n && (n.statusText != null || n.totalRecipients != null)) {
+          const logs = await getNotificationDeliveryLogs(
+            id,
+            undefined,
+            controller.signal,
+          ).catch(() => []);
+          if (!controller.signal.aborted) {
+            setDeliveryLogs(logs);
+          }
+        }
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
@@ -80,6 +99,81 @@ const NotificationDetail: React.FC = () => {
       }),
     );
   }, [item, attendees]);
+
+  const logColumns = useMemo<TableColumn<NotificationRecipientLog>[]>(
+    () => [
+      {
+        key: "index",
+        title: "STT",
+        width: "6%",
+        align: "center",
+        render: (_v, _r, index) => index + 1,
+      },
+      {
+        key: "email",
+        title: "Email",
+        width: "30%",
+        render: (_v, log) => (
+          <span>
+            {log.email || "—"}
+            {log.isExternal && (
+              <span className={styles.externalTag}> (Ngoài HT)</span>
+            )}
+          </span>
+        ),
+      },
+      {
+        key: "recipient",
+        title: "Người nhận",
+        width: "22%",
+        render: (_v, log) => log.recipientName || log.recipientCode || "—",
+      },
+      {
+        key: "status",
+        title: "Trạng thái",
+        width: "16%",
+        render: (_v, log) => (
+          <Status
+            text={
+              log.status === "Sent"
+                ? "Đã gửi"
+                : log.status === "Failed"
+                  ? "Thất bại"
+                  : "Chờ gửi"
+            }
+            status={
+              log.status === "Sent"
+                ? "success"
+                : log.status === "Failed"
+                  ? "error"
+                  : "warning"
+            }
+          />
+        ),
+      },
+      {
+        key: "detail",
+        title: "Chi tiết lỗi / Thời gian",
+        width: "26%",
+        render: (_v, log) =>
+          log.errorMessage ? (
+            <span className={styles.logError}>{log.errorMessage}</span>
+          ) : log.sentAt ? (
+            new Intl.DateTimeFormat("vi-VN", {
+              timeZone: "Asia/Ho_Chi_Minh",
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            }).format(new Date(log.sentAt))
+          ) : (
+            "—"
+          ),
+      },
+    ],
+    [],
+  );
 
   if (loading)
     return (
@@ -158,6 +252,48 @@ const NotificationDetail: React.FC = () => {
           extraEmails={item.extraEmails}
         />
       </div>
+
+      {deliveryLogs.length > 0 && (
+        <div className={styles.recipients}>
+          <div className={styles.logsHeader}>
+            <h2 className={styles.section}>
+              Lịch sử gửi Email ({item.statusText || `${deliveryLogs.length} người nhận`})
+            </h2>
+            {deliveryLogs.some((l) => l.status === "Failed") && (
+              <Button
+                text="Gửi lại người lỗi"
+                primary
+                loading={retrying}
+                className={styles.retryButton}
+                onClick={async () => {
+                  if (!item || retrying) return;
+                  setRetrying(true);
+                  try {
+                    const res = await retryFailedNotification(item.id);
+                    toast.success(
+                      `Đã gửi lại: ${res.newlySucceededCount ?? 0} thành công, còn ${res.failedCount ?? 0} lỗi.`,
+                    );
+                    const updatedLogs = await getNotificationDeliveryLogs(item.id);
+                    setDeliveryLogs(updatedLogs);
+                  } catch {
+                    toast.error("Không thể gửi lại email lỗi.");
+                  } finally {
+                    setRetrying(false);
+                  }
+                }}
+              />
+            )}
+          </div>
+          <Table<NotificationRecipientLog>
+            columns={logColumns}
+            data={deliveryLogs}
+            rowKey={(log) =>
+              String(log.id ?? `${log.email ?? ""}-${log.recipientCode ?? ""}`)
+            }
+            className={styles.logsTable}
+          />
+        </div>
+      )}
 
       <div className={`${styles.actions} mobile-sticky-pill`}>
         <Button

@@ -27,6 +27,13 @@
   width: 100%;
 }
 
+.filtersRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  flex-wrap: wrap;
+}
+
 .table {
   width: 100%;
   min-width: 0;

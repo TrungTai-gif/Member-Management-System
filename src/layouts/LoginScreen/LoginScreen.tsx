@@ -15,6 +15,7 @@ import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
 import loginApi from "../../services/apiLogin";
+import { verifyTwoFactorLogin } from "../../services/apiTwoFactor";
 import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import { AuthLoading } from "../../components/Guard/ProtectedRoute";
@@ -27,6 +28,8 @@ const LoginScreen = () => {
   const [allowShowPassword, setAllowShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [twoFactorTempToken, setTwoFactorTempToken] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
   const { isAuthenticated, isLoading: authLoading, login } = useAuth();
 
   const navigate = useNavigate();
@@ -53,6 +56,12 @@ const LoginScreen = () => {
         setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
         return;
       }
+      if (authData.requiresTwoFactor && authData.tempToken) {
+        setTwoFactorTempToken(authData.tempToken);
+        setOtpCode("");
+        setError("");
+        return;
+      }
       login(authData);
       navigate("/", { replace: true });
     } catch (err) {
@@ -67,6 +76,40 @@ const LoginScreen = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleVerifyTwoFactor = async (e: any) => {
+    e.preventDefault();
+    const trimmedCode = otpCode.trim();
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      setError("Vui lòng nhập đủ 6 chữ số từ ứng dụng Authenticator.");
+      return;
+    }
+    if (!twoFactorTempToken) return;
+    setError("");
+    setLoading(true);
+    try {
+      const verified = await verifyTwoFactorLogin(twoFactorTempToken, trimmedCode);
+      login({
+        ...verified,
+        username: verified.username || email.trim(),
+      });
+      navigate("/", { replace: true });
+    } catch (err) {
+      if (err instanceof ApiStatusError) {
+        setError(err.message);
+        return;
+      }
+      setError("Không thể xác thực mã OTP. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBackToLogin = () => {
+    setTwoFactorTempToken(null);
+    setOtpCode("");
+    setError("");
   };
   //handleShowPassword
   const handleShowPassword = (e: any) => {
@@ -85,7 +128,65 @@ const LoginScreen = () => {
       <DecorativeBackground variant="auth" />
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
-        <h1 className={`h1 ${styles.heading}`}>Đăng nhập</h1>
+        <h1 className={`h1 ${styles.heading}`}>
+          {twoFactorTempToken ? "Xác thực 2 bước" : "Đăng nhập"}
+        </h1>
+        {twoFactorTempToken ? (
+          <form
+            className={styles.form}
+            onSubmit={handleVerifyTwoFactor}
+            onKeyDown={handleFormEnter}
+          >
+            <div
+              className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+            >
+              <div className={styles.field}>
+                <span className={styles.fieldIcon}>
+                  <img className={styles.iconDesktop} src={lockIcon} alt="" />
+                  <img className={styles.iconApp} src={lockOrangeIcon} alt="" />
+                </span>
+                <Input
+                  className={styles.authInput}
+                  name="otpCode"
+                  value={otpCode}
+                  onChange={(val) => setOtpCode(val.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="Nhập mã 6 số Authenticator"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                />
+              </div>
+            </div>
+
+            <div className={styles.options}>
+              {error && (
+                <p className={styles.error} role="alert">
+                  <img src={alertCircle} alt="" className={styles.errorIcon} />
+                  <span>{error}</span>
+                </p>
+              )}
+              <button
+                type="button"
+                className={styles.forgot}
+                onClick={handleBackToLogin}
+                style={{ background: "none", border: "none", cursor: "pointer" }}
+              >
+                Quay lại đăng nhập
+              </button>
+            </div>
+
+            <div className={styles.submitWrapper}>
+              <Button
+                type="submit"
+                text="Xác nhận OTP"
+                primary={true}
+                hover={true}
+                className={styles.submit}
+                loading={loading}
+              />
+            </div>
+          </form>
+        ) : (
         <form
           className={styles.form}
           onSubmit={handleLogin}
@@ -163,6 +264,7 @@ const LoginScreen = () => {
             />
           </div>
         </form>
+        )}
       </section>
 
       <section className={styles.right}>

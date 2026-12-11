@@ -251,6 +251,7 @@ const Sponsor = () => {
         "Đơn vị",
         "Số lượng",
         "Thành tiền (VNĐ)",
+        "Người nhận",
         "Ngày tài trợ",
       ],
       fetchData: async () => {
@@ -274,6 +275,7 @@ const Sponsor = () => {
           record.quantity !== undefined && record.unitPrice !== undefined
             ? String(record.quantity * record.unitPrice)
             : "",
+          record.receivedBy ?? "",
           record.date ?? "",
         ];
       },
@@ -376,33 +378,33 @@ const Sponsor = () => {
     {
       key: "customer",
       title: "Tên Khách hàng",
-      width: "19%",
+      width: "17%",
       render: (_value, record) => (record.total ? "" : record.customerName),
     },
     {
       key: "product",
       title: "Sản phẩm tài trợ",
-      width: "22%",
+      width: "18%",
       render: (_value, record) =>
         record.total ? "Tổng cộng (VNĐ)" : record.product,
     },
     {
       key: "unit",
       title: "Đơn vị",
-      width: "8%",
+      width: "7%",
       render: (_value, record) => (record.total ? "" : record.unit),
     },
     {
       key: "quantity",
       title: "Số lượng",
-      width: "8%",
+      width: "7%",
       align: "center",
       render: (_value, record) => (record.total ? "" : record.quantity),
     },
     {
       key: "amount",
       title: "Thành tiền (VNĐ)",
-      width: "17%",
+      width: "14%",
       align: "right",
       render: (_value, record) =>
         record.total
@@ -412,9 +414,18 @@ const Sponsor = () => {
             : undefined,
     },
     {
+      key: "receivedBy",
+      title: "Người nhận",
+      dataIndex: "receivedBy",
+      width: "13%",
+      hideOnTablet: true,
+      render: (_value, record) =>
+        record.total ? "" : record.receivedBy || "--",
+    },
+    {
       key: "date",
       title: "Ngày tài trợ",
-      width: "12%",
+      width: "10%",
       align: "center",
       render: (_value, record) => (record.total ? "" : record.date),
     },

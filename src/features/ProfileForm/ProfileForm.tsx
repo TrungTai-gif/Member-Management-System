@@ -54,12 +54,14 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     name: user?.fullName ?? "",
     username: user?.username ?? "",
     email: user?.username ?? "",
+    role: user?.roleName ?? "",
   }));
   const [formData, setFormData] = useState<ProfileData>(() => ({
     ...EMPTY_PROFILE,
     name: user?.fullName ?? "",
     username: user?.username ?? "",
     email: user?.username ?? "",
+    role: user?.roleName ?? "",
   }));
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar || noAvatar);
   const [savedAvatar, setSavedAvatar] = useState(user?.avatar || noAvatar);

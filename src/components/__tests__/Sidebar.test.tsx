@@ -61,14 +61,17 @@ describe("Sidebar", () => {
     expect(screen.queryByRole("link", { name: "Quản lý người dùng" })).not.toBeInTheDocument();
   });
 
-  test("never shows removed Membership Levels link even when granted legacy permission 12.1", () => {
+  test("shows Membership Levels link when granted permission 12.1", () => {
     grant(["12.1"]);
     showSidebar();
-    expect(screen.queryByRole("link", { name: "Hạng thành viên" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Cài đặt" })).not.toBeInTheDocument();
+    userEvent.click(screen.getByRole("button", { name: "Cài đặt" }));
+    expect(screen.getByRole("link", { name: "Hạng thành viên" })).toHaveAttribute(
+      "href",
+      "/settings/membership-levels",
+    );
   });
 
-  test.each(["Danh mục", "Liên hệ"])("does not leak an unauthorized settings link: %s", (label) => {
+  test.each(["Hạng thành viên", "Danh mục", "Liên hệ"])("does not leak an unauthorized settings link: %s", (label) => {
     grant(["14.1"]);
     showSidebar();
     userEvent.click(screen.getByRole("button", { name: "Cài đặt" }));
@@ -77,6 +80,7 @@ describe("Sidebar", () => {
   });
 
   test.each([
+    ["12.1", "Hạng thành viên"],
     ["14.1", "Quản lý người dùng"],
     ["21.1", "Danh mục"],
     ["22.1", "Liên hệ"],

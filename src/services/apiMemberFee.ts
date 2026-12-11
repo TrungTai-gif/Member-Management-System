@@ -73,7 +73,7 @@ export const deleteMemberFee = async (id: number) => {
   // Xóa bản ghi phí theo ID qua MemberFeeService
   try {
     const result = await MemberFeeService.deleteApiMemberFee(id);
-    if (result === false || result === "false") {
+    if ((result as unknown) === false || String(result) === "false") {
       throw new Error(`Xóa hội phí ${id} thất bại`);
     }
     return result;

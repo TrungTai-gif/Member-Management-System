@@ -15,6 +15,7 @@ import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
+import CsvImportResultModal from "../../../../features/Customers/CsvImportResultModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import {
   MainContext,
@@ -30,10 +31,13 @@ import {
 } from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { isAbortError } from "../../../../services/apiHelper";
+import { getErrorMessage } from "../../../../utils/errorMessage";
 import {
   deleteEnterpriseCustomer,
   getCountEnterprise,
   getListEnterprise,
+  importEnterpriseCsv,
+  type MemberCsvImportResult,
 } from "../../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import { usePermission } from "../../../../hooks/usePermission";
@@ -88,6 +92,10 @@ const EnterpriseCustomer = () => {
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<MemberCsvImportResult | null>(
+    null,
+  );
   const { hasPermission } = usePermission();
   const pageSize = usePageSize();
 
@@ -340,10 +348,40 @@ const EnterpriseCustomer = () => {
     handleExportCsvRef.current = handleExportCsv;
   }, [handleExportCsv]);
 
-  // Nhập dữ liệu khách hàng từ file CSV.
-  const importCsv = useCallback(async (_file: File) => {
-    toast.info("Tính năng đang phát triển");
-  }, []);
+  // Nhập dữ liệu khách hàng doanh nghiệp từ file CSV (mặc định gửi VietQR & kích hoạt khi đóng phí).
+  const importCsv = useCallback(
+    async (file: File) => {
+      if (importing) return;
+      setImporting(true);
+      try {
+        const result = await importEnterpriseCsv(file, true, true);
+        setImportResult(result);
+        const waiting = Number(result.waitingPaymentCount ?? 0);
+        const completed = Number(result.completedCount ?? 0);
+        if (waiting > 0) {
+          toast.success(
+            `Đã gửi yêu cầu đóng phí qua VietQR cho ${waiting} hồ sơ doanh nghiệp.`,
+          );
+        } else if (completed > 0) {
+          toast.success(`Đã nhập thành công ${completed} doanh nghiệp.`);
+        } else {
+          toast.info(
+            `Đã xử lý ${result.totalRows ?? 0} dòng (bỏ qua ${result.skippedCount ?? 0}).`,
+          );
+        }
+        if (completed > 0 || waiting > 0) {
+          await Promise.all([fetchList(), fetchCount()]);
+        }
+      } catch (err) {
+        toast.error(
+          getErrorMessage(err, "Nhập file CSV doanh nghiệp thất bại."),
+        );
+      } finally {
+        setImporting(false);
+      }
+    },
+    [importing, fetchList, fetchCount],
+  );
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -361,6 +399,7 @@ const EnterpriseCustomer = () => {
         },
         {
           type: "upload",
+          loading: importing,
           onFileSelect: (file) => importCsvRef.current(file),
         },
       );
@@ -375,7 +414,7 @@ const EnterpriseCustomer = () => {
     }
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission, exporting]);
+  }, [setActions, navigate, hasPermission, exporting, importing]);
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {
@@ -557,6 +596,12 @@ const EnterpriseCustomer = () => {
           if (!deleting) setDeleteCode(null);
         }}
         onConfirm={handleConfirmDelete}
+      />
+
+      <CsvImportResultModal
+        result={importResult}
+        title="Kết quả nhập CSV Doanh nghiệp"
+        onClose={() => setImportResult(null)}
       />
     </>
   );

@@ -75,6 +75,8 @@ export const mapFormToApi = (
       ? dataFe.targetCustomers
       : [],
     clubs: Array.isArray(dataFe.clubs) ? dataFe.clubs : [],
+    memberTierId: dataFe.memberTierId ?? null,
+    isAffiliate: Boolean(dataFe.isAffiliate),
     isActive: Boolean(dataFe.isActive),
   };
 };
@@ -112,6 +114,9 @@ export const mapApiToForm = (
     commendation: dataBe.commendation ?? "",
     email: dataBe.email ?? "",
     password: dataBe.password ?? "",
+    memberTierId: dataBe.memberTierId ?? dataBe.memberTier?.id ?? null,
+    memberTierName: dataBe.memberTier?.name ?? null,
+    isAffiliate: Boolean(dataBe.isAffiliate),
     isActive: Boolean(dataBe.isActive),
     markets: Array.isArray(dataBe.markets) ? dataBe.markets : [],
     targetCustomers: Array.isArray(dataBe.targetCustomers)

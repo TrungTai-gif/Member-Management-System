@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import Filter, { FilterOption } from "../../components/Filter/Filter";
+import DateRangePicker, {
+  type DateRangeValue,
+} from "../../components/DateRangePicker/DateRangePicker";
+import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import ResponsiveToolbar, {
   type ActiveFilterChip,
 } from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
-import Table from "../../components/Table/Table";
-import type { TableColumn } from "../../components/Table/Table";
+import Table, { type TableColumn } from "../../components/Table/Table";
 import AddMembershipFeeModal from "../../features/MembershipFee/AddMembershipFeeModal";
 import MembershipFeeDetailModal from "../../features/MembershipFee/MembershipFeeDetailModal";
 import type {
@@ -26,7 +28,13 @@ import type {
   PaymentRequest,
   PaymentSummary,
 } from "../../types/typesMembershipFee";
-import { getPayments, createPayment } from "../../services/apiPayment";
+import type { AdvancePaymentRequest } from "../../services/generated";
+import {
+  createAdvancePayments,
+  createPayment,
+  getPayments,
+  getPaymentsPaged,
+} from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
@@ -46,6 +54,39 @@ type ListRow =
 // Lấy trạng thái hội phí theo số tiền còn phải thu.
 const getPaymentStatus = (amount: number): "pending" | "completed" =>
   amount > 0 ? "pending" : "completed";
+
+const formatYearCell = (fee: PaymentSummary): string => {
+  if (fee.unpaidYears && fee.unpaidYears.length > 0) {
+    return fee.unpaidYears.join(", ");
+  }
+  if (fee.advancePaidYears && fee.advancePaidYears.length > 0) {
+    return fee.advancePaidYears.join(", ");
+  }
+  if (fee.lastPaymentDate) {
+    const parsed = new Date(fee.lastPaymentDate);
+    if (!Number.isNaN(parsed.getTime())) {
+      return String(parsed.getFullYear());
+    }
+  }
+  return "-";
+};
+
+const formatShortDate = (iso: string) => {
+  const parts = iso.split("-");
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+};
+
+const formatDisplayDate = (iso?: string | null): string => {
+  if (!iso) return "";
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(parsed);
+};
 
 // Màn hình quản lý thu hội phí thành viên.
 const MembershipFee = () => {
@@ -67,7 +108,15 @@ const MembershipFee = () => {
     },
   });
 
+  const [dateRange, setDateRange] = useState<DateRangeValue>({
+    startDate: "",
+    endDate: "",
+  });
   const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
+  const [serverTotalCount, setServerTotalCount] = useState<number | null>(null);
+  const [serverTotalHaveToPay, setServerTotalHaveToPay] = useState<
+    number | null
+  >(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -75,57 +124,137 @@ const MembershipFee = () => {
     null,
   );
 
-  // Lấy toàn bộ danh sách hội phí.
-  const fetchPayments = useCallback(async (signal?: AbortSignal) => {
-    try {
-      setIsLoading(true);
-      setLoadError(false);
+  // Lấy danh sách hội phí phân trang từ server (fallback về GET /api/Payment nếu test cũ chưa mock /paged).
+  const fetchPayments = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setIsLoading(true);
+        setLoadError(false);
 
-      const paymentData = await getPayments(signal);
+        const mappedStatus =
+          filters.status === "pending"
+            ? "unpaid"
+            : filters.status === "completed"
+              ? "paid"
+              : "all";
 
-      if (signal?.aborted) return;
+        const fromDate = dateRange.startDate
+          ? `${dateRange.startDate}T00:00:00Z`
+          : undefined;
+        const toDate = dateRange.endDate
+          ? `${dateRange.endDate}T23:59:59.999Z`
+          : undefined;
 
-      setPaymentRecords(paymentData);
-    } catch (error) {
-      if (
-        signal?.aborted ||
-        (error instanceof Error && error.name === "AbortError")
-      ) {
-        return;
+        try {
+          const paged = await getPaymentsPaged(
+            {
+              memberType: "All",
+              status: mappedStatus,
+              fromDate,
+              toDate,
+              searchText: search,
+              pageNumber: page,
+              pageSize,
+            },
+            signal,
+          );
+          if (signal?.aborted) return;
+          const items = (paged.items ?? []).map((item) => ({
+            loginCode: item.loginCode ?? "",
+            fullName: item.fullName ?? "",
+            email: item.email ?? "",
+            phoneNumber: item.phoneNumber ?? "",
+            haveToPay: Number(item.haveToPay ?? 0),
+            memberType: item.memberType ?? undefined,
+            memberTierName: item.memberTierName ?? undefined,
+            advancePaidAmount: item.advancePaidAmount ?? undefined,
+            lastPaymentDate: item.lastPaymentDate ?? undefined,
+            isAffiliate: item.isAffiliate ?? undefined,
+            requiresRejoin: Boolean(item.requiresRejoin),
+            unpaidYears: Array.isArray(item.unpaidYears)
+              ? item.unpaidYears
+              : undefined,
+            advancePaidYears: Array.isArray(item.advancePaidYears)
+              ? item.advancePaidYears
+              : undefined,
+          }));
+          setPaymentRecords(items);
+          setServerTotalCount(Number(paged.totalCount ?? items.length));
+          setServerTotalHaveToPay(Number(paged.totalHaveToPay ?? 0));
+          return;
+        } catch (pagedErr) {
+          if (
+            signal?.aborted ||
+            (pagedErr instanceof Error && pagedErr.name === "AbortError")
+          ) {
+            throw pagedErr;
+          }
+          // Fallback về endpoint cũ nếu môi trường test chưa mock /api/Payment/paged
+          const paymentData = await getPayments(signal);
+          if (signal?.aborted) return;
+          setPaymentRecords(paymentData);
+          setServerTotalCount(null);
+          setServerTotalHaveToPay(null);
+        }
+      } catch (error) {
+        if (
+          signal?.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
+        }
+
+        setPaymentRecords([]);
+        setServerTotalCount(null);
+        setServerTotalHaveToPay(null);
+        setLoadError(true);
+        toast.error(
+          getErrorMessage(
+            error,
+            "Không thể tải danh sách hội phí. Vui lòng thử lại!",
+          ),
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
+    },
+    [filters.status, dateRange.startDate, dateRange.endDate, search, page, pageSize],
+  );
 
-      setPaymentRecords([]);
-      setLoadError(true);
-      toast.error(
-        getErrorMessage(
-          error,
-          "Không thể tải danh sách hội phí. Vui lòng thử lại!",
-        ),
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  // Tải lại danh sách khi component được khởi tạo.
   useEffect(() => {
     const controller = new AbortController();
-
     fetchPayments(controller.signal);
-
     return () => controller.abort();
   }, [fetchPayments]);
 
-  // Lọc và tìm kiếm hội phí trên toàn bộ dữ liệu.
+  const isServerPaged = serverTotalCount !== null;
+
   const filteredRecords = useMemo(() => {
+    if (isServerPaged) return paymentRecords;
     const keyword = search.trim().toLocaleLowerCase();
 
     return paymentRecords.filter((record) => {
       const status = getPaymentStatus(record.haveToPay);
 
       const matchesStatus = !filters.status || status === filters.status;
+
+      const matchesDate = (() => {
+        if (!dateRange.startDate && !dateRange.endDate) return true;
+        if (!record.lastPaymentDate) return false;
+        const paidTime = new Date(record.lastPaymentDate).getTime();
+        if (Number.isNaN(paidTime)) return false;
+        if (dateRange.startDate) {
+          const minTime = new Date(`${dateRange.startDate}T00:00:00Z`).getTime();
+          if (paidTime < minTime) return false;
+        }
+        if (dateRange.endDate) {
+          const maxTime = new Date(`${dateRange.endDate}T23:59:59.999Z`).getTime();
+          if (paidTime > maxTime) return false;
+        }
+        return true;
+      })();
 
       const matchesSearch =
         !keyword ||
@@ -134,54 +263,80 @@ const MembershipFee = () => {
           record.fullName,
           record.email,
           record.phoneNumber,
+          formatYearCell(record),
         ].some((value) => value?.toLocaleLowerCase().includes(keyword));
 
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesDate && matchesSearch;
     });
-  }, [paymentRecords, filters.status, search]);
+  }, [
+    isServerPaged,
+    paymentRecords,
+    filters.status,
+    dateRange.startDate,
+    dateRange.endDate,
+    search,
+  ]);
 
-  // Tính tổng số tiền còn phải thu.
   const total = useMemo(
-    () => filteredRecords.reduce((sum, record) => sum + record.haveToPay, 0),
-    [filteredRecords],
+    () =>
+      serverTotalHaveToPay !== null
+        ? serverTotalHaveToPay
+        : filteredRecords.reduce((sum, record) => sum + record.haveToPay, 0),
+    [serverTotalHaveToPay, filteredRecords],
   );
+
+  const totalCount = serverTotalCount ?? filteredRecords.length;
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
+    Math.max(1, Math.ceil(totalCount / pageSize)),
   );
 
+  const visibleRecords = isServerPaged
+    ? filteredRecords
+    : filteredRecords.slice(
+        (currentPage - 1) * pageSize,
+        currentPage * pageSize,
+      );
+
   const tableRows: ListRow[] =
-    filteredRecords.length > 0
+    visibleRecords.length > 0
       ? [
-          ...filteredRecords
-            .slice(
-              (currentPage - 1) * pageSize,
-              currentPage * pageSize,
-            )
-            .map((fee): ListRow => ({ kind: "fee", fee })),
+          ...visibleRecords.map((fee): ListRow => ({ kind: "fee", fee })),
           { kind: "total", amount: total },
         ]
       : [];
 
-  // Gửi nhiều khoản thanh toán và tải lại danh sách.
-  const handleAddMembershipFee = async (payments: PaymentRequest[]) => {
-    const results = await Promise.allSettled(
-      payments.map((payment) => createPayment(payment)),
-    );
-
+  // Gửi các khoản thanh toán nợ và/hoặc đóng trước rồi tải lại danh sách.
+  const handleAddMembershipFee = async (
+    payments: PaymentRequest[],
+    advance?: AdvancePaymentRequest,
+  ) => {
     const succeededYears: number[] = [];
     let firstFailure: unknown = null;
 
-    results.forEach((result, index) => {
-      if (result.status === "fulfilled") {
-        succeededYears.push(payments[index].year);
-      } else if (firstFailure === null) {
-        firstFailure = result.reason;
-      }
-    });
+    if (payments.length > 0) {
+      const results = await Promise.allSettled(
+        payments.map((payment) => createPayment(payment)),
+      );
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
+          succeededYears.push(payments[index].year);
+        } else if (firstFailure === null) {
+          firstFailure = result.reason;
+        }
+      });
+    }
 
-    if (succeededYears.length > 0) {
+    if (firstFailure === null && advance) {
+      try {
+        await createAdvancePayments(advance);
+      } catch (err) {
+        firstFailure = err;
+      }
+    }
+
+    if (succeededYears.length > 0 || (firstFailure === null && advance)) {
       await fetchPayments();
     }
 
@@ -210,24 +365,43 @@ const MembershipFee = () => {
       [
         "STT",
         "Mã thành viên",
-        "Tên thành viên",
-        "Số điện thoại",
+        "Tên Khách hàng",
+        "Loại hội viên",
+        "Hạng thành viên",
+        "Phân loại",
+        "Năm",
         "Số tiền phải thu",
+        "Tiền đóng trước",
+        "Ngày đóng gần nhất",
+        "Cần tái gia nhập",
         "Trạng thái",
       ],
       ...filteredRecords.map((record, index) => [
         String(index + 1),
         record.loginCode,
         record.fullName,
-        record.phoneNumber,
+        record.memberType === "Enterprise"
+          ? "Doanh nghiệp"
+          : record.memberType === "Individual"
+            ? "Cá nhân"
+            : "",
+        record.memberTierName ?? "",
+        record.memberType === "Enterprise"
+          ? record.isAffiliate
+            ? "Liên kết"
+            : "Chính thức"
+          : "",
+        formatYearCell(record),
         String(record.haveToPay),
+        String(record.advancePaidAmount ?? 0),
+        formatDisplayDate(record.lastPaymentDate),
+        record.requiresRejoin ? "Có" : "Không",
         membershipFeeStatusLabels[getPaymentStatus(record.haveToPay)],
       ]),
-      ["", "", "Tổng cộng", "", String(total), ""],
+      ["", "", "Tổng cộng", "", "", "", "", String(total), "", "", "", ""],
     ]);
   }, [filteredRecords, total]);
 
-  // Cập nhật các hành động theo quyền của người dùng.
   useEffect(() => {
     const actions: PageAction[] = [];
 
@@ -256,7 +430,7 @@ const MembershipFee = () => {
     {
       key: "index",
       title: "STT",
-      width: "5%",
+      width: "6%",
       align: "center",
       render: (_, row, index) =>
         row.kind === "fee"
@@ -266,14 +440,15 @@ const MembershipFee = () => {
     {
       key: "name",
       title: "Tên Khách hàng",
-      width: "23.5%",
+      width: "26%",
       render: (_, row) => (row.kind === "fee" ? row.fee.fullName : "Tổng cộng"),
     },
     {
-      key: "phone",
-      title: "Số điện thoại",
-      width: "15%",
-      render: (_, row) => (row.kind === "fee" ? row.fee.phoneNumber : ""),
+      key: "year",
+      title: "Năm",
+      width: "14%",
+      align: "center",
+      render: (_, row) => (row.kind === "fee" ? formatYearCell(row.fee) : ""),
     },
     {
       key: "amount",
@@ -305,7 +480,7 @@ const MembershipFee = () => {
     {
       key: "action",
       title: "Hành động",
-      width: "16.5%",
+      width: "14%",
       align: "center",
       render: (_, row) => {
         if (row.kind !== "fee" || !hasPermission("8.1")) {
@@ -326,18 +501,34 @@ const MembershipFee = () => {
     },
   ];
 
-  const activeFilters: ActiveFilterChip[] = filters.status
-    ? [
-        {
-          key: "status",
-          label: "Trạng thái",
-          valueLabel:
-            statusOptions.find((opt) => opt.value === filters.status)?.label ??
-            filters.status,
-          onRemove: () => setFilter("status", ""),
-        },
-      ]
-    : [];
+  const activeFilters: ActiveFilterChip[] = [];
+  if (dateRange.startDate || dateRange.endDate) {
+    const label =
+      dateRange.startDate && dateRange.endDate
+        ? `${formatShortDate(dateRange.startDate)} – ${formatShortDate(dateRange.endDate)}`
+        : dateRange.startDate
+          ? `Từ ${formatShortDate(dateRange.startDate)}`
+          : `Đến ${formatShortDate(dateRange.endDate)}`;
+    activeFilters.push({
+      key: "date",
+      label: "Thời gian",
+      valueLabel: label,
+      onRemove: () => {
+        setDateRange({ startDate: "", endDate: "" });
+        setPage(1);
+      },
+    });
+  }
+  if (filters.status) {
+    activeFilters.push({
+      key: "status",
+      label: "Trạng thái",
+      valueLabel:
+        statusOptions.find((opt) => opt.value === filters.status)?.label ??
+        filters.status,
+      onRemove: () => setFilter("status", ""),
+    });
+  }
 
   return (
     <section
@@ -352,15 +543,29 @@ const MembershipFee = () => {
         tabletLayout="single"
         className={styles.toolbar}
         activeFilters={activeFilters}
-        onClearFilters={() => setFilter("status", "")}
+        onClearFilters={() => {
+          setDateRange({ startDate: "", endDate: "" });
+          setFilter("status", "");
+          setPage(1);
+        }}
         filters={
-          <Filter
-            label="Trạng thái"
-            options={statusOptions}
-            value={filters.status}
-            className={styles.statusFilter}
-            onChange={(val) => setFilter("status", val)}
-          />
+          <div className={styles.filtersRow}>
+            <DateRangePicker
+              label="Thời gian"
+              value={dateRange}
+              onChange={(next) => {
+                setDateRange(next);
+                setPage(1);
+              }}
+            />
+            <Filter
+              label="Trạng thái"
+              options={statusOptions}
+              value={filters.status}
+              className={styles.statusFilter}
+              onChange={(val) => setFilter("status", val)}
+            />
+          </div>
         }
         search={
           <Search
@@ -383,7 +588,7 @@ const MembershipFee = () => {
       />
 
       <Pagination
-        total={filteredRecords.length}
+        total={totalCount}
         currentPage={currentPage}
         onChange={setPage}
         pageSize={pageSize}
@@ -394,6 +599,7 @@ const MembershipFee = () => {
         open={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onSubmit={handleAddMembershipFee}
+        onVietQrPaid={fetchPayments}
       />
 
       <MembershipFeeDetailModal

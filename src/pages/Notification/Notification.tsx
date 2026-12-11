@@ -121,6 +121,23 @@ const Notification: React.FC = () => {
     return () => controller.abort();
   }, [loadItems]);
 
+  // Tự động cập nhật danh sách mỗi 20s khi có thông báo đang chờ gửi / đang gửi
+  useEffect(() => {
+    const hasPendingOrSending = items.some(
+      (n) =>
+        n.channel === "email" &&
+        (n.rawStatus === "Pending" || n.rawStatus === "Sending"),
+    );
+    if (!hasPendingOrSending) return;
+
+    const timer = window.setInterval(() => {
+      getNotifications()
+        .then((next) => setItems(next))
+        .catch(() => undefined);
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [items]);
+
   // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -212,12 +229,23 @@ const Notification: React.FC = () => {
       key: "status",
       title: "Trạng thái",
       width: "13%",
-      render: (_v, n) => (
-        <Status
-          text={notificationStatusLabel[getNotificationDisplayStatus(n, now)]}
-          status={notificationStatusType[getNotificationDisplayStatus(n, now)]}
-        />
-      ),
+      render: (_v, n) => {
+        const displayStatus = getNotificationDisplayStatus(n, now);
+        const mappedStatus =
+          n.badgeColor === "green"
+            ? "success"
+            : n.badgeColor === "red"
+              ? "error"
+              : n.badgeColor === "yellow" || n.badgeColor === "gray"
+                ? "warning"
+                : notificationStatusType[displayStatus];
+        return (
+          <Status
+            text={n.statusText || notificationStatusLabel[displayStatus]}
+            status={mappedStatus}
+          />
+        );
+      },
     },
     {
       key: "actions",
@@ -238,7 +266,10 @@ const Notification: React.FC = () => {
                 <img src={editIcon} alt="" />
               </button>
             )}
-          {getNotificationDisplayStatus(n, now) === "sent" &&
+          {(getNotificationDisplayStatus(n, now) === "sent" ||
+            n.rawStatus === "PartialFailed" ||
+            n.rawStatus === "Failed" ||
+            n.rawStatus === "Sending") &&
             hasPermission("10.1") && (
               <button
                 type="button"

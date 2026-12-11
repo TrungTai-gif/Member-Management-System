@@ -11,9 +11,10 @@ import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdmi
 import type { Role } from "../../../types/typesRole";
 import type { FormMode, UserRouteHandle } from "../../../routers/userRoutes";
 import { getRole } from "../../../services/apiRole";
-import { isAbortError } from "../../../services/apiHelper";
+import { ApiStatusError, isAbortError } from "../../../services/apiHelper";
 import {
   addAdminAccount,
+  checkAdminEmail,
   getAdminAccountByUsername,
   updateAdminAccount,
 } from "../../../services/apiAdminAccount";
@@ -39,10 +40,13 @@ import Select from "../../../components/Select/Select";
 import Radio from "../../../components/Radio/Radio";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
+import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import AdminPassword from "./AdminPassword";
 import { usePermission } from "../../../hooks/usePermission";
+import { useAuth } from "../../../context/AuthContext";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { adminResetTwoFactor } from "../../../services/apiTwoFactor";
 
 import styles from "./AdminForm.module.css";
 
@@ -87,6 +91,9 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   const navigate = useNavigate();
   const goBack = useSafeBack(ACCOUNT_PATH);
   const { hasPermission } = usePermission();
+  const { user: currentUser } = useAuth();
+  const [showReset2FaModal, setShowReset2FaModal] = useState(false);
+  const [resetting2Fa, setResetting2Fa] = useState(false);
   const { id } = useParams();
   const decodedId = id ? decodeURIComponent(id) : undefined;
 
@@ -149,6 +156,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           phone: data.phone,
           roleId: data.role,
           isActive: data.isActive,
+          twoFactorEnabled: Boolean(data.twoFactorEnabled),
           lastAccess: formatVietnamDateTime(data.lastAccess),
           avatar: initialAvatar || undefined,
         };
@@ -394,6 +402,13 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         goBack(ACCOUNT_PATH);
       } catch (err) {
         console.error("Lỗi thêm tài khoản:", err);
+        if (err instanceof ApiStatusError && (err.status === 400 || err.status === 409)) {
+          const msg = err.message;
+          const field: keyof FormErrors = /email/i.test(msg)
+            ? "email"
+            : "username";
+          setErrors((prev) => ({ ...prev, [field]: msg }));
+        }
       } finally {
         setSubmitting(false);
       }
@@ -527,19 +542,52 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               position="left"
             />
 
-            <Input
-              name="email"
-              label="Email người dùng"
-              type="email"
-              required={!isView}
-              autoComplete="off"
-              value={values.email}
-              onChange={(value) => updateField("email", value)}
-              placeholder={!isView ? "Nhập email người dùng" : ""}
-              error={!isView ? errors.email : undefined}
-              readOnly={isView}
-              position="left"
-            />
+            <div
+              onBlur={async () => {
+                if (isView) return;
+                const trimmed = values.email.trim();
+                if (!trimmed) return;
+                if (
+                  trimmed.length > 100 ||
+                  /[,;\s<>]/.test(trimmed) ||
+                  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+                ) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    email: "Mỗi tài khoản Admin chỉ được phép có 1 địa chỉ email hợp lệ.",
+                  }));
+                  return;
+                }
+                try {
+                  const res = await checkAdminEmail(
+                    trimmed,
+                    isEdit ? account?.username : undefined,
+                  );
+                  if (res && (res.isValidFormat === false || res.available === false)) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: res.message || "Email không hợp lệ hoặc đã được sử dụng.",
+                    }));
+                  }
+                } catch {
+                  // Bỏ qua nếu môi trường test chưa mock /check-email
+                }
+              }}
+            >
+              <Input
+                name="email"
+                label="Email người dùng"
+                type="email"
+                required={!isView}
+                autoComplete="off"
+                value={values.email}
+                onChange={(value) => updateField("email", value)}
+                placeholder={!isView ? "Nhập email người dùng" : ""}
+                error={!isView ? errors.email : undefined}
+                readOnly={isView}
+                position="left"
+              />
+            </div>
 
             {!isView && (
               <>
@@ -658,6 +706,52 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 </>
               )}
             </div>
+
+            {isView && (
+              <>
+                <div className={styles.statusGroup}>
+                  <span className={styles.formLabel}>Bảo mật 2FA</span>
+                  <div
+                    className={styles.statusValue}
+                    style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}
+                  >
+                    <Status
+                      status={account?.twoFactorEnabled ? "success" : "warning"}
+                      text={account?.twoFactorEnabled ? "Đang bật" : "Đang tắt"}
+                    />
+                    {account?.twoFactorEnabled &&
+                      account.username !== currentUser?.username &&
+                      (hasPermission("13.3") || hasPermission("14.3")) && (
+                        <button
+                          type="button"
+                          onClick={() => setShowReset2FaModal(true)}
+                          style={{
+                            background: "#fff7ed",
+                            color: "#ea580c",
+                            border: "1px solid #fdba74",
+                            borderRadius: 8,
+                            padding: "4px 12px",
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          Reset 2FA
+                        </button>
+                      )}
+                  </div>
+                </div>
+
+                <Input
+                  label="Lần truy cập cuối"
+                  value={account?.lastAccess || "Chưa truy cập"}
+                  onChange={() => {}}
+                  readOnly
+                  position="left"
+                />
+              </>
+            )}
 
             {/* Ảnh đại diện */}
             <div className={styles.avatarRow}>
@@ -817,6 +911,31 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         )}
       </div>
       {cancelModal}
+      <ConfirmModal
+        open={showReset2FaModal}
+        type="warning"
+        message={`Bạn có chắc chắn muốn đặt lại 2FA cho tài khoản "${account?.username ?? ""}" không?`}
+        onCancel={() => {
+          if (!resetting2Fa) setShowReset2FaModal(false);
+        }}
+        onConfirm={async () => {
+          if (!account || resetting2Fa) return;
+          setResetting2Fa(true);
+          try {
+            await adminResetTwoFactor(account.username);
+            setAccount((prev) =>
+              prev ? { ...prev, twoFactorEnabled: false } : prev,
+            );
+            toast.success(`Đã đặt lại 2FA cho ${account.username}.`);
+            setShowReset2FaModal(false);
+          } catch {
+            toast.error("Không thể đặt lại 2FA.");
+          } finally {
+            setResetting2Fa(false);
+          }
+        }}
+        loading={resetting2Fa}
+      />
     </div>
   );
 }

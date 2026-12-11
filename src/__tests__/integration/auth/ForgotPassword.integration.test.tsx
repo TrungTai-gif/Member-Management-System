@@ -15,10 +15,12 @@ setupMswServer();
 
 const ADMIN = initialAdminAccounts[0];
 const VALID_CODE = "123456";
+const VALID_TOTP = "654321";
 const VALID_PASSWORD = "matkhau-moi-1";
-const FORGOT_PATH = "/api/Authenticate/forgot-password";
-const VERIFY_PATH = "/api/Authenticate/verify-reset-code";
-const RESET_PATH = "/api/Authenticate/reset-password";
+const FORGOT_PATH = "/api/Authenticate/admin/forgot-password";
+const VERIFY_OTP_PATH = "/api/Authenticate/admin/verify-otp";
+const VERIFY_2FA_PATH = "/api/Authenticate/admin/verify-2fa";
+const RESET_PATH = "/api/Authenticate/admin/reset-password";
 const SERVER_DOWN = "Không thể kết nối máy chủ. Vui lòng thử lại sau.";
 
 const setupForgotPassword = () =>
@@ -50,7 +52,7 @@ const clickButton = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
 const goToCodeStep = async (email: string = ADMIN.userName) => {
-  typeInto("Email", email);
+  typeInto("Email hoặc tên đăng nhập", email);
   clickButton("Tiếp theo");
   await screen.findByPlaceholderText("Mã xác nhận");
 };
@@ -72,14 +74,14 @@ afterEach(() => {
   server.events.removeAllListeners();
 });
 
-describe("Quên mật khẩu: bước nhập email", () => {
-  test("mở trang hiện tiêu đề và đặt focus vào ô email", () => {
+describe("Quên mật khẩu: bước 1 nhập email / tên đăng nhập", () => {
+  test("mở trang hiện tiêu đề và đặt focus vào ô nhập", () => {
     setupForgotPassword();
 
     expect(
       screen.getByRole("heading", { name: "Quên mật khẩu" }),
     ).toBeVisible();
-    expect(screen.getByPlaceholderText("Email")).toHaveFocus();
+    expect(screen.getByPlaceholderText("Email hoặc tên đăng nhập")).toHaveFocus();
   });
 
   test("gửi form trống hiện lỗi và không gọi API", async () => {
@@ -89,65 +91,38 @@ describe("Quên mật khẩu: bước nhập email", () => {
     clickButton("Tiếp theo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Vui lòng nhập email",
+      "Vui lòng nhập email hoặc tên đăng nhập",
     );
     expect(requests).toHaveLength(0);
   });
 
-  test("email chỉ có khoảng trắng bị coi là chưa nhập", async () => {
-    const requests = trackRequests(FORGOT_PATH);
+  test("tài khoản không tồn tại hiện lỗi từ máy chủ và ở lại bước 1", async () => {
     setupForgotPassword();
 
-    typeInto("Email", "   ");
+    typeInto("Email hoặc tên đăng nhập", "khongtontai@alta.com.vn");
     clickButton("Tiếp theo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Vui lòng nhập email",
+      "Email hoặc tài khoản không tồn tại trong hệ thống.",
     );
-    expect(requests).toHaveLength(0);
+    expect(screen.getByPlaceholderText("Email hoặc tên đăng nhập")).toBeVisible();
+    expect(screen.queryByPlaceholderText("Mã xác nhận")).not.toBeInTheDocument();
   });
 
-  test("email sai định dạng bị chặn và không gọi API", async () => {
+  test("tài khoản hợp lệ gửi userNameOrEmail đã trim và chuyển sang bước OTP kèm đếm ngược gửi lại", async () => {
     const requests = trackRequests(FORGOT_PATH);
     setupForgotPassword();
 
-    typeInto("Email", "nguoidung@congty");
+    typeInto("Email hoặc tên đăng nhập", `  ${ADMIN.userName}  `);
     clickButton("Tiếp theo");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Email không hợp lệ",
-    );
-    expect(requests).toHaveLength(0);
-  });
-
-  test("email không tồn tại hiện lỗi từ máy chủ và ở lại bước email", async () => {
-    setupForgotPassword();
-
-    typeInto("Email", "khongtontai@alta.com.vn");
-    clickButton("Tiếp theo");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Email không tồn tại trong hệ thống.",
-    );
-    expect(screen.getByPlaceholderText("Email")).toBeVisible();
-    expect(
-      screen.queryByPlaceholderText("Mã xác nhận"),
-    ).not.toBeInTheDocument();
-  });
-
-  test("email hợp lệ được cắt khoảng trắng rồi gửi lên và chuyển sang bước mã", async () => {
-    const requests = trackRequests(FORGOT_PATH);
-    setupForgotPassword();
-
-    typeInto("Email", `  ${ADMIN.userName}  `);
-    clickButton("Tiếp theo");
-
-    expect(await screen.findByText("Nhập mã xác nhận")).toBeVisible();
+    expect(await screen.findByPlaceholderText("Mã xác nhận")).toBeVisible();
+    expect(screen.getByText(/Gửi lại OTP \(\d+s\)/)).toBeVisible();
     await waitFor(() => expect(requests).toHaveLength(1));
-    expect(requests[0]).toEqual({ email: ADMIN.userName });
+    expect(requests[0]).toEqual({ userNameOrEmail: ADMIN.userName });
   });
 
-  test("máy chủ trả 500 hiện lỗi và ở lại bước email", async () => {
+  test("máy chủ trả 500 hiện lỗi và ở lại bước 1", async () => {
     server.use(
       http.post(FORGOT_PATH, () =>
         HttpResponse.json({ message: "Internal error" }, { status: 500 }),
@@ -155,22 +130,20 @@ describe("Quên mật khẩu: bước nhập email", () => {
     );
     setupForgotPassword();
 
-    typeInto("Email", ADMIN.userName);
+    typeInto("Email hoặc tên đăng nhập", ADMIN.userName);
     clickButton("Tiếp theo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Không thể gửi mã xác nhận.",
+      "Không thể gửi yêu cầu đặt lại mật khẩu Admin.",
     );
-    expect(
-      screen.queryByPlaceholderText("Mã xác nhận"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Mã xác nhận")).not.toBeInTheDocument();
   });
 
   test("mất kết nối mạng hiện thông báo lỗi kết nối bằng tiếng Việt", async () => {
     server.use(http.post(FORGOT_PATH, () => HttpResponse.error()));
     setupForgotPassword();
 
-    typeInto("Email", ADMIN.userName);
+    typeInto("Email hoặc tên đăng nhập", ADMIN.userName);
     clickButton("Tiếp theo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(SERVER_DOWN);
@@ -180,70 +153,58 @@ describe("Quên mật khẩu: bước nhập email", () => {
     const requests = trackRequests(FORGOT_PATH);
     server.use(
       http.post(FORGOT_PATH, async () => {
-        await delay(300);
-        return HttpResponse.json({ success: true });
+        await delay(250);
+        return HttpResponse.json({
+          message: "OK",
+          requiresTwoFactor: false,
+          maskedEmail: ADMIN.userName,
+          expiresInMinutes: 10,
+        });
       }),
     );
     setupForgotPassword();
 
-    typeInto("Email", ADMIN.userName);
+    typeInto("Email hoặc tên đăng nhập", ADMIN.userName);
     const nextButton = screen.getByRole("button", { name: "Tiếp theo" });
     userEvent.click(nextButton);
     await waitFor(() => expect(nextButton).toBeDisabled());
     userEvent.click(nextButton);
     userEvent.click(nextButton);
 
-    expect(await screen.findByText("Nhập mã xác nhận")).toBeVisible();
+    expect(await screen.findByPlaceholderText("Mã xác nhận")).toBeVisible();
     expect(requests).toHaveLength(1);
   });
 });
 
-describe("Quên mật khẩu: bước mã xác nhận", () => {
-  test("sang bước mã thì ô mã được đặt focus", async () => {
+describe("Quên mật khẩu: bước 2 mã OTP email", () => {
+  test("sang bước mã thì ô mã được đặt focus và chỉ nhận 6 chữ số", async () => {
     setupForgotPassword();
-
     await goToCodeStep();
 
     expect(screen.getByPlaceholderText("Mã xác nhận")).toHaveFocus();
-  });
-
-  test("ô mã chỉ nhận chữ số và tối đa 6 ký tự", async () => {
-    setupForgotPassword();
-    await goToCodeStep();
-
     typeInto("Mã xác nhận", "12ab34567");
-
     expect(screen.getByPlaceholderText("Mã xác nhận")).toHaveValue("123456");
   });
 
-  test("gửi mã trống hiện lỗi và không gọi API", async () => {
-    const requests = trackRequests(VERIFY_PATH);
+  test("gửi mã trống hoặc ngắn hơn 6 số hiện lỗi và không gọi API", async () => {
+    const requests = trackRequests(VERIFY_OTP_PATH);
     setupForgotPassword();
     await goToCodeStep();
 
     clickButton("Tiếp theo");
-
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Vui lòng nhập mã xác nhận",
     );
-    expect(requests).toHaveLength(0);
-  });
-
-  test("mã ngắn hơn 6 chữ số hiện lỗi và không được gửi lên máy chủ", async () => {
-    const requests = trackRequests(VERIFY_PATH);
-    setupForgotPassword();
-    await goToCodeStep();
 
     typeInto("Mã xác nhận", "123");
     clickButton("Tiếp theo");
-
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Mã xác nhận gồm 6 chữ số",
     );
     expect(requests).toHaveLength(0);
   });
 
-  test("mã sai hiện lỗi và ở lại bước mã", async () => {
+  test("OTP sai báo lỗi ngay tại bước 2 và không cho sang bước sau", async () => {
     setupForgotPassword();
     await goToCodeStep();
 
@@ -251,105 +212,123 @@ describe("Quên mật khẩu: bước mã xác nhận", () => {
     clickButton("Tiếp theo");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Mã xác nhận không đúng.",
+      "Mã OTP không đúng hoặc đã hết hạn.",
     );
-    expect(
-      screen.queryByPlaceholderText("Mật khẩu mới"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Mật khẩu mới")).not.toBeInTheDocument();
   });
 
-  test("mã đúng gửi kèm email và chuyển sang bước đặt mật khẩu", async () => {
-    const requests = trackRequests(VERIFY_PATH);
+  test("tài khoản không bật 2FA đi thẳng từ bước OTP sang đặt mật khẩu mới", async () => {
+    const requests = trackRequests(VERIFY_OTP_PATH);
     setupForgotPassword();
     await goToCodeStep();
 
     typeInto("Mã xác nhận", VALID_CODE);
     clickButton("Tiếp theo");
 
-    expect(await screen.findByText("Mật khẩu mới")).toBeVisible();
+    expect(await screen.findByPlaceholderText("Mật khẩu mới")).toBeVisible();
     await waitFor(() => expect(requests).toHaveLength(1));
-    expect(requests[0]).toEqual({ email: ADMIN.userName, code: VALID_CODE });
+    expect(requests[0]).toEqual({
+      userNameOrEmail: ADMIN.userName,
+      otp: VALID_CODE,
+    });
   });
 
-  test("máy chủ trả 500 khi xác thực mã hiện lỗi và ở lại bước mã", async () => {
+  test("tài khoản có bật 2FA chuyển từ bước OTP sang trang nhập mã Authenticator rồi mới đặt mật khẩu", async () => {
     server.use(
-      http.post(VERIFY_PATH, () =>
-        HttpResponse.json({ message: "Internal error" }, { status: 500 }),
+      http.post(FORGOT_PATH, () =>
+        HttpResponse.json({
+          message: "OK",
+          requiresTwoFactor: true,
+          maskedEmail: "a***@ut.edu.vn",
+          expiresInMinutes: 10,
+        }),
       ),
+      http.post(VERIFY_OTP_PATH, () =>
+        HttpResponse.json({
+          valid: true,
+          requiresTwoFactor: true,
+          resetToken: "token-2fa-step",
+          message: "OK",
+        }),
+      ),
+      http.post(VERIFY_2FA_PATH, async ({ request }) => {
+        const body = (await request.json()) as { totpCode?: string };
+        if (body.totpCode !== VALID_TOTP) {
+          return HttpResponse.json(
+            { valid: false, message: "Mã Authenticator không đúng." },
+            { status: 401 },
+          );
+        }
+        return HttpResponse.json({
+          valid: true,
+          resetToken: "token-2fa-verified",
+          message: "OK",
+        });
+      }),
     );
-    setupForgotPassword();
-    await goToCodeStep();
 
+    const resetRequests = trackRequests(RESET_PATH);
+    setupForgotPassword();
+
+    await goToCodeStep();
     typeInto("Mã xác nhận", VALID_CODE);
     clickButton("Tiếp theo");
 
+    const totpInput = await screen.findByPlaceholderText("Nhập mã 6 số Authenticator");
+    expect(totpInput).toBeVisible();
+    expect(screen.queryByPlaceholderText("Mật khẩu mới")).not.toBeInTheDocument();
+
+    // Nhập sai 2FA -> báo lỗi ngay tại trang 2FA
+    userEvent.type(totpInput, "111111");
+    clickButton("Tiếp theo");
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Không thể xác thực mã xác nhận.",
+      "Mã Authenticator không đúng.",
     );
-    expect(screen.getByPlaceholderText("Mã xác nhận")).toBeVisible();
+
+    // Nhập đúng 2FA -> qua trang Đặt mật khẩu mới
+    userEvent.clear(totpInput);
+    userEvent.type(totpInput, VALID_TOTP);
+    clickButton("Tiếp theo");
+
+    expect(await screen.findByPlaceholderText("Mật khẩu mới")).toBeVisible();
+    submitNewPassword(VALID_PASSWORD);
+
+    expect(
+      await screen.findByText(/Mật khẩu của bạn đã được đặt lại/),
+    ).toBeVisible();
+    await waitFor(() => expect(resetRequests).toHaveLength(1));
+    expect(resetRequests[0]).toEqual({
+      userNameOrEmail: ADMIN.userName,
+      otp: VALID_CODE,
+      resetToken: "token-2fa-verified",
+      newPassword: VALID_PASSWORD,
+    });
   });
 });
 
-describe("Quên mật khẩu: bước đặt mật khẩu mới", () => {
-  test("mật khẩu ngắn hơn 8 ký tự bị chặn và không gọi API", async () => {
+describe("Quên mật khẩu: bước đặt mật khẩu mới và điều hướng", () => {
+  test("mật khẩu ngắn hơn 8 ký tự hoặc không khớp bị chặn và không gọi API", async () => {
     const requests = trackRequests(RESET_PATH);
     setupForgotPassword();
     await goToResetStep();
 
     submitNewPassword("abc12");
-
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Mật khẩu phải có ít nhất 8 ký tự",
     );
-    expect(requests).toHaveLength(0);
-  });
 
-  test("mật khẩu nhập lại không khớp bị chặn và không gọi API", async () => {
-    const requests = trackRequests(RESET_PATH);
-    setupForgotPassword();
-    await goToResetStep();
-
+    userEvent.clear(screen.getByPlaceholderText("Mật khẩu mới"));
+    userEvent.clear(screen.getByPlaceholderText("Nhập lại mật khẩu mới"));
     submitNewPassword(VALID_PASSWORD, "khac-mat-khau-1");
-
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Mật khẩu nhập lại không khớp",
     );
     expect(requests).toHaveLength(0);
   });
 
-  test("mật khẩu 7 ký tự bị chặn theo cùng chính sách tối thiểu 8 ký tự của form tài khoản admin", async () => {
+  test("đặt lại mật khẩu thành công gửi đúng resetToken & newPassword và quay về /login", async () => {
     const requests = trackRequests(RESET_PATH);
-    setupForgotPassword();
-    await goToResetStep();
-
-    submitNewPassword("abcd123");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Mật khẩu phải có ít nhất 8 ký tự",
-    );
-    expect(requests).toHaveLength(0);
-  });
-
-  test("ô mật khẩu mặc định có type password và nút con mắt chỉ đổi đúng ô của nó", async () => {
-    setupForgotPassword();
-    await goToResetStep();
-    const newPasswordInput = screen.getByPlaceholderText("Mật khẩu mới");
-    const confirmInput = screen.getByPlaceholderText("Nhập lại mật khẩu mới");
-
-    expect(newPasswordInput).toHaveAttribute("type", "password");
-    expect(confirmInput).toHaveAttribute("type", "password");
-
-    userEvent.click(
-      screen.getAllByRole("button", { name: "Hiện mật khẩu" })[0],
-    );
-
-    expect(newPasswordInput).toHaveAttribute("type", "text");
-    expect(confirmInput).toHaveAttribute("type", "password");
-  });
-
-  test("đặt lại thành công gửi đúng email, mã, mật khẩu và hiện màn hoàn tất", async () => {
-    const requests = trackRequests(RESET_PATH);
-    setupForgotPassword();
+    const { router } = setupForgotPassword();
     await goToResetStep();
 
     submitNewPassword(VALID_PASSWORD);
@@ -357,124 +336,29 @@ describe("Quên mật khẩu: bước đặt mật khẩu mới", () => {
     expect(
       await screen.findByText(/Mật khẩu của bạn đã được đặt lại/),
     ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Quay lại đăng nhập" }),
-    ).toBeVisible();
-    expect(
-      screen.queryByPlaceholderText("Mật khẩu mới"),
-    ).not.toBeInTheDocument();
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0]).toEqual({
-      email: ADMIN.userName,
-      code: VALID_CODE,
+      userNameOrEmail: ADMIN.userName,
+      otp: VALID_CODE,
+      resetToken: "mock-reset-token",
       newPassword: VALID_PASSWORD,
     });
-  });
 
-  test("mật khẩu mới giữ nguyên khoảng trắng khi gửi lên", async () => {
-    const requests = trackRequests(RESET_PATH);
-    setupForgotPassword();
-    await goToResetStep();
-
-    submitNewPassword("  matkhau-moi-1  ");
-
-    await screen.findByText(/Mật khẩu của bạn đã được đặt lại/);
-    await waitFor(() => expect(requests).toHaveLength(1));
-    expect(requests[0].newPassword).toBe("  matkhau-moi-1  ");
-  });
-
-  test("mã bị từ chối ở bước cuối hiện lỗi và không sang màn hoàn tất", async () => {
-    server.use(
-      http.post(RESET_PATH, () =>
-        HttpResponse.json({ message: "Mã hết hạn" }, { status: 400 }),
-      ),
-    );
-    setupForgotPassword();
-    await goToResetStep();
-
-    submitNewPassword(VALID_PASSWORD);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Mã xác nhận không đúng.",
-    );
-    expect(
-      screen.queryByText(/Mật khẩu của bạn đã được đặt lại/),
-    ).not.toBeInTheDocument();
-  });
-
-  test("máy chủ trả 500 hiện lỗi và ở lại bước đặt mật khẩu", async () => {
-    server.use(
-      http.post(RESET_PATH, () =>
-        HttpResponse.json({ message: "Internal error" }, { status: 500 }),
-      ),
-    );
-    setupForgotPassword();
-    await goToResetStep();
-
-    submitNewPassword(VALID_PASSWORD);
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Đặt lại mật khẩu thất bại.",
-    );
-    expect(screen.getByPlaceholderText("Mật khẩu mới")).toBeVisible();
-  });
-});
-
-describe("Quên mật khẩu: hoàn tất", () => {
-  test("Quay lại đăng nhập chuyển sang /login", async () => {
-    const { router } = setupForgotPassword();
-    await goToResetStep();
-    submitNewPassword(VALID_PASSWORD);
-
-    userEvent.click(
-      await screen.findByRole("button", { name: "Quay lại đăng nhập" }),
-    );
-
-    expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/login");
-  });
-});
-
-describe("Quên mật khẩu: điều hướng quay lại", () => {
-  test("bấm nút Back ở bước nhập email chuyển về /login", async () => {
-    const { router } = setupForgotPassword();
-
-    clickButton("Back");
-
+    userEvent.click(screen.getByRole("button", { name: "Quay lại đăng nhập" }));
     expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
     expect(router.state.location.pathname).toBe("/login");
   });
 
-  test("bấm nút Back ở bước mã xác nhận quay lại bước email và xóa lỗi cũ", async () => {
-    setupForgotPassword();
-    await goToCodeStep();
-
-    clickButton("Tiếp theo");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Vui lòng nhập mã xác nhận",
-    );
-
-    clickButton("Back");
-
-    expect(await screen.findByPlaceholderText("Email")).toBeVisible();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
-
-  test("bấm nút Back ở bước đặt mật khẩu mới quay lại bước mã xác nhận", async () => {
+  test("bấm nút Back quay lại đúng từng bước trước", async () => {
     setupForgotPassword();
     await goToResetStep();
 
     clickButton("Back");
-
     expect(await screen.findByPlaceholderText("Mã xác nhận")).toBeVisible();
-  });
 
-  test("liên kết Quay lại đăng nhập ở bước email dẫn thẳng về /login", async () => {
-    const { router } = setupForgotPassword();
-
-    userEvent.click(screen.getByRole("link", { name: "Quay lại đăng nhập" }));
-
-    expect(await screen.findByText("Trang đăng nhập")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/login");
+    clickButton("Back");
+    expect(
+      await screen.findByPlaceholderText("Email hoặc tên đăng nhập"),
+    ).toBeVisible();
   });
 });

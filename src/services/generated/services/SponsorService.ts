@@ -23,6 +23,7 @@ export class SponsorService {
             Files?: Array<Blob>;
             UnitCalculation?: string;
             SponsorDate?: string;
+            ReceivedBy?: string;
         },
     ): CancelablePromise<any> {
         return __request(OpenAPI, {

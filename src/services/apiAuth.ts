@@ -119,7 +119,7 @@ export const getMyProfile = async (
   }
   try {
     const promise = AdminAccountService.getApiAdminAccountByusername(targetUsername);
-    const data = await withSignal(promise, signal);
+    const data = (await withSignal(promise, signal)) as any;
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("Phản hồi hồ sơ cá nhân không hợp lệ.");
     }
@@ -169,10 +169,10 @@ export const updateMyProfile = async (
   }
 
   try {
-    const data = await AdminAccountService.putApiAdminAccount(
+    const data = (await AdminAccountService.putApiAdminAccount(
       targetUsername,
       formData as any,
-    );
+    )) as any;
     toast.success("Cập nhật hồ sơ cá nhân thành công");
     return {
       username: data?.username ?? data?.userName ?? targetUsername,

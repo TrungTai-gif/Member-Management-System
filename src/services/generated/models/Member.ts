@@ -10,6 +10,7 @@ import type { IndividualPartner } from './IndividualPartner';
 import type { JoinEvent } from './JoinEvent';
 import type { JoinMeeting } from './JoinMeeting';
 import type { MemberFee } from './MemberFee';
+import type { Payment } from './Payment';
 import type { Sponsor } from './Sponsor';
 export type Member = {
     loginCode?: string | null;
@@ -21,6 +22,7 @@ export type Member = {
     individualPartner?: IndividualPartner;
     joinMeetings?: Array<JoinMeeting> | null;
     memberFees?: Array<MemberFee> | null;
+    payments?: Array<Payment> | null;
     sponsors?: Array<Sponsor> | null;
     joinEvents?: Array<JoinEvent> | null;
 };

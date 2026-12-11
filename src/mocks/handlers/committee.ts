@@ -91,6 +91,46 @@ export const committeeHandlers = [
     },
   ),
 
+  // 2b. Tìm kiếm hội viên gốc để tự điền BCH: GET /api/Member/lookup-source
+  http.get("/api/Member/lookup-source", ({ request }) => {
+    const keyword = (new URL(request.url).searchParams.get("keyword") ?? "")
+      .trim()
+      .toLowerCase();
+    const sources = [
+      {
+        sourceLoginCode: "DN001",
+        sourceMemberType: "Enterprise",
+        fullName: "Nguyễn Quỳnh Anh",
+        dateOfBirth: "1980-05-10T00:00:00Z",
+        gender: false,
+        phone: "0901234567",
+        email: "dn001@example.com",
+        organisationName: "Công ty Cổ phần Alta",
+        leaderPosition: "Giám đốc",
+      },
+      {
+        sourceLoginCode: "CN010",
+        sourceMemberType: "Individual",
+        fullName: "Nguyễn Minh Khôi",
+        dateOfBirth: "1991-03-12T00:00:00Z",
+        gender: true,
+        phone: "0880358629",
+        email: "lienhe.di101@example.com",
+        organisationName: "Tự do",
+        leaderPosition: "Chuyên viên",
+      },
+    ];
+    const filtered = keyword
+      ? sources.filter(
+          (item) =>
+            item.sourceLoginCode.toLowerCase().includes(keyword) ||
+            item.fullName.toLowerCase().includes(keyword) ||
+            item.organisationName.toLowerCase().includes(keyword),
+        )
+      : sources;
+    return HttpResponse.json(filtered);
+  }),
+
   // 3. Xem chi tiết ban chấp hành theo loginCode: GET /api/Member/member/:loginCode
   http.get("/api/Member/member/:loginCode", async ({ params }) => {
     const found = committees.find(

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import Input from "../../../components/Input/Input";
@@ -16,6 +16,7 @@ import {
   emptyEnterprise,
 } from "../../../constants/initialValues";
 import { activeOptions, sizeOptions } from "../../../constants/options";
+import { getMemberTiers, type MemberTier } from "../../../services/apiMemberTier";
 import type {
   Contact,
   EnterpriseFormValues,
@@ -109,6 +110,21 @@ const EnterpriseForm = ({
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
   const isMobile = useIsMobile();
+  const [memberTiers, setMemberTiers] = useState<MemberTier[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getMemberTiers(true, controller.signal)
+      .then((list) => {
+        if (!controller.signal.aborted) {
+          setMemberTiers(list);
+        }
+      })
+      .catch(() => {
+        // Giữ form hoạt động bình thường nếu chưa có dữ liệu hạng thành viên
+      });
+    return () => controller.abort();
+  }, []);
 
   const cancelTarget =
     mode === "edit" && values.loginCode
@@ -129,8 +145,8 @@ const EnterpriseForm = ({
         shortLabel: "Liên hệ",
         label:
           mode === "create"
-            ? "8–9. Phụ trách & Câu lạc bộ"
-            : "8–10. Phụ trách, CLB & Tài khoản",
+            ? "8–10. Phụ trách, CLB & Hạng"
+            : "8–11. Phụ trách, CLB & Tài khoản",
       },
     ],
     [mode],
@@ -733,8 +749,67 @@ const EnterpriseForm = ({
               />
             </FormSection>
 
+            <FormSection title="10. Cấp hội viên & Phân loại">
+              {readOnly ? (
+                <>
+                  <Input
+                    label="Hạng thành viên"
+                    readOnly
+                    value={
+                      memberTiers.find((t) => t.id === values.memberTierId)?.name ??
+                      values.memberTierName ??
+                      "Hội viên tiêu chuẩn (Standard)"
+                    }
+                    onChange={() => undefined}
+                  />
+                  <Input
+                    label="Loại hội viên"
+                    readOnly
+                    value={
+                      values.isAffiliate
+                        ? "Hội viên liên kết"
+                        : "Hội viên chính thức"
+                    }
+                    onChange={() => undefined}
+                  />
+                </>
+              ) : (
+                <>
+                  <Select
+                    label="Hạng thành viên"
+                    placeholder="Chọn hạng (mặc định Standard)"
+                    options={memberTiers.map((tier) => ({
+                      label: `${tier.name ?? tier.code} (${new Intl.NumberFormat("vi-VN").format(Number(tier.annualFee ?? 0))} đ/năm)`,
+                      value: String(tier.id ?? ""),
+                    }))}
+                    value={
+                      values.memberTierId != null
+                        ? String(values.memberTierId)
+                        : ""
+                    }
+                    onChange={(v) =>
+                      set(
+                        "memberTierId",
+                        v ? Number(v) : null,
+                      )
+                    }
+                  />
+                  <Radio
+                    name="enterprise-affiliate"
+                    label="Loại hội viên"
+                    options={[
+                      { label: "Hội viên chính thức", value: "official" },
+                      { label: "Hội viên liên kết", value: "affiliate" },
+                    ]}
+                    value={values.isAffiliate ? "affiliate" : "official"}
+                    onChange={(v) => set("isAffiliate", v === "affiliate")}
+                  />
+                </>
+              )}
+            </FormSection>
+
             {mode !== "create" && (
-              <FormSection title="10. Thông tin tài khoản">
+              <FormSection title="11. Thông tin tài khoản">
                 <Input
                   label="Thông tin đăng nhập"
                   readOnly

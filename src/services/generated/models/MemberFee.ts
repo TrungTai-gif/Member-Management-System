@@ -2,12 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Payment } from './Payment';
 export type MemberFee = {
     year?: number;
     amountMoney?: number;
+    individualAmountMoney?: number | null;
+    dueDate?: string | null;
     userUpdate?: string | null;
     updatedDate?: string | null;
-    payments?: Array<Payment> | null;
 };
 

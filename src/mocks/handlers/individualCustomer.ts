@@ -163,4 +163,30 @@ export const individualCustomerHandlers = [
     }
     return HttpResponse.json({ msg: "Deleted" });
   }),
+
+  http.post("/api/Individual/import-csv", async ({ request }) => {
+    const formData = await request.formData();
+    const file = formData.get("File");
+    const fileName = file instanceof File ? file.name : "individuals.csv";
+    return HttpResponse.json({
+      totalRows: 1,
+      waitingPaymentCount: 1,
+      completedCount: 0,
+      skippedCount: 0,
+      items: [
+        {
+          rowNumber: 2,
+          registrationCode: "DK000002",
+          loginCode: null,
+          name: `Hồ sơ từ ${fileName}`,
+          email: "individual@example.com",
+          status: "WaitingPayment",
+          qrOrderCode: "HCAPAY000010",
+          amountDue: 1000000,
+          emailSent: true,
+        },
+      ],
+      errors: [],
+    });
+  }),
 ];

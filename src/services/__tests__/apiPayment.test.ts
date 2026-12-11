@@ -8,7 +8,7 @@ afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
 
 const reads = [
   { name: "summary", call: (signal?: AbortSignal) => getPayments(signal), path: "/api/Payment", body: [{ loginCode: "BCH01", fullName: "Nguyễn An", email: "an@example.test", phoneNumber: "0903123456", haveToPay: 2000000 }] },
-  { name: "unpaid years", call: (signal?: AbortSignal) => getUnpaidFeeYears("BCH/01", signal), path: "/api/Payment/yearnotpay/BCH%2F01", body: [{ year: 2026, amountMoney: 2000000, userUpdate: "admin", updatedDate: "2026-01-01", payments: null }] },
+  { name: "unpaid years", call: (signal?: AbortSignal) => getUnpaidFeeYears("BCH/01", signal), path: "/api/Payment/yearnotpay/BCH%2F01?advanceYearsCount=3", body: [{ year: 2026, amountMoney: 2000000, userUpdate: "admin", updatedDate: "2026-01-01", payments: null }] },
   { name: "status", call: (signal?: AbortSignal) => getPaymentStatus("BCH/01", signal), path: "/api/Payment/paystatus/BCH%2F01", body: [{ year: 2026, amountOfMoney: 2000000, isPaid: false }] },
 ];
 
@@ -95,6 +95,22 @@ test("POST gửi các field Payment đúng contract, giữ nguyên ngày và s�
   expect(fetchMock.mock.calls[0][1].method).toBe("POST");
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual(payment);
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("mobile giữ nguyên receivedBy và receivedByUserName khi backend trả về", async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    createMockResponse({
+      body: [{ ...payment, receivedBy: "Nguyễn Văn Tài", receivedByUserName: "HCA001" }],
+    }),
+  );
+  await expect(getPaymentMobile("BCH01", 2026)).resolves.toEqual([
+    {
+      ...payment,
+      billNumber: null,
+      receivedBy: "Nguyễn Văn Tài",
+      receivedByUserName: "HCA001",
+    },
+  ]);
 });
 
 test("POST lỗi validation giữ status/lý do để form báo lỗi", async () => {

@@ -18,6 +18,7 @@ export type CommitteeMemberFormState = {
   terms: string[];
   activityStatus: string;
   avatar: string;
+  sourceMemberLoginCode?: string | null;
 };
 
 export type CommitteeApi = {
@@ -40,4 +41,5 @@ export type CommitteeApi = {
   avatarUrl?: string | null;
   avatarImage?: File | null;
   password?: string | null;
+  sourceMemberLoginCode?: string | null;
 };

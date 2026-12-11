@@ -115,18 +115,11 @@ const Partner = () => {
         state: { partnerType },
       });
     }
-    items.push(
-      {
-        key: "sponsor-history",
-        label: "Lịch sử tài trợ",
-        path: `/customers/partners/${loginCode}/sponsor-history`,
-      },
-      {
-        key: "fee-history",
-        label: "Lịch sử đóng hội phí",
-        path: `/customers/partners/${loginCode}/fee-history`,
-      },
-    );
+    items.push({
+      key: "sponsor-history",
+      label: "Lịch sử tài trợ",
+      path: `/customers/partners/${loginCode}/sponsor-history`,
+    });
     if (hasPermission("6.2")) {
       items.push({
         key: "delete",

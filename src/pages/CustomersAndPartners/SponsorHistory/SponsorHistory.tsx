@@ -107,7 +107,7 @@ const mapSponsorHistoryRecord = (
     unit: record.unitCalculation || "VNĐ",
     quantity,
     amount: quantity * unitPrice,
-    recipient: DEFAULT_RECIPIENT,
+    recipient: record.receivedBy?.trim() || DEFAULT_RECIPIENT,
     fileNames,
     attachment: fileNames[0],
     unitPrice,

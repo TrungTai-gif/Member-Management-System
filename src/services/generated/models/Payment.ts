@@ -2,15 +2,15 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ExecutiveCommitee } from './ExecutiveCommitee';
-import type { MemberFee } from './MemberFee';
 export type Payment = {
+    id?: number;
     year?: number;
     loginCode?: string | null;
     paymentAmount?: number;
     paymentDate?: string;
     paymentNote?: string | null;
-    executiveCommitee?: ExecutiveCommitee;
-    memberFee?: MemberFee;
+    isAdvancePayment?: boolean;
+    receivedBy?: string | null;
+    receivedByUserName?: string | null;
 };
 

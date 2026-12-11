@@ -2,10 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Member } from './Member';
-import type { Payment } from './Payment';
 export type ExecutiveCommitee = {
     loginCode?: string | null;
+    sourceMemberLoginCode?: string | null;
     cardCode?: string | null;
     fullName?: string | null;
     email?: string | null;
@@ -48,8 +47,6 @@ export type ExecutiveCommitee = {
     responseForConnectionEmail?: string | null;
     club?: string | null;
     password?: string | null;
-    member?: Member;
     incumbency?: Array<string> | null;
-    payments?: Array<Payment> | null;
 };
 

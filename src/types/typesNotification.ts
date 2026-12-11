@@ -13,6 +13,13 @@ export interface NotificationDto {
   creator: string;
   createdAt: string;
   status: string;
+  externalEmails?: string[] | null;
+  totalRecipients?: number;
+  sentCount?: number;
+  failedCount?: number;
+  pendingCount?: number;
+  badgeColor?: string | null;
+  statusText?: string | null;
 }
 
 export type NotificationChannel = "email" | "notification"; // Hình thức gửi
@@ -34,6 +41,13 @@ export interface NotificationItem {
   creator: string; // Người tạo
   createdAt: string; // Ngày tạo (ISO string)
   status: NotificationStatus;
+  rawStatus?: string;
+  badgeColor?: string | null;
+  statusText?: string | null;
+  totalRecipients?: number;
+  sentCount?: number;
+  failedCount?: number;
+  pendingCount?: number;
 }
 
 /** Dữ liệu form Thêm / Sửa thông báo */

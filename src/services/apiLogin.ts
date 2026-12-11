@@ -22,6 +22,22 @@ const loginApi = async (
       password,
     });
     if (
+      data &&
+      typeof data === "object" &&
+      !Array.isArray(data) &&
+      data.requiresTwoFactor === true &&
+      typeof data.tempToken === "string" &&
+      data.tempToken.trim() !== ""
+    ) {
+      return {
+        requiresTwoFactor: true,
+        tempToken: data.tempToken,
+        fullName: "",
+        username: trimmedEmail,
+        permisions: [],
+      };
+    }
+    if (
       !data ||
       typeof data !== "object" ||
       Array.isArray(data) ||
@@ -42,6 +58,7 @@ const loginApi = async (
       username: data.username || trimmedEmail,
       ...(data.roleName !== undefined ? { roleName: data.roleName } : {}),
       ...(resolvedAvatar !== undefined ? { avatar: resolvedAvatar } : {}),
+      ...(data.lastAccess !== undefined ? { lastAccess: data.lastAccess } : {}),
       permisions: Array.isArray(data.permisions) ? data.permisions : [],
     };
   } catch (error) {

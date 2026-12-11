@@ -158,10 +158,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const savedUser = getSavedUser();
         if (!savedUser) {
           clearAuthSession();
+          hasActiveSessionRef.current = false;
+          if (isMounted) setUser(null);
+          return;
         }
-        hasActiveSessionRef.current = Boolean(savedUser);
+        const mergedUser: CurrentUser = {
+          ...savedUser,
+          fullName: authData.fullName || savedUser.fullName,
+          username: authData.username || savedUser.username,
+          roleName: authData.roleName || savedUser.roleName,
+          avatar:
+            authData.avatarUrl !== undefined
+              ? authData.avatarUrl
+              : savedUser.avatar,
+        };
+        saveUser(mergedUser);
+        hasActiveSessionRef.current = true;
         if (isMounted) {
-          setUser(savedUser);
+          setUser(mergedUser);
         }
       } catch (error) {
         if (

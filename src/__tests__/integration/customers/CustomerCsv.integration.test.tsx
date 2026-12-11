@@ -138,7 +138,7 @@ describe("Xuất & Nhập CSV Khách hàng Đối tác Integration (IT-CSV-01)",
     ).toBeVisible();
   });
 
-  test("IT-CSV-01: Upload file CSV trên trang Khách hàng doanh nghiệp hiển thị thông báo đang phát triển", async () => {
+  test("IT-CSV-01: Upload file CSV trên trang Khách hàng doanh nghiệp gửi API import-csv và hiển thị kết quả VietQR", async () => {
     mountMainLayoutRoutes(
       customerPartnerRoutes,
       ["/customers/enterprise"],
@@ -165,7 +165,11 @@ describe("Xuất & Nhập CSV Khách hàng Đối tác Integration (IT-CSV-01)",
     await userEvent.upload(fileInput, sampleCsv);
 
     expect(
-      await screen.findByText("Tính năng đang phát triển"),
+      await screen.findByText(/Đã gửi yêu cầu đóng phí qua VietQR cho 1 hồ sơ doanh nghiệp\./i),
     ).toBeVisible();
+    expect(
+      await screen.findByRole("dialog", { name: "Kết quả nhập CSV Doanh nghiệp" }),
+    ).toBeVisible();
+    expect(screen.getByText("HCAPAY000009")).toBeVisible();
   });
 });

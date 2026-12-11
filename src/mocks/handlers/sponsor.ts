@@ -8,6 +8,7 @@ import {
 
 let sponsors: SponsorBackendDto[] = initialSponsors.map((sponsor) => ({
   ...sponsor,
+  receivedBy: sponsor.receivedBy ?? sponsor.recipient,
   fileNames: sponsor.files.map((path) => path.substring(path.lastIndexOf("/") + 1)),
 }));
 const sponsorFiles = new Map<number, Map<string, File>>();
@@ -110,6 +111,7 @@ export const sponsorHandlers = [
       files,
       fileNames: files.map((path) => path.substring(path.lastIndexOf("/") + 1)),
       recipient: "Ban Thư ký HCA",
+      receivedBy: "Quản trị viên",
       createdDate: new Date().toISOString(),
       updatedDate: new Date().toISOString(),
     };

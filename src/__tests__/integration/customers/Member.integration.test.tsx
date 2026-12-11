@@ -275,4 +275,29 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
       logSpy.mockRestore();
     }
   });
+
+  test("IT-BCH-03: Chọn từ hội viên mở danh sách ngay khi focus và tự động điền thông tin", async () => {
+    mountMainLayoutRoutes(
+      customerPartnerRoutes,
+      ["/customers/committee-members/create"],
+      fullCommitteeUser,
+    );
+
+    const sourceCombo = await screen.findByRole("combobox", {
+      name: "Chọn từ hội viên",
+    });
+    userEvent.click(sourceCombo);
+
+    const option = await screen.findByRole("option", {
+      name: "Nguyễn Minh Khôi (CN010)",
+    });
+    userEvent.click(option);
+
+    expect(screen.getByLabelText(/Mã đăng nhập/i)).toHaveValue("BCH_CN010");
+    expect(screen.getByLabelText(/Họ và tên/i)).toHaveValue("Nguyễn Minh Khôi");
+    expect(screen.getByLabelText(/Số điện thoại/i)).toHaveValue("0880358629");
+    expect(screen.getByLabelText(/Email/i)).toHaveValue(
+      "lienhe.di101@example.com",
+    );
+  });
 });
