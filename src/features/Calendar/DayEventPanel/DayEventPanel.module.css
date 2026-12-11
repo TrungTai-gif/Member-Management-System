@@ -3,8 +3,8 @@
   flex-direction: column;
   height: calc(642px * var(--s));
   overflow: hidden;
-  background: var(--color-orange-50);
-  border: 1px solid var(--color-orange-500);
+  background: var(--color-brand-soft);
+  border: 1px solid var(--color-hca-red-500);
   border-radius: var(--r-08);
   margin-top: calc(78px * var(--s));
 }
@@ -16,7 +16,7 @@
   padding: var(--sp-06) var(--sp-12);
   font-family: var(--font);
   color: var(--color-white);
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
 }
 
 .panel__lunar {
@@ -39,7 +39,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-orange-300) transparent;
+  scrollbar-color: var(--color-hca-red-300) transparent;
 }
 
 .panel__empty {
@@ -50,6 +50,8 @@
 }
 
 .item {
+  --item-text-color: var(--color-red-800);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -85,12 +87,14 @@
 /* Màu thẻ theo loại: lịch họp xanh, lịch sự kiện vàng */
 .item--meeting {
   --item-border-color: var(--color-green);
+  --item-text-color: var(--14532D);
 
-  background: var(--E1FFE4);
+  background: var(--color-green-50);
 }
 
 .item--event {
   --item-border-color: var(--color-yellow);
+  --item-text-color: var(--713F12);
 
   background: var(--FFB80070);
 }
@@ -98,12 +102,14 @@
 /* Màu thẻ theo trạng thái (trang Lịch họp / Lịch sự kiện) */
 .item--ongoing {
   --item-border-color: var(--color-green);
+  --item-text-color: var(--14532D);
 
-  background: var(--E1FFE4);
+  background: var(--color-green-50);
 }
 
 .item--upcoming {
   --item-border-color: var(--color-yellow);
+  --item-text-color: var(--713F12);
 
   background: var(--FFF8DD);
 }
@@ -111,16 +117,24 @@
 .item--ended {
   --item-border-color: var(--color-red-status);
 
-  background: var(--FFE6E1);
+  background: var(--color-red-50);
+}
+
+:global([data-theme="dark"]) .item--event {
+  --item-text-color: var(--color-white);
+}
+
+.item > div {
+  color: var(--item-text-color);
 }
 
 .item__title {
-  color: var(--color-black-400);
+  color: var(--item-text-color);
   font-weight: var(--fw-700);
 }
 
 .item__name {
-  color: var(--color-gray-600);
+  color: var(--item-text-color);
   font-weight: var(--fw-400);
 }
 

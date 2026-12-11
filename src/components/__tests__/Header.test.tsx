@@ -17,6 +17,12 @@ function showHeader(currentUser?: CurrentUser | null, onToggleSidebar?: () => vo
   return router;
 }
 
+afterEach(() => {
+  jest.restoreAllMocks();
+  document.documentElement.removeAttribute("data-theme");
+  localStorage.removeItem("hca-theme");
+});
+
 describe("Header", () => {
   test("renders the current user and route breadcrumb", () => {
     showHeader(user);
@@ -54,5 +60,65 @@ describe("Header", () => {
     userEvent.click(screen.getByRole("img", { name: user.fullName }));
     expect(await screen.findByText("Nội dung hồ sơ")).toBeVisible();
     expect(router.state.location.pathname).toBe("/profile");
+  });
+});
+
+describe("Header theme switch", () => {
+  test("starts in HCA light mode when no theme is selected", () => {
+    showHeader(user);
+    expect(screen.getByRole("switch", { name: "Giao diện tối" })).not.toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("hca-theme")).toBe("light");
+  });
+
+  test("switches both directions and persists the selection without navigation", () => {
+    const router = showHeader(user);
+    const toggle = screen.getByRole("switch", { name: "Giao diện tối" });
+    userEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(localStorage.getItem("hca-theme")).toBe("dark");
+    expect(router.state.location.pathname).toBe("/clubs");
+    userEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("hca-theme")).toBe("light");
+  });
+
+  test("honors the saved theme restored on the document before rendering", () => {
+    document.documentElement.dataset.theme = "dark";
+    showHeader(user);
+    expect(screen.getByRole("switch", { name: "Giao diện tối" })).toBeChecked();
+    expect(localStorage.getItem("hca-theme")).toBe("dark");
+  });
+
+  test("supports Space and Enter on the switch", () => {
+    showHeader(user);
+    const toggle = screen.getByRole("switch", { name: "Giao diện tối" });
+    toggle.focus();
+    userEvent.keyboard(" ");
+    expect(toggle).toBeChecked();
+    userEvent.keyboard("{enter}");
+    expect(toggle).not.toBeChecked();
+  });
+
+  test("keeps working when browser storage rejects writes", () => {
+    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Storage unavailable", "SecurityError");
+    });
+    showHeader(user);
+    const toggle = screen.getByRole("switch", { name: "Giao diện tối" });
+    userEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    userEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+  });
+
+  test("falls back to light mode for an unknown document theme", () => {
+    document.documentElement.dataset.theme = "invalid";
+    showHeader(user);
+    expect(screen.getByRole("switch", { name: "Giao diện tối" })).not.toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
   });
 });

@@ -32,12 +32,12 @@
 .fullScreen {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-gray-50, #f9fafb);
+  background: var(--color-gray-50);
 }
 
 .spinner {
   border: 3px solid rgba(0, 0, 0, 0.1);
-  border-top-color: var(--color-orange-500, #ff7506);
+  border-top-color: var(--color-hca-red-500);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
@@ -63,7 +63,7 @@
   font-family: var(--font, inherit);
   font-size: var(--fs-14, 14px);
   line-height: 1.5;
-  color: var(--color-gray-600, #4b5563);
+  color: var(--color-gray-600);
 }
 
 @keyframes spin {

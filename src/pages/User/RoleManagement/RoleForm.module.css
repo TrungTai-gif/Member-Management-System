@@ -31,7 +31,7 @@
 /* Tieu de tung khu vuc */
 .sectionTitle {
   margin: 0;
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading);
   font-family: var(--font);
   font-size: var(--fs-18);
   font-weight: var(--fw-500);
@@ -50,9 +50,9 @@
   box-sizing: border-box;
   padding: calc(33px * var(--s)) calc(24px * var(--s));
 
-  border: 1.5px solid var(--color-gray-100, #e0e0e0);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* Khung phan quyen */
@@ -67,9 +67,9 @@
   box-sizing: border-box;
   padding: calc(24px * var(--s));
 
-  border: 1.5px solid var(--color-gray-100, #e0e0e0);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* Danh sach nhom quyen */
@@ -92,7 +92,7 @@
   box-sizing: border-box;
   padding: calc(14px * var(--s)) calc(10px * var(--s)) calc(16px * var(--s));
 
-  border-bottom: 1px solid var(--color-gray-100, #e0e0e0);
+  border-bottom: 1px solid var(--color-gray-100);
 }
 
 .permissionGroup:first-child {
@@ -102,7 +102,7 @@
 /* Ten nhom chuc nang */
 .groupTitle {
   margin: 0;
-  color: var(--color-text, #1e0d03);
+  color: var(--color-text);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -141,7 +141,7 @@
 
   border: 0;
   background: transparent;
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   text-align: right;
   font-family: var(--font);
   font-size: var(--fs-14);
@@ -208,10 +208,10 @@
   .permissionBox {
     min-height: 0;
     padding: 16px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white);
-    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
 
   .infoBox :global([class*="input-control"]) {

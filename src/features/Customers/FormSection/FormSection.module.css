@@ -16,7 +16,7 @@
   padding: var(--sp-24);
   border: 1px solid var(--color-grey-3);
   border-radius: var(--r-16);
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
 }
 
 .box :global(.input-position-left .input-label),
@@ -42,9 +42,9 @@
   .box {
     gap: 12px;
     padding: 16px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background-color: var(--color-white);
-    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
+    background-color: var(--color-surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
 }

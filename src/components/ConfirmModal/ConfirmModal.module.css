@@ -17,7 +17,7 @@
   min-width: 0;
   border-radius: var(--r-16);
   overflow: hidden;
-  background: var(--color-white);
+  background: var(--color-surface);
   transform-origin: center;
   animation: modal-dialog-in var(--duration-base) var(--ease-out);
 }
@@ -53,7 +53,7 @@
 }
 
 .modal-header.warning {
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
 }
 
 .modal-header.danger {
@@ -104,9 +104,9 @@
 /* BUTTON WARNING */
 
 .confirm-modal .modal-cancel-button {
-  background: var(--color-white);
-  border: 1.5px solid var(--color-orange-500);
-  color: var(--color-orange-500);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-hca-red-500);
+  color: var(--color-brand-text);
 }
 
 /* BUTTON DANGER */

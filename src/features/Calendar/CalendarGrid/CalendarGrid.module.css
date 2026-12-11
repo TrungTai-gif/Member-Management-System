@@ -14,7 +14,7 @@
 
 .grid__head {
   padding: var(--sp-19) 0 var(--sp-17);
-  border-bottom: 1px solid var(--color-orange-600);
+  border-bottom: 1px solid var(--color-hca-red-600);
 }
 
 .grid__weekday {
@@ -22,7 +22,7 @@
   font-size: var(--fs-24);
   font-weight: var(--fw-700);
   text-align: center;
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
 }
 
 .weekday__full {
@@ -67,7 +67,7 @@
 
   .grid__head {
     padding: var(--sp-08) 0 var(--sp-06);
-    border-bottom: 1px solid var(--color-orange-500);
+    border-bottom: 1px solid var(--color-hca-red-500);
   }
 
   .grid__weekday {

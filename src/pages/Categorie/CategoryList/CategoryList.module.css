@@ -37,7 +37,7 @@
 }
 
 .search-label {
-  color: var(--color-orange-600, #bf5805);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
 }
@@ -52,7 +52,7 @@
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-200);
   border-radius: 6px;
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .search-input {

@@ -6,7 +6,7 @@
   min-width: 0;
   min-height: calc(656px * var(--s));
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-500);
   font-family: var(--font);
 }

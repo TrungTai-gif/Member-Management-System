@@ -37,14 +37,14 @@
   display: flex;
   justify-content: flex-end;
   padding-top: var(--sp-16);
-  border-top: 1px solid var(--color-orange-500);
+  border-top: 1px solid var(--color-hca-red-500);
 }
 
 .addButton {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-08);
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-14);
   line-height: 120%;
 }
@@ -61,7 +61,7 @@
   justify-content: center;
   width: var(--sp-20);
   height: var(--sp-20);
-  border: 2px solid var(--color-orange-600);
+  border: 2px solid var(--color-hca-red-600);
   border-radius: 50%;
   font-size: var(--fs-16);
 }
@@ -108,7 +108,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .removeContactBtn:hover {
-    background-color: var(--FFE6E1);
+    background-color: var(--color-red-50);
   }
 }
 

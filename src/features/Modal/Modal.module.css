@@ -19,7 +19,7 @@
   max-height: 100%;
   padding: 32px 40px;
   overflow-y: auto;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: 24px;
 }
 
@@ -29,7 +29,7 @@
   right: 20px;
   display: flex;
   padding: 4px;
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   background: none;
   border: 0;
   cursor: pointer;
@@ -63,7 +63,7 @@
     padding: 10px 14px 16px;
     gap: 12px;
     border-radius: 24px 24px 0 0;
-    background: var(--color-white, #fff);
+    background: var(--color-surface);
     box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
     animation: modalSheetSlideUp var(--duration-modal, 300ms)
       var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
@@ -100,7 +100,7 @@
     width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: var(--color-sheet-grabber, #d6c8ba);
+    background: var(--color-sheet-grabber);
     margin: 0 auto 2px;
     flex-shrink: 0;
   }
@@ -117,7 +117,7 @@
     border-radius: 999px;
     border: 1px solid rgb(255 117 6 / 22%);
     background: rgb(255 255 255 / 96%);
-    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 14%);
     gap: 8px;
   }
 

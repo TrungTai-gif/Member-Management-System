@@ -43,7 +43,7 @@
 .roleError {
   display: block;
   margin-left: calc(150px * var(--s) + var(--sp-08));
-  color: var(--DC2626, #dc2626);
+  color: var(--DC2626);
   font-family: var(--font);
   font-size: var(--fs-14);
   line-height: 1.5;
@@ -77,7 +77,7 @@
   display: block;
   margin-top: var(--sp-04);
   margin-left: calc(15rem * var(--s) + var(--sp-10));
-  color: var(--DC2626, #dc2626);
+  color: var(--DC2626);
   font-family: var(--font);
   font-size: var(--fs-14);
   line-height: 1.5;
@@ -141,9 +141,9 @@
   width: calc(160px * var(--s));
   height: calc(160px * var(--s));
   box-sizing: border-box;
-  border: 1px solid var(--color-gray-100, #e0e0e0);
+  border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .uploaderInput {
@@ -157,7 +157,7 @@
 }
 
 .uploaderInput:focus-visible+.uploaderFrame {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
@@ -232,9 +232,9 @@
   width: calc(24px * var(--s));
   height: calc(24px * var(--s));
   padding: 0;
-  border: 1px solid var(--color-gray-100, #e0e0e0);
+  border: 1px solid var(--color-gray-100);
   border-radius: 50%;
-  background: var(--color-white, #fff);
+  background: var(--color-surface);
   box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033, rgb(0 0 0 / 20%));
   cursor: pointer;
 }
@@ -252,7 +252,7 @@
 }
 
 .uploaderRemove:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 1px;
 }
 
@@ -301,10 +301,10 @@
 
   .formColumn {
     padding: 16px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white);
-    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
 
   .avatarRow {

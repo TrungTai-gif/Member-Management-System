@@ -82,7 +82,7 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
               />
             )}
 
-            {/* Cấp cuối hiển thị màu cam và in đậm */}
+            {/* Cấp cuối hiển thị màu nhấn và in đậm */}
             {isLast || !item.to ? (
               <span className={styles["breadcrumb-current"]}>{item.label}</span>
             ) : (

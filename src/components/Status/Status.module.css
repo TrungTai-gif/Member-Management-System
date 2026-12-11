@@ -37,7 +37,7 @@
 .status--success {
   color: var(--color-green);
   border-color: var(--color-green);
-  background: var(--E1FFE4);
+  background: var(--color-green-50);
   border-radius: 39px;
 }
 
@@ -45,7 +45,7 @@
 .status--warning {
   color: var(--color-yellow);
   border-color: var(--color-yellow);
-  background: var(--FFEEDF);
+  background: var(--color-yellow-50);
   border-radius: 54px;
 }
 
@@ -53,7 +53,7 @@
 .status--error {
   color: var(--color-red-status);
   border-color: var(--color-red-status);
-  background: var(--FFE6E1);
+  background: var(--color-red-50);
   border-radius: 40px;
 }
 

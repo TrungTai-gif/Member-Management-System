@@ -9,7 +9,7 @@
 }
 
 .search-label {
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -30,18 +30,18 @@
 
   border: 1px solid var(--color-gray-200);
   border-radius: 6px;
-  background: var(--color-white);
+  background: var(--color-surface);
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .search:hover {
-    border-color: var(--color-orange-500);
+    border-color: var(--color-hca-red-500);
   }
 }
 
 .search:focus-within {
-  border-color: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
 }
 
 @media (prefers-reduced-motion: reduce) {

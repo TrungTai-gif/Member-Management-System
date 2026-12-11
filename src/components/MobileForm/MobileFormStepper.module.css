@@ -1,9 +1,9 @@
 .stepperCard {
-  background: var(--color-white, #ffffff);
-  border: 1px solid var(--color-card-border, #f0dfd0);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
   border-radius: 16px;
   padding: 12px 14px;
-  box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   margin-bottom: 12px;
 }
 
@@ -53,12 +53,12 @@
   left: calc(50% + 16px);
   right: calc(-50% + 16px);
   height: 2px;
-  background: #eaded3;
+  background: var(--color-gray-100);
   transition: background-color 0.2s ease;
 }
 
 .linearItemDone:not(:last-child)::after {
-  background: var(--color-orange-500, #ff7506);
+  background: var(--color-hca-red-500);
 }
 
 .circle {
@@ -83,10 +83,10 @@
 }
 
 .linearItemActive .circle {
-  background: var(--color-orange-500, #ff7506);
-  border-color: var(--color-orange-500, #ff7506);
+  background: var(--color-hca-red-500);
+  border-color: var(--color-hca-red-500);
   color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(255, 117, 6, 0.16);
+  box-shadow: 0 0 0 4px rgb(var(--color-hca-red-rgb) / 0.16);
 }
 
 .linearItemDone .circle {
@@ -108,7 +108,7 @@
 }
 
 .linearItemActive .linearLabel {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-brand-strong);
   font-weight: 700;
 }
 
@@ -120,7 +120,7 @@
 .stepCaption {
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px dashed var(--color-card-divider, #f0e3d6);
+  border-top: 1px dashed var(--color-card-divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -129,13 +129,13 @@
 }
 
 .stepCount {
-  color: var(--color-orange-500, #ff7506);
+  color: var(--color-brand-text);
   font-weight: 700;
   white-space: nowrap;
 }
 
 .stepTitle {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading);
   font-weight: 600;
   text-align: right;
   overflow: hidden;
@@ -168,8 +168,8 @@
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid #eaded3;
-  background: #fffcfa;
+  border: 1px solid var(--color-gray-100);
+  background: var(--color-surface-subtle);
   color: #5b6275;
   font-size: 13px;
   font-weight: 500;
@@ -186,16 +186,16 @@
 }
 
 .freeTabActive {
-  background: #fff3e8;
-  border-color: var(--color-orange-500, #ff7506);
-  color: var(--color-orange-700, #803b03);
+  background: var(--color-brand-soft);
+  border-color: var(--color-hca-red-500);
+  color: var(--color-brand-strong);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(255, 117, 6, 0.12);
+  box-shadow: 0 2px 8px rgb(var(--color-hca-red-rgb) / 0.12);
 }
 
 .freeTabError:not(.freeTabActive) {
   border-color: rgba(229, 57, 53, 0.45);
-  background: #fff7f7;
+  background: var(--color-hover);
 }
 
 .errorBadge {
@@ -215,7 +215,7 @@
 
 .freeTab:focus-visible,
 .linearItem:focus-visible {
-  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 

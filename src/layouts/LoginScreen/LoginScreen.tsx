@@ -84,7 +84,7 @@ const LoginScreen = () => {
     <div className={styles.page}>
       <DecorativeBackground variant="auth" />
       <section className={styles.left}>
-        <img className={styles.logo} src={logo} alt="Logo" />
+        <img className={styles.logo} src={logo} alt="HCA - Hội Tin học TP.HCM" />
         <h1 className={`h1 ${styles.heading}`}>Đăng nhập</h1>
         <form
           className={styles.form}

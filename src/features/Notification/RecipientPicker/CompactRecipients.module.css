@@ -63,7 +63,7 @@
 }
 
 .table {
-  border-bottom: 1px solid var(--color-orange-500);
+  border-bottom: 1px solid var(--color-hca-red-500);
 }
 
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
@@ -122,7 +122,7 @@
   padding: 0 0 0 var(--sp-08);
   font-family: inherit;
   font-size: inherit;
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   background: none;
   border: 0;
   cursor: pointer;
@@ -178,7 +178,7 @@
 }
 
 .selected-count-active {
-  border-color: var(--color-orange-100);
-  background: var(--color-orange-50);
-  color: var(--color-orange-700);
+  border-color: var(--color-brand-border-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
 }

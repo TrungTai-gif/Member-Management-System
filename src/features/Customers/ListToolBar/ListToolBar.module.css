@@ -16,7 +16,7 @@
 }
 
 .searchLabel {
-  color: var(--color-orange-600, #bf5805);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
 }

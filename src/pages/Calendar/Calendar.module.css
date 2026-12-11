@@ -20,7 +20,7 @@
 .calendar__loadingOverlay {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgb(var(--color-surface-rgb) / 0.75);
   backdrop-filter: blur(1px);
   border-radius: var(--r-08);
   display: flex;
@@ -43,8 +43,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-12);
-  background: var(--color-orange-50, #fff2e7);
-  border: 1px dashed var(--color-orange-300, #ffb880);
+  background: var(--color-brand-soft);
+  border: 1px dashed var(--color-hca-red-300);
   border-radius: var(--r-08);
   text-align: center;
 }
@@ -53,7 +53,7 @@
   margin: 0;
   font-family: var(--font);
   font-size: var(--fs-14);
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-brand-strong);
 }
 
 @media (min-width: 1200px) {

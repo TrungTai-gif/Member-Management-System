@@ -130,7 +130,7 @@ const ForgotPassword = () => {
       </button>
 
       <section className={styles.left}>
-        <img className={styles.logo} src={logo} alt="Logo" />
+        <img className={styles.logo} src={logo} alt="HCA - Hội Tin học TP.HCM" />
 
         <h1 className={`h1 ${styles.heading}`}>Quên mật khẩu</h1>
 

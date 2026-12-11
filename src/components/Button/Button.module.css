@@ -26,15 +26,15 @@
 /* Đồng ý */
 .button-primary {
   border: none;
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
   color: var(--color-white);
 }
 
 /* Hủy */
 .button-outline {
   background: transparent;
-  border: 1.5px solid var(--color-orange-500);
-  color: var(--color-orange-500);
+  border: 1.5px solid var(--color-hca-red-500);
+  color: var(--color-brand-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -43,13 +43,25 @@
     opacity: 0.9;
   }
 
+  .button-primary:not(:disabled):hover {
+    background: var(--color-hca-red-600);
+    opacity: 1;
+  }
+
   .button-outline:not(:disabled):hover {
-    background: var(--color-orange-50, #fff2e7);
+    background: var(--color-brand-soft);
+    border-color: var(--color-hca-red-600);
+    color: var(--color-brand-text-hover);
+    opacity: 1;
   }
 }
 
 .button:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.button-primary:active:not(:disabled) {
+  background: var(--color-hca-red-700);
 }
 
 .button:disabled {
@@ -58,7 +70,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 

@@ -2,7 +2,7 @@
   display: flex;
   align-items: stretch;
   width: 100%;
-  border-bottom: 1px solid var(--E5E5E5, #e5e5e5);
+  border-bottom: 1px solid var(--color-gray-100);
   gap: var(--sp-10);
   margin-top: var(--sp-22);
 }
@@ -34,7 +34,7 @@
 @media (hover: hover) and (pointer: fine) {
   .tab-navigation-item:hover:not(.active) {
     opacity: 1;
-    color: var(--color-orange-500, #ff7506);
+    color: var(--color-brand-text);
   }
 }
 
@@ -43,16 +43,16 @@
 }
 
 .tab-navigation-item:focus-visible {
-  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
   border-radius: var(--r-04);
 }
 
 .tab-navigation-item.active {
   opacity: 1;
-  color: var(--color-orange-500, #ff7506);
+  color: var(--color-active);
   font-weight: var(--fw-700);
-  border-bottom-color: var(--color-orange-500, #ff7506);
+  border-bottom-color: var(--color-active);
 }
 
 /* ==========================================================================

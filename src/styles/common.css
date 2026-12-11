@@ -1,5 +1,5 @@
 .h1 {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading);
   font-size: var(--fs-32);
   font-style: normal;
   font-weight: var(--fw-700);
@@ -7,7 +7,7 @@
 }
 
 .h2 {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading);
   font-family: Roboto;
   font-size: var(--fs-18);
   font-style: normal;
@@ -17,7 +17,7 @@
 
 .content {
   border-radius: var(--r-16);
-  background: var(--color-white, #fff);
+  background: var(--color-surface);
   width: 100%;
   min-height: calc(761px * var(--s));
   padding: var(--sp-24);
@@ -40,7 +40,7 @@
   min-height: calc(542px * var(--s));
   padding: var(--sp-24) var(--sp-32);
   border-radius: var(--r-16);
-  background: var(--color-white, #fff);
+  background: var(--color-surface);
 }
 
 .not-found-inner {
@@ -53,7 +53,7 @@
 
 .not-found-message {
   margin: 0;
-  color: var(--color-text-strong, #1d2433);
+  color: var(--color-text-strong);
   font-size: var(--fs-16);
   line-height: 1.5;
 }
@@ -72,7 +72,7 @@
     flex: 1;
     min-height: 0;
     padding: var(--sp-24) var(--sp-24) var(--sp-28);
-    box-shadow: 0 6px 24px rgba(128, 59, 3, 0.05);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
   }
 
   .frame {
@@ -118,7 +118,7 @@
   }
 
   .mobile-form-surface {
-    background-color: var(--color-white, #fff);
+    background-color: var(--color-surface);
   }
 
   .mobile-sticky-pill {
@@ -138,11 +138,11 @@
     margin: 0 !important;
     padding: 6px !important;
     border-radius: 999px;
-    border: 1px solid rgba(255, 117, 6, 0.22);
-    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgb(var(--color-hca-red-rgb) / 0.22);
+    background: rgb(var(--color-surface-rgb) / 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 28px rgba(128, 59, 3, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
     transition:
       transform 0.18s ease-out,
       opacity 0.15s ease-out,
@@ -185,7 +185,7 @@
   .mobile-view-cards [class*="statusRow"] {
     gap: 4px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobile-view-cards [class*="input-field"]:last-child,
@@ -202,7 +202,7 @@
   .mobile-view-cards [class*="statusLabel"] {
     font-size: 12px !important;
     font-weight: 500 !important;
-    color: var(--color-text-muted, #7a8299) !important;
+    color: var(--color-text-muted) !important;
     min-height: 0 !important;
     padding: 0 !important;
   }
@@ -220,8 +220,8 @@
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
-    color: var(--color-text-strong, #1d2433) !important;
-    -webkit-text-fill-color: var(--color-text-strong, #1d2433) !important;
+    color: var(--color-text-strong) !important;
+    -webkit-text-fill-color: var(--color-text-strong) !important;
     font-size: 14px !important;
     font-weight: 500 !important;
     box-shadow: none !important;
@@ -238,7 +238,7 @@
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
-    color: var(--color-text-strong, #1d2433) !important;
+    color: var(--color-text-strong) !important;
     font-size: 14px !important;
     font-weight: 500 !important;
   }
@@ -253,7 +253,7 @@
 
   .mobile-view-cards [class*="radio-option"] {
     min-height: 0 !important;
-    color: var(--color-text-strong, #1d2433) !important;
+    color: var(--color-text-strong) !important;
     font-size: 14px !important;
     font-weight: 500 !important;
   }

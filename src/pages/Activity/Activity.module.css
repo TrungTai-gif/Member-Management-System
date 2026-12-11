@@ -63,7 +63,7 @@
 .info-link:focus-visible,
 .delete-guest:focus-visible,
 .file-picker:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 3px;
 }
 
@@ -219,8 +219,8 @@
 
 .file-clear:hover:not(:disabled),
 .file-clear:focus-visible:not(:disabled) {
-  background: var(--color-orange-50);
-  color: var(--color-orange-600);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-text-hover);
 }
 
 .file-clear:disabled {
@@ -244,7 +244,7 @@
 .file-download {
   display: inline-block;
   margin-top: var(--sp-04);
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
   font-size: var(--fs-14);
 }
 
@@ -323,7 +323,7 @@
 
 .guest-heading h2 {
   grid-column: 2;
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
 }
@@ -487,10 +487,10 @@
 
   .form-panel {
     padding: 16px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background-color: var(--color-white);
-    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
+    background-color: var(--color-surface);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
   }
 
   .footer {
@@ -569,7 +569,7 @@
 
   .mobile-section-title {
     margin: 2px 0 -4px;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-heading);
     font-size: 15px;
     font-weight: 500;
   }
@@ -583,7 +583,7 @@
     flex-direction: column;
     gap: 3px;
     padding-bottom: 9px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobile-kv-row:last-child {
@@ -594,13 +594,13 @@
   .mobile-kv-label {
     font-size: 12px;
     font-weight: 500;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
   }
 
   .mobile-kv-value {
     font-size: 14px;
     font-weight: 500;
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
     line-height: 1.38;
     overflow-wrap: anywhere;
   }
@@ -608,7 +608,7 @@
   .mobile-kv-muted {
     font-size: 14px;
     font-weight: 500;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
     line-height: 1.38;
     overflow-wrap: anywhere;
   }
@@ -616,7 +616,7 @@
   .file-link {
     width: fit-content;
     max-width: 100%;
-    color: var(--color-orange-500, #ff7506);
+    color: var(--color-brand-text);
     font-size: 14px;
     font-weight: 500;
     text-decoration: underline;
@@ -629,10 +629,10 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 4%);
   }
 
   .mobile-guest-row {
@@ -641,7 +641,7 @@
     justify-content: space-between;
     gap: 10px;
     padding-bottom: 8px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobile-guest-row:last-child {
@@ -652,19 +652,19 @@
   .mobile-guest-name {
     font-size: 13.5px;
     font-weight: 500;
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
   }
 
   .mobile-guest-email {
     font-size: 12.5px;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
     text-align: right;
     overflow-wrap: anywhere;
   }
 
   .mobile-guest-empty {
     font-size: 13px;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
   }
 
   .stats {
@@ -676,14 +676,14 @@
     min-height: 0;
     padding: 9px 6px;
     gap: 3px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 13px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 6px rgb(128 59 3 / 3%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 3%);
   }
 
   .stat-total {
-    background: linear-gradient(135deg, var(--color-hero-tint, #fff6ed) 0%, #ffffff 100%);
+    background: linear-gradient(135deg, var(--color-hero-tint) 0%, var(--color-surface) 100%);
     border-color: rgb(255 117 6 / 22%);
   }
 
@@ -697,7 +697,7 @@
   .stat-value {
     font-size: 20px;
     font-weight: 800;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-brand-strong);
     line-height: 1.1;
   }
 

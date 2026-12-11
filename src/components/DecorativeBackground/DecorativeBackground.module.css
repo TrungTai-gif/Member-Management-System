@@ -7,7 +7,7 @@
 }
 
 .auth {
-  color: var(--color-orange-200, #ffc89b);
+  color: var(--color-decorative);
 }
 
 .auth .shape {
@@ -15,7 +15,7 @@
 }
 
 .main {
-  color: var(--color-orange-100, #ffe3cd);
+  color: var(--color-decorative);
 }
 
 .main .shape {

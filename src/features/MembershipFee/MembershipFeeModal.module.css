@@ -8,7 +8,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-700);
   font-family: var(--font);
   font-size: var(--fs-16);
@@ -192,7 +192,7 @@
   padding: 0;
   border: 1px solid var(--color-gray-700);
   border-radius: var(--r-04);
-  background: var(--color-white);
+  background: var(--color-surface);
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
@@ -202,7 +202,7 @@
 .formGrid .fees > div > label > span:first-child > input:checked,
 .formGrid .debtYears > div > label > span:first-child > input:checked {
   border-color: var(--color-gray-700);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* Icon dáº¥u tick bÃªn trong: 18x18px */
@@ -274,7 +274,7 @@
   padding: 0;
   border: 1px solid var(--color-gray-700);
   border-radius: var(--r-04);
-  background: var(--color-white);
+  background: var(--color-surface);
   text-align: center;
 }
 
@@ -349,7 +349,7 @@
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-500);
   font-family: var(--font);
   font-size: var(--fs-16);
@@ -359,7 +359,7 @@
   cursor: pointer;
 }
 .dateControl:focus-within .dateButton {
-  border-color: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
 }
 
 .dateControl .dateButton.dateError {
@@ -409,11 +409,11 @@
   padding: var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
 }
 
 .attachmentControl:focus-within {
-  outline: 1px solid var(--color-orange-500);
+  outline: 1px solid var(--color-hca-red-500);
 }
 
 .attachmentControl svg {
@@ -447,7 +447,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
   line-height: 1.2;
@@ -492,8 +492,8 @@
 /* Báº£ng chi tiáº¿t */
 .detailTable th {
   height: calc(64px * var(--s));
-  background: var(--color-white);
-  color: var(--color-orange-500);
+  background: var(--color-surface);
+  color: var(--color-brand-text);
   font-family: var(--font);
   font-size: var(--fs-22);
   font-weight: var(--fw-700);
@@ -519,7 +519,7 @@
 
 .dialog button:focus-visible,
 .yearInput:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
@@ -572,7 +572,7 @@
     flex-wrap: wrap;
     margin-top: var(--sp-16);
     padding: var(--sp-16) 0;
-    background: var(--color-white);
+    background: var(--color-surface);
   }
 
   .detailTable th,
@@ -603,7 +603,7 @@
     min-height: 0;
     max-height: 88dvh;
     border-radius: 24px 24px 0 0;
-    background: var(--color-white, #fff);
+    background: var(--color-surface);
     box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
   }
 
@@ -657,7 +657,7 @@
     width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: var(--color-sheet-grabber, #d6c8ba);
+    background: var(--color-sheet-grabber);
     margin: 0 auto 10px;
   }
 
@@ -687,7 +687,7 @@
     margin: 2px 0 0;
     font-size: 14px;
     font-weight: 700;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-heading);
   }
 
   .feeEmpty {
@@ -695,9 +695,9 @@
     padding: 16px;
     text-align: center;
     font-size: 14px;
-    color: var(--color-text-muted, #7a8299);
-    background: var(--color-white);
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
   }
 
@@ -712,10 +712,10 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white);
-    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
   }
 
   .feeYearTop,
@@ -729,18 +729,18 @@
   .feeYearLabel {
     font-size: 15px;
     font-weight: 700;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-brand-strong);
   }
 
   .feeAmountLabel {
     font-size: 12.5px;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
   }
 
   .feeAmountValue {
     font-size: 15px;
     font-weight: 700;
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
   }
 
   .bottomSheet .sheetActions {
@@ -751,7 +751,7 @@
     border-radius: 999px;
     border: 1px solid rgb(255 117 6 / 22%);
     background: rgb(255 255 255 / 96%);
-    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 14%);
   }
 
   .bottomSheet .sheetActions > button {
@@ -766,10 +766,10 @@
 
   .bottomSheet .column {
     padding: 12px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
     gap: 10px;
   }
 
@@ -779,6 +779,6 @@
     justify-content: space-between;
     margin-top: 4px;
     padding-top: 8px;
-    border-top: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-top: 1px dashed var(--color-card-divider);
   }
 }

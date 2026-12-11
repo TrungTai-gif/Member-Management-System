@@ -92,16 +92,18 @@
   --r-24: calc(2.4rem * var(--s));
 
   /* COLORS */
-  --color-orange-50: #fff2e7;
-  --color-orange-100: #ffe3cd;
-  --color-orange-200: #ffc89b;
-  --color-orange-300: #ffac6a;
-  --color-orange-400: #ff9138;
-  --color-orange-500: #ff7506;
-  --color-orange-600: #bf5805;
-  --color-orange-700: #803b03;
+  --color-hca-red-50: #FFF1F2;
+  --color-hca-red-100: #FFE4E6;
+  --color-hca-red-200: #FECACA;
+  --color-hca-red-300: #F4A0A5;
+  --color-hca-red-400: #E86A72;
+  --color-hca-red-500: #D22128;
+  --color-hca-red-600: #B71C23;
+  --color-hca-red-700: #991B20;
+  --color-hca-red-800: #7F1D22;
+  --color-hca-red-900: #4C0C10;
+  --color-hca-red-rgb: 210 33 40;
   /*them moi */
-  --color--orange-800: #bf5905;
 
   --color-gray-50: #f0f0f0;
   --color-gray-100: #e0e0e0;
@@ -111,12 +113,14 @@
   --color-gray-500: #666666;
   --color-gray-600: #4d4d4d;
   --color-gray-700: #333333;
-  --color-gray-900: #0a0a0a;
+  --color-gray-900: #111315;
   /*them moi */
   --color-gray-800: #5d5d5d;
-  --color-gray-900: #888;
 
-  --color-text: #1e0d03;
+  --color-text: #111315;
+  --color-green-50: #E1FFE4;
+  --color-yellow-50: #FFEEDF;
+  --color-red-50: #FFE6E1;
   --color-grey-1: #c8c8c8;
   --color-grey-3: #dee1e2;
   --color-black-400: #4c4c4c;
@@ -152,18 +156,17 @@
   --00000066: #00000066;
   --CCEFFC33: #cceffc33;
   --DC2626: #dc2626;
-  --E1FFE4: #e1ffe4;
-  --FFEEDF: #ffeedf;
+  --14532D: #14532D;
+  --713F12: #713F12;
+
   /*them moi*/
-  --FFE3CD: #ffe3cd;
-  --FFE6E1: #ffe6e1;
-  --FEE7D5: #fee7d5;
+
   --F6F6F6: #f6f6f6;
   --FFB80070: #ffb80070;
   --FFF8DD: #fff8dd;
-  --FCF7F4: #fcf7f4;
+
   --E5E5E5: #e5e5e5;
-  --E66A00: #e66a00;
+
   --E7E9F2: #e7e9f2;
 
   /* MOTION TOKENS */
@@ -175,14 +178,87 @@
   --duration-modal: 300ms;
 
   /* MOBILE / CARD SURFACE TOKENS */
-  --color-card-border: #f0dfd0;
-  --color-card-divider: #f0e3d6;
-  --color-hero-tint: #fff6ed;
-  --color-select-bar-bg: #fff8f1;
-  --color-select-bar-border: #ffd8b5;
-  --color-sheet-grabber: #d6c8ba;
+  --color-card-border: #E0E0E0;
+  --color-card-divider: #E0E0E0;
+  --color-hero-tint: #F6F6F6;
+  --color-select-bar-bg: #FFF1F2;
+  --color-select-bar-border: #FECACA;
+  --color-sheet-grabber: #C2C2C2;
   --color-text-muted: #7a8299;
   --color-text-strong: #1d2433;
+
+  /* Theme roles: palette colors above stay unchanged. */
+  color-scheme: light;
+  --color-bg: var(--color-hca-red-50);
+  --color-surface: var(--color-white);
+  --color-surface-rgb: 255 255 255;
+  --color-surface-muted-rgb: 246 246 246;
+  --icon-filter: none;
+  --color-surface-muted: var(--F6F6F6);
+  --color-table-head: var(--color-hca-red-100);
+  --color-surface-subtle: #FFFCFA;
+  --color-hover: #FFF7F7;
+  --color-heading: var(--color-hca-red-700);
+  --color-brand-strong: var(--color-hca-red-700);
+  --color-active: var(--color-hca-red-500);
+  --color-brand-text: var(--color-hca-red-500);
+  --color-brand-text-hover: var(--color-hca-red-600);
+  --color-brand-soft: var(--color-hca-red-50);
+  --color-brand-soft-strong: var(--color-hca-red-100);
+  --color-brand-border: var(--color-hca-red-200);
+  --color-brand-border-soft: var(--color-hca-red-100);
+  --color-decorative: var(--color-hca-red-200);
+  --color-error-text: var(--color-red-800);
+  --color-toast-text: #111315;
+  --color-toast-close: #333333;
+
+}
+
+/* Toggle this attribute; HCA is the default theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #121315;
+  --color-surface: #1C1E22;
+  --color-surface-rgb: 28 30 34;
+  --color-surface-muted-rgb: 37 40 46;
+  --icon-filter: brightness(0) invert(1);
+  --color-surface-muted: #25282E;
+  --color-table-head: #5A252B;
+  --color-surface-subtle: #25282E;
+  --color-hover: #33232A;
+  --color-text: #F3F4F6;
+  --color-heading: var(--color-active);
+  --color-brand-strong: #FFFFFF;
+  --color-active: #FF4D57;
+  --color-brand-text: #F3F4F6;
+  --color-brand-text-hover: #FFFFFF;
+  --color-brand-soft: #2B1C21;
+  --color-brand-soft-strong: #3B242A;
+  --color-brand-border: #8B3F49;
+  --color-brand-border-soft: #493139;
+  --color-decorative: #68333B;
+  --color-error-text: #FCA5A5;
+  --color-gray-50: #25272B;
+  --color-gray-100: #373A40;
+  --color-gray-200: #8A93A3;
+  --color-gray-300: #9CA5B3;
+  --color-gray-400: #AAB3C1;
+  --color-gray-500: #F3F4F6;
+  --color-gray-600: #F3F4F6;
+  --color-gray-700: #F3F4F6;
+  --color-gray-800: #EEF1F6;
+  --color-gray-900: #F7F8FA;
+  --color-grey-1: #515660;
+  --color-grey-3: #44474F;
+  --color-black-400: #F3F4F6;
+  --color-card-border: #3B3E46;
+  --color-card-divider: #3B3E46;
+  --color-hero-tint: #2B1C21;
+  --color-select-bar-bg: #2B1C21;
+  --color-select-bar-border: #8B3F49;
+  --color-sheet-grabber: #60646E;
+  --color-text-muted: #D1D7E0;
+  --color-text-strong: #FFFFFF;
 }
 
 /* ==========================================================================

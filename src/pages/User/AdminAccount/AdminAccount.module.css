@@ -38,7 +38,7 @@
 }
 
 .iconButton:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
   border-radius: var(--r-04);
 }
@@ -68,7 +68,7 @@
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-200);
   border-radius: 6px;
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .searchInput {

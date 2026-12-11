@@ -5,7 +5,7 @@
 }
 
 .attendee :global([class*="Table_wrapper"]) {
-  border-bottom: 1px solid var(--color-orange-500);
+  border-bottom: 1px solid var(--color-hca-red-500);
 }
 
 /* Desktop (>= 1200px): tiêu đề cột xuống dòng thay vì bị cắt "..." (48px của bảng chung là chiều cao tối thiểu) */
@@ -87,7 +87,7 @@
 }
 
 .selected-count-active {
-  border-color: var(--color-orange-100);
-  background: var(--color-orange-50);
-  color: var(--color-orange-700);
+  border-color: var(--color-brand-border-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
 }

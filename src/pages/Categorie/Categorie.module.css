@@ -59,7 +59,7 @@
 }
 
 .searchLabel {
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
@@ -91,7 +91,7 @@
 
 .iconButton:focus-visible,
 .addSubgroup:focus-visible {
-  outline: var(--sp-02) solid var(--color-orange-500);
+  outline: var(--sp-02) solid var(--color-hca-red-500);
   outline-offset: var(--sp-02);
 }
 
@@ -190,7 +190,7 @@
   padding: var(--sp-24);
   border: var(--sp-01) solid var(--color-grey-3);
   border-radius: calc(var(--r-16) * var(--s));
-  background: var(--FCF7F4);
+  background: var(--color-surface-muted);
 }
 
 .subgroupsRows {
@@ -207,7 +207,7 @@
 }
 
 .subgroupRow + .subgroupRow {
-  border-top: var(--sp-01) solid var(--color-orange-200);
+  border-top: var(--sp-01) solid var(--color-brand-border);
 }
 
 .subgroup {
@@ -226,7 +226,7 @@
   left: 50%;
   width: var(--sp-01);
   height: calc(143px * var(--s));
-  background: var(--color-orange-200);
+  background: var(--color-hca-red-200);
 }
 
 .subgroupHeader {
@@ -242,7 +242,7 @@
 }
 
 .subgroupTitle {
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
@@ -277,14 +277,14 @@
   justify-content: flex-end;
   margin-top: auto;
   padding-top: var(--sp-24);
-  border-top: var(--sp-01) solid var(--color-orange-200);
+  border-top: var(--sp-01) solid var(--color-brand-border);
 }
 
 .addSubgroup {
   display: flex;
   align-items: center;
   gap: var(--sp-08);
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
   line-height: 1.2;
@@ -307,8 +307,8 @@
   padding: var(--sp-12) var(--sp-16);
   margin-bottom: var(--sp-12);
   border-radius: var(--r-08);
-  background-color: var(--color-orange-50);
-  border: 1px solid var(--color-orange-200);
+  background-color: var(--color-brand-soft);
+  border: 1px solid var(--color-brand-border);
   color: var(--color-red-500);
   display: flex;
   align-items: center;
@@ -474,7 +474,7 @@
   }
 
   .subgroup + .subgroup {
-    border-top: var(--sp-01) solid var(--color-orange-200);
+    border-top: var(--sp-01) solid var(--color-brand-border);
   }
 
   .searchGroup {
@@ -501,7 +501,7 @@
 
   .mobileSectionTitle {
     margin: 4px 0 -4px;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-heading);
     font-size: 15px;
     font-weight: 500;
   }
@@ -511,10 +511,10 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 4%);
   }
 
   .mobileKvRow {
@@ -522,7 +522,7 @@
     flex-direction: column;
     gap: 3px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobileKvRow:last-child {
@@ -531,13 +531,13 @@
   }
 
   .mobileKvLabel {
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
     font-size: 12px;
     font-weight: 500;
   }
 
   .mobileKvValue {
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
     font-size: 14px;
     font-weight: 500;
     line-height: 1.4;
@@ -549,7 +549,7 @@
     flex-direction: column;
     gap: 4px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobileSubItem:last-child {
@@ -566,14 +566,14 @@
   .mobileSubIdx {
     padding: 2px 7px;
     border-radius: 999px;
-    background: var(--color-orange-50, #fff2e7);
-    color: var(--color-orange-700, #803b03);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-strong);
     font-size: 11px;
     font-weight: 700;
   }
 
   .mobileSubName {
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
     font-size: 14px;
     font-weight: 600;
   }
@@ -586,7 +586,7 @@
 
   .mobileEmptyText {
     margin: 0;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
     font-size: 13.5px;
   }
 }

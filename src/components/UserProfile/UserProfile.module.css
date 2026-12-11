@@ -16,7 +16,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .user-profile:hover {
-    background: var(--color-orange-50, #fff2e7);
+    background: var(--color-brand-soft);
   }
 }
 
@@ -25,7 +25,7 @@
 }
 
 .user-profile:focus-visible {
-  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
@@ -48,7 +48,7 @@
 /* Name */
 .user-name {
   margin: 0;
-  color: var(--color-orange-600, #bf5805);
+  color: var(--color-brand-text-hover);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-style: normal;
@@ -60,7 +60,7 @@
 /* Role */
 .user-role {
   margin: 0;
-  color: var(--color-gray-500, #666);
+  color: var(--color-gray-500);
   font-family: var(--font);
   font-size: var(--fs-14);
   font-style: normal;
@@ -83,7 +83,7 @@
     height: calc(36px * var(--s));
     min-width: 36px;
     min-height: 36px;
-    border: 2px solid var(--color-orange-200, #ffe2c8);
+    border: 2px solid var(--color-brand-border);
   }
 
   .user-profile {

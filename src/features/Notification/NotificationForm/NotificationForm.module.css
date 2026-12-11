@@ -22,7 +22,7 @@
   flex: 0 0 calc(12.9rem * var(--s));
   width: calc(12.9rem * var(--s));
   padding-top: calc(1.2rem * var(--s));
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
 }
@@ -69,7 +69,7 @@
   align-self: flex-start;
   flex: 0 0 calc(12.9rem * var(--s));
   width: calc(12.9rem * var(--s));
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   font-weight: var(--fw-700);
 }
 
@@ -141,7 +141,7 @@
   padding-top: calc(0.8rem * var(--s));
   font-size: var(--fs-18);
   font-weight: var(--fw-700);
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
 }
 
 /* "Ngay lập tức": chỉ hiển thị giờ hiện tại, không cho thao tác */
@@ -190,16 +190,16 @@
 }
 
 .selected-count-active {
-  border-color: var(--color-orange-100);
-  background: var(--color-orange-50);
-  color: var(--color-orange-700);
+  border-color: var(--color-brand-border-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
 }
 
 .section {
   margin: 0;
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
 }
 
 .actions {

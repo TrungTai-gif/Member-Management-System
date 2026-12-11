@@ -13,7 +13,7 @@
   padding: var(--sp-40);
   border: 0;
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-600);
   font-family: var(--font);
   font-size: var(--fs-16);
@@ -123,12 +123,12 @@
   height: var(--sp-40);
   border: var(--sp-01) solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .dateControl:focus-within,
 .fileControl:focus-within {
-  border-color: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
 }
 
 .dateButton,
@@ -174,7 +174,7 @@
 }
 
 .fileControl {
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
 }
 
 .placeholder {
@@ -210,11 +210,11 @@
 
 .fileList button {
   flex-shrink: 0;
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
 }
 
 .attachmentLink {
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
   text-decoration: underline;
 }
 
@@ -318,7 +318,7 @@
     max-height: 88dvh;
     padding: 10px 14px 16px;
     border-radius: 24px 24px 0 0;
-    background: var(--color-white, #fff);
+    background: var(--color-surface);
     box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
   }
 
@@ -368,7 +368,7 @@
     width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: var(--color-sheet-grabber, #d6c8ba);
+    background: var(--color-sheet-grabber);
     margin: 0 auto 10px;
   }
 
@@ -392,10 +392,10 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white);
-    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
   }
 
   .mobileKv {
@@ -403,7 +403,7 @@
     flex-direction: column;
     gap: 2px;
     padding-bottom: 8px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .mobileKv:last-child {
@@ -413,13 +413,13 @@
 
   .mobileK {
     font-size: 12px;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
     font-weight: 500;
   }
 
   .mobileV {
     font-size: 14px;
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -437,9 +437,9 @@
     align-items: center;
     padding: 5px 10px;
     border-radius: 8px;
-    border: 1px solid #f5d2b0;
-    background: #fff3e8;
-    color: var(--color-orange-700, #803b03);
+    border: 1px solid var(--color-brand-border);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-strong);
     font-size: 12.5px;
     font-weight: 600;
     text-decoration: none;
@@ -455,7 +455,7 @@
     border-radius: 999px;
     border: 1px solid rgb(255 117 6 / 22%);
     background: rgb(255 255 255 / 96%);
-    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 14%);
   }
 
   .detailSheet .sheetActions > button {
@@ -470,10 +470,10 @@
 
   .detailSheet.add .column {
     padding: 12px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
     gap: 10px;
   }
 
@@ -485,7 +485,7 @@
     border-radius: 999px;
     border: 1px solid rgb(255 117 6 / 22%);
     background: rgb(255 255 255 / 96%);
-    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 14%);
     gap: 8px;
   }
 

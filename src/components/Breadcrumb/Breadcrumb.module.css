@@ -32,7 +32,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .breadcrumb-link:hover {
-    color: var(--color-orange-500);
+    color: var(--color-brand-text);
     text-decoration: underline;
   }
 }
@@ -42,12 +42,12 @@
 }
 
 .breadcrumb-link:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
 .breadcrumb-current {
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
   font-family: var(--font);
   font-size: var(--fs-24);
   font-style: normal;
@@ -55,8 +55,13 @@
   line-height: 120%;
 }
 
+.breadcrumb-item:last-child .breadcrumb-current {
+  color: var(--color-active);
+}
+
 /* Icon chevron-right */
 .breadcrumb-icon {
+  filter: var(--icon-filter);
   width: calc(24px * var(--s));
   height: calc(24px * var(--s));
   flex-shrink: 0;
@@ -107,7 +112,7 @@
     font-size: 11px;
     font-weight: var(--fw-600);
     line-height: 1.25;
-    color: var(--color-gray-500, #8a7364);
+    color: var(--color-gray-500);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -118,7 +123,6 @@
     font-size: var(--fs-17, 17px);
     font-weight: var(--fw-700);
     line-height: 1.25;
-    color: var(--color-orange-700, #803b03);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

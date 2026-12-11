@@ -7,7 +7,7 @@
 
 .page__card {
   padding: var(--sp-24);
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--r-16);
   min-height: calc(542px * var(--s));
 }

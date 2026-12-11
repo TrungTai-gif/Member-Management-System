@@ -19,7 +19,7 @@
   padding: var(--sp-04) var(--sp-08);
   border: 0;
   background: transparent;
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font: inherit;
   cursor: pointer;
 }

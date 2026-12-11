@@ -10,7 +10,7 @@
 }
 
 .table {
-  border-bottom: 1px solid var(--color-orange-500);
+  border-bottom: 1px solid var(--color-hca-red-500);
 }
 
 /* Hàng "Khác": viền cam ngăn với danh sách phía trên, email thẳng cột Email */

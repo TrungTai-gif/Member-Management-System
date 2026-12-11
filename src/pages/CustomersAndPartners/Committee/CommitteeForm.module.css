@@ -54,7 +54,7 @@
   height: calc(160px * var(--s));
   border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
 }
 
 .avatar {
@@ -135,7 +135,7 @@
   height: calc(24px * var(--s));
   border: 1px solid var(--color-gray-100);
   border-radius: 50%;
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
   cursor: pointer;
 }
@@ -147,7 +147,7 @@
 }
 
 .uploader-remove:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 1px;
 }
 

@@ -42,7 +42,7 @@ button {
 a:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 html {
@@ -50,6 +50,8 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
   font-family: var(--font);
   font-size: var(--fs-18);
   margin: 0;

@@ -15,7 +15,7 @@
   flex: 0 0 calc(12.9rem * var(--s));
   width: calc(12.9rem * var(--s));
   padding-top: calc(1.2rem * var(--s));
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
 }
@@ -80,7 +80,7 @@
   margin: 0;
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
 }
 
 .actions {

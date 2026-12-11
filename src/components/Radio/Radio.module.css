@@ -105,9 +105,9 @@
   justify-content: center;
   width: var(--sp-20);
   height: var(--sp-20);
-  border: 1.5px solid var(--color-orange-500);
+  border: 1.5px solid var(--color-hca-red-500);
   border-radius: 50%;
-  background-color: var(--color-white);
+  background-color: var(--color-surface);
   transition: border-color 0.2s ease;
 }
 
@@ -116,13 +116,13 @@
   width: var(--sp-10);
   height: var(--sp-10);
   border-radius: 50%;
-  background-color: var(--color-orange-500);
+  background-color: var(--color-hca-red-500);
   content: "";
 }
 
 /* Focus bằng bàn phím */
 .radio-input:focus-visible + .radio-circle {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 3px;
 }
 

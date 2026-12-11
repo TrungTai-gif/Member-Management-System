@@ -73,20 +73,20 @@
 
 /* Hôm nay: viền cam + số cam */
 .cell--today {
-  background: var(--F6F6F6);
-  border-color: var(--color-orange-500);
+  background: var(--color-surface-muted);
+  border-color: var(--color-hca-red-500);
 }
 .cell--today .cell__day {
-  color: var(--color-orange-500);
+  color: var(--color-brand-text);
 }
 
 /* Đang chọn: đầu ô nền cam */
 .cell--selected {
-  background: var(--color-orange-50);
+  background: var(--color-brand-soft);
 }
 .cell--selected .cell__head {
   padding: var(--sp-06) var(--sp-12) 0;
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
 }
 .cell--selected .cell__day,
 .cell--selected .cell__lunar {
@@ -170,7 +170,7 @@
   /* Ô đang chọn trên mobile */
   .cell--selected .cell__head {
     padding: var(--sp-02) var(--sp-04) 0;
-    background: var(--color-orange-500);
+    background: var(--color-hca-red-500);
     border-radius: var(--r-04) var(--r-04) 0 0;
   }
 }

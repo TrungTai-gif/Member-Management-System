@@ -7,7 +7,7 @@
 }
 
 .dateFilterLabel {
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: 1.25;
@@ -33,18 +33,18 @@
   padding: var(--sp-08) var(--sp-16);
   border: var(--sp-01) solid var(--color-gray-200);
   border-radius: var(--r-08);
-  background: var(--color-white);
+  background: var(--color-surface);
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .datePicker:hover {
-    border-color: var(--color-orange-500);
+    border-color: var(--color-hca-red-500);
   }
 }
 
 .datePicker:focus-within {
-  border-color: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
 }
 
 .dateText {
@@ -103,7 +103,7 @@
 }
 
 .calendarButton:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
@@ -137,7 +137,7 @@
   padding: var(--sp-20) var(--sp-28) var(--sp-16);
   border: var(--sp-01) solid var(--color-gray-50);
   border-radius: var(--r-12);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: 0 var(--sp-04) var(--sp-16) rgb(0 0 0 / 8%);
   color: var(--color-gray-500);
   font-family: var(--font);

@@ -41,9 +41,9 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  border: 1.5px solid var(--color-orange-500);
+  border: 1.5px solid var(--color-hca-red-500);
   border-radius: var(--r-04);
-  background: var(--color-white);
+  background: var(--color-surface);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -51,8 +51,8 @@
 }
 
 .checkbox__input:checked {
-  border-color: var(--color-orange-500);
-  background: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
+  background: var(--color-hca-red-500);
 }
 
 .checkbox__check {
@@ -76,8 +76,8 @@
 
 /* Indeterminate */
 .checkbox--indeterminate .checkbox__input {
-  border-color: var(--color-orange-500);
-  background: var(--color-orange-500);
+  border-color: var(--color-hca-red-500);
+  background: var(--color-hca-red-500);
 }
 
 .checkbox--indeterminate .checkbox__check {
@@ -91,7 +91,7 @@
   width: 55%;
   height: 2px;
   border-radius: 2px;
-  background: var(--color-white);
+  background: var(--color-surface);
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
@@ -109,7 +109,7 @@
 .checkbox--error .checkbox__input:checked,
 .checkbox--error.checkbox--indeterminate .checkbox__input {
   border-color: var(--DC2626);
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
 }
 
 .checkbox__error {
@@ -123,7 +123,7 @@
 
 /* Focus */
 .checkbox__input:focus-visible {
-  outline: 2px solid var(--color-orange-300);
+  outline: 2px solid var(--color-hca-red-300);
   outline-offset: 2px;
 }
 
@@ -131,7 +131,7 @@
 @media (hover: hover) and (pointer: fine) {
   .checkbox:not(.checkbox--disabled):not(.checkbox--indeterminate):hover
     .checkbox__input:not(:checked) {
-    background: var(--color-orange-50);
+    background: var(--color-brand-soft);
   }
 }
 

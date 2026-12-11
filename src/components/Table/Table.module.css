@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   overflow-x: auto;
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--r-08);
   min-height: calc(240px * var(--s));
 }
@@ -19,8 +19,8 @@
 .th {
   padding: var(--sp-08) var(--sp-16) var(--sp-08) var(--sp-08);
   height: calc(48px * var(--s));
-  background: var(--color-orange-100);
-  color: var(--color-orange-700);
+  background: var(--color-table-head);
+  color: var(--color-brand-strong);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   white-space: nowrap;
@@ -39,7 +39,7 @@
 
 .row,
 .rowClickable {
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .rowClickable {
@@ -56,7 +56,7 @@
 .rowClickable:focus-visible {
   background: var(--color-gray-50);
   outline: none;
-  box-shadow: inset 3px 0 0 var(--color-orange-500, #ff7506);
+  box-shadow: inset 3px 0 0 var(--color-hca-red-500);
 }
 
 .empty {
@@ -75,7 +75,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgb(var(--color-surface-rgb) / 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,7 +124,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-orange-500, #ff7506);
+  color: var(--color-brand-text);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
@@ -133,18 +133,18 @@
 
 @media (hover: hover) and (pointer: fine) {
   .expandBtn:hover {
-    background: var(--color-orange-100, #ffe3cd);
+    background: var(--color-brand-soft-strong);
   }
 }
 
 .expandBtn:focus-visible {
-  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
 .expandBtnOpen {
   background: transparent;
-  color: var(--color-orange-600, #bf5805);
+  color: var(--color-brand-text-hover);
 }
 
 .expandIcon {
@@ -160,7 +160,7 @@
 
 .rowExpanded,
 .rowExpanded:hover {
-  background: var(--color-orange-50, #fff2e7);
+  background: var(--color-brand-soft);
 }
 
 .rowExpanded .td {
@@ -168,12 +168,12 @@
 }
 
 .expandedRow {
-  background: var(--color-orange-50, #fff2e7);
+  background: var(--color-brand-soft);
 }
 
 .expandedCell {
   padding: 0 var(--sp-12) var(--sp-12);
-  border-bottom: 1px solid var(--color-orange-200, #ffc89b);
+  border-bottom: 1px solid var(--color-brand-border);
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -183,10 +183,10 @@
 
 .expandedBox {
   padding: var(--sp-12) var(--sp-14);
-  border: 1px solid var(--color-orange-200, #ffc89b);
+  border: 1px solid var(--color-brand-border);
   border-radius: var(--r-08);
-  background: var(--color-white, #fff);
-  color: var(--color-gray-700, #333);
+  background: var(--color-surface);
+  color: var(--color-gray-700);
 }
 
 @media screen and (min-width: 768px) and (max-width: 1199.98px) {
@@ -196,15 +196,15 @@
 }
 
 .cardExpanded {
-  border-color: var(--color-orange-400, #ff9642);
+  border-color: var(--color-hca-red-400);
 }
 
 .mobileExpandedBox {
   margin-top: var(--sp-10);
   padding: var(--sp-10) var(--sp-12);
-  border: 1px solid var(--color-orange-200, #ffc89b);
+  border: 1px solid var(--color-brand-border);
   border-radius: var(--r-08);
-  background: var(--color-orange-50, #fff2e7);
+  background: var(--color-brand-soft);
 }
 
 /* ==========================================================================
@@ -245,9 +245,9 @@
     justify-content: space-between;
     gap: 10px;
     padding: 9px 12px;
-    border: 1px solid var(--color-select-bar-border, #ffd8b5);
+    border: 1px solid var(--color-select-bar-border);
     border-radius: var(--r-12);
-    background: var(--color-select-bar-bg, #fff8f1);
+    background: var(--color-select-bar-bg);
   }
 
   .mobileSelectAllLeft {
@@ -257,7 +257,7 @@
   }
 
   .mobileSelectAllLabel {
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-brand-strong);
     font-size: var(--fs-14);
     font-weight: var(--fw-700);
   }
@@ -267,9 +267,9 @@
   .cardClickable {
     display: flex;
     flex-direction: column;
-    background: var(--color-white, #fff);
+    background: var(--color-surface);
     border-radius: var(--r-12);
-    border: 1px solid var(--color-orange-100, #ffe3cd);
+    border: 1px solid var(--color-brand-border-soft);
     box-shadow: 0 var(--sp-02) var(--sp-08) rgba(0, 0, 0, 0.04);
     padding: var(--sp-12) var(--sp-14);
     width: 100%;
@@ -287,22 +287,22 @@
 
   @media (hover: hover) and (pointer: fine) {
     .cardClickable:hover {
-      background: var(--color-orange-50, #fff2e7);
-      border-color: var(--color-orange-300, #ffac6a);
+      background: var(--color-brand-soft);
+      border-color: var(--color-hca-red-300);
       transform: translateY(calc(-2px * var(--s)));
-      box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+      box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-hca-red-rgb) / 0.12);
     }
   }
 
   .cardClickable:active {
-    background: var(--color-orange-50, #fff2e7);
-    border-color: var(--color-orange-300, #ffac6a);
+    background: var(--color-brand-soft);
+    border-color: var(--color-hca-red-300);
     transform: scale(0.985);
-    box-shadow: 0 var(--sp-02) var(--sp-06) rgba(255, 117, 6, 0.1);
+    box-shadow: 0 var(--sp-02) var(--sp-06) rgb(var(--color-hca-red-rgb) / 0.1);
   }
 
   .cardClickable:focus-visible {
-    outline: 2px solid var(--color-orange-500, #ff7506);
+    outline: 2px solid var(--color-hca-red-500);
     outline-offset: 2px;
   }
 
@@ -312,7 +312,7 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: var(--sp-08);
-    border-bottom: 1px solid var(--color-orange-50, #fff2e7);
+    border-bottom: 1px solid var(--color-hca-red-50);
     gap: var(--sp-08);
   }
 
@@ -334,20 +334,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-orange-50, #fff2e7);
-    color: var(--color-orange-700, #803b03);
+    background: var(--color-brand-soft);
+    color: var(--color-brand-strong);
     font-size: var(--fs-12);
     font-weight: var(--fw-700);
     padding: var(--sp-02) var(--sp-06);
     border-radius: var(--r-04);
-    border: 1px solid var(--color-orange-200, #ffc89b);
+    border: 1px solid var(--color-brand-border);
     flex-shrink: 0;
   }
 
   .cardPrimaryTitle {
     font-size: var(--fs-16);
     font-weight: var(--fw-600);
-    color: var(--color-text, #1e0d03);
+    color: var(--color-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -377,12 +377,12 @@
   }
 
   .cardField:not(:last-child) {
-    border-bottom: 1px dashed var(--color-gray-50, #f0f0f0);
+    border-bottom: 1px dashed var(--color-gray-50);
     padding-bottom: var(--sp-06);
   }
 
   .cardLabel {
-    color: var(--color-gray-500, #666666);
+    color: var(--color-gray-500);
     font-weight: var(--fw-400);
     flex: 0 0 auto;
     max-width: 42%;
@@ -391,7 +391,7 @@
   }
 
   .cardValue {
-    color: var(--color-text, #1e0d03);
+    color: var(--color-text);
     font-weight: var(--fw-500);
     text-align: right;
     word-break: break-word;
@@ -406,10 +406,10 @@
   .totalCard {
     display: flex;
     flex-direction: column;
-    background: var(--color-orange-100, #ffe3cd);
-    border: 1.5px solid var(--color-orange-500, #ff7506);
+    background: var(--color-brand-soft-strong);
+    border: 1.5px solid var(--color-hca-red-500);
     border-radius: var(--r-12);
-    box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+    box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-hca-red-rgb) / 0.12);
     padding: var(--sp-14) var(--sp-16);
     width: 100%;
     box-sizing: border-box;
@@ -420,13 +420,13 @@
     display: flex;
     align-items: center;
     padding-bottom: var(--sp-08);
-    border-bottom: 1px solid var(--color-orange-200, #ffc89b);
+    border-bottom: 1px solid var(--color-brand-border);
   }
 
   .totalCardTitle {
     font-size: var(--fs-16);
     font-weight: var(--fw-700);
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-brand-strong);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -448,13 +448,13 @@
   .totalCardLabel {
     font-size: var(--fs-14);
     font-weight: var(--fw-600);
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-brand-strong);
   }
 
   .totalCardValue {
     font-size: var(--fs-18);
     font-weight: var(--fw-700);
-    color: var(--color-orange-600, #bf5805);
+    color: var(--color-brand-text-hover);
     text-align: right;
     word-break: break-word;
   }
@@ -465,13 +465,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: var(--color-white, #fff);
+    background: var(--color-surface);
     border-radius: var(--r-12);
     padding: var(--sp-32);
     text-align: center;
-    color: var(--color-gray-500, #666666);
+    color: var(--color-gray-500);
     font-size: var(--fs-14);
-    border: 1px dashed var(--color-gray-200, #c2c2c2);
+    border: 1px dashed var(--color-gray-200);
   }
 }
 

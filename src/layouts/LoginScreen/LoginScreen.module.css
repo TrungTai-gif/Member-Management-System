@@ -5,7 +5,7 @@
   display: flex;
   min-height: 100vh;
   min-height: 100svh;
-  background-color: var(--FFE3CD);
+  background-color: var(--color-bg);
   overflow: hidden;
   overflow: clip;
   gap: 20px;
@@ -23,8 +23,10 @@
 }
 
 .logo {
-  width: calc(178px * var(--s));
-  aspect-ratio: 80 / 97;
+  width: calc(240px * var(--s));
+  max-width: 80%;
+  aspect-ratio: 442 / 201;
+  object-fit: contain;
   height: auto;
   margin-bottom: calc(64px * var(--s));
 }
@@ -43,7 +45,7 @@
 .fields {
   overflow: hidden;
   border-radius: var(--r-08);
-  background: var(--color-white);
+  background: var(--color-surface);
   border: 2px solid transparent;
   transition: border-color 0.15s ease-in-out;
 }
@@ -61,7 +63,7 @@
 }
 
 .field+.field {
-  border-top: 2px solid var(--FFE3CD);
+  border-top: 2px solid var(--color-brand-border-soft);
 }
 
 /* Ẩn nút hiện/ẩn mật khẩu mặc định của trình duyệt Edge/Chrome */
@@ -138,7 +140,7 @@
   gap: var(--sp-08);
   margin-top: var(--sp-12);
   font-size: var(--fs-16);
-  color: var(--color-red-800);
+  color: var(--color-error-text);
 }
 
 .options .error {
@@ -171,13 +173,13 @@
   flex-shrink: 0;
   white-space: nowrap;
   line-height: var(--sp-24);
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   text-decoration: underline;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .forgot:hover {
-    color: var(--color-orange-500);
+    color: var(--color-brand-text);
   }
 }
 
@@ -246,7 +248,7 @@
   }
 
   .logo {
-    width: 112px;
+    width: 190px;
     margin-bottom: 48px;
   }
 
@@ -254,7 +256,7 @@
     font-size: 28px;
     font-weight: var(--fw-700);
     line-height: normal;
-    color: var(--color-orange-500, #ff7506);
+    color: var(--color-heading);
   }
 
   .form {
@@ -271,7 +273,7 @@
   }
 
   .fieldsError {
-    border-color: var(--color-red-900, #ec3740);
+    border-color: var(--color-red-900);
   }
 
   .field {
@@ -280,7 +282,7 @@
   }
 
   .field + .field {
-    border-top: 1px solid var(--FFE3CD);
+    border-top: 1px solid var(--color-brand-border-soft);
   }
 
   .fieldIcon {
@@ -308,7 +310,7 @@
     margin-top: 10px;
     font-size: 14px;
     line-height: 1.2;
-    color: var(--color-red-900, #ec3740);
+    color: var(--color-red-900);
   }
 
   .errorIcon {
@@ -325,7 +327,7 @@
     height: 48px !important;
     min-height: 48px;
     border-radius: 8px;
-    box-shadow: 0px 0px 6px 0px var(--E7E9F2, #e7e9f2);
+    box-shadow: 0px 0px 6px 0px var(--E7E9F2);
     font-size: 18px;
     font-weight: var(--fw-500);
   }
@@ -336,7 +338,7 @@
     font-size: 14px;
     font-weight: var(--fw-400);
     line-height: 1.2;
-    color: var(--color-gray-500, #666666);
+    color: var(--color-gray-500);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -347,7 +349,7 @@
     justify-content: center;
     padding: 0 var(--sp-24) calc(24px + env(safe-area-inset-bottom, 0px));
     font-size: 13px;
-    color: var(--color-gray-500, #666666);
+    color: var(--color-gray-500);
     opacity: 0.85;
     text-align: center;
   }
@@ -364,7 +366,7 @@
   }
 
   .logo {
-    width: 85px;
+    width: 160px;
     margin-bottom: 52px;
   }
 
@@ -418,4 +420,13 @@
   .authInput :global(.input-element.input-filled) {
     font-size: max(16px, var(--fs-16));
   }
+}
+:global([data-theme="dark"]) .logo {
+  background: var(--color-white);
+  border-radius: var(--r-04);
+  box-shadow: 0 0 0 var(--sp-08) var(--color-white);
+}
+
+.fieldIcon img {
+  filter: var(--icon-filter);
 }

@@ -128,9 +128,9 @@
   font-weight: var(--fw-600);
 }
 .selected-count-active {
-  border-color: var(--color-orange-100);
-  background: var(--color-orange-50);
-  color: var(--color-orange-700);
+  border-color: var(--color-brand-border-soft);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
 }
 .csv-error {
   color: var(--color-red-500);
@@ -161,7 +161,7 @@
 
 .contact-group + .contact-group,
 .contact-add {
-  border-top: 1px solid var(--color-orange-500);
+  border-top: 1px solid var(--color-hca-red-500);
   margin-top: var(--sp-08);
 }
 .contact-add {
@@ -177,7 +177,7 @@
   align-items: center;
   text-align: right;
   gap: var(--sp-08);
-  color: var(--color-orange-600);
+  color: var(--color-brand-text-hover);
   font-size: var(--fs-14);
   line-height: 1.2;
   white-space: nowrap;
@@ -187,7 +187,7 @@
   flex-shrink: 0;
   width: var(--sp-24);
   height: var(--sp-24);
-  background-color: var(--color-orange-600);
+  background-color: var(--color-hca-red-600);
   mask: url("../../assets/icons/Component1.svg") center / contain no-repeat;
 }
 
@@ -211,7 +211,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .remove-contact-btn:hover {
-    background-color: var(--FFE6E1);
+    background-color: var(--color-red-50);
   }
 }
 

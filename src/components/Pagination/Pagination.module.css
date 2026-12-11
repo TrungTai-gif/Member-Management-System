@@ -34,8 +34,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:disabled):not(.active) {
-    background: var(--FEE7D5, #fee7d5);
-    color: var(--color-orange-500);
+    background: var(--color-brand-soft-strong);
+    color: var(--color-brand-text);
   }
 }
 
@@ -44,12 +44,12 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 1px;
 }
 
 .active {
-  background: var(--color-orange-500);
+  background: var(--color-hca-red-500);
   color: var(--color-white);
   font-weight: var(--fw-700);
   cursor: default;

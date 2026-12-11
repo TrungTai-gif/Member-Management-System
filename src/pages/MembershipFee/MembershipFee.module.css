@@ -5,7 +5,7 @@
   min-width: 0;
   min-height: calc(761px * var(--s));
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
   font-family: var(--font);
   color: var(--color-gray-500);
 }
@@ -82,13 +82,13 @@
 }
 
 .infoButton:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 2px;
 }
 
 .notice {
   margin-bottom: var(--sp-16);
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   font-size: var(--fs-16);
 }
 

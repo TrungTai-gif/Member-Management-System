@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: var(--sp-16);
   padding: var(--sp-02) var(--sp-16) var(--sp-17);
-  background: var(--color-white);
+  background: var(--color-surface);
   border-radius: var(--r-16);
   margin-bottom: var(--sp-15);
 }

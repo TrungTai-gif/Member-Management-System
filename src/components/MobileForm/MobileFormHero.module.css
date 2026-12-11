@@ -4,9 +4,9 @@
   gap: 8px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid var(--color-card-border, #f0dfd0);
-  border-left: 3.5px solid var(--color-orange-500, #ff7506);
-  background: var(--color-white, #ffffff);
+  border: 1px solid var(--color-card-border);
+  border-left: 3.5px solid var(--color-hca-red-500);
+  background: var(--color-surface);
   box-shadow: none;
   margin-bottom: 14px;
 }
@@ -23,7 +23,7 @@
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ff8f34 0%, #ff7506 100%);
+  background: linear-gradient(135deg, var(--color-hca-red-400) 0%, var(--color-hca-red-500) 100%);
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 3px 10px rgba(255, 117, 6, 0.25);
+  box-shadow: 0 3px 10px rgb(var(--color-hca-red-rgb) / 0.25);
 }
 
 .avatarImg {
@@ -53,7 +53,7 @@
   font-size: 17px;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading);
   word-break: break-word;
 }
 
@@ -77,8 +77,8 @@
   align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 117, 6, 0.1);
-  color: var(--color-orange-700, #803b03);
+  background: rgb(var(--color-hca-red-rgb) / 0.1);
+  color: var(--color-brand-strong);
   font-size: 12px;
   font-weight: 700;
 }

@@ -6,7 +6,7 @@
   min-height: calc(464px * var(--s));
   padding: var(--sp-40) calc(56px * var(--s)) calc(48px * var(--s));
   border-radius: var(--r-16);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .profile-form {
@@ -54,7 +54,7 @@
 }
 
 .profile-avatar-preview-trigger:focus-visible {
-  outline: 2px solid var(--color-orange-500);
+  outline: 2px solid var(--color-hca-red-500);
   outline-offset: 4px;
 }
 
@@ -127,7 +127,7 @@
   font-size: var(--fs-24);
   font-weight: var(--fw-500);
   line-height: normal;
-  color: var(--color-orange-700);
+  color: var(--color-brand-strong);
   text-align: center;
 }
 
@@ -197,7 +197,7 @@
   color: var(--color-gray-500);
 }
 .profile-form-field input:not(:read-only):not(:disabled) {
-  background: var(--color-white);
+  background: var(--color-surface);
   color: var(--color-gray-700);
   border: 1px solid var(--color-grey-1);
 }
@@ -358,17 +358,17 @@
 
   .profile-form-fields {
     padding: 12px 14px;
-    border: 1px solid var(--color-card-border, #f0dfd0);
+    border: 1px solid var(--color-card-border);
     border-radius: 16px;
-    background: var(--color-white, #fff);
-    box-shadow: 0 2px 10px rgb(128 59 3 / 4%);
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 4%);
     row-gap: 8px;
   }
 
   .profile-form:global(.mobile-view-cards) .profile-form-field {
     gap: 2px;
     padding-bottom: 7px;
-    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+    border-bottom: 1px dashed var(--color-card-divider);
   }
 
   .profile-form:global(.mobile-view-cards) .profile-form-field:last-child {
@@ -384,7 +384,7 @@
     margin-bottom: 2px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--color-text-muted, #7a8299);
+    color: var(--color-text-muted);
   }
 
   .profile-form:global(.mobile-view-cards) .profile-form-password input {
@@ -396,7 +396,7 @@
     background: transparent;
     font-size: 14px;
     font-weight: 500;
-    color: var(--color-text-strong, #1d2433);
+    color: var(--color-text-strong);
   }
 
   .profile-form:global(.mobile-view-cards) .profile-form-eye {
