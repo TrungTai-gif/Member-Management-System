@@ -14,5 +14,7 @@ export type NotificationRecipientLog = {
     attemptCount?: number;
     provider?: string | null;
     sentAt?: string | null;
+    participationStatus: string;
+    participationRespondedAt?: string | null;
 };
 

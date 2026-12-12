@@ -12,5 +12,7 @@ export type EventParticipantItem = {
     isInvited?: boolean;
     registerDate?: string | null;
     checkedInAt?: string | null;
+    checkedInBy?: string | null;
+    isExternal?: boolean;
 };
 

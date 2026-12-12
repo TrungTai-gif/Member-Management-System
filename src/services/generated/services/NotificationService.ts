@@ -151,6 +151,55 @@ export class NotificationService {
         });
     }
     /**
+     * @param token
+     * @param status
+     * @param action
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiNotificationRsvp(
+        token?: string,
+        status?: string,
+        action?: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Notification/rsvp',
+            query: {
+                'token': token,
+                'status': status,
+                'action': action,
+            },
+        });
+    }
+    /**
+     * @param id
+     * @param memberCode
+     * @param status
+     * @returns NotificationRecipientLog OK
+     * @throws ApiError
+     */
+    public static putApiNotificationAttendance(
+        id: number,
+        memberCode: string,
+        status: string = 'Confirmed',
+    ): CancelablePromise<NotificationRecipientLog> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/Notification/{id}/attendance/{memberCode}',
+            path: {
+                'id': id,
+                'memberCode': memberCode,
+            },
+            query: {
+                'status': status,
+            },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
      * @param id
      * @returns NotificationRetryResult OK
      * @throws ApiError

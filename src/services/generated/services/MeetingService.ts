@@ -2,6 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { InvitationSendReport } from '../models/InvitationSendReport';
+import type { InvitationSendRequest } from '../models/InvitationSendRequest';
 import type { JoinMeeting } from '../models/JoinMeeting';
 import type { Meeting } from '../models/Meeting';
 import type { MeetingParticipantItem } from '../models/MeetingParticipantItem';
@@ -148,6 +150,54 @@ export class MeetingService {
             query: {
                 'status': status,
             },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param token
+     * @param status
+     * @param action
+     * @param nlog
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiMeetingRsvp(
+        token?: string,
+        status?: string,
+        action?: string,
+        nlog?: number,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Meeting/rsvp',
+            query: {
+                'token': token,
+                'status': status,
+                'action': action,
+                'nlog': nlog,
+            },
+        });
+    }
+    /**
+     * @param meetingId
+     * @param requestBody
+     * @returns InvitationSendReport OK
+     * @throws ApiError
+     */
+    public static postApiMeetingSendInvitations(
+        meetingId: number,
+        requestBody?: InvitationSendRequest,
+    ): CancelablePromise<InvitationSendReport> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Meeting/{meetingId}/send-invitations',
+            path: {
+                'meetingId': meetingId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 404: `Not Found`,
             },

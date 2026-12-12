@@ -243,18 +243,19 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
       );
     });
 
-    test("4.4 KỊCH BẢN 2 (Kiểm tra Payload): FormData gửi lên phải chứa đủ các trường loginCode, fullName, email", async () => {
+    test("4.4 KỊCH BẢN 2 (Kiểm tra Payload): FormData gửi lên phải chứa đủ các trường loginCode, fullName, email, canCheckIn", async () => {
       let sentFormData: any = null;
       global.fetch = jest.fn().mockImplementation((_, init?: RequestInit) => {
         sentFormData = init?.body;
         return Promise.resolve(createMockResponse({ body: "added", status: 200 }));
       });
 
-      await addCommittee(mockForm, null);
+      await addCommittee({ ...mockForm, canCheckIn: true }, null);
       expect(sentFormData).toBeDefined();
       expect(sentFormData.get("loginCode")).toBe("BCH02");
       expect(sentFormData.get("fullName")).toBe("Trần Thị B");
       expect(sentFormData.get("email")).toBe("b@gmail.com");
+      expect(sentFormData.get("canCheckIn")).toBe("true");
     });
   });
 

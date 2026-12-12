@@ -37,6 +37,10 @@ export interface ActivityParticipant {
   joinedAt: string;
   registeredAt?: string;
   checkedInAt?: string;
+  checkedInBy?: string;
+  memberType?: string;
+  isExternal?: boolean;
+  phone?: string;
   status?: ActivityParticipantStatus;
   isInvited?: boolean;
 }
@@ -50,12 +54,14 @@ export interface ActivityValues {
   audience: Audience[];
   attachment: ActivityFile | null;
   guests: ActivityGuest[];
+  externalEmails?: string[];
 }
 
 export interface ActivityRecord extends ActivityValues {
   id: string;
   organizer?: string; // Người tổ chức (eventOrganizer), gửi lại khi cập nhật
   fileNames?: string[];
+  externalEmailsNotified?: string[];
   attendanceSummary?: EventAttendanceSummary;
   participants: ActivityParticipant[];
 }

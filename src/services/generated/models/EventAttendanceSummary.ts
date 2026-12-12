@@ -10,5 +10,6 @@ export type EventAttendanceSummary = {
     attendedCount?: number;
     declinedCount?: number;
     notRespondedCount?: number;
+    externalGuestCount?: number;
 };
 

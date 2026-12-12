@@ -91,7 +91,13 @@ const setupActivityApi = (
     deletes: number[] = [],
     uploads: Array<{ id: number; files: string[] }> = [],
     downloads: Array<{ id: number; fileName: string }> = [],
-    fileDeletes: Array<{ id: number; fileName: string }> = [];
+    fileDeletes: Array<{ id: number; fileName: string }> = [],
+    invitations: Array<{
+      id: number;
+      externalEmails?: string[] | null;
+      publicBaseUrl?: string | null;
+    }> = [],
+    qrScans: Array<{ id: number; qrToken: string }> = [];
   const filtered = (request: Request, from: string, to: string) => {
     const keyword =
       new URL(request.url).searchParams.get("searchText") || "___@_@___";
@@ -224,6 +230,69 @@ const setupActivityApi = (
       records.splice(index, 1);
       return HttpResponse.json(true);
     }),
+    http.post(
+      "/api/Event/:eventId/send-invitations",
+      async ({ params, request }) => {
+        const id = Number(params.eventId);
+        const body = (await request.json()) as {
+          externalEmails?: string[];
+          publicBaseUrl?: string;
+        };
+        invitations.push({
+          id,
+          externalEmails: body.externalEmails ?? [],
+          publicBaseUrl: body.publicBaseUrl ?? null,
+        });
+        const count = body.externalEmails?.length ?? 0;
+        return HttpResponse.json({
+          targetId: id,
+          targetType: "Event",
+          totalTargeted: count,
+          sentCount: count,
+          skippedOrFailedCount: 0,
+        });
+      },
+    ),
+    http.post("/api/Event/:eventId/check-in-qr", async ({ params, request }) => {
+      const id = Number(params.eventId);
+      const body = (await request.json()) as { qrToken?: string };
+      const qrToken = String(body.qrToken || "").trim();
+      qrScans.push({ id, qrToken });
+      if (qrToken === "BAD_400") {
+        return HttpResponse.json(
+          { message: "Mã QR không hợp lệ hoặc đã hết hạn." },
+          { status: 400 },
+        );
+      }
+      if (qrToken === "FORBIDDEN_403") {
+        return HttpResponse.json(
+          { message: "Bạn không có quyền điểm danh sự kiện này." },
+          { status: 403 },
+        );
+      }
+      if (qrToken === "DUP_TOKEN") {
+        return HttpResponse.json({
+          success: true,
+          alreadyCheckedIn: true,
+          eventId: id,
+          participantName: "Công ty Đã Check-in",
+          memberTypeLabel: "Khách hàng doanh nghiệp",
+          checkedInAt: "2026-06-15T08:15:00.000Z",
+          checkedInBy: "BCH01",
+          message: "Hội viên đã điểm danh lúc 08:15 trước đó.",
+        });
+      }
+      return HttpResponse.json({
+        success: true,
+        alreadyCheckedIn: false,
+        eventId: id,
+        participantName: "Nguyễn Văn An",
+        memberTypeLabel: "Khách hàng doanh nghiệp",
+        checkedInAt: "2026-06-15T08:30:00.000Z",
+        checkedInBy: "Trần Quản Trị",
+        message: "Điểm danh thành công.",
+      });
+    }),
   );
   return {
     records,
@@ -237,6 +306,8 @@ const setupActivityApi = (
     uploads,
     downloads,
     fileDeletes,
+    invitations,
+    qrScans,
   };
 };
 let api: ReturnType<typeof setupActivityApi>;
@@ -644,6 +715,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       eventAbstraction: "",
       eventOptions: [
         "committee",
+        "unit",
         "individual",
         "business-partner",
         "individual-partner",
@@ -1262,8 +1334,9 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       { name: "Danh sách Khách hàng", level: 1 },
       { timeout: 5000 },
     );
+    const participantTable = await screen.findByRole("table", {}, { timeout: 5000 });
     expect(
-      await within(screen.getByRole("table")).findByText(
+      await within(participantTable).findByText(
         "Không có dữ liệu phù hợp",
         {},
         { timeout: 5000 },
@@ -1510,5 +1583,86 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       /Số lượng Khách hàng không tham gia\s*2/,
     );
     expect(api.searches).toEqual([]);
+  });
+
+  test("AUDIENCE-UNIT: creates event with Khách hàng doanh nghiệp (unit)", async () => {
+    mountActivity("/activities/new");
+    await fillCreate("Hoạt động doanh nghiệp");
+    await chooseAudience("Khách hàng doanh nghiệp");
+    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+    await waitFor(() => expect(api.posts).toHaveLength(1), { timeout: 5000 });
+    expect(api.posts[0].eventOptions).toEqual(["committee", "unit"]);
+  });
+
+  test("QR-VISIBILITY: shows Quét QR Điểm danh only when user.canCheckIn === true", async () => {
+    const viewNoPerm = mountActivity("/activities", {
+      ...activityUser,
+      roleName: "VT013",
+      canCheckIn: false,
+    });
+    const rowNoPerm = await findRow("Hoạt động tích hợp 1");
+    expect(
+      within(rowNoPerm).queryByRole("button", { name: /Quét QR Điểm danh/i }),
+    ).not.toBeInTheDocument();
+    viewNoPerm.unmount();
+
+    const viewWithPerm = mountActivity("/activities", {
+      ...activityUser,
+      canCheckIn: true,
+    });
+    const rowWithPerm = await findRow("Hoạt động tích hợp 1");
+    expect(
+      within(rowWithPerm).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    ).toBeInTheDocument();
+    viewWithPerm.unmount();
+  });
+
+  test("QR-CHECKIN-POPUPS: renders green, yellow and red popups from POST /api/Event/{id}/check-in-qr", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+
+    // 1. 200 + alreadyCheckedIn: false -> Popup Xanh
+    await paste(usbInput, "VALID_QR");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    const successPopup = await screen.findByTestId("qr-checkin-result-popup");
+    expect(successPopup).toHaveAttribute("data-tone", "success");
+    expect(within(successPopup).getByText("Nguyễn Văn An")).toBeInTheDocument();
+    expect(within(successPopup).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
+    expect(within(successPopup).getByText("Trần Quản Trị")).toBeInTheDocument();
+    await userEvent.click(within(successPopup).getByRole("button", { name: "Quét tiếp" }));
+
+    // 2. 200 + alreadyCheckedIn: true -> Popup Vàng
+    await paste(usbInput, "DUP_TOKEN");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    const warnPopup = await screen.findByTestId("qr-checkin-result-popup");
+    expect(warnPopup).toHaveAttribute("data-tone", "warning");
+    expect(
+      within(warnPopup).getByText("Hội viên đã điểm danh lúc 08:15 trước đó."),
+    ).toBeInTheDocument();
+    await userEvent.click(within(warnPopup).getByRole("button", { name: "Quét tiếp" }));
+
+    // 3. 400 / 403 -> Popup Đỏ
+    await paste(usbInput, "FORBIDDEN_403");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    const errPopup = await screen.findByTestId("qr-checkin-result-popup");
+    expect(errPopup).toHaveAttribute("data-tone", "error");
+    expect(
+      within(errPopup).getByText("Bạn không có quyền điểm danh sự kiện này."),
+    ).toBeInTheDocument();
+    expect(api.qrScans).toEqual([
+      { id: 1, qrToken: "VALID_QR" },
+      { id: 1, qrToken: "DUP_TOKEN" },
+      { id: 1, qrToken: "FORBIDDEN_403" },
+    ]);
   });
 });

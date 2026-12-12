@@ -15,6 +15,8 @@ export type Event = {
     eventAbstraction?: string | null;
     eventOptions?: Array<string> | null;
     joinEvents?: Array<JoinEvent> | null;
+    externalEmails?: Array<string> | null;
+    externalEmailsNotified?: Array<string> | null;
     fileNames?: Array<string> | null;
     participants?: Array<EventParticipantItem> | null;
     attendanceSummary?: EventAttendanceSummary;

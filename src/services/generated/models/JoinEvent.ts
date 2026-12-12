@@ -8,5 +8,6 @@ export type JoinEvent = {
     registerDate?: string | null;
     status?: string | null;
     checkedInAt?: string | null;
+    checkedInBy?: string | null;
 };
 

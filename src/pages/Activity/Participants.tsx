@@ -260,7 +260,7 @@ const Participants = () => {
   if (loading) {
     return (
       <section className={`content ${styles.card}`} aria-busy="true">
-        <h1 className="h1">Danh sách khách hàng tham gia</h1>
+        <h1 className="h1">Danh sách Khách hàng</h1>
         <LoadingState text="Đang tải danh sách khách hàng tham gia..." />
       </section>
     );

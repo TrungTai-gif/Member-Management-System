@@ -6,9 +6,25 @@ import {
   mapFormToApiActivity,
 } from "../utils/mapper/mapperActivity";
 import { toast } from "../utils/toast";
-import { handleApiError, notifyUnauthorized, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  extractReasonFromBody,
+  handleApiError,
+  isAbortError,
+  notifyUnauthorized,
+  withSignal,
+} from "./apiHelper";
 import { getErrorMessage } from "../utils/errorMessage";
-import { EventService, OpenAPI } from "./generated";
+import {
+  ApiError,
+  EventService,
+  OpenAPI,
+  type EventParticipantItem,
+  type EventQrCheckInResult,
+  type ExternalGuestCheckInRequest,
+  type InvitationSendReport,
+  type InvitationSendRequest,
+} from "./generated";
 import { getHeaders, request } from "./generated/core/request";
 
 // Khoảng ngày rộng dùng khi không lọc theo thời gian.
@@ -230,6 +246,92 @@ export const checkInActivityParticipant = async (
     return await EventService.postApiEventCheckIn(eventId, memberCode, status);
   } catch (error) {
     return failWithToast(error, "Cập nhật trạng thái tham gia thất bại");
+  }
+};
+
+/** Trích xuất message từ lỗi check-in (ưu tiên error.response.data.message / ApiError.body.message). */
+export const extractQrCheckInErrorMessage = (
+  error: unknown,
+  fallback = "Điểm danh QR thất bại.",
+): string => {
+  const axiosMessage = (
+    error as { response?: { data?: { message?: unknown } } } | null
+  )?.response?.data?.message;
+  if (typeof axiosMessage === "string" && axiosMessage.trim()) {
+    return axiosMessage.trim();
+  }
+  if (error instanceof ApiError) {
+    const bodyMessage =
+      error.body && typeof error.body === "object"
+        ? (error.body as { message?: unknown }).message
+        : undefined;
+    if (typeof bodyMessage === "string" && bodyMessage.trim()) {
+      return bodyMessage.trim();
+    }
+    const reason = extractReasonFromBody(error.body);
+    if (reason) return reason;
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message.trim();
+  }
+  return fallback;
+};
+
+/** Gửi thư mời sự kiện tới khách ngoài / hội viên qua POST /api/Event/{eventId}/send-invitations. */
+export const sendEventInvitations = async (
+  eventId: number,
+  payload: InvitationSendRequest,
+): Promise<InvitationSendReport> => {
+  try {
+    return await EventService.postApiEventSendInvitations(eventId, payload);
+  } catch (error) {
+    return failWithToast(error, "Gửi thư mời thất bại");
+  }
+};
+
+/** Điểm danh bằng mã QR qua POST /api/Event/{eventId}/check-in-qr (không tự toast để UI hiện popup màu). */
+export const checkInEventQr = async (
+  eventId: number,
+  qrToken: string,
+): Promise<EventQrCheckInResult> => {
+  try {
+    return await EventService.postApiEventCheckInQr(eventId, {
+      qrToken: qrToken.trim(),
+    });
+  } catch (error) {
+    if (isAbortError(error)) throw error;
+    if (error instanceof ApiError) {
+      if (error.status === 401) notifyUnauthorized();
+      throw new ApiStatusError(
+        extractQrCheckInErrorMessage(error, "Điểm danh QR thất bại."),
+        error.status,
+      );
+    }
+    if (error instanceof TypeError) throw error;
+    throw new Error(extractQrCheckInErrorMessage(error, "Điểm danh QR thất bại."));
+  }
+};
+
+/** Điểm danh khách ngoài thủ công qua POST /api/Event/{eventId}/external-guests/check-in. */
+export const checkInExternalGuest = async (
+  eventId: number,
+  payload: ExternalGuestCheckInRequest,
+): Promise<EventParticipantItem> => {
+  try {
+    return await EventService.postApiEventExternalGuestsCheckIn(eventId, payload);
+  } catch (error) {
+    if (isAbortError(error)) throw error;
+    if (error instanceof ApiError) {
+      if (error.status === 401) notifyUnauthorized();
+      throw new ApiStatusError(
+        extractQrCheckInErrorMessage(error, "Điểm danh khách ngoài thất bại."),
+        error.status,
+      );
+    }
+    if (error instanceof TypeError) throw error;
+    throw new Error(
+      extractQrCheckInErrorMessage(error, "Điểm danh khách ngoài thất bại."),
+    );
   }
 };
 
