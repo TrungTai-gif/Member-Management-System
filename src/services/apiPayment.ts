@@ -12,12 +12,13 @@ import {
   type AdvancePaymentRequest,
   type CreateVietQrRequest,
   type DueMemberFeeSummary,
+  type FeeDeleteCheckResult,
   type FeeReminderRunReport,
   type MembershipFeeReminderLog,
   type PaymentHistoryPagedResult,
+  type PaymentStatusCountResult,
   type PaymentStatusPagedResult,
-  type SePayWebhookProcessResult,
-  type SimulateVietQrPaymentRequest,
+  type SingleFeeReminderResult,
   type UpdatePaymentRequest,
   type VietQrPaymentResponse,
   type VietQrStatusResponse,
@@ -196,20 +197,6 @@ export const getVietQrStatus = async (
   }
 };
 
-export const simulateVietQrPaid = async (
-  orderCode: string,
-  payload?: SimulateVietQrPaymentRequest,
-): Promise<SePayWebhookProcessResult> => {
-  try {
-    return await PaymentService.postApiPaymentVietqrSimulatePaid(
-      orderCode,
-      payload,
-    );
-  } catch (error) {
-    return handleApiError(error, "Giả lập thanh toán VietQR thất bại.");
-  }
-};
-
 export const getPaymentsPaged = async (
   params: {
     memberType?: string;
@@ -221,6 +208,7 @@ export const getPaymentsPaged = async (
     searchText?: string;
     pageNumber?: number;
     pageSize?: number;
+    activeStatus?: string;
   } = {},
   signal?: AbortSignal,
 ): Promise<PaymentStatusPagedResult> => {
@@ -236,11 +224,44 @@ export const getPaymentsPaged = async (
         params.searchText?.trim() || undefined,
         params.pageNumber ?? 1,
         params.pageSize ?? 20,
+        params.activeStatus || "Active",
       ),
       signal,
     );
   } catch (error) {
     return handleApiError(error, "Lấy danh sách hội phí phân trang thất bại.");
+  }
+};
+
+export const getPaymentsPagedCount = async (
+  params: {
+    memberType?: string;
+    memberTierId?: number;
+    year?: number;
+    status?: string;
+    fromDate?: string;
+    toDate?: string;
+    searchText?: string;
+    activeStatus?: string;
+  } = {},
+  signal?: AbortSignal,
+): Promise<PaymentStatusCountResult> => {
+  try {
+    return await withSignal(
+      PaymentService.getApiPaymentPagedCount(
+        params.memberType || "All",
+        params.memberTierId,
+        params.year,
+        params.status || "all",
+        params.fromDate,
+        params.toDate,
+        params.searchText?.trim() || undefined,
+        params.activeStatus || "Active",
+      ),
+      signal,
+    );
+  } catch (error) {
+    return handleApiError(error, "Lấy tổng số hội phí phân trang thất bại.");
   }
 };
 
@@ -251,6 +272,7 @@ export const getPaymentHistory = async (
     fromDate?: string;
     toDate?: string;
     memberType?: string;
+    searchText?: string;
     pageNumber?: number;
     pageSize?: number;
   } = {},
@@ -264,7 +286,7 @@ export const getPaymentHistory = async (
         params.year,
         params.fromDate,
         params.toDate,
-        undefined,
+        params.searchText?.trim() || undefined,
         params.pageNumber ?? 1,
         params.pageSize ?? 20,
       ),
@@ -272,6 +294,20 @@ export const getPaymentHistory = async (
     );
   } catch (error) {
     return handleApiError(error, "Không thể tải lịch sử đóng hội phí.");
+  }
+};
+
+export const checkPaymentBeforeDelete = async (
+  loginCode: string,
+  signal?: AbortSignal,
+): Promise<FeeDeleteCheckResult> => {
+  try {
+    return await withSignal(
+      PaymentService.getApiPaymentDeleteCheck(loginCode),
+      signal,
+    );
+  } catch (error) {
+    return handleApiError(error, "Không thể kiểm tra công nợ trước khi xóa.");
   }
 };
 
@@ -302,6 +338,16 @@ export const sendFeeReminders = async (
 ): Promise<FeeReminderRunReport> => {
   try {
     return await MemberFeeService.postApiMemberFeeSendReminders(ignoreCooldown);
+  } catch (error) {
+    return handleApiError(error, "Gửi email nhắc hội phí thất bại.");
+  }
+};
+
+export const sendSingleFeeReminder = async (
+  loginCode: string,
+): Promise<SingleFeeReminderResult> => {
+  try {
+    return await MemberFeeService.postApiMemberFeeSendReminder(loginCode);
   } catch (error) {
     return handleApiError(error, "Gửi email nhắc hội phí thất bại.");
   }

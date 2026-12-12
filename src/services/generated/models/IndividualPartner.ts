@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export type IndividualPartner = {
-    loginCode: string;
+    loginCode?: string | null;
     cardCode?: string | null;
     fullName: string;
     position?: string | null;

@@ -7,6 +7,7 @@ import type { FeeReminderRunReport } from '../models/FeeReminderRunReport';
 import type { MemberFee } from '../models/MemberFee';
 import type { MemberFeePagedResult } from '../models/MemberFeePagedResult';
 import type { MembershipFeeReminderLog } from '../models/MembershipFeeReminderLog';
+import type { SingleFeeReminderResult } from '../models/SingleFeeReminderResult';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -71,6 +72,26 @@ export class MemberFeeService {
             url: '/api/MemberFee/send-reminders',
             query: {
                 'ignoreCooldown': ignoreCooldown,
+            },
+        });
+    }
+    /**
+     * @param loginCode
+     * @returns SingleFeeReminderResult OK
+     * @throws ApiError
+     */
+    public static postApiMemberFeeSendReminder(
+        loginCode: string,
+    ): CancelablePromise<SingleFeeReminderResult> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/MemberFee/send-reminder/{loginCode}',
+            path: {
+                'loginCode': loginCode,
+            },
+            errors: {
+                400: `Bad Request`,
+                404: `Not Found`,
             },
         });
     }

@@ -5,7 +5,7 @@
 import type { Gender } from './Gender';
 import type { Member } from './Member';
 export type IndividualCustomer = {
-    loginCode: string;
+    loginCode?: string | null;
     cardCode?: string | null;
     fullName: string;
     position?: string | null;

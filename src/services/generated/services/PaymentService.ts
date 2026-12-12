@@ -5,6 +5,7 @@
 import type { AdvancePaymentRequest } from '../models/AdvancePaymentRequest';
 import type { CreateVietQrRequest } from '../models/CreateVietQrRequest';
 import type { ExecutivePaymentStatus } from '../models/ExecutivePaymentStatus';
+import type { FeeDeleteCheckResult } from '../models/FeeDeleteCheckResult';
 import type { Payment } from '../models/Payment';
 import type { PaymentHistoryCountResult } from '../models/PaymentHistoryCountResult';
 import type { PaymentHistoryPagedResult } from '../models/PaymentHistoryPagedResult';
@@ -12,7 +13,6 @@ import type { PaymentStatus } from '../models/PaymentStatus';
 import type { PaymentStatusCountResult } from '../models/PaymentStatusCountResult';
 import type { PaymentStatusPagedResult } from '../models/PaymentStatusPagedResult';
 import type { SePayWebhookProcessResult } from '../models/SePayWebhookProcessResult';
-import type { SimulateVietQrPaymentRequest } from '../models/SimulateVietQrPaymentRequest';
 import type { UpdatePaymentRequest } from '../models/UpdatePaymentRequest';
 import type { VietQrPaymentResponse } from '../models/VietQrPaymentResponse';
 import type { VietQrStatusResponse } from '../models/VietQrStatusResponse';
@@ -94,6 +94,7 @@ export class PaymentService {
      * @param searchText
      * @param pageNumber
      * @param pageSize
+     * @param activeStatus
      * @returns PaymentStatusPagedResult OK
      * @throws ApiError
      */
@@ -107,6 +108,7 @@ export class PaymentService {
         searchText?: string,
         pageNumber: number = 1,
         pageSize: number = 20,
+        activeStatus: string = 'Active',
     ): CancelablePromise<PaymentStatusPagedResult> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -121,6 +123,7 @@ export class PaymentService {
                 'searchText': searchText,
                 'pageNumber': pageNumber,
                 'pageSize': pageSize,
+                'activeStatus': activeStatus,
             },
         });
     }
@@ -132,6 +135,7 @@ export class PaymentService {
      * @param fromDate
      * @param toDate
      * @param searchText
+     * @param activeStatus
      * @returns PaymentStatusCountResult OK
      * @throws ApiError
      */
@@ -143,6 +147,7 @@ export class PaymentService {
         fromDate?: string,
         toDate?: string,
         searchText?: string,
+        activeStatus: string = 'Active',
     ): CancelablePromise<PaymentStatusCountResult> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -155,6 +160,7 @@ export class PaymentService {
                 'fromDate': fromDate,
                 'toDate': toDate,
                 'searchText': searchText,
+                'activeStatus': activeStatus,
             },
         });
     }
@@ -265,6 +271,25 @@ export class PaymentService {
     }
     /**
      * @param loginCode
+     * @returns FeeDeleteCheckResult OK
+     * @throws ApiError
+     */
+    public static getApiPaymentDeleteCheck(
+        loginCode: string,
+    ): CancelablePromise<FeeDeleteCheckResult> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Payment/delete-check/{loginCode}',
+            path: {
+                'loginCode': loginCode,
+            },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param loginCode
      * @param year
      * @returns Payment OK
      * @throws ApiError
@@ -324,29 +349,6 @@ export class PaymentService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/Payment/webhook/sepay',
-        });
-    }
-    /**
-     * @param orderCode
-     * @param requestBody
-     * @returns SePayWebhookProcessResult OK
-     * @throws ApiError
-     */
-    public static postApiPaymentVietqrSimulatePaid(
-        orderCode: string,
-        requestBody?: SimulateVietQrPaymentRequest,
-    ): CancelablePromise<SePayWebhookProcessResult> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/Payment/vietqr/{orderCode}/simulate-paid',
-            path: {
-                'orderCode': orderCode,
-            },
-            body: requestBody,
-            mediaType: 'application/json',
-            errors: {
-                404: `Not Found`,
-            },
         });
     }
 }

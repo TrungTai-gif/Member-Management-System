@@ -1104,4 +1104,344 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       expect(pagedCalls).toBeGreaterThanOrEqual(2);
     });
   });
+
+  test("IT-FEE-07 (single reminder): nút Nhắc hội phí chỉ hiện với người đang nợ và gửi nhắc riêng cho đúng hội viên", async () => {
+    let remindedLoginCode: string | null = null;
+    server.use(
+      http.get("/api/Payment/paystatus/:loginCode", ({ params }) => {
+        const loginCode = String(params.loginCode || "");
+        if (loginCode === "BCH01") {
+          return HttpResponse.json([
+            { year: 2025, amountOfMoney: 1000000, isPaid: true, paidAmount: 1000000, remainingAmount: 0 },
+            { year: 2026, amountOfMoney: 1000000, isPaid: true, paidAmount: 1000000, remainingAmount: 0 },
+          ]);
+        }
+        return HttpResponse.json([
+          { year: 2025, amountOfMoney: 1000000, isPaid: true, paidAmount: 1000000, remainingAmount: 0 },
+          { year: 2026, amountOfMoney: 1000000, isPaid: false, paidAmount: 0, remainingAmount: 1000000 },
+        ]);
+      }),
+      http.post("/api/MemberFee/send-reminder/:loginCode", ({ params }) => {
+        remindedLoginCode = String(params.loginCode || "");
+        return HttpResponse.json({
+          found: true,
+          sent: true,
+          statusCode: 200,
+          loginCode: remindedLoginCode,
+          memberName: "ThS. Lê Thị Phương Thảo",
+          email: "phuongthao@gmail.com",
+          amountDue: 1000000,
+          status: "Sent",
+          message: `Đã gửi email nhắc hội phí tới ${remindedLoginCode}.`,
+        });
+      }),
+    );
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("TS. Nguyễn Anh Tuấn");
+    await within(table).findByText("ThS. Lê Thị Phương Thảo");
+
+    const rows = within(table).getAllByRole("row");
+    const paidRow = rows.find((row) =>
+      within(row).queryByText("TS. Nguyễn Anh Tuấn"),
+    )!;
+    const unpaidRow = rows.find((row) =>
+      within(row).queryByText("ThS. Lê Thị Phương Thảo"),
+    )!;
+
+    // Mở chi tiết người không nợ (BCH01): không hiện nút Nhắc hội phí
+    await userEvent.click(
+      within(paidRow).getByRole("button", { name: /Chi tiết/i }),
+    );
+    expect(await screen.findByText("Chi tiết hội phí")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText("Đã hoàn thành").length).toBeGreaterThan(0);
+    });
+    expect(
+      screen.queryByRole("button", { name: "Nhắc hội phí", hidden: true }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Đóng", hidden: true }),
+    );
+
+    // Mở chi tiết người đang nợ (BCH02): hiện nút Nhắc hội phí và gửi đúng loginCode
+    await userEvent.click(
+      within(unpaidRow).getByRole("button", { name: /Chi tiết/i }),
+    );
+    const remindBtn = await screen.findByRole("button", {
+      name: "Nhắc hội phí",
+      hidden: true,
+    });
+    await userEvent.click(remindBtn);
+
+    await waitFor(() => {
+      expect(remindedLoginCode).toBe("BCH02");
+    });
+    expect(
+      await screen.findByText(/Đã gửi email nhắc hội phí tới BCH02/i),
+    ).toBeInTheDocument();
+  });
+
+  test("IT-FEE-08 (soft delete / activeStatus): lọc Tình trạng hoạt động truyền activeStatus sang paged & count, gắn tag Ngưng hoạt động và ẩn nút Nhắc hội phí", async () => {
+    const pagedStatuses: string[] = [];
+    const countStatuses: string[] = [];
+
+    server.use(
+      http.get("/api/Payment/paged", ({ request }) => {
+        const url = new URL(request.url);
+        const activeStatus = url.searchParams.get("activeStatus") || "Active";
+        pagedStatuses.push(activeStatus);
+
+        if (activeStatus === "Inactive") {
+          return HttpResponse.json({
+            items: [
+              {
+                loginCode: "DN999",
+                fullName: "Công ty Ngưng Hoạt Động",
+                email: "inactive@company.vn",
+                memberType: "Enterprise",
+                memberTierName: "Hội viên Tiêu chuẩn",
+                isActive: false,
+                isDeleted: false,
+                haveToPay: 5000000,
+                advancePaidAmount: 0,
+                totalPaidAmount: 0,
+                unpaidYears: [2026],
+              },
+            ],
+            totalCount: 1,
+            pageNumber: 1,
+            pageSize: 6,
+            totalHaveToPay: 5000000,
+            totalAdvancePaidAmount: 0,
+            totalCollectedAmount: 0,
+          });
+        }
+
+        return HttpResponse.json({
+          items: [
+            {
+              loginCode: "DN001",
+              fullName: "Công ty Đang Hoạt Động",
+              email: "active@company.vn",
+              memberType: "Enterprise",
+              memberTierName: "Hội viên Tiêu chuẩn",
+              isActive: true,
+              isDeleted: false,
+              haveToPay: 0,
+              advancePaidAmount: 0,
+              totalPaidAmount: 5000000,
+              unpaidYears: [],
+            },
+          ],
+          totalCount: 1,
+          pageNumber: 1,
+          pageSize: 6,
+          totalHaveToPay: 0,
+          totalAdvancePaidAmount: 0,
+          totalCollectedAmount: 5000000,
+        });
+      }),
+      http.get("/api/Payment/paged/count", ({ request }) => {
+        const url = new URL(request.url);
+        const activeStatus = url.searchParams.get("activeStatus") || "Active";
+        countStatuses.push(activeStatus);
+        return HttpResponse.json({
+          count: 1,
+          sum: activeStatus === "Inactive" ? 5000000 : 5000000,
+        });
+      }),
+      http.get("/api/Payment/paystatus/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2026,
+            amountOfMoney: 5000000,
+            isPaid: false,
+            paidAmount: 0,
+            remainingAmount: 5000000,
+          },
+        ]),
+      ),
+    );
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    expect(
+      await within(table).findByText("Công ty Đang Hoạt Động"),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(pagedStatuses).toContain("Active");
+    });
+    await waitFor(() => {
+      expect(countStatuses).toContain("Active");
+    });
+
+    const activeFilterTrigger = screen.getByRole("button", {
+      name: /Tình trạng hoạt động/i,
+    });
+    await userEvent.click(activeFilterTrigger);
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Ngưng hoạt động" }),
+    );
+
+    expect(
+      await within(table).findByText("Công ty Ngưng Hoạt Động"),
+    ).toBeInTheDocument();
+    expect(within(table).getByText("Ngưng hoạt động")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(pagedStatuses).toContain("Inactive");
+    });
+    await waitFor(() => {
+      expect(countStatuses).toContain("Inactive");
+    });
+
+    const inactiveRow = within(table)
+      .getAllByRole("row")
+      .find((row) => within(row).queryByText("Công ty Ngưng Hoạt Động"))!;
+    await userEvent.click(
+      within(inactiveRow).getByRole("button", { name: /Chi tiết/i }),
+    );
+
+    expect(await screen.findByText("Chi tiết hội phí")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText("Chưa hoàn thành").length).toBeGreaterThan(0);
+    });
+    expect(
+      screen.queryByRole("button", { name: "Nhắc hội phí", hidden: true }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("IT-FEE-09 (Deleted filter): lọc Đã xóa và Tất cả truyền activeStatus đúng, hiển thị Mã KH, gắn tag Đã xóa và ẩn Nhắc hội phí", async () => {
+    const pagedStatuses: string[] = [];
+    const countStatuses: string[] = [];
+
+    server.use(
+      http.get("/api/Payment/paged", ({ request }) => {
+        const url = new URL(request.url);
+        const activeStatus = url.searchParams.get("activeStatus") || "Active";
+        pagedStatuses.push(activeStatus);
+
+        if (activeStatus === "Deleted") {
+          return HttpResponse.json({
+            items: [
+              {
+                loginCode: "DN404",
+                fullName: "Công ty Đã Xóa Mềm",
+                email: "deleted@company.vn",
+                memberType: "Enterprise",
+                memberTierName: "Hội viên Tiêu chuẩn",
+                isActive: false,
+                isDeleted: true,
+                haveToPay: 5000000,
+                advancePaidAmount: 0,
+                totalPaidAmount: 0,
+                unpaidYears: [2026],
+              },
+            ],
+            totalCount: 1,
+            pageNumber: 1,
+            pageSize: 6,
+            totalHaveToPay: 5000000,
+            totalAdvancePaidAmount: 0,
+            totalCollectedAmount: 0,
+          });
+        }
+
+        return HttpResponse.json({
+          items: [
+            {
+              loginCode: "DN001",
+              fullName: "Công ty Hiện Hữu",
+              email: "active@company.vn",
+              memberType: "Enterprise",
+              memberTierName: "Hội viên Tiêu chuẩn",
+              isActive: true,
+              isDeleted: false,
+              haveToPay: 0,
+              advancePaidAmount: 0,
+              totalPaidAmount: 5000000,
+              unpaidYears: [],
+            },
+          ],
+          totalCount: 1,
+          pageNumber: 1,
+          pageSize: 6,
+          totalHaveToPay: 0,
+          totalAdvancePaidAmount: 0,
+          totalCollectedAmount: 5000000,
+        });
+      }),
+      http.get("/api/Payment/paged/count", ({ request }) => {
+        const url = new URL(request.url);
+        const activeStatus = url.searchParams.get("activeStatus") || "Active";
+        countStatuses.push(activeStatus);
+        return HttpResponse.json({
+          count: 1,
+          sum: activeStatus === "Deleted" ? 5000000 : 0,
+        });
+      }),
+      http.get("/api/Payment/paystatus/:loginCode", () =>
+        HttpResponse.json([
+          {
+            year: 2026,
+            amountOfMoney: 5000000,
+            isPaid: false,
+            paidAmount: 0,
+            remainingAmount: 5000000,
+          },
+        ]),
+      ),
+    );
+
+    setupFeeApp();
+    const table = await screen.findByRole("table");
+    expect(
+      await within(table).findByText("Công ty Hiện Hữu"),
+    ).toBeInTheDocument();
+
+    const activeFilterTrigger = screen.getByRole("button", {
+      name: /Tình trạng hoạt động/i,
+    });
+    await userEvent.click(activeFilterTrigger);
+    await userEvent.click(await screen.findByRole("option", { name: "Đã xóa" }));
+
+    expect(
+      await within(table).findByText("Công ty Đã Xóa Mềm"),
+    ).toBeInTheDocument();
+    expect(within(table).getByText("DN404")).toBeInTheDocument();
+    expect(within(table).getByText("Đã xóa")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(pagedStatuses).toContain("Deleted");
+    });
+    await waitFor(() => {
+      expect(countStatuses).toContain("Deleted");
+    });
+
+    const deletedRow = within(table)
+      .getAllByRole("row")
+      .find((row) => within(row).queryByText("Công ty Đã Xóa Mềm"))!;
+    await userEvent.click(
+      within(deletedRow).getByRole("button", { name: /Chi tiết/i }),
+    );
+    expect(await screen.findByText("Chi tiết hội phí")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText("Chưa hoàn thành").length).toBeGreaterThan(0);
+    });
+    expect(
+      screen.queryByRole("button", { name: "Nhắc hội phí", hidden: true }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Đóng", hidden: true }),
+    );
+
+    await userEvent.click(activeFilterTrigger);
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Tất cả" }),
+    );
+    await waitFor(() => {
+      expect(pagedStatuses).toContain("All");
+    });
+  });
 });

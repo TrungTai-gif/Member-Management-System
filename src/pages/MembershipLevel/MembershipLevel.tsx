@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import Button from "../../components/Button/Button";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -25,7 +24,6 @@ const MembershipLevel = () => {
   const [tiers, setTiers] = useState<MemberTier[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     if (!canManage) {
@@ -76,7 +74,7 @@ const MembershipLevel = () => {
       active = false;
       controller.abort();
     };
-  }, [retryCount]);
+  }, []);
 
   const filteredTiers = searchItems(tiers, keyword, (tier) => {
     const fee = tier.annualFee ?? 0;
@@ -173,14 +171,6 @@ const MembershipLevel = () => {
             className={styles["level-table"]}
           />
         </div>
-        {!loading && error && (
-          <div className={`${styles.footer} ${styles["retry-footer"]}`}>
-            <Button
-              text="Thử lại"
-              onClick={() => setRetryCount((value) => value + 1)}
-            />
-          </div>
-        )}
       </div>
     </section>
   );

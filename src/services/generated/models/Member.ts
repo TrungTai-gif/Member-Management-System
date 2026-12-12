@@ -15,6 +15,9 @@ import type { Sponsor } from './Sponsor';
 export type Member = {
     loginCode?: string | null;
     memberType: string;
+    isDeleted?: boolean;
+    deletedAt?: string | null;
+    deletedBy?: string | null;
     individualCustomer?: IndividualCustomer;
     enterpriseCustomer?: EnterpriseCustomer;
     executiveCommitee?: ExecutiveCommitee;

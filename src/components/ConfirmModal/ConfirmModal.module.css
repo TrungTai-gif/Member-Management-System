@@ -92,6 +92,21 @@
   color: var(--color-gray-600);
 }
 
+.modal-warning-box {
+  width: 100%;
+  padding: var(--sp-12) var(--sp-16);
+  border-radius: var(--r-08);
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #b45309;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-500);
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
 .modal-actions {
   display: flex;
   align-items: center;

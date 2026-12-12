@@ -20,13 +20,21 @@ import {
   type PublicRegistrationInfoResponse,
   type RegistrationSubmissionResponse,
 } from "../../services/apiRegistration";
-import type { PublicCatalogOptionDto } from "../../services/generated";
+import type {
+  PublicCatalogOptionDto,
+  PublicRegistrationTierDto,
+} from "../../services/generated";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { formatMoneyInput, formatPhoneInput } from "../../utils/formatCustomer";
 import { toast } from "../../utils/toast";
 import PublicPortalHeader from "./PublicPortalHeader";
 import styles from "./PublicRegistration.module.css";
-import { scrollToFirstError, scrollToPageTop } from "./hcaFormConstants";
+import {
+  INDIVIDUAL_PRESENTATION,
+  getTierPresentation,
+  scrollToFirstError,
+  scrollToPageTop,
+} from "./hcaFormConstants";
 
 type MemberTypeChoice = "Enterprise" | "Individual";
 type WizardStep = 1 | 2 | 3 | 4;
@@ -173,14 +181,9 @@ const PublicRegistrationPage = () => {
         if (controller.signal.aborted) return;
         setInfo(data);
         const allTiers = data.enterpriseTiers ?? [];
-        const officialTiers = allTiers.filter(
-          (t) =>
-            !t.code?.toLowerCase().includes("test") &&
-            !t.name?.toLowerCase().includes("test"),
-        );
-        const pool = officialTiers.length > 0 ? officialTiers : allTiers;
         const preferred =
-          pool.find((t) => t.code?.toLowerCase() === "standard") ?? pool[0];
+          allTiers.find((t) => t.code?.toLowerCase() === "standard") ??
+          allTiers[0];
         if (preferred?.id) setSelectedTierId(preferred.id);
       })
       .catch(() => {
@@ -192,15 +195,10 @@ const PublicRegistrationPage = () => {
     return () => controller.abort();
   }, []);
 
-  const visibleTiers = useMemo(() => {
-    const all = info?.enterpriseTiers ?? [];
-    const official = all.filter(
-      (t) =>
-        !t.code?.toLowerCase().includes("test") &&
-        !t.name?.toLowerCase().includes("test"),
-    );
-    return official.length > 0 ? official : all;
-  }, [info]);
+  const visibleTiers = useMemo(
+    () => info?.enterpriseTiers ?? [],
+    [info],
+  );
 
   const activeTier = useMemo(
     () =>
@@ -628,10 +626,32 @@ const PublicRegistrationPage = () => {
     }
   };
 
+  const currentQuarter = info?.currentQuarter ?? 4;
+  const ratePercent = Math.round(Number(info?.firstYearRate ?? 0.5) * 100);
+  const discountPercent = Math.max(0, 100 - ratePercent);
+  const enterpriseJoiningFee = Number(info?.enterpriseJoiningFee ?? 1000000);
+  const individualFee = Number(info?.estimatedIndividualFee ?? 1000000);
+
+  const getTierFirstYearFee = (tier?: PublicRegistrationTierDto | null) => {
+    if (!tier) return 0;
+    if (tier.estimatedFirstYearTotal !== undefined) {
+      return Math.max(
+        0,
+        Number(tier.estimatedFirstYearTotal) - enterpriseJoiningFee,
+      );
+    }
+    return Math.round(
+      Number(tier.annualFee ?? 0) * Number(info?.firstYearRate ?? 0.5),
+    );
+  };
+
+  const activeTierFirstYearFee = getTierFirstYearFee(activeTier);
+
   const estimatedTotal =
     memberType === "Enterprise"
-      ? activeTier?.estimatedFirstYearTotal ?? 3500000
-      : info?.estimatedIndividualFee ?? 1000000;
+      ? (activeTier?.estimatedFirstYearTotal ??
+        activeTierFirstYearFee + enterpriseJoiningFee)
+      : individualFee;
 
   return (
     <div className={styles.page}>
@@ -821,9 +841,25 @@ const PublicRegistrationPage = () => {
                             <h2 className={styles.sectionTitle}>
                               2. Đăng ký cấp Hội viên
                             </h2>
-                            <div className={styles.tierGrid}>
+                            <div
+                              className={`${styles.tierGrid} ${
+                                visibleTiers.length >= 4
+                                  ? styles.tierGridTwoCol
+                                  : ""
+                              }`}
+                            >
                               {visibleTiers.map((tier) => {
                                 const isSelected = selectedTierId === tier.id;
+                                const details = getTierPresentation(
+                                  tier.code,
+                                  tier.name,
+                                );
+                                const annualFee = Number(tier.annualFee ?? 0);
+                                const tierFirstYearFee =
+                                  getTierFirstYearFee(tier);
+                                const showDiscount =
+                                  discountPercent > 0 &&
+                                  annualFee > tierFirstYearFee;
                                 return (
                                   <button
                                     key={tier.id}
@@ -836,9 +872,16 @@ const PublicRegistrationPage = () => {
                                     }
                                   >
                                     <div className={styles.tierHead}>
-                                      <span className={styles.tierName}>
-                                        {tier.name}
-                                      </span>
+                                      <div className={styles.tierNameGroup}>
+                                        <span className={styles.tierName}>
+                                          {tier.name}
+                                        </span>
+                                        {details?.badge && (
+                                          <span className={styles.tierBadge}>
+                                            {details.badge}
+                                          </span>
+                                        )}
+                                      </div>
                                       <span
                                         className={styles.tierRadioDot}
                                         aria-hidden="true"
@@ -846,17 +889,69 @@ const PublicRegistrationPage = () => {
                                         {isSelected ? "✓" : ""}
                                       </span>
                                     </div>
-                                    <span className={styles.tierFirstYear}>
-                                      {formatVnd(tier.estimatedFirstYearTotal)}
-                                    </span>
-                                    <span className={styles.tierAnnual}>
-                                      Thường niên: {formatVnd(tier.annualFee)}
-                                      /năm
-                                    </span>
-                                    {tier.description && (
-                                      <span className={styles.tierNote}>
-                                        {tier.description}
+                                    {showDiscount ? (
+                                      <div className={styles.tierDiscountRow}>
+                                        <span
+                                          className={styles.tierAnnualStrike}
+                                        >
+                                          {formatVnd(annualFee)}/năm
+                                        </span>
+                                        <span
+                                          className={styles.tierDiscountBadge}
+                                        >
+                                          -{discountPercent}% Quý{" "}
+                                          {currentQuarter}
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <span className={styles.tierAnnual}>
+                                        Thường niên: {formatVnd(annualFee)}
+                                        /năm
                                       </span>
+                                    )}
+                                    <div className={styles.tierPriceRow}>
+                                      <span className={styles.tierFirstYear}>
+                                        {formatVnd(tierFirstYearFee)}
+                                      </span>
+                                      <span className={styles.tierPriceUnit}>
+                                        Hội phí năm đầu
+                                      </span>
+                                    </div>
+                                    <span className={styles.tierJoiningNote}>
+                                      Chưa bao gồm{" "}
+                                      {formatVnd(enterpriseJoiningFee)} lệ phí
+                                      gia nhập
+                                    </span>
+                                    {details ? (
+                                      <>
+                                        <span className={styles.tierSummary}>
+                                          {details.summary}
+                                        </span>
+                                        <ul className={styles.tierBenefitsList}>
+                                          {details.benefits.map((benefit) => (
+                                            <li
+                                              key={benefit}
+                                              className={styles.tierBenefitItem}
+                                            >
+                                              <span
+                                                className={
+                                                  styles.tierBenefitCheck
+                                                }
+                                                aria-hidden="true"
+                                              >
+                                                ✓
+                                              </span>
+                                              <span>{benefit}</span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </>
+                                    ) : (
+                                      tier.description && (
+                                        <span className={styles.tierNote}>
+                                          {tier.description}
+                                        </span>
+                                      )
                                     )}
                                   </button>
                                 );
@@ -874,6 +969,61 @@ const PublicRegistrationPage = () => {
                           </div>
                         )
                       ))}
+
+                    {memberType === "Individual" && !loadingInfo && (
+                      <div className={styles.section}>
+                        <h2 className={styles.sectionTitle}>
+                          2. Mức hội phí Hội viên Cá nhân
+                        </h2>
+                        <div
+                          className={`${styles.tierCard} ${styles.tierCardActive}`}
+                        >
+                          <div className={styles.tierHead}>
+                            <div className={styles.tierNameGroup}>
+                              <span className={styles.tierName}>
+                                Hội viên Cá nhân
+                              </span>
+                            </div>
+                            <span
+                              className={styles.tierRadioDot}
+                              aria-hidden="true"
+                            >
+                              ✓
+                            </span>
+                          </div>
+                          <div className={styles.tierPriceRow}>
+                            <span className={styles.tierFirstYear}>
+                              {formatVnd(individualFee)}
+                            </span>
+                            <span className={styles.tierPriceUnit}>
+                              Hội phí năm đầu
+                            </span>
+                          </div>
+                          <span className={styles.tierJoiningNote}>
+                            Không thu lệ phí gia nhập (0 đ)
+                          </span>
+                          <span className={styles.tierSummary}>
+                            {INDIVIDUAL_PRESENTATION.summary}
+                          </span>
+                          <ul className={styles.tierBenefitsList}>
+                            {INDIVIDUAL_PRESENTATION.benefits.map((benefit) => (
+                              <li
+                                key={benefit}
+                                className={styles.tierBenefitItem}
+                              >
+                                <span
+                                  className={styles.tierBenefitCheck}
+                                  aria-hidden="true"
+                                >
+                                  ✓
+                                </span>
+                                <span>{benefit}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
 
@@ -1807,38 +1957,39 @@ const PublicRegistrationPage = () => {
 
               <div className={styles.wizardFooter}>
                 <div className={styles.footerMainRow}>
-                  <div className={styles.footerSummaryItems}>
-                    <span>
-                      Hạng chọn:{" "}
-                      <strong>
+                  <div className={styles.footerSummaryColumns}>
+                    <div className={styles.footerSummaryCol}>
+                      <span className={styles.footerSummaryLabel}>
                         {memberType === "Enterprise"
-                          ? activeTier?.name || "Hội viên Tiêu chuẩn"
-                          : "Hội viên Cá nhân"}
-                      </strong>
-                    </span>
-                    {memberType === "Enterprise" &&
-                      info?.firstYearRate !== undefined && (
-                        <span>
-                          Tỷ lệ Quý {info.currentQuarter ?? 4}:{" "}
-                          <strong>
-                            {Math.round(Number(info.firstYearRate) * 100)}%
-                          </strong>
-                        </span>
-                      )}
-                    {memberType === "Enterprise" && (
-                      <span>
-                        Gia nhập:{" "}
-                        <strong>
-                          {formatVnd(info?.enterpriseJoiningFee ?? 1000000)}
-                        </strong>
+                          ? `Phí ${activeTier?.name || "Hội viên Tiêu chuẩn"} (${ratePercent}% Quý ${currentQuarter})`
+                          : "Phí Hội viên Cá nhân"}
                       </span>
-                    )}
-                    <span>
-                      Dự kiến năm đầu:{" "}
+                      <strong className={styles.footerSummaryValue}>
+                        {memberType === "Enterprise"
+                          ? formatVnd(activeTierFirstYearFee)
+                          : formatVnd(individualFee)}
+                      </strong>
+                    </div>
+                    <div className={styles.footerSummaryCol}>
+                      <span className={styles.footerSummaryLabel}>
+                        Lệ phí gia nhập (1 lần)
+                      </span>
+                      <strong className={styles.footerSummaryValue}>
+                        {memberType === "Enterprise"
+                          ? formatVnd(enterpriseJoiningFee)
+                          : "0 đ (Miễn phí)"}
+                      </strong>
+                    </div>
+                    <div
+                      className={`${styles.footerSummaryCol} ${styles.footerTotalCol}`}
+                    >
+                      <span className={styles.footerSummaryLabel}>
+                        Tổng dự kiến năm đầu
+                      </span>
                       <strong className={styles.footerPrice}>
                         {formatVnd(estimatedTotal)}
                       </strong>
-                    </span>
+                    </div>
                   </div>
 
                   <div className={styles.footerButtons}>

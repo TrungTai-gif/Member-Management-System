@@ -3401,6 +3401,85 @@
         }
       }
     },
+    "/api/MemberFee/send-reminder/{loginCode}": {
+      "post": {
+        "tags": [
+          "MemberFee"
+        ],
+        "parameters": [
+          {
+            "name": "loginCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleFeeReminderResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/MemberFee/reminder-logs": {
       "get": {
         "tags": [
@@ -5095,6 +5174,14 @@
               "format": "int32",
               "default": 20
             }
+          },
+          {
+            "name": "activeStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Active"
+            }
           }
         ],
         "responses": {
@@ -5180,6 +5267,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "activeStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Active"
             }
           }
         ],
@@ -5484,6 +5579,65 @@
         }
       }
     },
+    "/api/Payment/delete-check/{loginCode}": {
+      "get": {
+        "tags": [
+          "Payment"
+        ],
+        "parameters": [
+          {
+            "name": "loginCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDeleteCheckResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDeleteCheckResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDeleteCheckResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Payment/mobile/{loginCode}/{year}": {
       "get": {
         "tags": [
@@ -5670,84 +5824,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SePayWebhookProcessResult"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Payment/vietqr/{orderCode}/simulate-paid": {
-      "post": {
-        "tags": [
-          "Payment"
-        ],
-        "parameters": [
-          {
-            "name": "orderCode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SimulateVietQrPaymentRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SimulateVietQrPaymentRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SimulateVietQrPaymentRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/SePayWebhookProcessResult"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SePayWebhookProcessResult"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SePayWebhookProcessResult"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -6728,6 +6804,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
           }
         ],
         "responses": {
@@ -6789,6 +6873,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
             }
           },
           {
@@ -8053,15 +8145,14 @@
         "required": [
           "headOffice",
           "leaderEmail",
-          "loginCode",
           "nameVi"
         ],
         "type": "object",
         "properties": {
           "loginCode": {
             "maxLength": 50,
-            "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "cardCode": {
             "maxLength": 50,
@@ -8235,7 +8326,6 @@
         "required": [
           "email",
           "headOffice",
-          "loginCode",
           "nameVi",
           "phone"
         ],
@@ -8243,8 +8333,8 @@
         "properties": {
           "loginCode": {
             "maxLength": 50,
-            "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "cardCode": {
             "maxLength": 50,
@@ -8877,6 +8967,12 @@
           "requiresRejoin": {
             "type": "boolean"
           },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
           "unpaidYears": {
             "type": "array",
             "items": {
@@ -8940,6 +9036,53 @@
             "nullable": true
           },
           "memberTierName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeDeleteCheckResult": {
+        "type": "object",
+        "properties": {
+          "loginCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "unpaidAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paidAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sponsorCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasDebtOrHistory": {
+            "type": "boolean"
+          },
+          "warningMessage": {
             "type": "string",
             "nullable": true
           }
@@ -9096,15 +9239,14 @@
         "required": [
           "email",
           "fullName",
-          "loginCode",
           "phone"
         ],
         "type": "object",
         "properties": {
           "loginCode": {
             "maxLength": 50,
-            "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "cardCode": {
             "maxLength": 50,
@@ -9256,15 +9398,14 @@
       "IndividualPartner": {
         "required": [
           "email",
-          "fullName",
-          "loginCode"
+          "fullName"
         ],
         "type": "object",
         "properties": {
           "loginCode": {
             "maxLength": 50,
-            "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "cardCode": {
             "maxLength": 50,
@@ -9564,6 +9705,19 @@
             "maxLength": 20,
             "minLength": 1,
             "type": "string"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deletedBy": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
           },
           "individualCustomer": {
             "$ref": "#/components/schemas/IndividualCustomer"
@@ -10491,6 +10645,12 @@
           "isAdvancePayment": {
             "type": "boolean"
           },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
           "receivedBy": {
             "type": "string",
             "nullable": true
@@ -10717,6 +10877,14 @@
             "format": "double"
           },
           "enterpriseJoiningFee": {
+            "type": "number",
+            "format": "double"
+          },
+          "individualJoiningFee": {
+            "type": "number",
+            "format": "double"
+          },
+          "individualAnnualFee": {
             "type": "number",
             "format": "double"
           },
@@ -11112,13 +11280,58 @@
         },
         "additionalProperties": false
       },
-      "SimulateVietQrPaymentRequest": {
+      "SingleFeeReminderResult": {
         "type": "object",
         "properties": {
-          "amount": {
-            "type": "number",
-            "format": "double",
+          "found": {
+            "type": "boolean"
+          },
+          "sent": {
+            "type": "boolean"
+          },
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loginCode": {
+            "type": "string",
             "nullable": true
+          },
+          "memberName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "amountDue": {
+            "type": "number",
+            "format": "double"
+          },
+          "unpaidYears": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "qrOrderCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false

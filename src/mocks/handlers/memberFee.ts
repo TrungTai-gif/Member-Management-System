@@ -447,6 +447,77 @@ export const memberFeeHandlers = [
     return HttpResponse.json(matched);
   }),
 
+  // Gửi email nhắc hội phí riêng cho một hội viên đang nợ
+  http.post("/api/MemberFee/send-reminder/:loginCode", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const loginCode = String(params.loginCode || "").trim();
+    const summary = paymentSummaries.find(
+      (item) => item.loginCode.toLowerCase() === loginCode.toLowerCase(),
+    );
+    if (!summary) {
+      return HttpResponse.json(
+        {
+          found: false,
+          sent: false,
+          statusCode: 404,
+          loginCode,
+          message: "Không tìm thấy hội viên.",
+        },
+        { status: 404 },
+      );
+    }
+    if ((summary.haveToPay ?? 0) <= 0) {
+      return HttpResponse.json(
+        {
+          found: true,
+          sent: false,
+          statusCode: 400,
+          loginCode: summary.loginCode,
+          memberName: summary.fullName,
+          message: "Hội viên không còn công nợ hội phí chưa đóng.",
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      found: true,
+      sent: true,
+      statusCode: 200,
+      loginCode: summary.loginCode,
+      memberName: summary.fullName,
+      email: summary.email,
+      amountDue: summary.haveToPay,
+      unpaidYears: [2025, 2026],
+      qrOrderCode: "HCAPAY000001",
+      status: "Sent",
+      message: `Đã gửi email nhắc hội phí tới ${summary.fullName} (${summary.email}).`,
+      sentAt: new Date().toISOString(),
+    });
+  }),
+
+  // Kiểm tra công nợ & lịch sử đóng phí trước khi xóa hội viên
+  http.get("/api/Payment/delete-check/:loginCode", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const loginCode = String(params.loginCode || "");
+    const summary = paymentSummaries.find(
+      (item) => item.loginCode.toLowerCase() === loginCode.toLowerCase(),
+    );
+    const unpaidAmount = Number(summary?.haveToPay ?? 0);
+    return HttpResponse.json({
+      loginCode,
+      memberType: null,
+      fullName: summary?.fullName ?? null,
+      isActive: true,
+      isDeleted: false,
+      unpaidAmount,
+      paidAmount: 0,
+      paymentCount: 0,
+      sponsorCount: 0,
+      hasDebtOrHistory: false,
+      warningMessage: null,
+    });
+  }),
+
   // Xóa bản ghi nộp tiền hội phí theo năm và mã hội viên
   http.delete("/api/Payment/:year/:loginCode", ({ params }) => {
     if (shouldPassthrough("payment")) return passthrough();

@@ -232,6 +232,16 @@ describe("Form Đăng ký Hội viên Online & Tra cứu tiến độ", () => {
       screen.getByRole("radio", { name: /Hội viên Cá nhân/i }),
     );
 
+    expect(
+      await screen.findByRole("heading", {
+        name: "2. Mức hội phí Hội viên Cá nhân",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Không thu lệ phí gia nhập \(0 đ\)/i),
+    ).toBeVisible();
+    expect(screen.getByText("0 đ (Miễn phí)")).toBeVisible();
+
     await userEvent.type(screen.getByLabelText(/Họ và tên/i), "Trần Thị Minh");
     await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0909777888");
     await userEvent.type(
@@ -497,5 +507,59 @@ describe("Form Đăng ký Hội viên Online & Tra cứu tiến độ", () => {
     expect(
       screen.queryByText(/Hệ thống đang tự động kiểm tra giao dịch mỗi 3 giây/i),
     ).not.toBeInTheDocument();
+  });
+
+  test("hiển thị đầy đủ mọi hạng thành viên lấy từ GET /api/Registration/tiers kể cả hạng Test", async () => {
+    server.use(
+      http.get("/api/Registration/tiers", () =>
+        HttpResponse.json({
+          currentYear: 2026,
+          currentQuarter: 4,
+          firstYearRate: 0.5,
+          enterpriseJoiningFee: 1000000,
+          estimatedIndividualFee: 1000000,
+          enterpriseTiers: [
+            {
+              id: 99,
+              code: "Test",
+              name: "Test",
+              annualFee: 2000,
+              estimatedFirstYearTotal: 1001000,
+              description: "Test QR",
+            },
+            {
+              id: 1,
+              code: "Standard",
+              name: "Hội viên Tiêu chuẩn",
+              annualFee: 5000000,
+              estimatedFirstYearTotal: 3500000,
+              description: "Hạng Tiêu chuẩn",
+            },
+          ],
+        }),
+      ),
+    );
+
+    mountPublicRoute("/register");
+
+    expect(await screen.findByText("Test")).toBeVisible();
+    expect(screen.getByText("Test QR")).toBeVisible();
+    expect(screen.getByText("1.000 đ")).toBeVisible();
+    expect(screen.getAllByText("Hội viên Tiêu chuẩn").length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      screen.getByText(
+        /Phù hợp startup, doanh nghiệp nhỏ mới tham gia cộng đồng/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /Được bảo vệ quyền lợi chính đáng khi tham gia hoạt động Hội/i,
+      ),
+    ).toBeVisible();
+
+    await userEvent.click(screen.getByText("Test"));
+    expect(screen.getByText("1.001.000 đ")).toBeVisible();
   });
 });

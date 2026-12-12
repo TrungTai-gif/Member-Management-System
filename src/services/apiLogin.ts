@@ -63,6 +63,14 @@ const loginApi = async (
     };
   } catch (error) {
     if (error instanceof ApiError) {
+      if (error.status === 403) {
+        const forbiddenReason = extractReasonFromBody(error.body);
+        throw new ApiStatusError(
+          forbiddenReason ||
+            "Tài khoản đang ngưng hoạt động, vui lòng liên hệ quản trị viên.",
+          403,
+        );
+      }
       if (AUTH_CREDENTIAL_STATUSES.has(error.status)) {
         throw new ApiStatusError(
           "Email hoặc mật khẩu không chính xác.",

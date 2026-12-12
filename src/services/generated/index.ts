@@ -37,6 +37,7 @@ export type { ExecutiveCommitee } from './models/ExecutiveCommitee';
 export type { ExecutiveCsvImportResult } from './models/ExecutiveCsvImportResult';
 export type { ExecutivePaymentStatus } from './models/ExecutivePaymentStatus';
 export type { ExecutiveSourceLookupItem } from './models/ExecutiveSourceLookupItem';
+export type { FeeDeleteCheckResult } from './models/FeeDeleteCheckResult';
 export type { FeeReminderRunReport } from './models/FeeReminderRunReport';
 export type { FeeYearBreakdownItem } from './models/FeeYearBreakdownItem';
 export type { Field } from './models/Field';
@@ -86,7 +87,7 @@ export type { RejectRegistrationRequest } from './models/RejectRegistrationReque
 export type { Role } from './models/Role';
 export type { SendExternalEmailRequest } from './models/SendExternalEmailRequest';
 export type { SePayWebhookProcessResult } from './models/SePayWebhookProcessResult';
-export type { SimulateVietQrPaymentRequest } from './models/SimulateVietQrPaymentRequest';
+export type { SingleFeeReminderResult } from './models/SingleFeeReminderResult';
 export type { Sponsor } from './models/Sponsor';
 export type { TargetCustomer } from './models/TargetCustomer';
 export type { TestEmailRequest } from './models/TestEmailRequest';

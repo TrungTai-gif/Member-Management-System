@@ -119,24 +119,22 @@ describe("Hạng thành viên: danh sách & tìm kiếm", () => {
     expect(within(table).getByText("Premium")).toBeVisible();
   });
 
-  test("lỗi 500 hiện thông báo và nút Thử lại tải lại danh sách thành công", async () => {
+  test("lỗi 500 hiện thông báo lỗi và không hiển thị nút Thử lại", async () => {
     jest.spyOn(console, "error").mockImplementation(() => undefined);
-    let fail = true;
     server.use(
       http.get("/api/MemberTier", () =>
-        fail
-          ? HttpResponse.json({ message: "Server Error" }, { status: 500 })
-          : HttpResponse.json(TIERS),
+        HttpResponse.json({ message: "Server Error" }, { status: 500 }),
       ),
     );
     setupLevels(VIEW_ONLY);
 
-    const retry = await screen.findByRole("button", { name: "Thử lại" });
-    fail = false;
-    userEvent.click(retry);
-
     const table = await screen.findByRole("table");
-    expect(await within(table).findByText("Hội viên Tiêu chuẩn")).toBeVisible();
+    expect(
+      await within(table).findByText(/Không thể tải dữ liệu/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Thử lại" }),
+    ).not.toBeInTheDocument();
   });
 });
 

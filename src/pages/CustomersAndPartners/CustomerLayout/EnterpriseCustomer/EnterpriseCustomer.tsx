@@ -42,6 +42,7 @@ import {
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
+import { useMemberDeleteConfirm } from "../../../../hooks/useMemberDeleteConfirm";
 import { usePageSize } from "../../../../context/PageSizeContext";
 
 type EnterpriseRow = {
@@ -86,7 +87,12 @@ const EnterpriseCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
-  const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const {
+    deleteCode,
+    deleteWarning,
+    openDeleteConfirm,
+    closeDeleteConfirm,
+  } = useMemberDeleteConfirm();
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
@@ -283,7 +289,7 @@ const EnterpriseCustomer = () => {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
     } finally {
       setDeleting(false);
-      setDeleteCode(null);
+      closeDeleteConfirm();
     }
   };
 
@@ -477,7 +483,7 @@ const EnterpriseCustomer = () => {
           items={getMenuItems(record.loginCode)}
           onSelect={(key) => {
             if (key === "delete") {
-              setDeleteCode(record.loginCode);
+              void openDeleteConfirm(record.loginCode);
             }
           }}
         />
@@ -592,8 +598,9 @@ const EnterpriseCustomer = () => {
         loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
+        warningMessage={deleteWarning}
         onCancel={() => {
-          if (!deleting) setDeleteCode(null);
+          if (!deleting) closeDeleteConfirm();
         }}
         onConfirm={handleConfirmDelete}
       />

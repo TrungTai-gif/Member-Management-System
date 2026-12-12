@@ -42,6 +42,7 @@ import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
+import { useMemberDeleteConfirm } from "../../../../hooks/useMemberDeleteConfirm";
 import { usePageSize } from "../../../../context/PageSizeContext";
 
 type IndividualRow = {
@@ -88,7 +89,12 @@ const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [individuals, setIndividuals] = useState<IndividualFormState[]>([]);
-  const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const {
+    deleteCode,
+    deleteWarning,
+    openDeleteConfirm,
+    closeDeleteConfirm,
+  } = useMemberDeleteConfirm();
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
@@ -272,7 +278,7 @@ const IndividualCustomer = () => {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
     } finally {
       setDeleting(false);
-      setDeleteCode(null);
+      closeDeleteConfirm();
     }
   };
 
@@ -475,7 +481,7 @@ const IndividualCustomer = () => {
           items={getMenuItems(record.loginCode)}
           onSelect={(key) => {
             if (key === "delete") {
-              setDeleteCode(record.loginCode);
+              void openDeleteConfirm(record.loginCode);
             }
           }}
         />
@@ -566,8 +572,9 @@ const IndividualCustomer = () => {
         loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
+        warningMessage={deleteWarning}
         onCancel={() => {
-          if (!deleting) setDeleteCode(null);
+          if (!deleting) closeDeleteConfirm();
         }}
         onConfirm={handleConfirmDelete}
       />

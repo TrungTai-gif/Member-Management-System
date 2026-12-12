@@ -15,6 +15,8 @@ export type ExecutivePaymentStatus = {
     lastPaymentDate?: string | null;
     isAffiliate?: boolean;
     requiresRejoin?: boolean;
+    isActive?: boolean;
+    isDeleted?: boolean;
     unpaidYears?: Array<number> | null;
     advancePaidYears?: Array<number> | null;
 };

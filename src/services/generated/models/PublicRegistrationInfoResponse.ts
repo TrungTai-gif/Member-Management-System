@@ -9,6 +9,8 @@ export type PublicRegistrationInfoResponse = {
     currentQuarter?: number;
     firstYearRate?: number;
     enterpriseJoiningFee?: number;
+    individualJoiningFee?: number;
+    individualAnnualFee?: number;
     estimatedIndividualFee?: number;
     policyNote?: string | null;
     enterpriseTiers?: Array<PublicRegistrationTierDto> | null;

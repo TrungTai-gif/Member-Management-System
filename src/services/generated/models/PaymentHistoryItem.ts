@@ -13,6 +13,8 @@ export type PaymentHistoryItem = {
     paymentDate?: string;
     paymentNote?: string | null;
     isAdvancePayment?: boolean;
+    isActive?: boolean;
+    isDeleted?: boolean;
     receivedBy?: string | null;
     receivedByUserName?: string | null;
 };

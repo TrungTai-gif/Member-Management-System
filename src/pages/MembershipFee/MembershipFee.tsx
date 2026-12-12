@@ -5,13 +5,12 @@ import DateRangePicker, {
 } from "../../components/DateRangePicker/DateRangePicker";
 import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
-import ResponsiveToolbar, {
-  type ActiveFilterChip,
-} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
-import Search from "../../components/Search/Search";
+import type { ActiveFilterChip } from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import ListToolbar from "../../features/Customers/ListToolBar/ListToolBar";
 import AddMembershipFeeModal from "../../features/MembershipFee/AddMembershipFeeModal";
+import MemberStatusTag from "../../features/MembershipFee/MemberStatusTag";
 import MembershipFeeDetailModal from "../../features/MembershipFee/MembershipFeeDetailModal";
 import type {
   MainContext,
@@ -34,6 +33,7 @@ import {
   createPayment,
   getPayments,
   getPaymentsPaged,
+  getPaymentsPagedCount,
 } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
@@ -45,6 +45,13 @@ const statusOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
   { label: membershipFeeStatusLabels.pending, value: "pending" },
   { label: membershipFeeStatusLabels.completed, value: "completed" },
+];
+
+const activeStatusOptions: FilterOption[] = [
+  { label: "Đang hoạt động", value: "Active" },
+  { label: "Ngưng hoạt động", value: "Inactive" },
+  { label: "Đã xóa", value: "Deleted" },
+  { label: "Tất cả", value: "All" },
 ];
 
 type ListRow =
@@ -100,11 +107,13 @@ const MembershipFee = () => {
     search,
     searchInput,
     setSearchInput,
+    flushSearch,
     filters,
     setFilter,
   } = useTableParams({
     defaultFilters: {
       status: "",
+      activeStatus: "Active",
     },
   });
 
@@ -145,6 +154,8 @@ const MembershipFee = () => {
           ? `${dateRange.endDate}T23:59:59.999Z`
           : undefined;
 
+        const activeStatus = filters.activeStatus || "Active";
+
         try {
           const paged = await getPaymentsPaged(
             {
@@ -155,9 +166,22 @@ const MembershipFee = () => {
               searchText: search,
               pageNumber: page,
               pageSize,
+              activeStatus,
             },
             signal,
           );
+          if (signal?.aborted) return;
+          const countSummary = await getPaymentsPagedCount(
+            {
+              memberType: "All",
+              status: mappedStatus,
+              fromDate,
+              toDate,
+              searchText: search,
+              activeStatus,
+            },
+            signal,
+          ).catch(() => null);
           if (signal?.aborted) return;
           const items = (paged.items ?? []).map((item) => ({
             loginCode: item.loginCode ?? "",
@@ -171,6 +195,8 @@ const MembershipFee = () => {
             lastPaymentDate: item.lastPaymentDate ?? undefined,
             isAffiliate: item.isAffiliate ?? undefined,
             requiresRejoin: Boolean(item.requiresRejoin),
+            isActive: item.isActive ?? true,
+            isDeleted: Boolean(item.isDeleted),
             unpaidYears: Array.isArray(item.unpaidYears)
               ? item.unpaidYears
               : undefined,
@@ -178,9 +204,35 @@ const MembershipFee = () => {
               ? item.advancePaidYears
               : undefined,
           }));
+          const fallbackItemsSum = items.reduce(
+            (sum, item) => sum + item.haveToPay,
+            0,
+          );
+          const resolvedTotalCount = Number(
+            countSummary?.count ?? paged.totalCount ?? items.length,
+          );
+          const rawCountSum =
+            countSummary?.sum !== undefined && countSummary?.sum !== null
+              ? Number(countSummary.sum)
+              : null;
+          const rawPagedSum =
+            paged.totalHaveToPay !== undefined && paged.totalHaveToPay !== null
+              ? Number(paged.totalHaveToPay)
+              : null;
+          let resolvedTotalHaveToPay = rawCountSum ?? rawPagedSum ?? 0;
+          if (resolvedTotalHaveToPay === 0) {
+            if (rawPagedSum && rawPagedSum > 0) {
+              resolvedTotalHaveToPay = rawPagedSum;
+            } else if (
+              items.length >= resolvedTotalCount &&
+              fallbackItemsSum > 0
+            ) {
+              resolvedTotalHaveToPay = fallbackItemsSum;
+            }
+          }
           setPaymentRecords(items);
-          setServerTotalCount(Number(paged.totalCount ?? items.length));
-          setServerTotalHaveToPay(Number(paged.totalHaveToPay ?? 0));
+          setServerTotalCount(resolvedTotalCount);
+          setServerTotalHaveToPay(resolvedTotalHaveToPay);
           return;
         } catch (pagedErr) {
           if (
@@ -220,7 +272,15 @@ const MembershipFee = () => {
         }
       }
     },
-    [filters.status, dateRange.startDate, dateRange.endDate, search, page, pageSize],
+    [
+      filters.status,
+      filters.activeStatus,
+      dateRange.startDate,
+      dateRange.endDate,
+      search,
+      page,
+      pageSize,
+    ],
   );
 
   useEffect(() => {
@@ -239,6 +299,14 @@ const MembershipFee = () => {
       const status = getPaymentStatus(record.haveToPay);
 
       const matchesStatus = !filters.status || status === filters.status;
+      const matchesActive =
+        filters.activeStatus === "Deleted"
+          ? record.isDeleted === true
+          : filters.activeStatus === "All"
+            ? record.isDeleted !== true
+            : filters.activeStatus === "Inactive"
+              ? record.isActive === false && record.isDeleted !== true
+              : record.isActive !== false && record.isDeleted !== true;
 
       const matchesDate = (() => {
         if (!dateRange.startDate && !dateRange.endDate) return true;
@@ -266,12 +334,13 @@ const MembershipFee = () => {
           formatYearCell(record),
         ].some((value) => value?.toLocaleLowerCase().includes(keyword));
 
-      return matchesStatus && matchesDate && matchesSearch;
+      return matchesStatus && matchesActive && matchesDate && matchesSearch;
     });
   }, [
     isServerPaged,
     paymentRecords,
     filters.status,
+    filters.activeStatus,
     dateRange.startDate,
     dateRange.endDate,
     search,
@@ -438,22 +507,47 @@ const MembershipFee = () => {
           : "",
     },
     {
+      key: "code",
+      title: "Mã KH",
+      width: "11%",
+      align: "center",
+      render: (_, row) =>
+        row.kind === "fee" ? (
+          <span className={styles.codeCell}>{row.fee.loginCode}</span>
+        ) : (
+          ""
+        ),
+    },
+    {
       key: "name",
       title: "Tên Khách hàng",
-      width: "26%",
-      render: (_, row) => (row.kind === "fee" ? row.fee.fullName : "Tổng cộng"),
+      width: "24%",
+      render: (_, row) => {
+        if (row.kind !== "fee") return "Tổng cộng";
+        return (
+          <span className={styles.nameCellWrap}>
+            <span className={styles.nameText} title={row.fee.fullName}>
+              {row.fee.fullName}
+            </span>
+            <MemberStatusTag
+              isDeleted={row.fee.isDeleted === true}
+              isActive={row.fee.isActive !== false}
+            />
+          </span>
+        );
+      },
     },
     {
       key: "year",
       title: "Năm",
-      width: "14%",
+      width: "12%",
       align: "center",
       render: (_, row) => (row.kind === "fee" ? formatYearCell(row.fee) : ""),
     },
     {
       key: "amount",
       title: "Số tiền phải thu",
-      width: "20%",
+      width: "17%",
       align: "right",
       render: (_, row) =>
         formatMembershipFeeAmount(
@@ -463,7 +557,7 @@ const MembershipFee = () => {
     {
       key: "status",
       title: "Trạng thái",
-      width: "20%",
+      width: "19%",
       render: (_, row) =>
         row.kind === "fee" ? (
           <Status
@@ -480,7 +574,7 @@ const MembershipFee = () => {
     {
       key: "action",
       title: "Hành động",
-      width: "14%",
+      width: "11%",
       align: "center",
       render: (_, row) => {
         if (row.kind !== "fee" || !hasPermission("8.1")) {
@@ -529,53 +623,64 @@ const MembershipFee = () => {
       onRemove: () => setFilter("status", ""),
     });
   }
+  if (filters.activeStatus && filters.activeStatus !== "Active") {
+    activeFilters.push({
+      key: "activeStatus",
+      label: "Tình trạng hoạt động",
+      valueLabel:
+        activeStatusOptions.find((opt) => opt.value === filters.activeStatus)
+          ?.label ?? filters.activeStatus,
+      onRemove: () => setFilter("activeStatus", "Active"),
+    });
+  }
+
+  const selectedSummary = selectedLoginCode
+    ? paymentRecords.find((item) => item.loginCode === selectedLoginCode)
+    : undefined;
 
   return (
     <section
-      className={`content ${styles.page}`}
+      className={`content ${styles.page} ${styles.feeList}`}
       aria-labelledby="membership-fee-title"
     >
       <h1 id="membership-fee-title" className="h1">
         Quản lý hội phí
       </h1>
 
-      <ResponsiveToolbar
-        tabletLayout="single"
-        className={styles.toolbar}
+      <ListToolbar
+        keyword={searchInput}
+        searchPlaceholder="Từ khóa"
+        onKeywordChange={setSearchInput}
+        onKeyDown={(e) => e.key === "Enter" && flushSearch()}
         activeFilters={activeFilters}
         onClearFilters={() => {
           setDateRange({ startDate: "", endDate: "" });
           setFilter("status", "");
+          setFilter("activeStatus", "Active");
           setPage(1);
         }}
-        filters={
-          <div className={styles.filtersRow}>
-            <DateRangePicker
-              label="Thời gian"
-              value={dateRange}
-              onChange={(next) => {
-                setDateRange(next);
-                setPage(1);
-              }}
-            />
-            <Filter
-              label="Trạng thái"
-              options={statusOptions}
-              value={filters.status}
-              className={styles.statusFilter}
-              onChange={(val) => setFilter("status", val)}
-            />
-          </div>
-        }
-        search={
-          <Search
-            value={searchInput}
-            placeholder="Từ khóa"
-            className={styles.search}
-            onChange={setSearchInput}
-          />
-        }
-      />
+      >
+        <DateRangePicker
+          label="Thời gian"
+          value={dateRange}
+          onChange={(next) => {
+            setDateRange(next);
+            setPage(1);
+          }}
+        />
+        <Filter
+          label="Trạng thái"
+          options={statusOptions}
+          value={filters.status}
+          onChange={(val) => setFilter("status", val)}
+        />
+        <Filter
+          label="Tình trạng hoạt động"
+          options={activeStatusOptions}
+          value={filters.activeStatus}
+          onChange={(val) => setFilter("activeStatus", val)}
+        />
+      </ListToolbar>
 
       <Table
         columns={columns}
@@ -605,10 +710,9 @@ const MembershipFee = () => {
       <MembershipFeeDetailModal
         open={selectedLoginCode !== null}
         loginCode={selectedLoginCode}
-        memberName={
-          paymentRecords.find((item) => item.loginCode === selectedLoginCode)
-            ?.fullName
-        }
+        memberName={selectedSummary?.fullName}
+        isMemberActive={selectedSummary?.isActive !== false}
+        isMemberDeleted={selectedSummary?.isDeleted === true}
         onClose={() => setSelectedLoginCode(null)}
       />
     </section>

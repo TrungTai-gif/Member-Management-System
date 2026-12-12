@@ -6,7 +6,7 @@ import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { getPaymentStatus } from "../../services/apiPayment";
+import { getPaymentStatus, sendSingleFeeReminder } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
 import { toast } from "../../utils/toast";
@@ -17,6 +17,8 @@ type MembershipFeeDetailModalProps = {
   open: boolean;
   loginCode: string | null;
   memberName?: string;
+  isMemberActive?: boolean;
+  isMemberDeleted?: boolean;
   onClose: () => void;
 };
 
@@ -75,11 +77,14 @@ const MembershipFeeDetailModal = ({
   open,
   loginCode,
   memberName,
+  isMemberActive = true,
+  isMemberDeleted = false,
   onClose,
 }: MembershipFeeDetailModalProps) => {
   const isMobile = useIsMobile();
   const [fees, setFees] = useState<PaymentYearStatus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSendingReminder, setIsSendingReminder] = useState(false);
 
   const summary = useMemo(() => {
     let paid = 0;
@@ -141,14 +146,63 @@ const MembershipFeeDetailModal = ({
     return () => controller.abort();
   }, [open, loginCode]);
 
+  const handleSendReminder = async () => {
+    if (!loginCode || isSendingReminder) return;
+    setIsSendingReminder(true);
+    try {
+      const result = await sendSingleFeeReminder(loginCode);
+      if (result.sent === false) {
+        toast.error(
+          result.message || "Không thể gửi email nhắc hội phí.",
+        );
+        return;
+      }
+      toast.success(
+        result.message ||
+          `Đã gửi email nhắc hội phí cho ${memberName || loginCode}.`,
+      );
+    } catch (error) {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Gửi email nhắc hội phí thất bại. Vui lòng thử lại!",
+        ),
+      );
+    } finally {
+      setIsSendingReminder(false);
+    }
+  };
+
   return (
     <MembershipFeeDialog
       open={open && loginCode !== null}
       title="Chi tiết hội phí"
       variant="detail"
       mobileSheet={isMobile}
-      onClose={onClose}
-      footer={<Button text="Đóng" primary={false} onClick={onClose} />}
+      onClose={() => {
+        if (!isSendingReminder) onClose();
+      }}
+      footer={
+        <>
+          <Button
+            text="Đóng"
+            primary={false}
+            disabled={isSendingReminder}
+            onClick={onClose}
+          />
+          {!isLoading &&
+            summary.unpaid > 0 &&
+            isMemberActive &&
+            !isMemberDeleted && (
+            <Button
+              text="Nhắc hội phí"
+              loading={isSendingReminder}
+              className={styles.wideButton}
+              onClick={() => void handleSendReminder()}
+            />
+          )}
+        </>
+      }
     >
       {isMobile ? (
         <div className={styles.mobileDetail}>

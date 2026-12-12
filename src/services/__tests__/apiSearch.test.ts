@@ -102,7 +102,11 @@ describe.each(operations)("$name: request và xử lý lỗi", ({ call, prefix, 
       ...prefix.split("/"), "0", filter, "___@_@___", "___@_@___", "___@_@___", "1", "6",
     ]);
     expect(requestUrl.searchParams.get("searchText")).toBe("An & pageSize=999 # +");
-    expect(Array.from(requestUrl.searchParams.keys())).toEqual(["searchText"]);
+    expect(requestUrl.searchParams.get("onlyActive")).toBe("true");
+    expect(Array.from(requestUrl.searchParams.keys())).toEqual([
+      "searchText",
+      "onlyActive",
+    ]);
     expect(requestUrl.hash).toBe("");
   });
 

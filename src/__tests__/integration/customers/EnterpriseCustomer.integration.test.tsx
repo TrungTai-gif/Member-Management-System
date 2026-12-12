@@ -377,4 +377,48 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
       logSpy.mockRestore();
     }
   });
+
+  test("IT-ENT-03 (delete-check): gọi delete-check trước khi mở ConfirmModal và hiện cảnh báo công nợ/lịch sử nếu có", async () => {
+    let checkedCode: string | null = null;
+    const warningMsg =
+      "Hội viên DN001 đang còn nợ 5.000.000 đ hội phí, đã đóng 6.000.000 đ.";
+
+    server.use(
+      http.get("/api/Payment/delete-check/:loginCode", ({ params }) => {
+        checkedCode = String(params.loginCode || "");
+        return HttpResponse.json({
+          loginCode: checkedCode,
+          memberType: "Enterprise",
+          fullName: "Công ty Cổ phần Công nghệ Alta",
+          isActive: true,
+          isDeleted: false,
+          unpaidAmount: 5000000,
+          paidAmount: 6000000,
+          paymentCount: 1,
+          sponsorCount: 0,
+          hasDebtOrHistory: true,
+          warningMessage: warningMsg,
+        });
+      }),
+    );
+
+    mountMainLayoutRoutes(
+      customerPartnerRoutes,
+      ["/customers/enterprise"],
+      fullEnterpriseUser,
+    );
+
+    await screen.findByRole("cell", { name: "DN001" });
+    const rows = screen.getAllByRole("row");
+    await userEvent.click(
+      within(rows[1]).getByRole("button", { name: "Mở menu hành động" }),
+    );
+    await userEvent.click(await screen.findByText("Xóa"));
+
+    const alertBox = await screen.findByRole("alert");
+    expect(checkedCode).toBe("DN001");
+    expect(alertBox).toHaveTextContent(warningMsg);
+
+    await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+  });
 });

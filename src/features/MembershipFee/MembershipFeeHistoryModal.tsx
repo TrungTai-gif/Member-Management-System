@@ -8,6 +8,7 @@ import { getPaymentHistory, updatePayment } from "../../services/apiPayment";
 import type { PaymentHistoryItem } from "../../services/generated";
 import { formatMembershipFeeAmount } from "../../utils/membershipFee";
 import { toast } from "../../utils/toast";
+import MemberStatusTag from "./MemberStatusTag";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 
 type Props = {
@@ -212,7 +213,20 @@ const MembershipFeeHistoryModal: React.FC<Props> = ({
                   {items.map((item) => (
                     <tr key={item.id} style={{ borderTop: "1px solid #f1f5f9" }}>
                       <td style={{ padding: "8px 10px" }}>
-                        <strong>{item.fullName || item.loginCode}</strong>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <strong>{item.fullName || item.loginCode}</strong>
+                          <MemberStatusTag
+                            isDeleted={item.isDeleted === true}
+                            isActive={item.isActive !== false}
+                          />
+                        </span>
                       </td>
                       <td style={{ padding: "8px 10px" }}>
                         {item.year}{" "}

@@ -50,6 +50,8 @@ export type PaymentSummary = {
   lastPaymentDate?: string | null;
   isAffiliate?: boolean;
   requiresRejoin?: boolean;
+  isActive?: boolean;
+  isDeleted?: boolean;
   unpaidYears?: number[];
   advancePaidYears?: number[];
 };

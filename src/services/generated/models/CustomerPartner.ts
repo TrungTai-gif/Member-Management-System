@@ -5,7 +5,7 @@
 import type { Contact } from './Contact';
 import type { Member } from './Member';
 export type CustomerPartner = {
-    loginCode: string;
+    loginCode?: string | null;
     cardCode?: string | null;
     nameVi: string;
     nameEn?: string | null;
