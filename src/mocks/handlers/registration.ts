@@ -12,9 +12,11 @@ const defaultPublicInfo: PublicRegistrationInfoResponse = {
   currentQuarter: 4,
   firstYearRate: 0.5,
   enterpriseJoiningFee: 1000000,
-  estimatedIndividualFee: 1000000,
+  individualJoiningFee: 1000000,
+  individualAnnualFee: 1000000,
+  estimatedIndividualFee: 1500000,
   policyNote:
-    "Đăng ký trong Quý 4/2026: đóng 50% hội phí năm đầu + 1.000.000 đ lệ phí gia nhập (áp dụng với Doanh nghiệp).",
+    "Đăng ký trong Quý 4/2026: đóng 50% hội phí năm đầu + 1.000.000 đ lệ phí gia nhập.",
   enterpriseTiers: [
     {
       id: 1,
@@ -202,15 +204,15 @@ export const registrationHandlers = [
       status: "PendingReview",
       displayName: body.fullName || "Cá nhân mới",
       email: body.email || "",
-      expectedFirstYearAmount: defaultPublicInfo.estimatedIndividualFee ?? 1000000,
+      expectedFirstYearAmount: defaultPublicInfo.estimatedIndividualFee ?? 1500000,
       createdAt: new Date().toISOString(),
     });
     return HttpResponse.json({
       registrationCode: code,
       memberType: "Individual",
       status: "PendingReview",
-      estimatedFirstYearAmount: defaultPublicInfo.estimatedIndividualFee ?? 1000000,
-      includesJoiningFee: false,
+      estimatedFirstYearAmount: defaultPublicInfo.estimatedIndividualFee ?? 1500000,
+      includesJoiningFee: true,
       memberTierName: "Hội viên Cá nhân",
       officeEmailSent: true,
       applicantEmailSent: true,
