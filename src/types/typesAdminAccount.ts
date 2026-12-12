@@ -6,6 +6,7 @@ export type AdminAccount = {
   phone: string;
   roleId: number | null;
   isActive: boolean;
+  twoFactorEnabled?: boolean;
   lastAccess: string;
   password?: string;
   avatar?: string;

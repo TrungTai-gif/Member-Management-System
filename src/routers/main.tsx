@@ -9,6 +9,8 @@ import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
+import PublicRegistrationPage from "../pages/PublicRegistration/PublicRegistrationPage";
+import RegistrationStatusPage from "../pages/PublicRegistration/RegistrationStatusPage";
 import Profile from "../pages/Profile/Profile";
 import Oops from "../pages/Oops/Oops";
 
@@ -20,6 +22,7 @@ import { membershipFeeRoutes } from "./membershipFeeRoutes";
 import { sponsorRoutes } from "./sponsorRoutes";
 import { notificationRoutes } from "./notificationRoutes";
 import { calendarRoutes } from "./calendarRoutes";
+import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
@@ -45,6 +48,18 @@ export const appRoutes: RouteObject[] = [
       {
         path: "/forgot-password",
         element: <ForgotPassword />,
+      },
+      {
+        path: "/register",
+        element: <PublicRegistrationPage />,
+      },
+      {
+        path: "/register/status",
+        element: <RegistrationStatusPage />,
+      },
+      {
+        path: "/register/status/:registrationCode",
+        element: <RegistrationStatusPage />,
       },
       {
         path: "/",
@@ -78,6 +93,7 @@ export const appRoutes: RouteObject[] = [
           ...sponsorRoutes,
           ...notificationRoutes,
           ...calendarRoutes,
+          ...levelRoutes,
           ...userRoutes,
           ...categoryRoutes,
           ...contactRoutes,

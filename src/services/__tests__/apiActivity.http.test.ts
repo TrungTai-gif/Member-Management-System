@@ -12,7 +12,6 @@ const dto = { eventId: 1, eventTitle: "Hội thảo", eventStart: "2026-11-29T03
 const values: ActivityValues = { name: " Hội thảo ", startsAt: dto.eventStart, endsAt: dto.eventEnd, location: " Hội trường ", content: " Nội dung ", audience: ["committee"], attachment: null, guests: [] };
 const record: ActivityRecord = { ...values, id: "1", organizer: "Ban tổ chức", participants: [] };
 const range = { from: "2026-11-01", to: "2026-11-30" };
-const fullPage = Array.from({ length: 1000 }, (_, index) => ({ ...dto, eventId: index + 1 }));
 const originalFetch = global.fetch;
 beforeEach(() => { jest.clearAllMocks(); global.fetch = jest.fn().mockRejectedValue(new Error("Unexpected fetch")); });
 afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
@@ -65,32 +64,44 @@ test.each([
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
-test("chi tiết tìm được hoạt động nằm sau 1000 bản ghi đầu", async () => {
-  const fetchMock = jest.fn()
-    .mockResolvedValueOnce(createMockResponse({ body: fullPage }))
-    .mockResolvedValueOnce(createMockResponse({ body: [{ ...dto, eventId: 1001 }] }));
+test("chi tiết gọi GET /api/Event/{id} và map fileNames + participants", async () => {
+  const fetchMock = jest.fn().mockResolvedValueOnce(
+    createMockResponse({
+      body: {
+        ...dto,
+        eventId: 1001,
+        fileNames: ["ke-hoach.pdf"],
+      },
+    }),
+  );
   global.fetch = fetchMock;
-  await expect(getActivityById("1001")).resolves.toMatchObject({ id: "1001", name: "Hội thảo" });
-  expect(new URL(fetchMock.mock.calls[1][0], window.location.origin).pathname).toBe("/api/Event/events/1900-01-01/2999-12-31/2/1000");
+  await expect(getActivityById("1001")).resolves.toMatchObject({
+    id: "1001",
+    name: "Hội thảo",
+    attachment: { name: "ke-hoach.pdf" },
+    fileNames: ["ke-hoach.pdf"],
+  });
+  expect(new URL(fetchMock.mock.calls[0][0], window.location.origin).pathname).toBe("/api/Event/1001");
 });
 
-test("chỉ kết luận không tìm thấy sau khi đọc hết các trang", async () => {
-  const fetchMock = jest.fn()
-    .mockResolvedValueOnce(createMockResponse({ body: fullPage }))
-    .mockResolvedValueOnce(createMockResponse({ body: [] }));
-  global.fetch = fetchMock;
+test("chi tiết trả null khi HTTP 404 và giữ lỗi khi HTTP 500", async () => {
+  global.fetch = jest.fn().mockResolvedValueOnce(createMockResponse({ status: 404 }));
   await expect(getActivityById("99999")).resolves.toBeNull();
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+
+  global.fetch = jest.fn().mockResolvedValueOnce(createMockResponse({ status: 500 }));
+  await expect(getActivityById("99999")).rejects.toMatchObject({ status: 500 });
 });
 
-test("tra cứu dừng nếu backend trả lặp trang, không treo CI", async () => {
+test("createActivity upload tệp đính kèm khi server trả eventId", async () => {
+  const file = new File(["pdf"], "tai-lieu.pdf", { type: "application/pdf" });
   const fetchMock = jest.fn()
-    .mockResolvedValueOnce(createMockResponse({ body: fullPage }))
-    .mockResolvedValueOnce(createMockResponse({ body: fullPage }))
-    .mockRejectedValueOnce(new Error("Unexpected third request"));
+    .mockResolvedValueOnce(createMockResponse({ status: 201, body: { ...dto, eventId: 77 } }))
+    .mockResolvedValueOnce(createMockResponse({ status: 200, body: ["tai-lieu.pdf"] }));
   global.fetch = fetchMock;
-  await expect(getActivityById("99999")).rejects.toThrow("Không thể tải tiếp danh sách hoạt động.");
+  await createActivity({ ...values, attachment: { name: "tai-lieu.pdf", file } }, "Ban tổ chức");
   expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(new URL(fetchMock.mock.calls[1][0], window.location.origin).pathname).toBe("/api/Event/77/files");
+  expect(fetchMock.mock.calls[1][1].method).toBe("POST");
 });
 
 const mutations = [

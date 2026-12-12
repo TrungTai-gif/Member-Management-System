@@ -1,0 +1,1509 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #faf6f2;
+  padding: 24px 20px 48px;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: #1e293b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+/* Giữ đồng nhất 100% chiều ngang giữa tab Đăng ký mới và Tra cứu hồ sơ */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ==========================================================================
+   Hero Banner Cam Tươi Sáng (Theo ảnh hca_portal_bento_ui_mockup_1797015305074.jpg)
+   ========================================================================== */
+.heroHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  border-radius: 16px;
+  background: linear-gradient(95deg, #ff7800 0%, #ff9838 100%);
+  box-shadow: 0 10px 28px rgb(255 120 0 / 22%);
+  color: #ffffff;
+}
+
+.heroBrand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.logoFrame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  flex-shrink: 0;
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.heroSubtitle {
+  margin: 0;
+  color: rgb(255 255 255 / 92%);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.heroSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 22%);
+  border: 1px solid rgb(255 255 255 / 35%);
+  flex-shrink: 0;
+}
+
+.heroTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.heroTab:hover {
+  background: rgb(255 255 255 / 16%);
+}
+
+.heroTabActive {
+  background: #ffffff;
+  color: #ff7506;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.heroTabActive:hover {
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   Main Card Trắng Sạch Nổi Bật (Bỏ xỉn nâu, dùng trắng tinh + nhấn cam tươi)
+   ========================================================================== */
+.mainCard {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #f1ece6;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 5%);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.stepperRail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.stepperStepBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.stepperStepBtn:hover {
+  background: #fff9f5;
+}
+
+.stepperStepActive {
+  background: #fff7f0;
+}
+
+.stepperNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stepperStepDone .stepperNum {
+  background: #fff2e7;
+  border-color: #ff9838;
+  color: #ff7506;
+}
+
+.stepperStepActive .stepperNum {
+  background: #ff7506;
+  border-color: #ff7506;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgb(255 117 6 / 28%);
+}
+
+.stepperLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepperStepDone .stepperLabel {
+  color: #334155;
+  font-weight: 600;
+}
+
+.stepperStepActive .stepperLabel {
+  color: #111827;
+  font-weight: 700;
+}
+
+.formBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 26px 28px;
+  min-width: 0;
+}
+
+.wizardFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 28px;
+  background: #fffaf5;
+  border-top: 1px solid #f5ece3;
+}
+
+.footerMainRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.footerSummaryColumns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 28px;
+  min-width: 0;
+}
+
+.footerSummaryCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.footerSummaryLabel {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.footerSummaryValue {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.35;
+}
+
+.footerPrice {
+  font-size: 18px !important;
+  color: #ff7506 !important;
+  font-weight: 700 !important;
+  line-height: 1.3;
+}
+
+.footerPolicyNote {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.footerButtons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.navActionBtn {
+  width: auto !important;
+  min-width: 144px;
+  height: 42px !important;
+  padding: 0 22px !important;
+  white-space: nowrap;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgb(255 117 6 / 18%) !important;
+}
+
+/* ==========================================================================
+   Headings & Sections (Chữ đậm sắc nét #111827, nhãn #334155)
+   ========================================================================== */
+.cardHeaderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardHeading {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cardSubtitle {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sectionHint {
+  margin: -8px 0 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+/* ==========================================================================
+   Bước 1: Loại hình & Hạng hội viên (Sạch tươi như mockup)
+   ========================================================================== */
+.typeSwitch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.typeButton {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.typeButton:hover {
+  border-color: #ff9838;
+}
+
+.typeButtonActive {
+  border: 1.5px solid #ff7506;
+  background: #fff9f4;
+  box-shadow: 0 4px 14px rgb(255 117 6 / 10%);
+}
+
+.typeTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.typeTitle {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.typeDesc {
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.tierGridTwoCol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tierCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+  overflow-wrap: break-word;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.tierCard:hover {
+  border-color: #ff9838;
+}
+
+.tierCardActive {
+  border: 1.5px solid #ff7506;
+  background: #fff9f4;
+  box-shadow: 0 4px 14px rgb(255 117 6 / 10%);
+}
+
+.tierHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tierNameGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tierName {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
+}
+
+.tierBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ff7506;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.tierRadioDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tierCardActive .tierRadioDot,
+.typeButtonActive .tierRadioDot {
+  border-color: #ff7506;
+  background: #ff7506;
+  color: #ffffff;
+}
+
+.tierDiscountRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tierAnnualStrike {
+  font-size: 13px;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.tierDiscountBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff2e7;
+  border: 1px solid #ffd8b5;
+  color: #bf5805;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.tierPriceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tierFirstYear {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.tierPriceUnit {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.tierJoiningNote {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.tierCardActive .tierFirstYear {
+  color: #ff7506;
+}
+
+.tierAnnual {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.tierSummary {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.tierBenefitsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed #fed7aa;
+  list-style: none;
+}
+
+.tierBenefitItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.tierBenefitCheck {
+  color: #ff7506;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1.45;
+}
+
+.tierNote {
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   Form Inputs & CSS Modules Overrides (Sáng sạch #FFFFFF + #E2E8F0 + Focus Cam)
+   ========================================================================== */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.field :global([class*="input-field"]),
+.fusedSearchField :global([class*="input-field"]) {
+  width: 100%;
+  gap: 6px;
+}
+
+.field :global([class*="input-control"]),
+.fusedSearchField :global([class*="input-control"]) {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+.field :global([class*="input-element"]),
+.fusedSearchField :global([class*="input-element"]) {
+  width: 100%;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 13px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+}
+
+.field :global([class*="input-element"])::placeholder,
+.fusedSearchField :global([class*="input-element"])::placeholder {
+  color: #94a3b8 !important;
+}
+
+.field :global([class*="input-element"]):focus,
+.fusedSearchField :global([class*="input-element"]):focus {
+  border-color: #ff7506 !important;
+  box-shadow: 0 0 0 3px rgb(255 117 6 / 12%);
+}
+
+.field :global([class*="input-element"][class*="input-error"]),
+.fusedSearchField :global([class*="input-element"][class*="input-error"]) {
+  border-color: #dc2626 !important;
+}
+
+.field :global([class*="input-label"]),
+.fusedSearchField :global([class*="input-label"]) {
+  color: #334155 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.field :global([class*="input-error-message"]),
+.fusedSearchField :global([class*="input-error-message"]) {
+  font-size: 13px !important;
+}
+
+.selectTop {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.selectTop > :global([class*="select-label"]) {
+  flex: none !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  color: #334155 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.selectTop > :global([class*="select-control"]) {
+  flex: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.selectTop :global([class*="select-trigger"]) {
+  height: auto !important;
+  min-height: 42px !important;
+  padding: 8px 13px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  color: #111827 !important;
+}
+
+.selectTop :global([class*="select-placeholder"]) {
+  color: #94a3b8 !important;
+}
+
+.label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.requiredMark {
+  color: #ef4444;
+  font-weight: 500;
+}
+
+.affiliateCheckbox :global([class*="checkbox__label"]) {
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.duplicateWarning {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  font-size: 13.5px;
+  color: #b91c1c;
+  line-height: 1.5;
+}
+
+.genderField :global(fieldset) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.genderField :global(legend) {
+  float: none;
+  flex: none;
+  width: 100%;
+  padding: 0;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.genderField :global([class*="radio-control"]) {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.genderField :global([role="radiogroup"]) {
+  min-height: 42px;
+  gap: 20px;
+}
+
+.genderField :global([class*="radio-option"]) {
+  color: #111827;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   Sub-cards Sáng Sạch (#F8FAFC / #FFFFFF) & Bảng Sản phẩm
+   ========================================================================== */
+.personCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.personCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.personCardTitle {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.toggleLinkBtn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #ff7506;
+  background: #ffffff;
+  color: #ff7506;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggleLinkBtn:hover {
+  background: #fff7f0;
+}
+
+.productTable {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.productTableHead {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px;
+  padding: 11px 16px;
+  background: #fff7f0;
+  border-bottom: 1px solid #ffe3cd;
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.productRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid #f1f5f9;
+  align-items: center;
+}
+
+.productRow:first-of-type {
+  border-top: 0;
+}
+
+.productStt {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Dropzone GPKD + Nút gỡ tệp bằng dấu X */
+.dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed #cbd5e1;
+  background: #f8fafc;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.dropzone:hover {
+  border-color: #ff7506;
+  background: #fffaf5;
+}
+
+.dropzoneLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.dropzoneIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #fff2e7;
+  color: #ff7506;
+  font-size: 17px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dropzoneTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dropzoneTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropzoneHint {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.dropzoneRemoveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dropzoneRemoveBtn:hover {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.dropzoneError {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.errorMessage {
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hiddenFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.confidentialNote {
+  margin: 0;
+  font-style: italic;
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Trang Tra cứu (/register/status) dùng chung 1060px + Hero Banner Cam
+   ========================================================================== */
+.statusBentoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.statusCardPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #f1ece6;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 5%);
+  min-width: 0;
+}
+
+.sideStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #f1ece6;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 5%);
+}
+
+.fusedSearchForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fusedSearchRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.fusedSearchField {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.searchButton {
+  width: auto !important;
+  min-width: 120px;
+  height: 42px !important;
+  padding: 0 24px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+}
+
+.statusCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid #ffe3cd;
+  background: #fff9f4;
+}
+
+.statusTopBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.regCodeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #ff9838;
+  color: #ff7506;
+  font-size: 14px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.statusItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statusItemLabel {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.statusItemValue {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #111827;
+  word-break: break-word;
+}
+
+.qrBox {
+  display: grid;
+  grid-template-columns: minmax(190px, 210px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  align-items: center;
+}
+
+.qrImg {
+  width: 100%;
+  max-width: 196px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+}
+
+.bankRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bankRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: #475569;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.bankRow strong {
+  color: #111827;
+}
+
+.bankRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.copyChip {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid #ff7506;
+  background: #ffffff;
+  color: #ff7506;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copyChip:hover {
+  background: #fff7f0;
+}
+
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.timelineItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: -14px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.timelineItemDone:not(:last-child)::after {
+  background: #ff7506;
+}
+
+.timelineDot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.timelineItemDone .timelineDot {
+  background: #ff7506;
+  border-color: #ff7506;
+  color: #ffffff;
+}
+
+.timelineItemActive .timelineDot {
+  background: #fff2e7;
+  border-color: #ff7506;
+  color: #ff7506;
+  box-shadow: 0 0 0 4px #ffe3cd;
+}
+
+.timelineItemError .timelineDot {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+.timelineContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.timelineTitle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.35;
+}
+
+.timelineItemDone .timelineTitle,
+.timelineItemActive .timelineTitle {
+  color: #ff7506;
+}
+
+.timelineItemError .timelineTitle {
+  color: #dc2626;
+}
+
+.timelineSub {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.policyWarning {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fff7f0;
+  border: 1px solid #ffd8b5;
+  color: #9a3412;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.successBox {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+}
+
+.bannerSuccess {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.bannerError {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.wideButton {
+  width: auto !important;
+  min-width: 160px;
+  padding: 10px 22px !important;
+  white-space: nowrap;
+  font-size: 14.5px !important;
+}
+
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #ff7506;
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navPill:hover {
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   Responsive Tablet (768px - 1199.98px)
+   ========================================================================== */
+@media screen and (max-width: 1199.98px) {
+  .statusBentoGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tierGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sideStack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* ==========================================================================
+   Responsive Mobile (<= 767.98px) - Cỡ chữ to rõ tối thiểu 14-16px
+   ========================================================================== */
+@media screen and (max-width: 767.98px) {
+  .page {
+    padding: 12px 12px 28px;
+    font-size: 15px;
+  }
+
+  .wrapper {
+    gap: 16px;
+  }
+
+  .heroHeader {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .heroTitle {
+    font-size: 19px;
+  }
+
+  .heroSubtitle {
+    font-size: 14px;
+  }
+
+  .heroSwitcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .heroTab {
+    padding: 9px 12px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .stepperRail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .formBody,
+  .wizardFooter,
+  .statusCardPanel,
+  .sideCard,
+  .statusCard,
+  .personCard,
+  .successBox {
+    padding: 16px;
+  }
+
+  .cardHeading {
+    font-size: 19px;
+  }
+
+  .cardSubtitle {
+    font-size: 14px;
+  }
+
+  .sectionTitle {
+    font-size: 16.5px;
+  }
+
+  .sideStack,
+  .typeSwitch,
+  .tierGrid,
+  .tierGridTwoCol,
+  .grid2,
+  .productTableHead,
+  .productRow,
+  .statusGrid,
+  .qrBox {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .productTableHead,
+  .productStt {
+    display: none;
+  }
+
+  .footerButtons {
+    width: 100%;
+  }
+
+  .footerSummaryColumns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    width: 100%;
+  }
+
+  .footerTotalCol {
+    grid-column: 1 / -1;
+  }
+
+  .navActionBtn {
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 15px !important;
+  }
+
+  .field :global([class*="input-label"]),
+  .fusedSearchField :global([class*="input-label"]),
+  .selectTop > :global([class*="select-label"]),
+  .genderField :global(legend),
+  .label,
+  .affiliateCheckbox :global([class*="checkbox__label"]) {
+    font-size: 15px !important;
+  }
+
+  .field :global([class*="input-element"]),
+  .fusedSearchField :global([class*="input-element"]),
+  .selectTop :global([class*="select-trigger"]) {
+    font-size: 16px !important;
+  }
+
+  .fusedSearchRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchButton {
+    width: 100% !important;
+    height: 44px !important;
+    font-size: 15.5px !important;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .wideButton,
+  .navPill {
+    width: 100% !important;
+  }
+}

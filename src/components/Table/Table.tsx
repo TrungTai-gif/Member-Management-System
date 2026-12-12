@@ -189,6 +189,7 @@ function Table<T>({
     <div
       className={[
         styles.wrapper,
+        loading ? styles.wrapperLoading : "",
         mobileMode === "card" ? styles.hasCardMode : "",
         className,
       ]

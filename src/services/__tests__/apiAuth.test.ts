@@ -255,6 +255,21 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(failure).toHaveProperty("message", expect.not.stringContaining("Email hoặc mật khẩu không chính xác."));
     });
 
+    test("HTTP 403 giữ nguyên thông báo chi tiết tài khoản ngưng hoạt động từ BE", async () => {
+      const beMessage =
+        "Tài khoản hội viên đang ngưng hoạt động, vui lòng liên hệ Văn phòng HCA để kích hoạt lại.";
+      global.fetch = jest
+        .fn()
+        .mockResolvedValue(
+          createMockResponse({ status: 403, body: { message: beMessage } }),
+        );
+      await expect(loginApi("qa@example.test", "TestPass123!")).rejects.toMatchObject({
+        name: "ApiStatusError",
+        status: 403,
+        message: beMessage,
+      });
+    });
+
     test("HTTP 500 có body HTML không làm lộ HTML/stack trace trong lỗi", async () => {
       global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 500, isHtml: true, body: "<html>private-server-detail</html>" }));
       await expect(loginApi("qa@example.test", "TestPass123!")).rejects.toMatchObject({

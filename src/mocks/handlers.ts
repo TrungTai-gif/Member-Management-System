@@ -11,6 +11,7 @@ import { meetingHandlers } from "./handlers/meeting";
 import { memberFeeHandlers } from "./handlers/memberFee";
 import { notificationHandlers } from "./handlers/notification";
 import { partnerHandlers } from "./handlers/partner";
+import { registrationHandlers } from "./handlers/registration";
 import { roleHandlers } from "./handlers/role";
 import { searchHandlers } from "./handlers/search";
 import { sponsorHandlers } from "./handlers/sponsor";
@@ -19,6 +20,7 @@ import { isTestEnv, mockConfig } from "./mockConfig";
 export const handlers = [
   ...(isTestEnv || mockConfig.committee ? committeeHandlers : []),
   ...(isTestEnv || mockConfig.enterprise ? enterpriseCustomerHandlers : []),
+  ...(isTestEnv || mockConfig.enterprise ? registrationHandlers : []),
   ...(isTestEnv || mockConfig.individual ? individualCustomerHandlers : []),
   ...(isTestEnv || mockConfig.partner ? partnerHandlers : []),
   ...(isTestEnv || mockConfig.role ? roleHandlers : []),

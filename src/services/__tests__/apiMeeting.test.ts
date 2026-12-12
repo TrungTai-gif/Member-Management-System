@@ -2,8 +2,10 @@ import {
   cancelMeeting,
   createMeeting,
   getAttendees,
+  getMeetingDetail,
   getMeetings,
   updateMeeting,
+  updateMeetingAttendance,
 } from "../apiMeeting";
 import { MeetingService, SearchService } from "../generated";
 import { toast } from "../../utils/toast";
@@ -26,10 +28,12 @@ jest.mock("../generated", () => {
     CancelablePromise: Promise,
     MeetingService: {
       getApiMeeting: jest.fn(),
+      getApiMeeting1: jest.fn(),
       postApiMeeting: jest.fn(),
       putApiMeeting: jest.fn(),
       deleteApiMeeting: jest.fn(),
       postApiMeetingJoinmeeting: jest.fn(),
+      putApiMeetingAttendance: jest.fn(),
     },
     SearchService: { getApiSearch: jest.fn(), getApiSearchCount: jest.fn() },
   };
@@ -68,20 +72,20 @@ describe("apiMeeting.ts", () => {
 
   describe("getMeetings()", () => {
     test("không truyền type: gọi cả meeting và event rồi gộp kết quả", async () => {
-      (mockedMeeting.getApiMeeting as jest.Mock)
+      (mockedMeeting.getApiMeeting1 as jest.Mock)
         .mockResolvedValueOnce([{ meetingId: 1 }])
         .mockResolvedValueOnce([{ meetingId: 2 }, { meetingId: 3 }]);
 
       const result = await getMeetings(11, 2026);
 
-      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledTimes(2);
-      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledWith(
+      expect(mockedMeeting.getApiMeeting1).toHaveBeenCalledTimes(2);
+      expect(mockedMeeting.getApiMeeting1).toHaveBeenCalledWith(
         11,
         2026,
         "All",
         "meeting",
       );
-      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledWith(
+      expect(mockedMeeting.getApiMeeting1).toHaveBeenCalledWith(
         11,
         2026,
         "All",
@@ -92,10 +96,10 @@ describe("apiMeeting.ts", () => {
     });
 
     test("có type: chỉ gọi đúng 1 loại", async () => {
-      (mockedMeeting.getApiMeeting as jest.Mock).mockResolvedValue([]);
+      (mockedMeeting.getApiMeeting1 as jest.Mock).mockResolvedValue([]);
       await getMeetings(11, 2026, "event");
-      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledTimes(1);
-      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledWith(
+      expect(mockedMeeting.getApiMeeting1).toHaveBeenCalledTimes(1);
+      expect(mockedMeeting.getApiMeeting1).toHaveBeenCalledWith(
         11,
         2026,
         "All",
@@ -104,8 +108,46 @@ describe("apiMeeting.ts", () => {
     });
 
     test("API trả về không phải mảng: coi như rỗng", async () => {
-      (mockedMeeting.getApiMeeting as jest.Mock).mockResolvedValue(null);
+      (mockedMeeting.getApiMeeting1 as jest.Mock).mockResolvedValue(null);
       expect(await getMeetings(11, 2026, "meeting")).toEqual([]);
+    });
+  });
+
+  describe("getMeetingDetail() & updateMeetingAttendance()", () => {
+    test("getMeetingDetail gọi GET /api/Meeting/{id} và trả null khi 404", async () => {
+      (mockedMeeting.getApiMeeting as jest.Mock).mockResolvedValue({
+        meetingId: 12,
+      });
+      await expect(getMeetingDetail("12")).resolves.toEqual({ id: "12" });
+      expect(mockedMeeting.getApiMeeting).toHaveBeenCalledWith(12);
+
+      const { ApiError } = await import("../generated");
+      (mockedMeeting.getApiMeeting as jest.Mock).mockRejectedValue(
+        new (ApiError as any)(404),
+      );
+      await expect(getMeetingDetail("999")).resolves.toBeNull();
+    });
+
+    test("updateMeetingAttendance ánh xạ trạng thái sang chuỗi API", async () => {
+      (mockedMeeting.putApiMeetingAttendance as jest.Mock).mockResolvedValue({});
+      await updateMeetingAttendance("7", "DV001", "declined");
+      expect(mockedMeeting.putApiMeetingAttendance).toHaveBeenCalledWith(
+        7,
+        "DV001",
+        "Declined",
+      );
+      await updateMeetingAttendance("7", "DV001", "pending");
+      expect(mockedMeeting.putApiMeetingAttendance).toHaveBeenCalledWith(
+        7,
+        "DV001",
+        "Pending",
+      );
+      await updateMeetingAttendance("7", "DV001", "joined");
+      expect(mockedMeeting.putApiMeetingAttendance).toHaveBeenCalledWith(
+        7,
+        "DV001",
+        "Confirmed",
+      );
     });
   });
 

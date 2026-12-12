@@ -232,21 +232,6 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:id/fee-history",
-    element: (
-      <ProtectedRoute permision="6.1">
-        <FeeHistory variant="partner" />
-      </ProtectedRoute>
-    ),
-    handle: {
-      breadcrumbs: [
-        { label: "Khách hàng và đối tác", to: "/customers" },
-        { label: "Đối tác", to: "/customers/partners" },
-        { label: "Lịch sử đóng hội phí" },
-      ],
-    },
-  },
-  {
     path: "customers/partners/:id/edit",
     element: (
       <ProtectedRoute permision="6.3">

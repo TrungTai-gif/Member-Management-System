@@ -10,8 +10,15 @@ export type Notification = {
     sendAt?: string;
     content: string;
     recipientIds?: Array<string> | null;
+    externalEmails?: Array<string> | null;
     creator: string;
     createdAt?: string;
     status: string;
+    totalRecipients?: number;
+    sentCount?: number;
+    failedCount?: number;
+    pendingCount?: number;
+    badgeColor?: string | null;
+    statusText?: string | null;
 };
 

@@ -13,6 +13,20 @@ import {
 let memberFees: MemberFeeBackendDto[] = [...initialMemberFees];
 let payments: PaymentBackendDto[] = [...initialPayments];
 let paymentSummaries: PaymentSummaryDto[] = [...initialPaymentSummaries];
+const vietQrOrders = new Map<
+  string,
+  {
+    orderCode: string;
+    loginCode: string;
+    memberName: string;
+    targetYears: number[];
+    expectedAmount: number;
+    paidAmount: number;
+    status: "Pending" | "PartialPaid" | "Paid" | "Expired";
+    referenceCode?: string | null;
+    expiresAt: string;
+  }
+>();
 
 // Khởi tạo và thiết lập các bộ bắt HTTP request cho Hội phí và Thanh toán
 export const memberFeeHandlers = [
@@ -155,6 +169,8 @@ export const memberFeeHandlers = [
       billNumber,
       note: paymentNote,
       memberName: body.memberName || loginCode,
+      receivedBy: body.receivedBy || "Quản trị viên",
+      receivedByUserName: body.receivedByUserName || "admin@gmail.com",
     };
     payments.unshift(newPayment);
 
@@ -192,10 +208,181 @@ export const memberFeeHandlers = [
     return HttpResponse.json(newPayment, { status: 200 });
   }),
 
+  // Đóng trước hội phí nhiều năm tương lai
+  http.post("/api/Payment/advance", async ({ request }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const body = (await request.json()) as {
+      loginCode?: string;
+      years?: number[];
+      numberOfYears?: number;
+      paymentDate?: string;
+      paymentNote?: string;
+      amountPerYear?: number;
+    };
+    const loginCode = body.loginCode ?? "";
+    const years = Array.isArray(body.years) ? body.years : [];
+    const paymentDate = body.paymentDate || new Date().toISOString();
+    const created = years.map((year) => {
+      const feeConfig =
+        memberFees.find((f) => f.year === year) ?? memberFees[0];
+      const amount = Number(
+        body.amountPerYear ?? feeConfig?.amountMoney ?? 1500000,
+      );
+      const record: PaymentBackendDto = {
+        year,
+        loginCode,
+        amountMoney: amount,
+        paymentDate,
+        billNumber: `BILL-${year}-${payments.length + 1}`,
+        note: body.paymentNote || `Đóng trước hội phí năm ${year}`,
+        memberName: loginCode,
+        receivedBy: "Quản trị viên",
+        receivedByUserName: "admin@gmail.com",
+      };
+      payments.push(record);
+      return record;
+    });
+    return HttpResponse.json(created, { status: 200 });
+  }),
+
+  // Tạo đơn thanh toán hội phí qua VietQR
+  http.post("/api/Payment/vietqr", async ({ request }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const body = (await request.json()) as {
+      loginCode?: string;
+      years?: number[];
+      overrideAmount?: number | null;
+    };
+    const loginCode = String(body.loginCode || "").trim();
+    const targetYears = Array.isArray(body.years)
+      ? [...body.years].sort((a, b) => a - b)
+      : [];
+    const computedAmount =
+      body.overrideAmount ??
+      targetYears.reduce((sum, y) => {
+        const feeConfig =
+          memberFees.find((f) => f.year === y) ?? memberFees[0];
+        return sum + Number(feeConfig?.amountMoney ?? 1500000);
+      }, 0);
+    const orderCode = `HCAPAY${String(vietQrOrders.size + 1).padStart(6, "0")}`;
+    const summary = paymentSummaries.find(
+      (s) => s.loginCode.toLowerCase() === loginCode.toLowerCase(),
+    );
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + 30 * 60 * 1000).toISOString();
+    vietQrOrders.set(orderCode, {
+      orderCode,
+      loginCode,
+      memberName: summary?.fullName || loginCode,
+      targetYears,
+      expectedAmount: computedAmount,
+      paidAmount: 0,
+      status: "Pending",
+      expiresAt,
+    });
+    return HttpResponse.json({
+      orderCode,
+      loginCode,
+      memberName: summary?.fullName || loginCode,
+      targetYears,
+      amount: computedAmount,
+      bankBin: "970422",
+      bankShortName: "MB",
+      accountNumber: "0372181221",
+      accountName: "NGUYEN TRUNG TAI",
+      transferContent: orderCode,
+      qrImageUrl: `https://img.vietqr.io/image/970422-0372181221-compact2.png?amount=${computedAmount}&addInfo=${orderCode}&accountName=NGUYEN%20TRUNG%20TAI`,
+      status: "Pending",
+      createdAt: createdAt.toISOString(),
+      expiresAt,
+    });
+  }),
+
+  // Kiểm tra trạng thái đơn thanh toán VietQR
+  http.get("/api/Payment/vietqr/:orderCode/status", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const orderCode = String(params.orderCode || "");
+    const order = vietQrOrders.get(orderCode);
+    if (!order) {
+      return HttpResponse.json(
+        { message: "Không tìm thấy đơn thanh toán VietQR." },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      orderCode: order.orderCode,
+      loginCode: order.loginCode,
+      memberName: order.memberName,
+      targetYears: order.targetYears,
+      expectedAmount: order.expectedAmount,
+      paidAmount: order.paidAmount,
+      remainingAmount: Math.max(0, order.expectedAmount - order.paidAmount),
+      status: order.status,
+      referenceCode: order.referenceCode ?? null,
+      gateway: "MB",
+      expiresAt: order.expiresAt,
+    });
+  }),
+
+  // Giả lập đã nhận thanh toán VietQR cho môi trường demo/test
+  http.post("/api/Payment/vietqr/:orderCode/simulate-paid", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const orderCode = String(params.orderCode || "");
+    const order = vietQrOrders.get(orderCode);
+    if (!order) {
+      return HttpResponse.json(
+        { success: false, message: "Không tìm thấy đơn thanh toán VietQR." },
+        { status: 404 },
+      );
+    }
+    order.paidAmount = order.expectedAmount;
+    order.status = "Paid";
+    order.referenceCode = `FT${Date.now().toString().slice(-8)}`;
+    return HttpResponse.json({
+      success: true,
+      status: "Paid",
+      message: "Đã ghi nhận thanh toán VietQR.",
+      orderCode,
+      appliedAmount: order.expectedAmount,
+      createdPaymentsCount: order.targetYears.length,
+    });
+  }),
+
   // Lấy toàn bộ lịch sử nộp tiền hội phí và bảng tổng hợp theo hội viên
   http.get("/api/Payment", () => {
     if (shouldPassthrough("payment")) return passthrough();
     return HttpResponse.json(paymentSummaries);
+  }),
+
+  // Lấy lịch sử giao dịch hội phí có phân trang
+  http.get("/api/Payment/history", ({ request }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const url = new URL(request.url);
+    const pageNumber = Math.max(1, Number(url.searchParams.get("pageNumber")) || 1);
+    const pageSize = Math.max(1, Number(url.searchParams.get("pageSize")) || 20);
+    const start = (pageNumber - 1) * pageSize;
+    const items = payments.slice(start, start + pageSize).map((p, idx) => ({
+      id: start + idx + 1,
+      year: p.year,
+      loginCode: p.loginCode,
+      fullName: p.memberName || p.loginCode,
+      paymentAmount: p.amountMoney,
+      paymentDate: p.paymentDate,
+      paymentNote: p.note,
+      isAdvancePayment: false,
+      receivedBy: p.receivedBy || "Quản trị viên",
+      receivedByUserName: p.receivedByUserName || "admin@gmail.com",
+    }));
+    const sum = payments.reduce((acc, p) => acc + (p.amountMoney || 0), 0);
+    return HttpResponse.json({
+      items,
+      totalCount: payments.length,
+      pageNumber,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(payments.length / pageSize)),
+      sum,
+      totalAdvanceAmount: 0,
+    });
   }),
 
   // Tra cứu các năm chưa đóng hội phí của một thành viên Ban Chấp Hành
@@ -252,8 +439,83 @@ export const memberFeeHandlers = [
         paymentAmount: item.amountMoney,
         paymentDate: item.paymentDate,
         paymentNote: item.note,
+        ...(item.receivedBy ? { receivedBy: item.receivedBy } : {}),
+        ...(item.receivedByUserName
+          ? { receivedByUserName: item.receivedByUserName }
+          : {}),
       }));
     return HttpResponse.json(matched);
+  }),
+
+  // Gửi email nhắc hội phí riêng cho một hội viên đang nợ
+  http.post("/api/MemberFee/send-reminder/:loginCode", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const loginCode = String(params.loginCode || "").trim();
+    const summary = paymentSummaries.find(
+      (item) => item.loginCode.toLowerCase() === loginCode.toLowerCase(),
+    );
+    if (!summary) {
+      return HttpResponse.json(
+        {
+          found: false,
+          sent: false,
+          statusCode: 404,
+          loginCode,
+          message: "Không tìm thấy hội viên.",
+        },
+        { status: 404 },
+      );
+    }
+    if ((summary.haveToPay ?? 0) <= 0) {
+      return HttpResponse.json(
+        {
+          found: true,
+          sent: false,
+          statusCode: 400,
+          loginCode: summary.loginCode,
+          memberName: summary.fullName,
+          message: "Hội viên không còn công nợ hội phí chưa đóng.",
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      found: true,
+      sent: true,
+      statusCode: 200,
+      loginCode: summary.loginCode,
+      memberName: summary.fullName,
+      email: summary.email,
+      amountDue: summary.haveToPay,
+      unpaidYears: [2025, 2026],
+      qrOrderCode: "HCAPAY000001",
+      status: "Sent",
+      message: `Đã gửi email nhắc hội phí tới ${summary.fullName} (${summary.email}).`,
+      sentAt: new Date().toISOString(),
+    });
+  }),
+
+  // Kiểm tra công nợ & lịch sử đóng phí trước khi xóa hội viên
+  http.get("/api/Payment/delete-check/:loginCode", ({ params }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const loginCode = String(params.loginCode || "");
+    const summary = paymentSummaries.find(
+      (item) => item.loginCode.toLowerCase() === loginCode.toLowerCase(),
+    );
+    const unpaidAmount = Number(summary?.haveToPay ?? 0);
+    return HttpResponse.json({
+      loginCode,
+      memberType: null,
+      fullName: summary?.fullName ?? null,
+      isActive: true,
+      isDeleted: false,
+      unpaidAmount,
+      paidAmount: 0,
+      paymentCount: 0,
+      sponsorCount: 0,
+      hasDebtOrHistory: false,
+      warningMessage: null,
+    });
   }),
 
   // Xóa bản ghi nộp tiền hội phí theo năm và mã hội viên

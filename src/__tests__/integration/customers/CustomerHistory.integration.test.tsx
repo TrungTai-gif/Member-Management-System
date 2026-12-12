@@ -217,17 +217,17 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
   test("IT-HIST-01 (Edge Case): Báo lỗi rõ và cho phép quay lại danh sách khi mã đối tượng không tồn tại", async () => {
     const { router } = mountMainLayoutRoutes(
       customerPartnerRoutes,
-      ["/customers/partners/DT_NOT_EXIST_999/fee-history"],
+      ["/customers/committee-members/BCH_NOT_EXIST_999/fee-history"],
       fullCustomerHistoryUser,
     );
 
     expect(
-      await screen.findByText(/Không tìm thấy đối tác\./i),
+      await screen.findByText(/Không tìm thấy hội viên\./i),
     ).toBeVisible();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Quay lại danh sách" }),
     );
-    expect(router.state.location.pathname).toBe("/customers/partners");
+    expect(router.state.location.pathname).toBe("/customers");
   });
 });

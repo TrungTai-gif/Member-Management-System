@@ -10,10 +10,14 @@ import type { IndividualPartner } from './IndividualPartner';
 import type { JoinEvent } from './JoinEvent';
 import type { JoinMeeting } from './JoinMeeting';
 import type { MemberFee } from './MemberFee';
+import type { Payment } from './Payment';
 import type { Sponsor } from './Sponsor';
 export type Member = {
     loginCode?: string | null;
     memberType: string;
+    isDeleted?: boolean;
+    deletedAt?: string | null;
+    deletedBy?: string | null;
     individualCustomer?: IndividualCustomer;
     enterpriseCustomer?: EnterpriseCustomer;
     executiveCommitee?: ExecutiveCommitee;
@@ -21,6 +25,7 @@ export type Member = {
     individualPartner?: IndividualPartner;
     joinMeetings?: Array<JoinMeeting> | null;
     memberFees?: Array<MemberFee> | null;
+    payments?: Array<Payment> | null;
     sponsors?: Array<Sponsor> | null;
     joinEvents?: Array<JoinEvent> | null;
 };

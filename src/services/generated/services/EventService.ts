@@ -3,11 +3,89 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Event } from '../models/Event';
+import type { EventParticipantItem } from '../models/EventParticipantItem';
 import type { JoinEvent } from '../models/JoinEvent';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class EventService {
+    /**
+     * @param eventId
+     * @returns Event OK
+     * @throws ApiError
+     */
+    public static getApiEvent(
+        eventId: number,
+    ): CancelablePromise<Event> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/{eventId}',
+            path: {
+                'eventId': eventId,
+            },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param requestBody
+     * @returns Event OK
+     * @throws ApiError
+     */
+    public static putApiEvent(
+        eventId: number,
+        requestBody?: Event,
+    ): CancelablePromise<Event> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/Event/{eventId}',
+            path: {
+                'eventId': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static deleteApiEvent(
+        eventId: number,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/Event/{eventId}',
+            path: {
+                'eventId': eventId,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiEventParticipants(
+        eventId: number,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/{eventId}/participants',
+            path: {
+                'eventId': eventId,
+            },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
     /**
      * @param from
      * @param to
@@ -18,7 +96,7 @@ export class EventService {
     public static getApiEventCount(
         from: string,
         to: string,
-        searchText?: string,
+        searchText: string = '',
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -46,7 +124,7 @@ export class EventService {
         to: string,
         pageNumber: number,
         pageSize: number,
-        searchText?: string,
+        searchText: string = '',
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -94,6 +172,33 @@ export class EventService {
         });
     }
     /**
+     * @param eventId
+     * @param memberCode
+     * @param status
+     * @returns EventParticipantItem OK
+     * @throws ApiError
+     */
+    public static postApiEventCheckIn(
+        eventId: number,
+        memberCode: string,
+        status?: string,
+    ): CancelablePromise<EventParticipantItem> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Event/{eventId}/check-in/{memberCode}',
+            path: {
+                'eventId': eventId,
+                'memberCode': memberCode,
+            },
+            query: {
+                'status': status,
+            },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
      * @param requestBody
      * @returns any OK
      * @throws ApiError
@@ -106,42 +211,6 @@ export class EventService {
             url: '/api/Event',
             body: requestBody,
             mediaType: 'application/json',
-        });
-    }
-    /**
-     * @param eventId
-     * @param requestBody
-     * @returns any OK
-     * @throws ApiError
-     */
-    public static putApiEvent(
-        eventId: number,
-        requestBody?: Event,
-    ): CancelablePromise<any> {
-        return __request(OpenAPI, {
-            method: 'PUT',
-            url: '/api/Event/{eventId}',
-            path: {
-                'eventId': eventId,
-            },
-            body: requestBody,
-            mediaType: 'application/json',
-        });
-    }
-    /**
-     * @param eventId
-     * @returns any OK
-     * @throws ApiError
-     */
-    public static deleteApiEvent(
-        eventId: number,
-    ): CancelablePromise<any> {
-        return __request(OpenAPI, {
-            method: 'DELETE',
-            url: '/api/Event/{eventId}',
-            path: {
-                'eventId': eventId,
-            },
         });
     }
     /**
@@ -163,6 +232,82 @@ export class EventService {
                 'loginCode': loginCode,
                 'quarter': quarter,
                 'year': year,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @returns string OK
+     * @throws ApiError
+     */
+    public static getApiEventFiles(
+        eventId: number,
+    ): CancelablePromise<Array<string>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/{eventId}/files',
+            path: {
+                'eventId': eventId,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param formData
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static postApiEventFiles(
+        eventId: number,
+        formData?: {
+            Files?: Array<Blob>;
+        },
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Event/{eventId}/files',
+            path: {
+                'eventId': eventId,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+    /**
+     * @param eventId
+     * @param fileName
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiEventDownload(
+        eventId: number,
+        fileName: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/download/{eventId}/{fileName}',
+            path: {
+                'eventId': eventId,
+                'fileName': fileName,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param fileName
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static deleteApiEventFiles(
+        eventId: number,
+        fileName: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/Event/{eventId}/files/{fileName}',
+            path: {
+                'eventId': eventId,
+                'fileName': fileName,
             },
         });
     }

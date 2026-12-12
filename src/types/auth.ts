@@ -1,9 +1,12 @@
 export interface LoginApiResponse {
   token?: string;
+  requiresTwoFactor?: boolean;
+  tempToken?: string;
   fullName: string;
   username?: string;
   roleName?: string;
   avatar?: string | null;
+  lastAccess?: string | null;
   permisions: string[];
 }
 

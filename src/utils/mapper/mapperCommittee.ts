@@ -36,6 +36,9 @@ export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
       dataFe.terms && dataFe.terms.length > 0 ? dataFe.terms.join("; ") : null,
     operationStatus: handleOperationStatus(dataFe.activityStatus),
     avatarUrl: dataFe.avatar?.startsWith("data:") ? dataFe.avatar : null,
+    ...(dataFe.sourceMemberLoginCode?.trim()
+      ? { sourceMemberLoginCode: dataFe.sourceMemberLoginCode.trim() }
+      : {}),
   };
 };
 

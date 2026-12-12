@@ -110,4 +110,52 @@ describe("Lịch Họp & Sự Kiện - mapperMeeting.ts (Kiểm thử tìm lỗi
     );
     expect(dto.meetingOptions).toEqual(["BCH01", "a@gmail.com"]);
   });
+
+  test("1.6 mapApiToMeeting ánh xạ đúng trạng thái Declined / Pending / Confirmed từ joinMeetings và participants", () => {
+    const mockApi: ApiMeeting = {
+      meetingId: 300,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      meetingOptions: ["BCH01", "BCH02", "BCH03"],
+      joinMeetings: [
+        { memberCode: "BCH01", meetingId: 300, status: "Confirmed" },
+        { memberCode: "BCH02", meetingId: 300, status: "Declined" },
+      ],
+      participants: [
+        {
+          memberCode: "BCH01",
+          memberName: "Nguyễn A",
+          email: "a@hca.org.vn",
+          status: "Confirmed",
+        },
+        {
+          memberCode: "BCH02",
+          memberName: "Trần B",
+          email: "b@hca.org.vn",
+          status: "Declined",
+        },
+        {
+          memberCode: "BCH03",
+          memberName: "Lê C",
+          email: "c@hca.org.vn",
+          status: "Pending",
+        },
+      ],
+      attendanceSummary: {
+        totalParticipants: 3,
+        confirmedCount: 1,
+        declinedCount: 1,
+        unconfirmedCount: 1,
+      },
+    };
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.confirms).toEqual({
+      BCH01: "joined",
+      BCH02: "declined",
+      BCH03: "pending",
+    });
+    expect(meeting.participantDetails?.BCH02?.name).toBe("Trần B");
+    expect(meeting.attendanceSummary?.declinedCount).toBe(1);
+  });
 });

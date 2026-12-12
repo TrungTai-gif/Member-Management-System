@@ -4,7 +4,10 @@
   overflow-x: auto;
   background: var(--color-white);
   border-radius: var(--r-08);
-  min-height: calc(240px * var(--s));
+}
+
+.wrapperLoading {
+  min-height: calc(160px * var(--s));
 }
 
 .table {

@@ -35,7 +35,11 @@ describe.each([
     await call({ ...query, searchText: "  Việt & An  " });
     const url = new URL(fetchMock.mock.calls[0][0], window.location.origin);
     expect(url.searchParams.get("searchText")).toBe("Việt & An");
-    expect(Array.from(url.searchParams.keys())).toEqual(["searchText"]);
+    expect(url.searchParams.get("onlyActive")).toBe("true");
+    expect(Array.from(url.searchParams.keys())).toEqual([
+      "searchText",
+      "onlyActive",
+    ]);
   });
 
   test.each([400, 503])("HTTP %s không bị đổi thành kết quả rỗng", async (status) => {

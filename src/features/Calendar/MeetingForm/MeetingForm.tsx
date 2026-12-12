@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
@@ -16,6 +16,13 @@ import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
 import { useAttendeeSearch } from "../../../hooks/useAttendeeSearch";
 import { useAttendeeFilterOptions } from "../../../hooks/useAttendeeFilterOptions";
+import { useSelectAllAcrossPages } from "../../../hooks/useSelectAllAcrossPages";
+import { getListMember } from "../../../services/apiMeeting";
+import type { NotificationRecipientQuery } from "../../../services/apiNotificationRecipient";
+import { getErrorMessage } from "../../../utils/errorMessage";
+import { mapMemberToAttendee } from "../../../utils/mapper/mapperMeeting";
+import { notificationRecipientQuery, mapRecipientLabels } from "../../../utils/notificationRecipients";
+import { toast } from "../../../utils/toast";
 import {
   emptyFilters,
   eventKindText,
@@ -26,7 +33,6 @@ import {
   validateMeetingTimePart,
   validateMeetingForm,
 } from "../../../utils/meeting";
-import { mapRecipientLabels } from "../../../utils/notificationRecipients";
 import type {
   EventType,
   ExtraEmail,
@@ -270,16 +276,44 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         : [...prev.attendeeIds, id],
     }));
 
-  // Chọn / bỏ chọn tất cả những người ở trang đang xem (sau lọc)
-  const toggleAll = (checked: boolean) => {
-    const ids = pageItems.map((a) => a.id);
-    setValues((prev) => ({
-      ...prev,
-      attendeeIds: checked
-        ? Array.from(new Set([...prev.attendeeIds, ...ids]))
-        : prev.attendeeIds.filter((id) => !ids.includes(id)),
-    }));
-  };
+  // Chọn / bỏ chọn tất cả các trang (theo bộ lọc & từ khóa hiện tại)
+  const attendeeQuery = useMemo(
+    () =>
+      notificationRecipientQuery(filters, search, page, ATTENDEE_PAGE_SIZE),
+    [filters, search, page],
+  );
+  const fetchAttendeePage = useCallback(
+    async (q: NotificationRecipientQuery, signal?: AbortSignal) => {
+      const list = await getListMember({ ...q, signal });
+      return list.map(mapMemberToAttendee);
+    },
+    [],
+  );
+  const handleSelectedAttendeesChange = useCallback((ids: string[]) => {
+    setValues((prev) => ({ ...prev, attendeeIds: ids }));
+  }, []);
+  const handleSelectAllError = useCallback((err: unknown) => {
+    toast.error(
+      getErrorMessage(
+        err,
+        "Không thể tải toàn bộ danh sách người tham dự. Vui lòng thử lại!",
+      ),
+    );
+  }, []);
+  const {
+    allChecked: allAttendeesChecked,
+    someChecked: someAttendeesChecked,
+    selectingAll: selectingAllAttendees,
+    toggleAllPages: toggleAllAttendeePages,
+  } = useSelectAllAcrossPages({
+    query: attendeeQuery,
+    totalCount: totalAttendees,
+    pageItems,
+    selectedIds: values.attendeeIds,
+    onSelectedChange: handleSelectedAttendeesChange,
+    fetchPage: fetchAttendeePage,
+    onError: handleSelectAllError,
+  });
 
   const setEmails = (extraEmails: ExtraEmail[]) =>
     setValues((prev) => ({ ...prev, extraEmails }));
@@ -500,8 +534,13 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             />
           }
           selectedIds={values.attendeeIds}
+          allSelected={allAttendeesChecked}
+          someSelected={someAttendeesChecked}
+          selectAllDisabled={selectingAllAttendees || !totalAttendees}
           onToggle={toggleAttendee}
-          onToggleAll={toggleAll}
+          onToggleAll={(checked) => {
+            void toggleAllAttendeePages(checked);
+          }}
           extra={
             <EmailList
               emails={values.extraEmails}

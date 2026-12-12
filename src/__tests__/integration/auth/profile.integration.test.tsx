@@ -6,6 +6,7 @@ import Profile from "../../../pages/Profile/Profile";
 import type { CurrentUser } from "../../../types/auth";
 import {
   mountMainLayoutRoutes,
+  seedAuthenticatedUser,
   setupMswServer,
 } from "../../../utils/testIntegration";
 
@@ -208,6 +209,43 @@ describe("Hồ sơ cá nhân: hiển thị", () => {
     expect(
       await screen.findByText("Không thể tải hồ sơ cá nhân. Vui lòng thử lại!"),
     ).toBeVisible();
+  });
+
+  test("khôi phục username từ /api/Authenticate/verify khi phiên cache bị thiếu username", async () => {
+    serveProfile();
+    seedAuthenticatedUser(makeUser({ username: undefined }));
+    server.use(
+      http.get("/api/Authenticate/verify", () =>
+        HttpResponse.json({
+          valid: true,
+          status: true,
+          username: USERNAME,
+          fullName: PROFILE.fullName,
+          roleName: PROFILE.roleName,
+          permisions: [],
+        }),
+      ),
+    );
+    mountMainLayoutRoutes(
+      [
+        {
+          path: "profile",
+          element: <Profile />,
+          handle: {
+            breadcrumbs: [
+              { label: "Trang chủ", to: "/" },
+              { label: "Thông tin cơ bản" },
+            ],
+          },
+        },
+      ],
+      [PROFILE_PATH],
+    );
+
+    expect(await waitForProfile()).toBeVisible();
+    expect(field("Tên đăng nhập")).toHaveTextContent(USERNAME);
+    expect(field("Email")).toHaveTextContent(USERNAME);
+    expect(field("Vai trò")).toHaveTextContent("Full Access");
   });
 });
 

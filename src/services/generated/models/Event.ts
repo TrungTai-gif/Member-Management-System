@@ -2,6 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { EventAttendanceSummary } from './EventAttendanceSummary';
+import type { EventParticipantItem } from './EventParticipantItem';
 import type { JoinEvent } from './JoinEvent';
 export type Event = {
     eventId?: number;
@@ -13,5 +15,8 @@ export type Event = {
     eventAbstraction?: string | null;
     eventOptions?: Array<string> | null;
     joinEvents?: Array<JoinEvent> | null;
+    fileNames?: Array<string> | null;
+    participants?: Array<EventParticipantItem> | null;
+    attendanceSummary?: EventAttendanceSummary;
 };
 

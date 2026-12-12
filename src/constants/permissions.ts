@@ -132,6 +132,16 @@ export const systemPermissionGroups: PermissionGroup[] = [
     ],
   },
 
+  // 12. Hang thanh vien
+  {
+    id: 12,
+    name: "Chức năng cài đặt - Hạng thành viên",
+    permissions: [
+      { id: "12.1", title: "Xem danh sách hạng thành viên" },
+      { id: "12.2", title: "Cập nhật hạng thành viên" },
+    ],
+  },
+
   // 13. Quan ly vai tro
   {
     id: 13,

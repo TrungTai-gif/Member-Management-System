@@ -580,6 +580,10 @@ const SponsorDetail = ({
             <span className={styles.mobileK}>Sản phẩm đóng góp</span>
             <span className={styles.mobileV}>{record.product || "-"}</span>
           </div>
+          <div className={styles.mobileKv}>
+            <span className={styles.mobileK}>Người nhận</span>
+            <span className={styles.mobileV}>{record.receivedBy || "-"}</span>
+          </div>
         </div>
 
         <div className={styles.mobileCard}>
@@ -648,6 +652,13 @@ const SponsorDetail = ({
           <Input
             label="Ngày tài trợ"
             value={record.date ?? ""}
+            readOnly
+            onChange={() => { }}
+            className={styles.field}
+          />
+          <Input
+            label="Người nhận"
+            value={record.receivedBy ?? ""}
             readOnly
             onChange={() => { }}
             className={styles.field}

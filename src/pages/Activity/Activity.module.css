@@ -237,6 +237,21 @@
   background: var(--color-gray-50);
 }
 
+.file-server-link {
+  cursor: pointer;
+  color: var(--color-orange-500);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  justify-content: flex-start;
+  text-align: left;
+  font: inherit;
+}
+
+.file-server-link:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .file-unavailable {
   cursor: not-allowed;
 }
@@ -246,6 +261,22 @@
   margin-top: var(--sp-04);
   color: var(--color-orange-500);
   font-size: var(--fs-14);
+}
+
+.file-download-btn,
+.file-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.file-download-btn:disabled,
+.file-link-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .wide-button {

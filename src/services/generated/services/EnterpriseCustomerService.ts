@@ -3,18 +3,19 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { EnterpriseCustomer } from '../models/EnterpriseCustomer';
+import type { MemberCsvImportResult } from '../models/MemberCsvImportResult';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class EnterpriseCustomerService {
     /**
      * @param requestBody
-     * @returns any OK
+     * @returns EnterpriseCustomer OK
      * @throws ApiError
      */
     public static postApiEnterpriseCustomer(
         requestBody?: EnterpriseCustomer,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<EnterpriseCustomer> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/EnterpriseCustomer',
@@ -30,7 +31,7 @@ export class EnterpriseCustomerService {
      * @param targetCustomer
      * @param address
      * @param searchText
-     * @returns any OK
+     * @returns EnterpriseCustomer OK
      * @throws ApiError
      */
     public static getApiEnterpriseCustomer(
@@ -41,7 +42,7 @@ export class EnterpriseCustomerService {
         targetCustomer?: string,
         address?: string,
         searchText?: string,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<Array<EnterpriseCustomer>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/EnterpriseCustomer/{pageNumber}/{pageSize}/{field}/{market}',
@@ -138,6 +139,41 @@ export class EnterpriseCustomerService {
             },
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param activateOnlyAfterPayment
+     * @param sendPaymentEmail
+     * @param formData
+     * @returns MemberCsvImportResult OK
+     * @throws ApiError
+     */
+    public static postApiEnterpriseCustomerImportCsv(
+        activateOnlyAfterPayment: boolean = true,
+        sendPaymentEmail: boolean = true,
+        formData?: {
+            File?: Blob;
+        },
+    ): CancelablePromise<MemberCsvImportResult> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/EnterpriseCustomer/import-csv',
+            query: {
+                'activateOnlyAfterPayment': activateOnlyAfterPayment,
+                'sendPaymentEmail': sendPaymentEmail,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+    /**
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiEnterpriseCustomerImportTemplate(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/EnterpriseCustomer/import-template',
         });
     }
 }

@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { IndividualFormValues } from '../models/IndividualFormValues';
+import type { MemberCsvImportResult } from '../models/MemberCsvImportResult';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -130,6 +131,41 @@ export class IndividualService {
                 'boardTitle': boardTitle,
                 'searchText': searchText,
             },
+        });
+    }
+    /**
+     * @param activateOnlyAfterPayment
+     * @param sendPaymentEmail
+     * @param formData
+     * @returns MemberCsvImportResult OK
+     * @throws ApiError
+     */
+    public static postApiIndividualImportCsv(
+        activateOnlyAfterPayment: boolean = true,
+        sendPaymentEmail: boolean = true,
+        formData?: {
+            File?: Blob;
+        },
+    ): CancelablePromise<MemberCsvImportResult> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Individual/import-csv',
+            query: {
+                'activateOnlyAfterPayment': activateOnlyAfterPayment,
+                'sendPaymentEmail': sendPaymentEmail,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+    /**
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiIndividualImportTemplate(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Individual/import-template',
         });
     }
 }

@@ -11,6 +11,8 @@ export interface SponsorBackendDto {
   files: string[];
   fileNames?: string[] | null;
   recipient?: string;
+  receivedBy?: string | null;
+  receivedByUserName?: string | null;
   createdDate?: string;
   updatedDate?: string;
 }

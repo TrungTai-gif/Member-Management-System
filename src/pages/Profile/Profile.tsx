@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import ProfileForm from "../../features/ProfileForm/ProfileForm";
+import TwoFactorSection from "../../features/ProfileForm/TwoFactorSection";
 import { useAuth } from "../../context/AuthContext";
 
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
@@ -77,6 +78,7 @@ const Profile: React.FC = () => {
           onCancel={handleCancelEdit}
           onSave={handleSave}
         />
+        {!isEditing && <TwoFactorSection />}
       </section>
 
       <ConfirmModal

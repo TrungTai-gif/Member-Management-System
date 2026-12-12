@@ -656,4 +656,33 @@ describe("Sponsor Integration (IT-SPON-01, IT-SPON-02)", () => {
       expect(searchUrls.some((u) => u.includes("Alta"))).toBe(true);
     });
   });
+
+  test("IT-SPON-03: hiển thị Người nhận từ API trên bảng và modal chi tiết tài trợ", async () => {
+    server.use(
+      http.get("/api/Sponsor/admin/:from/:to/:memberCode/:page/:size", () =>
+        HttpResponse.json([
+          {
+            ...initialSponsors[0],
+            receivedBy: "Nguyễn Văn Tài",
+            receivedByUserName: "HCA001",
+            fileNames: [],
+          },
+        ]),
+      ),
+      http.get("/api/Sponsor/admin/count/:from/:to/:memberCode", () =>
+        HttpResponse.json({ count: 1, sum: 50000000 }),
+      ),
+    );
+    setupSponsorApp(["9.1", "9.2", "9.3"], false);
+
+    const table = await screen.findByRole("table");
+    expect(await within(table).findByText("Nguyễn Văn Tài")).toBeVisible();
+
+    await userEvent.click(
+      within(table).getByRole("button", { name: /Chi tiết/i }),
+    );
+    expect(await screen.findByLabelText("Người nhận")).toHaveTextContent(
+      "Nguyễn Văn Tài",
+    );
+  });
 });

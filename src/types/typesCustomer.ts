@@ -52,7 +52,10 @@ export interface EnterpriseFormValues {
   leader: Contact;
   contacts: Contact[];
   clubs: string[];
-  // 10. Thông tin tài khoản
+  // 10. Thông tin tài khoản & Hạng hội viên
+  memberTierId?: number | null;
+  memberTierName?: string | null;
+  isAffiliate?: boolean;
   isActive: boolean;
 }
 

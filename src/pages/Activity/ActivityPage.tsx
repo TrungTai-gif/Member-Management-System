@@ -109,6 +109,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
     <ActivityForm
       key={`${id || "new"}-${mode}`}
       mode={mode}
+      activityId={activity?.id}
       initialValues={activity ?? emptyActivity()}
       onSave={handleSave}
       onClose={() => goBack("/activities")}

@@ -15,6 +15,8 @@ export interface PaymentBackendDto {
   billNumber: string;
   note: string;
   memberName?: string;
+  receivedBy?: string;
+  receivedByUserName?: string;
 }
 
 export interface PaymentStatusDto {

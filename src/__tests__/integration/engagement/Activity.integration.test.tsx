@@ -84,10 +84,14 @@ const setupActivityApi = (
   const records: EventDto[] = JSON.parse(JSON.stringify(initial));
   const reads: URL[] = [],
     counts: URL[] = [],
-    searches: URL[] = [];
+    searches: URL[] = [],
+    detailReads: number[] = [];
   const posts: EventDto[] = [],
     puts: Array<{ id: number; body: EventDto }> = [],
-    deletes: number[] = [];
+    deletes: number[] = [],
+    uploads: Array<{ id: number; files: string[] }> = [],
+    downloads: Array<{ id: number; fileName: string }> = [],
+    fileDeletes: Array<{ id: number; fileName: string }> = [];
   const filtered = (request: Request, from: string, to: string) => {
     const keyword =
       new URL(request.url).searchParams.get("searchText") || "___@_@___";
@@ -127,10 +131,66 @@ const setupActivityApi = (
       searches.push(new URL(request.url));
       return HttpResponse.json(members);
     }),
-    http.get("/api/Event/:id", () => {
-      throw new Error(
-        "Activity detail must use the paged lookup, not GET /Event/:id",
-      );
+    http.get("/api/Event/:id", ({ params }) => {
+      const id = Number(params.id);
+      detailReads.push(id);
+      const found = records.find((item) => item.eventId === id);
+      if (!found) {
+        return HttpResponse.json(
+          { message: "Hoạt động không tồn tại" },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json(found);
+    }),
+    http.post("/api/Event/:eventId/files", async ({ params, request }) => {
+      const id = Number(params.eventId);
+      const formData = await request.formData();
+      const files: string[] = [];
+      formData.forEach((value) => {
+        if (
+          typeof value === "object" &&
+          value !== null &&
+          "name" in value &&
+          typeof (value as File).name === "string" &&
+          (value as File).name
+        ) {
+          files.push((value as File).name);
+        }
+      });
+      uploads.push({ id, files });
+      const found = records.find((item) => item.eventId === id);
+      if (found) {
+        found.fileNames = Array.from(
+          new Set([...(found.fileNames ?? []), ...files]),
+        );
+      }
+      return HttpResponse.json(found?.fileNames ?? files, { status: 200 });
+    }),
+    http.get("/api/Event/download/:eventId/:fileName", ({ params }) => {
+      const id = Number(params.eventId);
+      const fileName = decodeURIComponent(String(params.fileName ?? ""));
+      downloads.push({ id, fileName });
+      const found = records.find((item) => item.eventId === id);
+      if (!found || !found.fileNames?.includes(fileName)) {
+        return new HttpResponse("Not found", { status: 404 });
+      }
+      return new HttpResponse(new Blob([`file:${fileName}`]), {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    }),
+    http.delete("/api/Event/:eventId/files/:fileName", ({ params }) => {
+      const id = Number(params.eventId);
+      const fileName = decodeURIComponent(String(params.fileName ?? ""));
+      fileDeletes.push({ id, fileName });
+      const found = records.find((item) => item.eventId === id);
+      if (found) {
+        found.fileNames = (found.fileNames ?? []).filter(
+          (name) => name !== fileName,
+        );
+      }
+      return HttpResponse.json(found?.fileNames ?? []);
     }),
     http.post("/api/Event", async ({ request }) => {
       const body = (await request.json()) as EventDto;
@@ -138,6 +198,7 @@ const setupActivityApi = (
       const saved = {
         ...body,
         eventId: Math.max(0, ...records.map((item) => item.eventId || 0)) + 1,
+        fileNames: body.fileNames ?? [],
       };
       records.unshift(saved);
       return HttpResponse.json(saved, { status: 201 });
@@ -164,7 +225,19 @@ const setupActivityApi = (
       return HttpResponse.json(true);
     }),
   );
-  return { records, reads, counts, searches, posts, puts, deletes };
+  return {
+    records,
+    reads,
+    detailReads,
+    counts,
+    searches,
+    posts,
+    puts,
+    deletes,
+    uploads,
+    downloads,
+    fileDeletes,
+  };
 };
 let api: ReturnType<typeof setupActivityApi>;
 beforeEach(() => {
@@ -721,10 +794,8 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await findRow("Hoạt động vừa tạo");
     expect(api.posts[0].eventOptions).toEqual(["committee"]);
   });
-  test("DETAIL: resolves past 1000 records and displays readonly content instead of a fake editable form", async () => {
-    api = setupActivityApi(
-      Array.from({ length: 1001 }, (_, index) => makeEvent(index + 1)),
-    );
+  test("DETAIL: loads activity directly via GET /api/Event/:id without scanning paged lists", async () => {
+    api = setupActivityApi([makeEvent(1001)]);
     mountActivity("/activities/1001");
     expect(
       await within(
@@ -744,10 +815,8 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
         .getAllByRole("textbox")
         .every((field) => field.getAttribute("aria-readonly") === "true"),
     ).toBe(true);
-    expect(api.reads.map((url) => url.pathname)).toEqual([
-      "/api/Event/events/1900-01-01/2999-12-31/1/1000",
-      "/api/Event/events/1900-01-01/2999-12-31/2/1000",
-    ]);
+    expect(api.detailReads).toEqual([1001]);
+    expect(api.reads).toEqual([]);
     expect(
       screen.queryByRole("button", { name: "Cập nhật" }),
     ).not.toBeInTheDocument();
@@ -1093,7 +1162,8 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     expect(screen.getByRole("main")).toHaveTextContent(
       /Tổng số Khách hàng\s*9/,
     );
-    expect(api.reads).toHaveLength(1);
+    expect(api.detailReads).toEqual([1]);
+    expect(api.reads).toEqual([]);
     expect(api.searches).toHaveLength(1);
   });
   test("UPCOMING: registered participants remain not started, with no attendance time or absence", async () => {
@@ -1301,5 +1371,144 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     } finally {
       release.resolve();
     }
+  });
+});
+
+describe("IT-ACT-04 – file attachments & invited/check-in participant statuses", () => {
+  const origCreateObjectUrl = URL.createObjectURL;
+  const origRevokeObjectUrl = URL.revokeObjectURL;
+
+  beforeEach(() => {
+    URL.createObjectURL = jest.fn(() => "blob:mock-url");
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  afterEach(() => {
+    URL.createObjectURL = origCreateObjectUrl;
+    URL.revokeObjectURL = origRevokeObjectUrl;
+  });
+
+  test("ATTACHMENT: create uploads attachment, detail triggers download endpoint, edit replaces file", async () => {
+    const clickAnchorSpy = jest
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+
+    try {
+      const { router } = mountActivity("/activities/new");
+      await fillCreate("Hoạt động có tài liệu");
+      const fileInput = screen.getByLabelText("Chọn tệp đính kèm");
+      const firstFile = new File(["hello"], "ke-hoach.pdf", {
+        type: "application/pdf",
+      });
+      await userEvent.upload(fileInput, firstFile);
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await waitFor(() => expect(api.uploads).toHaveLength(1), {
+        timeout: 5000,
+      });
+      const createdId = api.uploads[0].id;
+      expect(api.uploads[0].files).toEqual(["ke-hoach.pdf"]);
+
+      await act(async () => {
+        await router.navigate(`/activities/${createdId}`);
+      });
+      const fileButton = await screen.findByRole(
+        "button",
+        { name: "ke-hoach.pdf" },
+        { timeout: 5000 },
+      );
+      await userEvent.click(fileButton);
+      await waitFor(() => expect(api.downloads).toHaveLength(1), {
+        timeout: 5000,
+      });
+      expect(api.downloads[0]).toEqual({
+        id: createdId,
+        fileName: "ke-hoach.pdf",
+      });
+
+      await act(async () => {
+        await router.navigate(`/activities/${createdId}/edit`);
+      });
+      const editInput = await screen.findByLabelText(
+        "Chọn tệp đính kèm",
+        {},
+        { timeout: 5000 },
+      );
+      const nextFile = new File(["updated"], "chuong-trinh-v2.pdf", {
+        type: "application/pdf",
+      });
+      await userEvent.upload(editInput, nextFile);
+      await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+      await waitFor(() => expect(api.fileDeletes).toHaveLength(1), {
+        timeout: 5000,
+      });
+      expect(api.fileDeletes[0]).toEqual({
+        id: createdId,
+        fileName: "ke-hoach.pdf",
+      });
+      expect(api.uploads[1]).toEqual({
+        id: createdId,
+        files: ["chuong-trinh-v2.pdf"],
+      });
+    } finally {
+      clickAnchorSpy.mockRestore();
+    }
+  });
+
+  test("PARTICIPANTS-STATUS: renders invited/registered/checked-in rows without calling Search and shows real absent count", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: "2000-01-01T12:00:00Z",
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00Z",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+            registerDate: "1999-12-20T09:00:00Z",
+            checkedInAt: null,
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Invited",
+            isInvited: true,
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 3,
+          invitedCount: 1,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    expect(within(table).getByText("Công ty A")).toBeInTheDocument();
+    expect(within(table).getByText("Công ty B")).toBeInTheDocument();
+    expect(within(table).getByText("Công ty C")).toBeInTheDocument();
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(within(table).getAllByText("Không tham gia")).toHaveLength(2);
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*3/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*2/,
+    );
+    expect(api.searches).toEqual([]);
   });
 });

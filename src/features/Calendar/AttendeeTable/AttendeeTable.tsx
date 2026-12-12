@@ -16,8 +16,11 @@ type AttendeeTableProps = {
   loading?: boolean; // đang tải danh sách từ API
   mode: "view" | "select"; // view: xem chi tiết (có cột xác nhận), select: chọn người tham dự (có checkbox)
   selectedIds?: string[]; // mode select
+  allSelected?: boolean; // đã chọn hết toàn bộ mọi trang
+  someSelected?: boolean; // có ít nhất 1 mục khớp được chọn (trạng thái indeterminate)
+  selectAllDisabled?: boolean;
   onToggle?: (id: string) => void; // mode select: chọn 1 dòng
-  onToggleAll?: (checked: boolean) => void; // mode select: chọn tất cả
+  onToggleAll?: (checked: boolean) => void; // mode select: chọn tất cả các trang
   extraEmails?: string[]; // mode view: email ngoài danh sách (hàng "Khác")
   extra?: React.ReactNode; // mode select: vùng nhập email ("Khác") đặt dưới bảng
   startIndex?: number; // Số thứ tự của dòng đầu (khi phân trang: (trang - 1) * số dòng mỗi trang)
@@ -30,6 +33,9 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
   loading = false,
   mode,
   selectedIds = [],
+  allSelected,
+  someSelected,
+  selectAllDisabled = false,
   onToggle,
   onToggleAll,
   extraEmails = [],
@@ -39,8 +45,13 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
 }) => {
   const isSelect = mode === "select";
   const allChecked =
-    attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
-  const someChecked = attendees.some((a) => selectedIds.includes(a.id));
+    allSelected !== undefined
+      ? allSelected
+      : attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
+  const someChecked =
+    someSelected !== undefined
+      ? someSelected
+      : attendees.some((a) => selectedIds.includes(a.id));
 
   const columns = useMemo<TableColumn<Attendee>[]>(() => {
     const cols: TableColumn<Attendee>[] = [
@@ -67,6 +78,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
           <Checkbox
             checked={allChecked}
             indeterminate={someChecked && !allChecked}
+            disabled={selectAllDisabled || (loading && !allChecked && !someChecked)}
             onChange={(e) => onToggleAll?.(e.target.checked)}
           />
         ),
@@ -98,6 +110,8 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
     isSelect,
     allChecked,
     someChecked,
+    selectAllDisabled,
+    loading,
     selectedIds,
     onToggle,
     onToggleAll,

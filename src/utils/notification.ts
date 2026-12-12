@@ -172,7 +172,7 @@ export const validateNotificationForm = (
     errors.extraEmails =
       "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.";
   }
-  if (v.recipientIds.length === 0) {
+  if (v.recipientIds.length === 0 && getCheckedEmails(v.extraEmails).length === 0) {
     errors.recipients = "Vui lòng chọn ít nhất một người nhận";
   }
 
@@ -190,6 +190,7 @@ export const buildNotificationPayload = (
     ? now
     : buildDateTime(v.sendDate, v.sendHour, v.sendMinute);
 
+  const externalEmails = getCheckedEmails(v.extraEmails);
   return {
     id,
     title: v.title.trim(),
@@ -200,6 +201,7 @@ export const buildNotificationPayload = (
     recipientIds: Array.from(
       new Set(v.recipientIds.map((id) => id.trim()).filter(Boolean)),
     ),
+    ...(externalEmails.length > 0 ? { externalEmails } : {}),
     creator: creator.trim(),
     createdAt: now.toISOString(),
     status: "Pending",

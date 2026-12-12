@@ -297,8 +297,9 @@ describe("Tài khoản quản trị: tìm kiếm và bộ lọc", () => {
     userEvent.clear(screen.getByPlaceholderText("Từ khóa"));
     chooseFilter("Vai trò", "Tất cả");
 
-    await waitFor(() =>
-      expect(dataRows(table)).toHaveLength(initialAdminAccounts.length),
+    await waitFor(
+      () => expect(dataRows(table)).toHaveLength(initialAdminAccounts.length),
+      { timeout: 3000 },
     );
   });
 

@@ -298,4 +298,85 @@ export const authHandlers = [
     }
     return new HttpResponse("Không tìm thấy thông tin hồ sơ", { status: 404 });
   }),
+
+  // 9. Trạng thái 2FA cho hồ sơ cá nhân: GET /api/2fa/status
+  http.get("/api/2fa/status", () =>
+    HttpResponse.json({
+      twoFactorEnabled: false,
+      hasEmail: true,
+      lastAccess: null,
+    }),
+  ),
+
+  // 10. Quên mật khẩu Admin 4 bước: forgot-password -> verify-otp -> (verify-2fa) -> reset-password
+  http.post("/api/Authenticate/admin/forgot-password", async ({ request }) => {
+    await delay(50);
+    const body = (await request.json()) as { userNameOrEmail?: string };
+    const key = (body.userNameOrEmail || "").trim().toLowerCase();
+    const account = authAccounts.find((a) => a.userName.toLowerCase() === key);
+    if (!account) {
+      return HttpResponse.json(
+        { message: "Email hoặc tài khoản không tồn tại trong hệ thống." },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      message: "Đã gửi mã OTP qua email.",
+      requiresTwoFactor: false,
+      maskedEmail: account.userName,
+      expiresInMinutes: 10,
+    });
+  }),
+
+  http.post("/api/Authenticate/admin/verify-otp", async ({ request }) => {
+    await delay(50);
+    const body = (await request.json()) as { userNameOrEmail?: string; otp?: string };
+    if ((body.otp || "").trim() !== MOCK_RESET_CODE) {
+      return HttpResponse.json(
+        { valid: false, requiresTwoFactor: false, resetToken: null, message: "Mã OTP không đúng hoặc đã hết hạn." },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      valid: true,
+      requiresTwoFactor: false,
+      resetToken: "mock-reset-token",
+      message: "Xác thực OTP thành công.",
+    });
+  }),
+
+  http.post("/api/Authenticate/admin/verify-2fa", async ({ request }) => {
+    await delay(50);
+    const body = (await request.json()) as { totpCode?: string; resetToken?: string };
+    if ((body.totpCode || "").trim() !== MOCK_RESET_CODE) {
+      return HttpResponse.json(
+        { valid: false, resetToken: null, message: "Mã xác thực Authenticator không đúng." },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      valid: true,
+      resetToken: body.resetToken || "mock-reset-token-2fa",
+      message: "Xác thực 2FA thành công.",
+    });
+  }),
+
+  http.post("/api/Authenticate/admin/reset-password", async ({ request }) => {
+    await delay(50);
+    const body = (await request.json()) as {
+      userNameOrEmail?: string;
+      otp?: string;
+      resetToken?: string;
+      newPassword?: string;
+    };
+    const key = (body.userNameOrEmail || "").trim().toLowerCase();
+    const account = authAccounts.find((a) => a.userName.toLowerCase() === key);
+    if (account && body.newPassword) {
+      account.password = body.newPassword;
+    }
+    return HttpResponse.json({
+      succeeded: true,
+      message: "Đặt lại mật khẩu thành công.",
+    });
+  }),
 ];

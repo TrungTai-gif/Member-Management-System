@@ -149,10 +149,118 @@ export const activityHandlers = [
       eventAbstraction: body.eventAbstraction?.trim() || "",
       eventOptions: body.eventOptions || [],
       joinEvents: [],
+      fileNames: body.fileNames || [],
     };
     activities.unshift(newActivity);
     return HttpResponse.json(newActivity, { status: 201 });
   }),
+
+  // 7. Lấy danh sách file đính kèm: GET /api/Event/:eventId/files
+  http.get("/api/Event/:eventId/files", async ({ params }) => {
+    await delay(50);
+    const id = Number(params.eventId);
+    const found = activities.find((item) => item.eventId === id);
+    if (!found) {
+      return new HttpResponse("Không tìm thấy hoạt động", { status: 404 });
+    }
+    return HttpResponse.json(found.fileNames ?? []);
+  }),
+
+  // 8. Upload file đính kèm: POST /api/Event/:eventId/files
+  http.post("/api/Event/:eventId/files", async ({ params, request }) => {
+    await delay(50);
+    const id = Number(params.eventId);
+    const found = activities.find((item) => item.eventId === id);
+    if (!found) {
+      return new HttpResponse("Không tìm thấy hoạt động", { status: 404 });
+    }
+    const formData = await request.formData();
+    const uploadedNames: string[] = [];
+    formData.forEach((value) => {
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        "name" in value &&
+        typeof (value as File).name === "string" &&
+        (value as File).name
+      ) {
+        uploadedNames.push((value as File).name);
+      }
+    });
+    found.fileNames = Array.from(
+      new Set([...(found.fileNames ?? []), ...uploadedNames]),
+    );
+    return HttpResponse.json(found.fileNames, { status: 200 });
+  }),
+
+  // 9. Tải file đính kèm: GET /api/Event/download/:eventId/:fileName
+  http.get("/api/Event/download/:eventId/:fileName", async ({ params }) => {
+    await delay(50);
+    const id = Number(params.eventId);
+    const fileName = decodeURIComponent(String(params.fileName ?? ""));
+    const found = activities.find((item) => item.eventId === id);
+    if (!found || !found.fileNames?.includes(fileName)) {
+      return new HttpResponse("Không tìm thấy tệp", { status: 404 });
+    }
+    return new HttpResponse(new Blob([`Mock file: ${fileName}`]), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": `attachment; filename="${fileName}"`,
+      },
+    });
+  }),
+
+  // 10. Xóa file đính kèm: DELETE /api/Event/:eventId/files/:fileName
+  http.delete("/api/Event/:eventId/files/:fileName", async ({ params }) => {
+    await delay(50);
+    const id = Number(params.eventId);
+    const fileName = decodeURIComponent(String(params.fileName ?? ""));
+    const found = activities.find((item) => item.eventId === id);
+    if (!found) {
+      return new HttpResponse("Không tìm thấy hoạt động", { status: 404 });
+    }
+    found.fileNames = (found.fileNames ?? []).filter((name) => name !== fileName);
+    return HttpResponse.json(found.fileNames, { status: 200 });
+  }),
+
+  // 11. Check-in thành viên: POST /api/Event/:eventId/check-in/:memberCode
+  http.post(
+    "/api/Event/:eventId/check-in/:memberCode",
+    async ({ params, request }) => {
+      await delay(50);
+      const id = Number(params.eventId);
+      const memberCode = String(params.memberCode ?? "");
+      const status =
+        new URL(request.url).searchParams.get("status") || "Attended";
+      const found = activities.find((item) => item.eventId === id);
+      if (!found) {
+        return new HttpResponse("Không tìm thấy hoạt động", { status: 404 });
+      }
+      const now = new Date().toISOString();
+      if (!found.joinEvents) found.joinEvents = [];
+      const existing = found.joinEvents.find((j) => j.memberCode === memberCode);
+      if (existing) {
+        existing.status = status;
+        if (status.toLowerCase() === "attended") {
+          existing.checkedInAt = now;
+        }
+      } else {
+        found.joinEvents.push({
+          memberCode,
+          eventId: id,
+          registerDate: now,
+          status,
+          checkedInAt: status.toLowerCase() === "attended" ? now : null,
+        });
+      }
+      return HttpResponse.json({
+        memberCode,
+        status,
+        checkedInAt: status.toLowerCase() === "attended" ? now : null,
+      });
+    },
+  ),
 
   // 7. Cập nhật hoạt động: PUT /api/Event/:id
   http.put("/api/Event/:id", async ({ params, request }) => {
