@@ -142,9 +142,9 @@ describe("notificationRecipients.ts", () => {
     test.each([
       ["Executive", "1"],
       ["Enterprise", "2"],
-      ["Individual", "3"],
+      ["IndividualPartner", "3"],
       ["CustomerPartner", "4"],
-      ["IndividualPartner", "5"],
+      ["Individual", "5"],
     ])("2.1 loại thành viên '%s' đổi sang mã '%s'", (value, code) => {
       expect(recipientFilterCode(value, "memberType")).toBe(code);
     });
@@ -153,9 +153,9 @@ describe("notificationRecipients.ts", () => {
       ["1", "1"],
       ["Ban chấp hành", "1"],
       ["Khách hàng doanh nghiệp", "2"],
-      ["Khách hàng cá nhân", "3"],
+      ["Đối tác cá nhân", "3"],
       ["Đối tác doanh nghiệp", "4"],
-      ["Đối tác cá nhân", "5"],
+      ["Khách hàng cá nhân", "5"],
     ])("2.2 loại thành viên '%s' ra mã '%s'", (value, code) => {
       expect(recipientFilterCode(value, "memberType")).toBe(code);
     });
@@ -389,9 +389,9 @@ describe("notificationRecipients.ts", () => {
         const labels = [
           "Ban chấp hành",
           "Khách hàng doanh nghiệp",
-          "Khách hàng cá nhân",
-          "Đối tác doanh nghiệp",
           "Đối tác cá nhân",
+          "Đối tác doanh nghiệp",
+          "Khách hàng cá nhân",
         ];
         expect(mapNotificationRecipient(makeMember(), n).memberType).toBe(
           labels[n - 1],
@@ -708,7 +708,7 @@ describe("notificationRecipients.ts", () => {
       expect(
         filterNotificationRecipients(list, {
           ...noFilters,
-          memberType: "3",
+          memberType: "5",
         }).map((r) => r.id),
       ).toEqual(["A"]);
       expect(
@@ -809,10 +809,11 @@ describe("notificationRecipients.ts", () => {
     test.each([
       ["1", 1],
       ["Ban chấp hành", 1],
-      ["Khách hàng cá nhân", 3],
+      ["Đối tác cá nhân", 3],
       ["Đối tác doanh nghiệp", 4],
-      ["Individual", 3],
-      ["IndividualPartner", 5],
+      ["Khách hàng cá nhân", 5],
+      ["IndividualPartner", 3],
+      ["Individual", 5],
     ])("8.6 loại thành viên '%s' ra mã %i", (memberType, expected) => {
       expect(
         notificationRecipientQuery({ ...noFilters, memberType }, "", 1, 10)

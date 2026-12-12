@@ -28,6 +28,47 @@ const vietQrOrders = new Map<
   }
 >();
 
+// Lọc danh sách tổng hợp hội phí cho endpoint phân trang và đếm
+const filterPaymentSummaries = (request: Request): PaymentSummaryDto[] => {
+  const url = new URL(request.url);
+  const status = (url.searchParams.get("status") || "all").toLowerCase();
+  const memberType = (url.searchParams.get("memberType") || "All").toLowerCase();
+  const searchText = (url.searchParams.get("searchText") || "")
+    .trim()
+    .toLowerCase();
+  const fromDate = url.searchParams.get("fromDate") || "";
+  const toDate = url.searchParams.get("toDate") || "";
+  const activeStatus = (url.searchParams.get("activeStatus") || "Active").toLowerCase();
+
+  return paymentSummaries.filter((item) => {
+    const isDeleted = Boolean((item as { isDeleted?: boolean }).isDeleted);
+    const isActive = (item as { isActive?: boolean }).isActive ?? true;
+    if (activeStatus === "active" && (isDeleted || !isActive)) return false;
+    if (activeStatus === "inactive" && (isDeleted || isActive)) return false;
+    if (activeStatus === "deleted" && !isDeleted) return false;
+    if (activeStatus === "all" && isDeleted) return false;
+
+    if (memberType !== "all") {
+      const code = (item.loginCode || "").toLowerCase();
+      if (memberType === "enterprise" && !code.startsWith("dn")) return false;
+      if (memberType === "individual" && !code.startsWith("cn")) return false;
+    }
+
+    const debt = Number(item.haveToPay ?? 0);
+    if (status === "paid" && debt > 0) return false;
+    if (status === "unpaid" && debt <= 0) return false;
+
+    if (fromDate && item.paymentDate && item.paymentDate < fromDate) return false;
+    if (toDate && item.paymentDate && item.paymentDate > toDate) return false;
+
+    if (searchText) {
+      const target = `${item.loginCode} ${item.fullName} ${item.email} ${item.phoneNumber}`.toLowerCase();
+      if (!target.includes(searchText)) return false;
+    }
+    return true;
+  });
+};
+
 // Khởi tạo và thiết lập các bộ bắt HTTP request cho Hội phí và Thanh toán
 export const memberFeeHandlers = [
   // Lấy toàn bộ danh sách định mức hội phí thường niên
@@ -345,6 +386,49 @@ export const memberFeeHandlers = [
       orderCode,
       appliedAmount: order.expectedAmount,
       createdPaymentsCount: order.targetYears.length,
+    });
+  }),
+
+  // Lấy danh sách công nợ hội phí phân trang: GET /api/Payment/paged
+  http.get("/api/Payment/paged", ({ request }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const url = new URL(request.url);
+    const pageNumber = Math.max(1, Number(url.searchParams.get("pageNumber")) || 1);
+    const pageSize = Math.max(1, Number(url.searchParams.get("pageSize")) || 20);
+    const filtered = filterPaymentSummaries(request);
+    const start = (pageNumber - 1) * pageSize;
+    const items = filtered.slice(start, start + pageSize);
+    const totalHaveToPay = filtered.reduce(
+      (sum, item) => sum + Number(item.haveToPay ?? 0),
+      0,
+    );
+    const totalCollectedAmount = filtered.reduce(
+      (sum, item) => sum + Number(item.amountMoney ?? 0),
+      0,
+    );
+    return HttpResponse.json({
+      items,
+      totalCount: filtered.length,
+      pageNumber,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
+      totalHaveToPay,
+      totalAdvancePaidAmount: 0,
+      totalCollectedAmount,
+    });
+  }),
+
+  // Đếm & tính tổng công nợ hội phí: GET /api/Payment/paged/count
+  http.get("/api/Payment/paged/count", ({ request }) => {
+    if (shouldPassthrough("payment")) return passthrough();
+    const filtered = filterPaymentSummaries(request);
+    const sum = filtered.reduce(
+      (acc, item) => acc + Number(item.haveToPay ?? 0),
+      0,
+    );
+    return HttpResponse.json({
+      count: filtered.length,
+      sum,
     });
   }),
 

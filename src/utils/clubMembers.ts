@@ -16,9 +16,6 @@ const memberLabels: Record<number, string> = {
   5: "Khách hàng cá nhân",
 };
 
-// Search/count dùng mã 3 cho khách hàng cá nhân, mã 5 cho đối tác cá nhân.
-const countTypes: Record<number, number> = { 3: 5, 5: 3 };
-
 // Lấy đủ kết quả Search trước khi loại thành viên cũ và tính số trang còn lại.
 export const loadMemberSearch = async (
   searchText = "",
@@ -26,10 +23,7 @@ export const loadMemberSearch = async (
   memberType = 0,
 ): Promise<SearchMemberDto[]> => {
   const params = { memberType, searchText, signal };
-  const count = await searchCount({
-    ...params,
-    memberType: countTypes[memberType] ?? memberType,
-  });
+  const count = await searchCount(params);
   if (!count || signal?.aborted) return [];
   const records: SearchMemberDto[] = await search({
     ...params,

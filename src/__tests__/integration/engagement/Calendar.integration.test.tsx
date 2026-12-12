@@ -130,9 +130,9 @@ function setupCalendarApi(
       const typeCodes: Record<string, string> = {
         Executive: "1",
         Enterprise: "2",
-        Individual: "3",
+        IndividualPartner: "3",
         CustomerPartner: "4",
-        IndividualPartner: "5",
+        Individual: "5",
       };
       if (
         String(params.memberType) !== "0" &&
@@ -309,7 +309,7 @@ async function showMonth(date: Date) {
 }
 async function findDay(title: string) {
   const main = within(await screen.findByRole("main", {}, { timeout: 5000 }));
-  await main.findByText(title, { exact: true }, { timeout: 5000 });
+  await main.findAllByText(title, { exact: true }, { timeout: 5000 });
   const day = main
     .getAllByRole("button", { hidden: true })
     .find(
@@ -906,11 +906,24 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     await fillForm();
     const table = screen.getByRole("table");
     await within(table).findByText("DN001", {}, { timeout: 5000 });
-    await userEvent.click(within(table).getAllByRole("checkbox")[0]);
-    await waitFor(
-      () => expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0),
-      { timeout: 5000 },
-    );
+    const clickSelectAllAndWait = async (expectedText: RegExp) => {
+      const headerCheckbox = within(table).getAllByRole(
+        "checkbox",
+      )[0] as HTMLInputElement;
+      await act(async () => {
+        headerCheckbox.click();
+        const deadline = Date.now() + 5000;
+        do {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        } while (headerCheckbox.disabled && Date.now() < deadline);
+      });
+      await waitFor(
+        () => expect(screen.getAllByText(expectedText).length).toBeGreaterThan(0),
+        { timeout: 5000 },
+      );
+    };
+    await clickSelectAllAndWait(/^Đã chọn 7$/);
+    expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0);
     await userEvent.click(
       within(screen.getByRole("navigation", { name: "Phân trang" })).getByRole(
         "button",
@@ -931,17 +944,11 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     const last = await attendeeRow("DN007");
     expect(within(last).getByRole("checkbox")).toBeChecked();
     expect(within(table).getAllByRole("checkbox")[0]).toBeChecked();
-    await userEvent.click(within(table).getAllByRole("checkbox")[0]);
-    await waitFor(
-      () => expect(within(last).getByRole("checkbox")).not.toBeChecked(),
-      { timeout: 5000 },
-    );
+    await clickSelectAllAndWait(/^Đã chọn 0$/);
+    expect(within(last).getByRole("checkbox")).not.toBeChecked();
     expect(screen.getAllByText(/^Đã chọn 0$/).length).toBeGreaterThan(0);
-    await userEvent.click(within(table).getAllByRole("checkbox")[0]);
-    await waitFor(
-      () => expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0),
-      { timeout: 5000 },
-    );
+    await clickSelectAllAndWait(/^Đã chọn 7$/);
+    expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0);
     const search = screen.getByPlaceholderText("Từ khóa");
     await userEvent.paste(search, "Thành viên 1");
     fireEvent.keyDown(search, { key: "Enter" });

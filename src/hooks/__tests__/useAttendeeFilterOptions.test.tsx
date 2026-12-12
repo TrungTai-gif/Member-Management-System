@@ -43,9 +43,9 @@ describe("useAttendeeFilterOptions — danh mục API và bộ lọc cố địn
       { label: "Tất cả", value: "" },
       { label: "Ban chấp hành", value: "1" },
       { label: "Khách hàng doanh nghiệp", value: "2" },
-      { label: "Khách hàng cá nhân", value: "3" },
+      { label: "Đối tác cá nhân", value: "3" },
       { label: "Đối tác doanh nghiệp", value: "4" },
-      { label: "Đối tác cá nhân", value: "5" },
+      { label: "Khách hàng cá nhân", value: "5" },
     ]);
     expect(result.current.options.scale.map((option) => option.value)).toEqual(["", "50-100", "100-200", "200-500", "500+"]);
   });
