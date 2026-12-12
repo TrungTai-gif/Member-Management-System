@@ -230,6 +230,13 @@ const Participants = () => {
         setActivity(found);
         return;
       }
+      const needsEnrichment = found.participants.some(
+        (person) => !person.name || (!person.email && !person.code.includes("@")),
+      );
+      if (!needsEnrichment) {
+        setActivity(found);
+        return;
+      }
       const attendees = await getAttendees(controller.signal).catch(() => []);
       if (controller.signal.aborted) return;
       setActivity(enrichActivityParticipants(found, attendees));

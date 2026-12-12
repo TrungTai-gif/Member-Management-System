@@ -106,6 +106,7 @@ function setupCalendarApi(
       memberCode: string;
       type: string;
     }>,
+    detailReads: [] as number[],
     eventRequests: [] as string[],
     searches: [] as URL[],
     counts: [] as URL[],
@@ -192,6 +193,18 @@ function setupCalendarApi(
           );
         }),
       );
+    }),
+    http.get("/api/Meeting/:meetingId", ({ params }) => {
+      const id = Number(params.meetingId);
+      state.detailReads.push(id);
+      const found = store.get(id);
+      if (!found) {
+        return HttpResponse.json(
+          { message: "Không tìm thấy lịch" },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json(found);
     }),
     http.post("/api/Meeting", async ({ request }) => {
       const body = (await request.json()) as MeetingDto;
@@ -1229,13 +1242,27 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
     }
   });
 
-  test("IT-CAL-02-COLD-EDIT: URL lạnh không có cache báo không tìm thấy, không tự dựng lịch", async () => {
+  test("IT-CAL-02-COLD-EDIT: URL lạnh không có cache vẫn tải trực tiếp từ GET /api/Meeting/:id", async () => {
     mountCalendar("/calendar/meetings/901/edit");
+    const titleInput = await screen.findByRole(
+      "textbox",
+      { name: /^Tiêu đề/ },
+      { timeout: 5000 },
+    );
+    expect(titleInput).toHaveValue("Họp điều phối Calendar");
+    expect(api.detailReads).toEqual([901]);
+    expect(api.reads).toEqual([]);
+    expect(
+      screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
+    ).toBeInTheDocument();
+  });
+
+  test("IT-CAL-02-NOT-FOUND-EDIT: ID không tồn tại (404) báo không tìm thấy lịch", async () => {
+    mountCalendar("/calendar/meetings/999/edit");
     expect(
       await screen.findByText("Không tìm thấy lịch", {}, { timeout: 5000 }),
     ).toBeInTheDocument();
-    expect(api.store.has(901)).toBe(true);
-    expect(api.reads).toEqual([]);
+    expect(api.detailReads).toEqual([999]);
     expect(
       screen.queryByRole("button", { hidden: true, name: "Cập nhật" }),
     ).not.toBeInTheDocument();
@@ -1381,5 +1408,57 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     const toasts = await screen.findAllByRole("status");
     expect(toasts).toHaveLength(1);
     expect(toasts[0]).toHaveTextContent("Lấy danh sách lịch thất bại");
+  });
+
+  test("IT-CAL-03-ATTENDANCE-STATUS: chi tiết lịch hiển thị đủ 3 trạng thái Tham gia / Chưa xác nhận / Không tham gia", async () => {
+    api = setupCalendarApi(
+      [
+        makeMeeting("meeting", {
+          meetingOptions: ["KH01", "KH02", "KH03"],
+          joinMeetings: [
+            { memberCode: "KH01", meetingId: 901, status: "Confirmed" },
+            { memberCode: "KH02", meetingId: 901, status: "Declined" },
+            { memberCode: "KH03", meetingId: 901, status: "Pending" },
+          ],
+        }),
+      ],
+      [makeMember(1), makeMember(2), makeMember(3)],
+    );
+    mountCalendar("/calendar/meetings");
+    const dialog = await openDetail();
+    const table = within(dialog).getByRole("table");
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(within(table).getByText("Không tham gia")).toBeInTheDocument();
+    expect(within(table).getByText("Chưa xác nhận")).toBeInTheDocument();
+  });
+
+  test("IT-CAL-04-FULL-UPDATE: cập nhật gửi đầy đủ tiêu đề, nội dung, người chủ trì, địa điểm và thời gian", async () => {
+    mountCalendar("/calendar/meetings/901/edit");
+    const titleInput = await screen.findByRole(
+      "textbox",
+      { name: /^Tiêu đề/ },
+      { timeout: 5000 },
+    );
+    await replaceText(titleInput, "Tiêu đề đã sửa");
+    await replaceText(
+      screen.getByRole("textbox", { name: /^Nội dung/ }),
+      "Nội dung mới đầy đủ",
+    );
+    await replaceText(
+      screen.getByRole("textbox", { name: /^Địa điểm/ }),
+      "Phòng họp B2",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
+    );
+    await waitFor(() => expect(api.puts).toHaveLength(1), { timeout: 5000 });
+    expect(api.puts[0].body).toMatchObject({
+      meetingId: 901,
+      meetingTitle: "Tiêu đề đã sửa",
+      meetingAbstraction: "Nội dung mới đầy đủ",
+      meetingLocation: "Phòng họp B2",
+      meetingOrganizer: "Ban điều phối",
+      meetingType: "meeting",
+    });
   });
 });

@@ -1,12 +1,14 @@
 import type {
   ActivityGuest,
   ActivityParticipant,
+  ActivityParticipantStatus,
   ActivityRecord,
   ActivityValues,
   Audience,
 } from "../../types/typesActivity";
 import type {
   Event as ApiEvent,
+  EventParticipantItem as ApiEventParticipantItem,
   JoinEvent as ApiJoinEvent,
 } from "../../services/generated";
 
@@ -115,21 +117,111 @@ const toAudience = (memberType: unknown): Audience => {
   return "individual";
 };
 
+const normalizeParticipantStatus = (
+  rawStatus?: string | null,
+  hasCheckedIn = false,
+): ActivityParticipantStatus | null => {
+  if (hasCheckedIn) return "attended";
+  const text = String(rawStatus ?? "").trim().toLowerCase();
+  if (!text) return null;
+  if (
+    text === "attended" ||
+    text === "checkedin" ||
+    text === "checked_in" ||
+    text === "participated" ||
+    text === "joined" ||
+    text.includes("đã tham gia") ||
+    text === "tham gia"
+  ) {
+    return "attended";
+  }
+  if (
+    text === "declined" ||
+    text === "absent" ||
+    text === "notparticipated" ||
+    text === "rejected" ||
+    text.includes("không tham gia") ||
+    text.includes("từ chối")
+  ) {
+    return "declined";
+  }
+  if (
+    text === "registered" ||
+    text === "confirmed" ||
+    text.includes("đã đăng ký") ||
+    text.includes("đã xác nhận")
+  ) {
+    return "registered";
+  }
+  if (
+    text === "invited" ||
+    text === "notresponded" ||
+    text === "not_responded" ||
+    text === "pending" ||
+    text.includes("chưa phản hồi") ||
+    text.includes("được mời")
+  ) {
+    return "invited";
+  }
+  return null;
+};
+
+// Chuyển EventParticipantItem (BE trả cả người được mời + người đăng ký/check-in) sang Frontend.
+const mapParticipantItem = (
+  item: ApiEventParticipantItem,
+  eventId: number | undefined,
+  index: number,
+): ActivityParticipant => {
+  const code = item.memberCode?.trim() ?? "";
+  const checkedInAt = formatLocalDateTime(item.checkedInAt);
+  const registeredAt = formatLocalDateTime(item.registerDate);
+  const resolvedStatus =
+    normalizeParticipantStatus(item.status, Boolean(checkedInAt)) ?? "invited";
+  const attended = resolvedStatus === "attended";
+  return {
+    id: `${eventId ?? "event"}-${code || index}`,
+    code,
+    name: item.memberName?.trim() ?? "",
+    email: item.email?.trim() ?? "",
+    audience: toAudience(item.memberType),
+    attended,
+    joinedAt: checkedInAt || (attended ? registeredAt : ""),
+    registeredAt,
+    checkedInAt,
+    status: resolvedStatus,
+    isInvited: item.isInvited,
+  };
+};
+
 // Chuyển một bản ghi đăng ký tham gia của Backend sang người tham gia ở Frontend.
 const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
 ): ActivityParticipant => {
   const code = join.memberCode?.trim() ?? "";
-  const joinedAt = formatLocalDateTime(join.registerDate);
+  const checkedInAt = formatLocalDateTime(join.checkedInAt);
+  const registeredAt = formatLocalDateTime(join.registerDate);
+  const hasExplicitStatus = Boolean(
+    join.status?.trim() || join.checkedInAt?.trim(),
+  );
+  const resolvedStatus: ActivityParticipantStatus = hasExplicitStatus
+    ? (normalizeParticipantStatus(join.status, Boolean(checkedInAt)) ??
+        "registered")
+    : registeredAt
+      ? "attended"
+      : "invited";
+  const attended = resolvedStatus === "attended";
   return {
     id: `${join.eventId ?? "event"}-${code || index}`,
     code,
     name: "",
     email: "",
     audience: toAudience(undefined),
-    attended: Boolean(joinedAt),
-    joinedAt,
+    attended,
+    joinedAt: checkedInAt || registeredAt,
+    registeredAt,
+    checkedInAt,
+    status: resolvedStatus,
   };
 };
 
@@ -177,6 +269,15 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
     const guest = decodeGuest(option, data.eventId, index);
     return guest ? [guest] : [];
   });
+  const fileNames = (data.fileNames ?? [])
+    .map((file) => file?.trim())
+    .filter((file): file is string => Boolean(file));
+  const participants = Array.isArray(data.participants)
+    ? data.participants.map((item, index) =>
+        mapParticipantItem(item, data.eventId, index),
+      )
+    : (data.joinEvents ?? []).map(mapJoinToParticipant);
+
   return {
     id: String(data.eventId),
     organizer: data.eventOrganizer ?? "",
@@ -188,8 +289,12 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
     audience: options.filter(
       (option) => !option.startsWith(GUEST_PREFIX),
     ) as Audience[],
-    attachment: null,
+    attachment: fileNames.length > 0 ? { name: fileNames[0] } : null,
+    fileNames,
+    ...(data.attendanceSummary !== undefined
+      ? { attendanceSummary: data.attendanceSummary }
+      : {}),
     guests,
-    participants: (data.joinEvents ?? []).map(mapJoinToParticipant),
+    participants,
   };
 };

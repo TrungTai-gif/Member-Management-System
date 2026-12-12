@@ -11,6 +11,9 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../hooks/useMobileStepForm";
 import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
+import { downloadEventFile } from "../../services/apiActivity";
+import { getErrorMessage } from "../../utils/errorMessage";
+import { toast } from "../../utils/toast";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import type {
   ActivityErrors,
@@ -211,6 +214,7 @@ const GuestTable = ({
 
 type FormProps = {
   mode: ActivityMode;
+  activityId?: string;
   initialValues: ActivityValues;
   onSave: (values: ActivityValues) => Promise<string | undefined>;
   onClose: () => void;
@@ -226,6 +230,7 @@ const titles = {
 // Form duy nhất cho thêm, xem và cập nhật, dùng các control chung của dự án.
 const ActivityForm = ({
   mode,
+  activityId,
   initialValues,
   onSave,
   onClose,
@@ -236,6 +241,7 @@ const ActivityForm = ({
   const fileInput = useRef<HTMLInputElement>(null);
   const savePending = useRef(false);
   const [saving, setSaving] = useState(false);
+  const [downloadingFile, setDownloadingFile] = useState(false);
   const [values, setValues] = useState<ActivityValues>(() => ({
     ...initialValues,
     guests: initialValues.guests.map((guest) => ({ ...guest })),
@@ -325,14 +331,34 @@ const ActivityForm = ({
 
   // Chỉ tạo liên kết cho file thực được chọn; thu hồi URL khi thay file hoặc rời form.
   useEffect(() => {
-    if (!selectedFile) {
+    if (!selectedFile || typeof URL.createObjectURL !== "function") {
       setFileHref("");
       return;
     }
     const url = URL.createObjectURL(selectedFile);
     setFileHref(url);
-    return () => URL.revokeObjectURL(url);
+    return () => {
+      if (typeof URL.revokeObjectURL === "function") {
+        URL.revokeObjectURL(url);
+      }
+    };
   }, [selectedFile]);
+
+  const canDownloadServerFile = Boolean(
+    !fileHref && activityId && values.attachment?.name,
+  );
+
+  const handleDownloadServerFile = async () => {
+    if (!activityId || !values.attachment?.name || downloadingFile) return;
+    setDownloadingFile(true);
+    try {
+      await downloadEventFile(activityId, values.attachment.name);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Tải tệp đính kèm thất bại"));
+    } finally {
+      setDownloadingFile(false);
+    }
+  };
 
   // Báo lỗi định dạng của ô vừa nhập; ô trống chỉ báo bắt buộc khi submit.
   const changeValues = (
@@ -559,6 +585,16 @@ const ActivityForm = ({
                 >
                   {values.attachment?.name}
                 </a>
+              ) : canDownloadServerFile ? (
+                <button
+                  id={`${fieldId}-file`}
+                  type="button"
+                  disabled={downloadingFile}
+                  onClick={handleDownloadServerFile}
+                  className={`${styles["file-link"]} ${styles["file-link-btn"]}`}
+                >
+                  {values.attachment?.name}
+                </button>
               ) : (
                 <span
                   id={`${fieldId}-file`}
@@ -641,6 +677,16 @@ const ActivityForm = ({
                         >
                           {values.attachment?.name}
                         </a>
+                      ) : canDownloadServerFile ? (
+                        <button
+                          id={`${fieldId}-file`}
+                          type="button"
+                          disabled={downloadingFile}
+                          onClick={handleDownloadServerFile}
+                          className={`${styles["file-readonly"]} ${styles["file-server-link"]}`}
+                        >
+                          {values.attachment?.name}
+                        </button>
                       ) : (
                         <span
                           id={`${fieldId}-file`}
@@ -685,6 +731,7 @@ const ActivityForm = ({
                           id={`${fieldId}-file-input`}
                           name="attachment"
                           type="file"
+                          aria-label="Chọn tệp đính kèm"
                           hidden
                           onChange={(event) => {
                             const file = event.target.files?.[0];
@@ -696,7 +743,7 @@ const ActivityForm = ({
                             event.target.value = "";
                           }}
                         />
-                        {fileHref && (
+                        {fileHref ? (
                           <a
                             href={fileHref}
                             download={values.attachment?.name}
@@ -704,7 +751,16 @@ const ActivityForm = ({
                           >
                             Tải tệp đính kèm
                           </a>
-                        )}
+                        ) : canDownloadServerFile ? (
+                          <button
+                            type="button"
+                            disabled={downloadingFile}
+                            onClick={handleDownloadServerFile}
+                            className={`${styles["file-download"]} ${styles["file-download-btn"]}`}
+                          >
+                            Tải tệp đính kèm
+                          </button>
+                        ) : null}
                       </>
                     )}
                   </div>

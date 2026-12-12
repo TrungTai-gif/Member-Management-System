@@ -1,3 +1,5 @@
+import type { MeetingAttendanceSummary } from "../services/generated";
+
 /** Các kiểu dữ liệu của Lịch họp */
 
 export type MeetingStatus = "ongoing" | "upcoming" | "ended"; // Đang diễn ra / Chưa diễn ra / Đã kết thúc
@@ -35,6 +37,8 @@ export interface Meeting {
   attendeeIds: string[];
   extraEmails: string[]; // Email ngoài danh sách ("Khác")
   confirms?: Record<string, AttendeeConfirm>; // Xác nhận theo id người tham dự
+  participantDetails?: Record<string, Partial<Attendee>>; // Thông tin người tham dự kèm trong chi tiết lịch
+  attendanceSummary?: MeetingAttendanceSummary;
 }
 
 /** Sự kiện hiển thị trên lịch tháng */

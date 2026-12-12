@@ -6,5 +6,7 @@ export type JoinEvent = {
     memberCode?: string | null;
     eventId?: number;
     registerDate?: string | null;
+    status?: string | null;
+    checkedInAt?: string | null;
 };
 

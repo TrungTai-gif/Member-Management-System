@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import Button from "../../components/Button/Button";
 import type { MemberCsvImportResult } from "../../services/generated";
+import styles from "./CsvImportResultModal.module.css";
 
 type Props = {
   result: MemberCsvImportResult | null;
@@ -9,11 +10,30 @@ type Props = {
   onClose: () => void;
 };
 
+const getStatusInfo = (status?: string | null) => {
+  if (status === "WaitingPayment") {
+    return { label: "Chờ đóng phí", className: styles.statusWaiting };
+  }
+  if (status === "Completed") {
+    return { label: "Đã kích hoạt", className: styles.statusCompleted };
+  }
+  return { label: status || "—", className: styles.statusNeutral };
+};
+
 const CsvImportResultModal: React.FC<Props> = ({
   result,
   title = "Kết quả nhập file CSV",
   onClose,
 }) => {
+  useEffect(() => {
+    if (!result) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [result, onClose]);
+
   if (!result) return null;
 
   const items = Array.isArray(result.items) ? result.items : [];
@@ -21,16 +41,7 @@ const CsvImportResultModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1000,
-        background: "rgba(0, 0, 0, 0.35)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
+      className={styles.overlay}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -39,149 +50,180 @@ const CsvImportResultModal: React.FC<Props> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        style={{
-          width: "100%",
-          maxWidth: 720,
-          maxHeight: "86vh",
-          overflow: "auto",
-          background: "#ffffff",
-          borderRadius: 16,
-          padding: 24,
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.18)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-        }}
+        className={styles.dialog}
       >
-        <h2
-          className="h1"
-          style={{ margin: 0, fontSize: 22, color: "#803b03" }}
-        >
-          {title}
-        </h2>
+        <h2 className={`h1 ${styles.title}`}>{title}</h2>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 16,
-            padding: "10px 14px",
-            borderRadius: 10,
-            background: "#fcf7f4",
-            border: "1px solid #ffe3cd",
-            fontSize: 14,
-          }}
-        >
-          <span>
-            Tổng dòng: <strong>{result.totalRows ?? 0}</strong>
+        <div className={styles.summaryGrid}>
+          <span className={styles.summaryItem}>
+            <span>Tổng dòng:</span>
+            <strong>{result.totalRows ?? 0}</strong>
           </span>
-          <span>
-            Chờ đóng phí (VietQR):{" "}
-            <strong style={{ color: "#bf5805" }}>
+          <span className={styles.summaryItem}>
+            <span>Chờ đóng phí (VietQR):</span>
+            <strong className={styles.waitingValue}>
               {result.waitingPaymentCount ?? 0}
             </strong>
           </span>
-          <span>
-            Hoàn tất:{" "}
-            <strong style={{ color: "#15803d" }}>
+          <span className={styles.summaryItem}>
+            <span>Hoàn tất:</span>
+            <strong className={styles.completedValue}>
               {result.completedCount ?? 0}
             </strong>
           </span>
-          <span>
-            Bỏ qua: <strong>{result.skippedCount ?? 0}</strong>
+          <span className={styles.summaryItem}>
+            <span>Bỏ qua:</span>
+            <strong>{result.skippedCount ?? 0}</strong>
           </span>
         </div>
 
         {items.length > 0 && (
-          <div
-            style={{
-              overflowX: "auto",
-              border: "1px solid #f0dfd0",
-              borderRadius: 10,
-            }}
-          >
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: 13,
-              }}
-            >
-              <thead>
-                <tr style={{ background: "#fff2e7", textAlign: "left" }}>
-                  <th style={{ padding: "8px 10px" }}>Dòng</th>
-                  <th style={{ padding: "8px 10px" }}>Tên / Mã ĐK</th>
-                  <th style={{ padding: "8px 10px" }}>Trạng thái</th>
-                  <th style={{ padding: "8px 10px" }}>Mã VietQR / Số tiền</th>
-                  <th style={{ padding: "8px 10px" }}>Email</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item, idx) => (
-                  <tr
-                    key={`${item.rowNumber}-${idx}`}
-                    style={{ borderTop: "1px solid #f5ebe0" }}
-                  >
-                    <td style={{ padding: "8px 10px" }}>
-                      {item.rowNumber ?? idx + 1}
-                    </td>
-                    <td style={{ padding: "8px 10px" }}>
-                      <strong>{item.name || item.loginCode || "—"}</strong>
-                      {item.registrationCode && (
-                        <div style={{ fontSize: 12, color: "#666666" }}>
-                          {item.registrationCode}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: "8px 10px" }}>
-                      {item.status === "WaitingPayment"
-                        ? "Chờ đóng phí"
-                        : item.status === "Completed"
-                          ? "Đã kích hoạt"
-                          : item.status || "—"}
-                    </td>
-                    <td style={{ padding: "8px 10px" }}>
-                      {item.qrOrderCode ? (
-                        <div>
-                          <strong>{item.qrOrderCode}</strong>
-                          {item.amountDue !== undefined && (
-                            <div style={{ fontSize: 12, color: "#bf5805" }}>
-                              {Number(item.amountDue).toLocaleString("vi-VN")} đ
+          <>
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Dòng</th>
+                    <th>Tên / Mã ĐK</th>
+                    <th>Trạng thái</th>
+                    <th>Mã VietQR / Số tiền</th>
+                    <th>Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item, idx) => {
+                    const statusInfo = getStatusInfo(item.status);
+                    return (
+                      <tr key={`${item.rowNumber}-${idx}`}>
+                        <td>{item.rowNumber ?? idx + 1}</td>
+                        <td>
+                          <strong>{item.name || item.loginCode || "—"}</strong>
+                          {item.registrationCode && (
+                            <div className={styles.subText}>
+                              {item.registrationCode}
                             </div>
                           )}
+                        </td>
+                        <td>
+                          <span
+                            className={`${styles.statusBadge} ${statusInfo.className}`}
+                          >
+                            {statusInfo.label}
+                          </span>
+                        </td>
+                        <td>
+                          {item.qrOrderCode ? (
+                            <div>
+                              <strong>{item.qrOrderCode}</strong>
+                              {item.amountDue !== undefined && (
+                                <div className={styles.amountText}>
+                                  {Number(item.amountDue).toLocaleString(
+                                    "vi-VN",
+                                  )}{" "}
+                                  đ
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            item.loginCode || "—"
+                          )}
+                        </td>
+                        <td>
+                          {item.email || "—"}
+                          {item.emailSent === true && (
+                            <div className={styles.emailSentTag}>
+                              Đã gửi mail QR
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className={styles.mobileCards}>
+              {items.map((item, idx) => {
+                const statusInfo = getStatusInfo(item.status);
+                const rowNo = item.rowNumber ?? idx + 1;
+                return (
+                  <div
+                    key={`mobile-${rowNo}-${idx}`}
+                    className={styles.mobileCard}
+                  >
+                    <div className={styles.mobileCardHeader}>
+                      <div className={styles.mobileCardTitle}>
+                        <span className={styles.mobileRowBadge}>
+                          Dòng {rowNo}
+                        </span>
+                        <span className={styles.mobileMemberName}>
+                          {item.name || item.loginCode || "—"}
+                        </span>
+                        {item.registrationCode && (
+                          <span className={styles.subText}>
+                            {item.registrationCode}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`${styles.statusBadge} ${statusInfo.className}`}
+                      >
+                        {statusInfo.label}
+                      </span>
+                    </div>
+
+                    <div className={styles.mobileCardMeta}>
+                      <div className={styles.mobileField}>
+                        <span className={styles.mobileFieldLabel}>
+                          {item.qrOrderCode ? "Mã VietQR" : "Mã KH"}
+                        </span>
+                        <span className={styles.mobileFieldValue}>
+                          <strong>
+                            {item.qrOrderCode || item.loginCode || "—"}
+                          </strong>
+                        </span>
+                      </div>
+
+                      {item.amountDue !== undefined && (
+                        <div className={styles.mobileField}>
+                          <span className={styles.mobileFieldLabel}>
+                            Số tiền
+                          </span>
+                          <span
+                            className={`${styles.mobileFieldValue} ${styles.waitingValue}`}
+                          >
+                            <strong>
+                              {Number(item.amountDue).toLocaleString("vi-VN")} đ
+                            </strong>
+                          </span>
                         </div>
-                      ) : (
-                        item.loginCode || "—"
                       )}
-                    </td>
-                    <td style={{ padding: "8px 10px" }}>
-                      {item.email || "—"}
-                      {item.emailSent === true && (
-                        <div style={{ fontSize: 11, color: "#15803d" }}>
-                          Đã gửi mail QR
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+
+                      <div className={styles.mobileField}>
+                        <span className={styles.mobileFieldLabel}>Email</span>
+                        <span className={styles.mobileFieldValue}>
+                          {item.email || "—"}
+                          {item.emailSent === true && (
+                            <span className={styles.emailSentTag}>
+                              {" "}
+                              · Đã gửi mail QR
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
         {errors.length > 0 && (
-          <div
-            style={{
-              padding: "10px 14px",
-              borderRadius: 10,
-              background: "#ffe6e1",
-              border: "1px solid #fd5959",
-              color: "#c1393e",
-              fontSize: 13,
-            }}
-          >
+          <div className={styles.errorBox}>
             <strong>Lỗi / Dòng bỏ qua:</strong>
-            <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>
+            <ul className={styles.errorList}>
               {errors.map((err, i) => (
                 <li key={i}>{err}</li>
               ))}
@@ -189,8 +231,13 @@ const CsvImportResultModal: React.FC<Props> = ({
           </div>
         )}
 
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button text="Đóng" primary={false} onClick={onClose} />
+        <div className={styles.footer}>
+          <Button
+            text="Đóng"
+            primary={false}
+            className={styles.closeBtn}
+            onClick={onClose}
+          />
         </div>
       </div>
     </div>,
@@ -199,4 +246,3 @@ const CsvImportResultModal: React.FC<Props> = ({
 };
 
 export default CsvImportResultModal;
-

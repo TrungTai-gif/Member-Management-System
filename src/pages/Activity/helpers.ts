@@ -168,6 +168,16 @@ export const validateActivity = (
 // Đếm trên dữ liệu của cùng hoạt động; người chưa bắt đầu không tính là vắng mặt.
 export const participationCounts = (activity: ActivityRecord) => {
   const upcoming = getStatus(activity) === "upcoming";
+  const summary = activity.attendanceSummary;
+  if (summary && summary.totalParticipants !== undefined) {
+    const total = Number(summary.totalParticipants ?? 0);
+    const attended = upcoming ? 0 : Number(summary.attendedCount ?? 0);
+    return {
+      total,
+      attended,
+      absent: upcoming ? 0 : Math.max(0, total - attended),
+    };
+  }
   const attended = upcoming
     ? 0
     : activity.participants.filter((person) => person.attended).length;
@@ -183,8 +193,15 @@ export const participantStatus = (
   activity: ActivityRecord,
   person: ActivityParticipant,
 ) => {
-  if (getStatus(activity) === "upcoming")
+  if (getStatus(activity) === "upcoming") {
+    if (person.status === "declined") {
+      return { label: "Không tham gia", type: "error" as const };
+    }
+    if (person.status === "registered") {
+      return { label: "Đã đăng ký", type: "warning" as const };
+    }
     return { label: "Chưa bắt đầu", type: "warning" as const };
+  }
   return person.attended
     ? { label: "Tham gia", type: "success" as const }
     : { label: "Không tham gia", type: "error" as const };
@@ -194,7 +211,9 @@ export const participantStatus = (
 export const participantTime = (
   activity: ActivityRecord,
   person: ActivityParticipant,
-): string =>
-  person.attended && participantStatus(activity, person).type !== "warning"
-    ? formatDateTime(person.joinedAt, " - ")
-    : "";
+): string => {
+  if (!person.attended) return "";
+  const status = participantStatus(activity, person);
+  if (status.type !== "success") return "";
+  return formatDateTime(person.checkedInAt || person.joinedAt, " - ");
+};

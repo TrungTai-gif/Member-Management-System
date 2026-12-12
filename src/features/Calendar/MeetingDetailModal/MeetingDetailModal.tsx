@@ -56,16 +56,18 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   const list = useMemo(() => {
     if (!meeting) return [];
     return meeting.attendeeIds.map((id) => {
-      const a: Attendee = attendees.find((x) => x.id === id) ?? {
+      const fromDirectory = attendees.find((x) => x.id === id);
+      const fromDetail = meeting.participantDetails?.[id];
+      const a: Attendee = {
         id,
-        code: id,
-        name: "",
-        email: "",
-        memberType: "",
-        field: "",
-        market: "",
-        targetCustomer: "",
-        scale: "",
+        code: fromDirectory?.code || fromDetail?.code || id,
+        name: fromDirectory?.name || fromDetail?.name || "",
+        email: fromDirectory?.email || fromDetail?.email || "",
+        memberType: fromDirectory?.memberType || fromDetail?.memberType || "",
+        field: fromDirectory?.field || "",
+        market: fromDirectory?.market || "",
+        targetCustomer: fromDirectory?.targetCustomer || "",
+        scale: fromDirectory?.scale || "",
       };
       const row = {
         ...a,

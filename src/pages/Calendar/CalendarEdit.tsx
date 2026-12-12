@@ -7,12 +7,15 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import { useSafeBack } from "../../hooks/useSafeBack";
-import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
+import {
+  cancelMeeting,
+  getMeetingDetail,
+  updateMeeting,
+} from "../../services/apiMeeting";
 import { getErrorMessage } from "../../utils/errorMessage";
 import {
   cacheMeeting,
   formFromMeeting,
-  getMeetingById,
   getMeetingStatus,
   meetingFromForm,
 } from "../../utils/meeting";
@@ -29,14 +32,16 @@ const CalendarEdit: React.FC = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Tải lịch (danh sách người tham dự do MeetingForm tự tải qua hook)
+  // Tải lịch trực tiếp từ API chi tiết (danh sách người tham dự do MeetingForm tự tải qua hook)
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    getMeetingById(id)
-      .then(setItem)
+    getMeetingDetail(id, controller.signal)
+      .then((found) => {
+        if (!controller.signal.aborted) setItem(found);
+      })
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (err.name === "AbortError" || controller.signal.aborted) return;
         setItem(null);
         toast.error(
           getErrorMessage(err, "Không thể tải thông tin lịch. Vui lòng thử lại!"),

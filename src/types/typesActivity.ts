@@ -1,3 +1,5 @@
+import type { EventAttendanceSummary } from "../services/generated";
+
 export type ActivityMode = "create" | "view" | "edit";
 export type ActivityStatus = "upcoming" | "ongoing" | "ended";
 export type Audience =
@@ -19,6 +21,12 @@ export interface ActivityGuest {
   email: string;
 }
 
+export type ActivityParticipantStatus =
+  | "attended"
+  | "registered"
+  | "declined"
+  | "invited";
+
 export interface ActivityParticipant {
   id: string;
   code: string;
@@ -27,6 +35,10 @@ export interface ActivityParticipant {
   audience: Audience;
   attended: boolean;
   joinedAt: string;
+  registeredAt?: string;
+  checkedInAt?: string;
+  status?: ActivityParticipantStatus;
+  isInvited?: boolean;
 }
 
 export interface ActivityValues {
@@ -43,6 +55,8 @@ export interface ActivityValues {
 export interface ActivityRecord extends ActivityValues {
   id: string;
   organizer?: string; // Người tổ chức (eventOrganizer), gửi lại khi cập nhật
+  fileNames?: string[];
+  attendanceSummary?: EventAttendanceSummary;
   participants: ActivityParticipant[];
 }
 

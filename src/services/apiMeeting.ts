@@ -8,11 +8,13 @@ import {
 } from "../utils/mapper/mapperMeeting";
 import type {
   Attendee,
+  AttendeeConfirm,
   EventType,
   Meeting,
   MeetingFormValues,
 } from "../types/typesMeeting";
 import {
+  ApiError,
   MeetingService,
   SearchService,
   type JoinMeeting as ApiJoinMeeting,
@@ -60,7 +62,7 @@ export const getListMeeting = async ({
 }: getListMeetingProps): Promise<MeetingDto[]> => {
   // Lấy danh sách lịch họp hoặc sự kiện trong tháng qua service tự sinh
   try {
-    const promise = MeetingService.getApiMeeting(
+    const promise = MeetingService.getApiMeeting1(
       month,
       year,
       memberCode,
@@ -91,6 +93,52 @@ export const getMeetings = async (
   return lists.flat().map(mapApiToMeeting);
 };
 
+const isNotFoundError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 404;
+
+/** Chi tiết 1 lịch họp / sự kiện qua GET /api/Meeting/{meetingId} */
+export const getMeetingDetail = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<Meeting | null> => {
+  const meetingId = Number(id);
+  if (!Number.isInteger(meetingId) || meetingId <= 0) return null;
+  try {
+    const data = await withSignal(
+      MeetingService.getApiMeeting(meetingId),
+      signal,
+    );
+    if (!data || data.meetingId == null) return null;
+    return mapApiToMeeting(data);
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+    return handleApiError(error, "Lấy chi tiết lịch thất bại");
+  }
+};
+
+const toApiAttendanceStatus = (status: AttendeeConfirm): string => {
+  if (status === "declined") return "Declined";
+  if (status === "pending") return "Pending";
+  return "Confirmed";
+};
+
+/** Cập nhật trạng thái xác nhận tham dự lịch họp của thành viên */
+export const updateMeetingAttendance = async (
+  meetingId: string,
+  memberCode: string,
+  status: AttendeeConfirm,
+): Promise<void> => {
+  try {
+    await MeetingService.putApiMeetingAttendance(
+      Number(meetingId),
+      memberCode,
+      toApiAttendanceStatus(status),
+    );
+  } catch (error) {
+    return handleApiError(error, "Cập nhật trạng thái tham gia thất bại");
+  }
+};
+
 /** Thêm lịch họp / lịch sự kiện (mã khách hàng được mời gửi kèm trong meetingOptions) */
 export const createMeeting = async (
   values: MeetingFormValues,
@@ -119,7 +167,7 @@ export const updateMeeting = async (
   // Cập nhật thông tin lịch họp qua service tự sinh
   try {
     const result = await MeetingService.putApiMeeting(meetingId, { ...meeting, meetingId });
-    if (result === false) throw new Error("Cập nhật thất bại");
+    if ((result as unknown) === false) throw new Error("Cập nhật thất bại");
     toast.success(meeting.meetingTitle ?? "", "Đã cập nhật");
   } catch (error) {
     toast.error("Cập nhật thất bại");
