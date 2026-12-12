@@ -14,6 +14,7 @@ export type ExecutiveCommitee = {
     dateOfBirth?: string;
     gender?: boolean;
     operationStatus?: boolean;
+    canCheckIn?: boolean;
     organisationName?: string | null;
     organisationRole?: string | null;
     phone?: string | null;

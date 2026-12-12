@@ -18,5 +18,7 @@ export type Meeting = {
     joinMeetings?: Array<JoinMeeting> | null;
     participants?: Array<MeetingParticipantItem> | null;
     attendanceSummary?: MeetingAttendanceSummary;
+    externalEmails?: Array<string> | null;
+    externalEmailsNotified?: Array<string> | null;
 };
 

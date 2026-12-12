@@ -20,8 +20,21 @@ import type { NotificationRecipientLog } from "../../services/generated";
 import { formatSendTime } from "../../utils/notification";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import { toast } from "../../utils/toast";
-import type { Attendee } from "../../types/typesMeeting";
+import type { Attendee, AttendeeConfirm } from "../../types/typesMeeting";
 import type { NotificationItem } from "../../types/typesNotification";
+
+/** Ánh xạ trạng thái xác nhận tham gia từ BE (Confirmed/Declined/Unconfirmed) sang AttendeeConfirm của UI */
+const mapParticipationStatus = (status?: string | null): AttendeeConfirm => {
+  switch (status?.trim().toLowerCase()) {
+    case "confirmed":
+    case "joined":
+      return "joined";
+    case "declined":
+      return "declined";
+    default:
+      return "pending";
+  }
+};
 
 /** Trang Chi tiết thông báo (chỉ xem): thông tin chung + danh sách người nhận và trạng thái xác nhận */
 const NotificationDetail: React.FC = () => {
@@ -40,6 +53,7 @@ const NotificationDetail: React.FC = () => {
     setLoading(true);
     setError("");
     setItem(null);
+    setDeliveryLogs([]);
     Promise.all([
       getNotificationById(id, controller.signal),
       getNotificationRecipients(controller.signal),
@@ -48,7 +62,7 @@ const NotificationDetail: React.FC = () => {
         if (controller.signal.aborted) return;
         setItem(n);
         setAttendees(a);
-        if (n && (n.statusText != null || n.totalRecipients != null)) {
+        if (n) {
           const logs = await getNotificationDeliveryLogs(
             id,
             undefined,
@@ -82,23 +96,43 @@ const NotificationDetail: React.FC = () => {
   const recipients = useMemo(() => {
     if (!item) return [];
     const byId = new Map(attendees.map((attendee) => [attendee.id, attendee]));
-    return item.recipientIds.map(
-      (recipientId): Attendee => ({
-        ...(byId.get(recipientId) ?? {
+    const logByCode = new Map<string, NotificationRecipientLog>();
+    deliveryLogs.forEach((log) => {
+      const key = log.recipientCode?.trim().toLowerCase();
+      if (!key) return;
+      const existing = logByCode.get(key);
+      if (
+        !existing ||
+        (log.participationStatus &&
+          log.participationStatus.trim().toLowerCase() !== "unconfirmed")
+      ) {
+        logByCode.set(key, log);
+      }
+    });
+
+    return item.recipientIds.map((recipientId): Attendee => {
+      const matchedAttendee = byId.get(recipientId);
+      const log = logByCode.get(recipientId.trim().toLowerCase());
+      const confirm = log
+        ? mapParticipationStatus(log.participationStatus)
+        : item.confirms?.[recipientId];
+
+      return {
+        ...(matchedAttendee ?? {
           id: recipientId,
           code: recipientId,
-          name: "Chưa có thông tin khách hàng",
-          email: "",
+          name: log?.recipientName?.trim() || "Chưa có thông tin khách hàng",
+          email: log?.email || "",
           memberType: "",
           field: "",
           market: "",
           targetCustomer: "",
           scale: "",
         }),
-        confirm: item.confirms?.[recipientId],
-      }),
-    );
-  }, [item, attendees]);
+        confirm,
+      };
+    });
+  }, [item, attendees, deliveryLogs]);
 
   const logColumns = useMemo<TableColumn<NotificationRecipientLog>[]>(
     () => [

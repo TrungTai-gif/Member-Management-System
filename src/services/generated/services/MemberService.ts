@@ -16,6 +16,7 @@ export class MemberService {
     public static postApiMember(
         formData?: {
             OperationStatus?: boolean;
+            CanCheckIn?: boolean;
             LeaderGender?: boolean;
             AvatarImage?: Blob;
             CardCode?: string;
@@ -158,6 +159,7 @@ export class MemberService {
         code: string,
         formData?: {
             OperationStatus?: boolean;
+            CanCheckIn?: boolean;
             LeaderGender?: boolean;
             AvatarImage?: Blob;
             CardCode?: string;

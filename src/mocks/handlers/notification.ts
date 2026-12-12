@@ -9,6 +9,45 @@ let notifications: NotificationBackendDto[] = [...initialNotifications];
 
 // Khởi tạo và thiết lập các bộ bắt HTTP request cho Quản lý Thông báo và Hàng đợi Gửi email
 export const notificationHandlers = [
+  // Lấy danh sách log người nhận và trạng thái xác nhận tham gia theo ID thông báo (đặt trước route phân trang)
+  http.get("/api/Notification/:id/recipients", ({ params, request }) => {
+    if (shouldPassthrough("notification")) return passthrough();
+    const id = Number(params.id);
+    const item = notifications.find((n) => n.id === id);
+    if (!item) return HttpResponse.json([]);
+
+    const statusFilter = new URL(request.url).searchParams
+      .get("status")
+      ?.trim()
+      .toLowerCase();
+    const logs = (item.recipientIds || []).map((code, index) => ({
+      id: id * 1000 + index + 1,
+      notificationId: id,
+      recipientCode: code,
+      recipientName: code,
+      email: `${code.toLowerCase()}@example.test`,
+      isExternal: false,
+      status: item.status === "Sent" ? "Sent" : "Pending",
+      errorMessage: null,
+      attemptCount: item.status === "Sent" ? 1 : 0,
+      provider: "Gmail",
+      sentAt: item.sendAt || item.createdDate,
+      participationStatus: "Unconfirmed",
+      participationRespondedAt: null,
+    }));
+
+    if (!statusFilter) return HttpResponse.json(logs);
+    return HttpResponse.json(
+      logs.filter((log) => log.status.toLowerCase() === statusFilter),
+    );
+  }),
+
+  // Gửi lại các email thất bại của thông báo
+  http.post("/api/Notification/:id/retry-failed", () => {
+    if (shouldPassthrough("notification")) return passthrough();
+    return HttpResponse.json(true, { status: 200 });
+  }),
+
   // Lấy danh sách thông báo phân trang và lọc theo khoảng ngày, từ khóa tìm kiếm
   http.get("/api/Notification/:pageNumber/:pageSize", ({ params, request }) => {
     if (shouldPassthrough("notification")) return passthrough();

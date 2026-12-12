@@ -12,6 +12,7 @@ import { server } from "../../../mocks/server";
 import { notificationRoutes } from "../../../routers/notificationRoutes";
 import type { CurrentUser } from "../../../types/auth";
 import type { NotificationDto } from "../../../types/typesNotification";
+import type { NotificationRecipientLog } from "../../../services/generated";
 import type { SearchMemberDto } from "../../../services/apiMeeting";
 import {
   mountMainLayoutRoutes,
@@ -70,6 +71,7 @@ const makeRecipient = (
 function setupNotificationApi(
   initial = [makeNotification()],
   people = [makeRecipient()],
+  initialLogs: Record<number, NotificationRecipientLog[]> = {},
 ) {
   const notifications = initial.map((item) => ({
     ...item,
@@ -153,6 +155,10 @@ function setupNotificationApi(
     http.get("/api/TargetCustomer", () =>
       HttpResponse.json([{ code: "KH_TEST", name: "Khách hàng thử nghiệm" }]),
     ),
+    http.get("/api/Notification/:id/recipients", ({ params }) => {
+      const id = Number(params.id);
+      return HttpResponse.json(initialLogs[id] ?? []);
+    }),
     http.get(notificationPath, ({ request, params }) => {
       reads.push(new URL(request.url));
       const page = Number(params.page),
@@ -1548,6 +1554,80 @@ describe("Notification – detail and delete", () => {
       } finally {
         view.unmount();
       }
+    }
+  });
+
+  test("IT-NOTIF-02-12-PARTICIPATION: maps participationStatus from /recipients by recipientCode to Xác nhận tham gia badges", async () => {
+    api = setupNotificationApi(
+      [
+        makeNotification(1, {
+          status: "Sent",
+          recipientIds: ["DN001", "DN002", "DN003"],
+        }),
+      ],
+      [
+        makeRecipient(1),
+        makeRecipient(2),
+        makeRecipient(3),
+      ],
+      {
+        1: [
+          {
+            id: 101,
+            notificationId: 1,
+            recipientCode: "dn001",
+            recipientName: "Doanh nghiệp 1",
+            email: "member1@example.test",
+            status: "Sent",
+            participationStatus: "Confirmed",
+            participationRespondedAt: "2026-04-01T08:00:00Z",
+          },
+          {
+            id: 102,
+            notificationId: 1,
+            recipientCode: "DN002",
+            recipientName: "Doanh nghiệp 2",
+            email: "member2@example.test",
+            status: "Sent",
+            participationStatus: "Declined",
+            participationRespondedAt: "2026-04-01T08:05:00Z",
+          },
+          {
+            id: 103,
+            notificationId: 1,
+            recipientCode: "DN003",
+            recipientName: "Doanh nghiệp 3",
+            email: "member3@example.test",
+            status: "Sent",
+            participationStatus: "Unconfirmed",
+            participationRespondedAt: null,
+          },
+        ],
+      },
+    );
+
+    const view = mountNotification("/notifications/1");
+    try {
+      await screen.findAllByText("Tham gia", { exact: true }, { timeout: 5000 });
+      const [recipientTable] = screen.getAllByRole("table");
+
+      const getRowByCode = (code: string) => {
+        const row = within(recipientTable)
+          .getAllByRole("row")
+          .find((item) => within(item).queryByText(code, { exact: true }));
+        if (!row) throw new Error(`Không tìm thấy hàng ${code}`);
+        return row;
+      };
+
+      expect(within(getRowByCode("DN001")).getByText("Tham gia")).toBeInTheDocument();
+      expect(
+        within(getRowByCode("DN002")).getByText("Không tham gia"),
+      ).toBeInTheDocument();
+      expect(
+        within(getRowByCode("DN003")).getByText("Chưa xác nhận"),
+      ).toBeInTheDocument();
+    } finally {
+      view.unmount();
     }
   });
 });

@@ -4,6 +4,11 @@
 /* eslint-disable */
 import type { Event } from '../models/Event';
 import type { EventParticipantItem } from '../models/EventParticipantItem';
+import type { EventQrCheckInRequest } from '../models/EventQrCheckInRequest';
+import type { EventQrCheckInResult } from '../models/EventQrCheckInResult';
+import type { ExternalGuestCheckInRequest } from '../models/ExternalGuestCheckInRequest';
+import type { InvitationSendReport } from '../models/InvitationSendReport';
+import type { InvitationSendRequest } from '../models/InvitationSendRequest';
 import type { JoinEvent } from '../models/JoinEvent';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -193,6 +198,122 @@ export class EventService {
             query: {
                 'status': status,
             },
+            errors: {
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param requestBody
+     * @returns EventQrCheckInResult OK
+     * @throws ApiError
+     */
+    public static postApiEventCheckInQr(
+        eventId: number,
+        requestBody?: EventQrCheckInRequest,
+    ): CancelablePromise<EventQrCheckInResult> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Event/{eventId}/check-in-qr',
+            path: {
+                'eventId': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param requestBody
+     * @returns EventParticipantItem OK
+     * @throws ApiError
+     */
+    public static postApiEventExternalGuestsCheckIn(
+        eventId: number,
+        requestBody?: ExternalGuestCheckInRequest,
+    ): CancelablePromise<EventParticipantItem> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Event/{eventId}/external-guests/check-in',
+            path: {
+                'eventId': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Bad Request`,
+                401: `Unauthorized`,
+                403: `Forbidden`,
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param token
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiEventCheckInQrImage(
+        token?: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/check-in-qr-image',
+            query: {
+                'token': token,
+            },
+        });
+    }
+    /**
+     * @param token
+     * @param status
+     * @param action
+     * @param nlog
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiEventRsvp(
+        token?: string,
+        status?: string,
+        action?: string,
+        nlog?: number,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Event/rsvp',
+            query: {
+                'token': token,
+                'status': status,
+                'action': action,
+                'nlog': nlog,
+            },
+        });
+    }
+    /**
+     * @param eventId
+     * @param requestBody
+     * @returns InvitationSendReport OK
+     * @throws ApiError
+     */
+    public static postApiEventSendInvitations(
+        eventId: number,
+        requestBody?: InvitationSendRequest,
+    ): CancelablePromise<InvitationSendReport> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Event/{eventId}/send-invitations',
+            path: {
+                'eventId': eventId,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 404: `Not Found`,
             },
