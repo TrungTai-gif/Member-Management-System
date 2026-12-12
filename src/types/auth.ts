@@ -7,6 +7,7 @@ export interface LoginApiResponse {
   roleName?: string;
   avatar?: string | null;
   lastAccess?: string | null;
+  canCheckIn?: boolean;
   permisions: string[];
 }
 
@@ -19,6 +20,7 @@ export interface VerifyAuthResponse {
   roleId?: number;
   roleName?: string;
   avatarUrl?: string | null;
+  canCheckIn?: boolean;
   permisions?: string[];
 }
 
@@ -27,6 +29,7 @@ export interface CurrentUser {
   username?: string;
   roleName?: string;
   avatar?: string | null;
+  canCheckIn?: boolean;
   permisions: string[];
 }
 

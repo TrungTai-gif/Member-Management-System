@@ -1,0 +1,215 @@
+.qr-modal.qr-modal {
+  max-width: calc(640px * var(--s));
+  padding: var(--sp-32) var(--sp-36);
+  gap: var(--sp-20);
+  font-family: var(--font);
+  color: var(--color-gray-600);
+}
+
+.event-subtitle {
+  margin: calc(-1 * var(--sp-08)) 0 0;
+  color: var(--color-gray-500);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: 1.4;
+}
+
+.event-subtitle strong {
+  color: var(--color-orange-700);
+  font-weight: var(--fw-700);
+}
+
+.section-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-12);
+  padding: var(--sp-20);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background: var(--color-white);
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  flex-wrap: wrap;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--color-orange-700);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+  line-height: normal;
+}
+
+.action-btn {
+  width: auto;
+  min-width: max-content;
+  height: calc(40px * var(--s));
+  padding: var(--sp-08) var(--sp-20);
+  font-size: var(--fs-16);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qr-reader {
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--r-08);
+}
+
+.camera-error {
+  margin: 0;
+  color: var(--DC2626, #dc2626);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-500);
+}
+
+.usb-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-12);
+}
+
+.usb-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.usb-submit-btn {
+  margin-top: calc(var(--fs-16) * 1.25 + var(--sp-10));
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-gray-400);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-400);
+  line-height: 1.4;
+}
+
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.result-popup {
+  width: calc(466px * var(--s));
+  max-width: 100%;
+  border-radius: var(--r-16);
+  overflow: hidden;
+  background: var(--color-white);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  font-family: var(--font);
+}
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-24);
+  color: var(--color-white);
+  font-family: var(--font);
+  font-size: var(--fs-22);
+  font-weight: var(--fw-700);
+  text-align: center;
+}
+
+.result-popup.success .result-header {
+  background: #16a34a;
+}
+
+.result-popup.warning .result-header {
+  background: var(--color-orange-500);
+}
+
+.result-popup.error .result-header {
+  background: var(--color-red-700, #dc2626);
+}
+
+.result-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-20);
+  padding: var(--sp-24) var(--sp-32);
+}
+
+.result-message {
+  margin: 0;
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-500);
+  text-align: center;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.result-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-12) var(--sp-16);
+  border-radius: var(--r-08);
+  background: var(--color-orange-50);
+  border: 1px solid var(--color-orange-100);
+}
+
+.result-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+}
+
+.result-meta-label {
+  color: var(--color-gray-500);
+}
+
+.result-meta-value {
+  color: var(--color-orange-700);
+  font-weight: var(--fw-600);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 767.98px) {
+  .qr-modal.qr-modal {
+    padding: var(--sp-16);
+    gap: var(--sp-14);
+  }
+
+  .section-card {
+    padding: var(--sp-14);
+  }
+
+  .usb-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .usb-submit-btn {
+    margin-top: 0;
+    width: 100%;
+  }
+}

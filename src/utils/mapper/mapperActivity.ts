@@ -72,22 +72,34 @@ export const mapFormToApiActivity = (
   values: ActivityValues,
   eventId = 0,
   eventOrganizer = "",
-): ActivityMutationDto => ({
-  eventId,
-  eventTitle: values.name.trim(),
-  eventStart: formatApiDateTime(values.startsAt),
-  eventEnd: formatApiDateTime(values.endsAt),
-  eventOrganizer: eventOrganizer.trim(),
-  eventLocation: values.location.trim(),
-  eventAbstraction: values.content.trim(),
-  eventOptions: [
-    ...values.audience,
-    ...values.guests
-      .filter((guest) => guest.name.trim() && guest.email.trim())
-      .map(encodeGuest),
-  ],
-  joinEvents: [],
-});
+): ActivityMutationDto => {
+  const cleanedExternalEmails = Array.from(
+    new Set(
+      (values.externalEmails ?? [])
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+  return {
+    eventId,
+    eventTitle: values.name.trim(),
+    eventStart: formatApiDateTime(values.startsAt),
+    eventEnd: formatApiDateTime(values.endsAt),
+    eventOrganizer: eventOrganizer.trim(),
+    eventLocation: values.location.trim(),
+    eventAbstraction: values.content.trim(),
+    eventOptions: [
+      ...values.audience,
+      ...values.guests
+        .filter((guest) => guest.name.trim() && guest.email.trim())
+        .map(encodeGuest),
+    ],
+    joinEvents: [],
+    ...(cleanedExternalEmails.length > 0
+      ? { externalEmails: cleanedExternalEmails }
+      : {}),
+  };
+};
 
 // Đoán nhóm đối tượng từ loại thành viên backend trả về; không khớp thì xếp "individual".
 const toAudience = (memberType: unknown): Audience => {
@@ -188,6 +200,14 @@ const mapParticipantItem = (
     joinedAt: checkedInAt || (attended ? registeredAt : ""),
     registeredAt,
     checkedInAt,
+    ...(item.checkedInBy?.trim()
+      ? { checkedInBy: item.checkedInBy.trim() }
+      : {}),
+    ...(item.memberType?.trim()
+      ? { memberType: item.memberType.trim() }
+      : {}),
+    ...(item.isExternal !== undefined ? { isExternal: Boolean(item.isExternal) } : {}),
+    ...(item.phone?.trim() ? { phone: item.phone.trim() } : {}),
     status: resolvedStatus,
     isInvited: item.isInvited,
   };
@@ -278,6 +298,13 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
       )
     : (data.joinEvents ?? []).map(mapJoinToParticipant);
 
+  const externalEmails = (data.externalEmails ?? [])
+    .map((email) => email?.trim())
+    .filter((email): email is string => Boolean(email));
+  const externalEmailsNotified = (data.externalEmailsNotified ?? [])
+    .map((email) => email?.trim())
+    .filter((email): email is string => Boolean(email));
+
   return {
     id: String(data.eventId),
     organizer: data.eventOrganizer ?? "",
@@ -291,6 +318,8 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
     ) as Audience[],
     attachment: fileNames.length > 0 ? { name: fileNames[0] } : null,
     fileNames,
+    ...(externalEmails.length > 0 ? { externalEmails } : {}),
+    ...(externalEmailsNotified.length > 0 ? { externalEmailsNotified } : {}),
     ...(data.attendanceSummary !== undefined
       ? { attendanceSummary: data.attendanceSummary }
       : {}),

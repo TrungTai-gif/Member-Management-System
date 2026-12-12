@@ -33,7 +33,8 @@ const isCurrentUser = (value: unknown): value is CurrentUser => {
     (record.roleName === undefined || typeof record.roleName === "string") &&
     (record.avatar === undefined ||
       record.avatar === null ||
-      typeof record.avatar === "string")
+      typeof record.avatar === "string") &&
+    (record.canCheckIn === undefined || typeof record.canCheckIn === "boolean")
   );
 };
 
@@ -132,6 +133,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (isPermissionList(authData.permisions)) {
           const savedUser = getSavedUser();
           const verifiedAvatar = authData.avatarUrl;
+          const resolvedCanCheckIn =
+            typeof authData.canCheckIn === "boolean"
+              ? authData.canCheckIn
+              : savedUser?.canCheckIn;
           const updatedUser: CurrentUser = {
             fullName: authData.fullName || savedUser?.fullName || "Người dùng",
             username: authData.username || savedUser?.username,
@@ -140,6 +145,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               verifiedAvatar !== undefined
                 ? verifiedAvatar
                 : savedUser?.avatar,
+            ...(resolvedCanCheckIn !== undefined
+              ? { canCheckIn: resolvedCanCheckIn }
+              : {}),
             permisions: authData.permisions,
           };
           if (!isCurrentUser(updatedUser)) {
@@ -167,6 +175,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           fullName: authData.fullName || savedUser.fullName,
           username: authData.username || savedUser.username,
           roleName: authData.roleName || savedUser.roleName,
+          ...(typeof authData.canCheckIn === "boolean"
+            ? { canCheckIn: authData.canCheckIn }
+            : {}),
           avatar:
             authData.avatarUrl !== undefined
               ? authData.avatarUrl
@@ -250,12 +261,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Lưu thông tin hiển thị phiên đăng nhập vào localStorage để dùng chung khi F5/mở tab mới (token nằm ở HttpOnly Cookie).
   const login = (authData: LoginApiResponse, _remember = true) => {
-    const { fullName, username, roleName, avatar, permisions } = authData;
+    const { fullName, username, roleName, avatar, canCheckIn, permisions } =
+      authData;
     const newUser: CurrentUser = {
       fullName: fullName || "Người dùng",
       ...(username ? { username } : {}),
       ...(roleName ? { roleName } : {}),
       ...(avatar !== undefined ? { avatar } : {}),
+      ...(typeof canCheckIn === "boolean" ? { canCheckIn } : {}),
       permisions: isPermissionList(permisions) ? permisions : [],
     };
     if (!isCurrentUser(newUser)) {

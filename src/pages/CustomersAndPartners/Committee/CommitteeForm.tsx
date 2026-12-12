@@ -21,6 +21,7 @@ import { emptyCommitteeMemberForm } from "../../../constants/initialValues";
 import {
   committeeMemberActivityOptions as activityOptions,
   committeeMemberTermOptions as termOptions,
+  yesNoOptions,
 } from "../../../constants/options";
 import styles from "./CommitteeForm.module.css";
 import formStyles from "../CustomerForm.module.css";
@@ -39,7 +40,10 @@ import CommitteeSourceSelect from "./CommitteeSourceSelect";
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
 type FormErrors = Partial<Record<keyof FormState, string>>;
-type TextKey = Exclude<keyof FormState, "terms" | "password" | "sourceMemberLoginCode">;
+type TextKey = Exclude<
+  keyof FormState,
+  "terms" | "password" | "sourceMemberLoginCode" | "canCheckIn"
+>;
 
 const lockedFields = new Set<keyof FormState>([
   "loginCode",
@@ -164,7 +168,12 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const getStepForField = React.useCallback((field: string) => {
     if (field === "organisationName" || field === "organisationRole") return 1;
-    if (field === "position" || field === "terms" || field === "activityStatus") {
+    if (
+      field === "position" ||
+      field === "terms" ||
+      field === "canCheckIn" ||
+      field === "activityStatus"
+    ) {
       return 2;
     }
     return 0;
@@ -223,7 +232,10 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   };
 
   // Cập nhật các trường có thể nhập liệu và kiểm tra regex ngay khi nhập.
-  const updateField = (key: keyof FormState, value: string | string[]) => {
+  const updateField = (
+    key: keyof FormState,
+    value: string | string[] | boolean,
+  ) => {
     if (readOnly || (editing && lockedFields.has(key))) return;
     const nextValue =
       key === "phone" && typeof value === "string"
@@ -629,6 +641,24 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                   </div>
                 </div>
               </>
+            )}
+
+            {readOnly ? (
+              <Input
+                label="Quyền điểm danh"
+                value={form.canCheckIn ? "Có" : "Không"}
+                onChange={() => undefined}
+                readOnly
+                position="left"
+              />
+            ) : (
+              <Radio
+                label="Quyền điểm danh"
+                name="canCheckIn"
+                options={yesNoOptions}
+                value={form.canCheckIn ? "yes" : "no"}
+                onChange={(value) => updateField("canCheckIn", value === "yes")}
+              />
             )}
           </Section>
           )}

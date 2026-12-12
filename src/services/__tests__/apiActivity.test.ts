@@ -1,11 +1,13 @@
 import {
   ALL_FROM,
   ALL_TO,
+  checkInEventQr,
   createActivity,
   editActivity,
   getActivities,
   getActivityById,
   removeActivity,
+  sendEventInvitations,
 } from "../apiActivity";
 import { ApiError, EventService } from "../generated";
 import { request } from "../generated/core/request";
@@ -18,9 +20,11 @@ import {
 jest.mock("../generated", () => {
   class ApiError extends Error {
     status: number;
-    constructor(status = 500) {
+    body: any;
+    constructor(status = 500, body: any = undefined) {
       super("api error");
       this.status = status;
+      this.body = body;
     }
   }
   return {
@@ -34,6 +38,9 @@ jest.mock("../generated", () => {
       getApiEventEventbymembertype: jest.fn(),
       postApiEventJoinevent: jest.fn(),
       postApiEventCheckIn: jest.fn(),
+      postApiEventCheckInQr: jest.fn(),
+      postApiEventExternalGuestsCheckIn: jest.fn(),
+      postApiEventSendInvitations: jest.fn(),
       postApiEvent: jest.fn(),
       putApiEvent: jest.fn(),
       deleteApiEvent: jest.fn(),
@@ -246,6 +253,39 @@ describe("apiActivity.ts", () => {
       await removeActivity({ id: "9", name: "Hội thảo" } as any);
       expect(mockedEvent.deleteApiEvent).toHaveBeenCalledWith(9);
       expect(toast.success).toHaveBeenCalledWith("Đã xóa Hội thảo");
+    });
+  });
+
+  describe("sendEventInvitations() & checkInEventQr()", () => {
+    test("sendEventInvitations gửi externalEmails tới POST /api/Event/{eventId}/send-invitations", async () => {
+      const report = { targetId: 10, totalTargeted: 2, sentCount: 2, skippedOrFailedCount: 0 };
+      (mockedEvent.postApiEventSendInvitations as jest.Mock).mockResolvedValue(report);
+
+      const res = await sendEventInvitations(10, {
+        externalEmails: ["guest1@gmail.com", "guest2@gmail.com"],
+        publicBaseUrl: "https://hca.org.vn",
+      });
+
+      expect(mockedEvent.postApiEventSendInvitations).toHaveBeenCalledWith(10, {
+        externalEmails: ["guest1@gmail.com", "guest2@gmail.com"],
+        publicBaseUrl: "https://hca.org.vn",
+      });
+      expect(res).toEqual(report);
+    });
+
+    test("checkInEventQr trích xuất đúng body.message khi BE trả 400/403/404 và không tự toast", async () => {
+      (mockedEvent.postApiEventCheckInQr as jest.Mock).mockRejectedValue(
+        new (ApiError as any)(403, { message: "Tài khoản không có quyền điểm danh." }),
+      );
+
+      await expect(checkInEventQr(10, " QR-123 ")).rejects.toMatchObject({
+        status: 403,
+        message: "Tài khoản không có quyền điểm danh.",
+      });
+      expect(mockedEvent.postApiEventCheckInQr).toHaveBeenCalledWith(10, {
+        qrToken: "QR-123",
+      });
+      expect(toast.error).not.toHaveBeenCalled();
     });
   });
 });

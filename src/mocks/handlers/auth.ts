@@ -103,6 +103,7 @@ export const authHandlers = [
         roleName: role?.name ?? "Admin",
         avatarUrl: foundAccount.avatarUrl,
         username: foundAccount.userName,
+        canCheckIn: foundAccount.roleId === 3,
       },
       {
         headers: {
@@ -144,6 +145,7 @@ export const authHandlers = [
       roleId: account.roleId,
       roleName: role?.name ?? "Admin",
       avatarUrl: account.avatarUrl,
+      canCheckIn: account.roleId === 3,
       permisions: role ? role.permisions : initialRoles[2].permisions,
     });
   }),

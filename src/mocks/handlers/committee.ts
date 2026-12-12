@@ -173,6 +173,10 @@ export const committeeHandlers = [
       const operationStatus =
         opStatusRaw !== "" ? opStatusRaw === "true" || opStatusRaw === "1" : true;
 
+      const canCheckInRaw = getVal("canCheckIn", "CanCheckIn");
+      const canCheckIn =
+        canCheckInRaw === "true" || canCheckInRaw === "1";
+
       const genderRaw =
         getVal("gender", "Gender") || getVal("leaderGender", "LeaderGender");
       const gender = genderRaw === "true" || genderRaw === "1";
@@ -201,6 +205,7 @@ export const committeeHandlers = [
         incumbency,
         dateOfBirth,
         operationStatus,
+        canCheckIn,
         gender,
         avatarUrl,
       });
@@ -257,6 +262,12 @@ export const committeeHandlers = [
           ? opStatusRaw === "true" || opStatusRaw === "1"
           : committees[index].operationStatus;
 
+      const canCheckInRaw = getVal("canCheckIn", "CanCheckIn");
+      const canCheckIn =
+        canCheckInRaw !== undefined
+          ? canCheckInRaw === "true" || canCheckInRaw === "1"
+          : committees[index].canCheckIn;
+
       const genderRaw =
         getVal("gender", "Gender") ?? getVal("leaderGender", "LeaderGender");
       const gender =
@@ -293,6 +304,7 @@ export const committeeHandlers = [
         incumbency,
         dateOfBirth,
         operationStatus,
+        canCheckIn,
         gender,
         avatarUrl,
       };

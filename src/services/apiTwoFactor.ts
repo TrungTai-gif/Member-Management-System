@@ -112,6 +112,9 @@ export const verifyTwoFactorLogin = async (
       ...(data.roleName !== undefined ? { roleName: data.roleName } : {}),
       ...(data.avatarUrl !== undefined ? { avatar: data.avatarUrl } : {}),
       ...(data.lastAccess !== undefined ? { lastAccess: data.lastAccess } : {}),
+      ...(typeof data.canCheckIn === "boolean"
+        ? { canCheckIn: data.canCheckIn }
+        : {}),
       permisions: Array.isArray(data.permisions) ? data.permisions : [],
     };
   } catch (error) {

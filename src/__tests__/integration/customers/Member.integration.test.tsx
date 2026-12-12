@@ -150,6 +150,9 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
     await userEvent.click(termCheckboxes[0]);
     await userEvent.click(termTrigger);
 
+    // Chọn Quyền điểm danh: Có
+    await userEvent.click(screen.getByRole("radio", { name: "Có" }));
+
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(

@@ -148,6 +148,7 @@ export const activityHandlers = [
       eventLocation: body.eventLocation?.trim() || "Văn phòng HCA",
       eventAbstraction: body.eventAbstraction?.trim() || "",
       eventOptions: body.eventOptions || [],
+      externalEmails: body.externalEmails || [],
       joinEvents: [],
       fileNames: body.fileNames || [],
     };
@@ -262,6 +263,142 @@ export const activityHandlers = [
     },
   ),
 
+  // 12. Gửi thư mời sự kiện: POST /api/Event/:eventId/send-invitations
+  http.post(
+    "/api/Event/:eventId/send-invitations",
+    async ({ params, request }) => {
+      await delay(50);
+      const id = Number(params.eventId);
+      const found = activities.find((item) => item.eventId === id);
+      if (!found) {
+        return new HttpResponse("Không tìm thấy hoạt động", { status: 404 });
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        externalEmails?: string[];
+      };
+      const emails = Array.isArray(body.externalEmails)
+        ? body.externalEmails
+        : [];
+      found.externalEmails = Array.from(
+        new Set([...(found.externalEmails ?? []), ...emails]),
+      );
+      found.externalEmailsNotified = Array.from(
+        new Set([...(found.externalEmailsNotified ?? []), ...emails]),
+      );
+      return HttpResponse.json({
+        targetId: id,
+        targetType: "Event",
+        totalTargeted: emails.length,
+        sentCount: emails.length,
+        skippedOrFailedCount: 0,
+        details: emails.map((email) => ({
+          email,
+          success: true,
+          message: "Đã gửi thư mời",
+        })),
+      });
+    },
+  ),
+
+  // 13. Điểm danh bằng mã QR: POST /api/Event/:eventId/check-in-qr
+  http.post("/api/Event/:eventId/check-in-qr", async ({ params, request }) => {
+    await delay(50);
+    const id = Number(params.eventId);
+    const found = activities.find((item) => item.eventId === id);
+    if (!found) {
+      return HttpResponse.json(
+        { message: "Không tìm thấy hoạt động." },
+        { status: 404 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      qrToken?: string;
+    };
+    const token = String(body.qrToken || "").trim();
+    if (!token || token.toUpperCase() === "INVALID") {
+      return HttpResponse.json(
+        { message: "Mã QR không hợp lệ hoặc không thuộc sự kiện này." },
+        { status: 400 },
+      );
+    }
+    const now = new Date().toISOString();
+    if (!found.joinEvents) found.joinEvents = [];
+    const existing = found.joinEvents.find(
+      (j) => j.memberCode?.toLowerCase() === token.toLowerCase(),
+    );
+    if (existing && existing.checkedInAt) {
+      return HttpResponse.json({
+        success: true,
+        alreadyCheckedIn: true,
+        eventId: id,
+        eventTitle: found.eventTitle,
+        participantKey: existing.memberCode,
+        participantName: existing.memberCode,
+        memberTypeLabel: "Hội viên",
+        checkedInAt: existing.checkedInAt,
+        checkedInBy: "Ban chấp hành",
+        message: "Người tham dự đã được điểm danh trước đó.",
+      });
+    }
+    if (existing) {
+      existing.status = "Attended";
+      existing.checkedInAt = now;
+    } else {
+      found.joinEvents.push({
+        memberCode: token,
+        eventId: id,
+        registerDate: now,
+        status: "Attended",
+        checkedInAt: now,
+      });
+    }
+    return HttpResponse.json({
+      success: true,
+      alreadyCheckedIn: false,
+      eventId: id,
+      eventTitle: found.eventTitle,
+      participantKey: token,
+      participantName: `Hội viên ${token}`,
+      memberTypeLabel: "Khách hàng doanh nghiệp",
+      checkedInAt: now,
+      checkedInBy: "Admin",
+      message: "Điểm danh thành công.",
+    });
+  }),
+
+  // 14. Điểm danh khách ngoài theo email: POST /api/Event/:eventId/external-guests/check-in
+  http.post(
+    "/api/Event/:eventId/external-guests/check-in",
+    async ({ params, request }) => {
+      await delay(50);
+      const id = Number(params.eventId);
+      const found = activities.find((item) => item.eventId === id);
+      if (!found) {
+        return HttpResponse.json(
+          { message: "Không tìm thấy hoạt động." },
+          { status: 404 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        email?: string;
+        fullName?: string;
+        phone?: string;
+      };
+      const now = new Date().toISOString();
+      return HttpResponse.json({
+        memberCode: body.email || "GUEST",
+        memberName: body.fullName || body.email || "Khách ngoài",
+        memberType: "Khách ngoài",
+        email: body.email || "",
+        phone: body.phone || "",
+        status: "Attended",
+        checkedInAt: now,
+        checkedInBy: "Admin",
+        isExternal: true,
+      });
+    },
+  ),
+
   // 7. Cập nhật hoạt động: PUT /api/Event/:id
   http.put("/api/Event/:id", async ({ params, request }) => {
     await delay(100);
@@ -287,6 +424,10 @@ export const activityHandlers = [
           ? body.eventAbstraction
           : activities[index].eventAbstraction,
       eventOptions: body.eventOptions || activities[index].eventOptions,
+      externalEmails:
+        body.externalEmails !== undefined
+          ? body.externalEmails
+          : activities[index].externalEmails,
     };
     return HttpResponse.json(activities[index], { status: 200 });
   }),
