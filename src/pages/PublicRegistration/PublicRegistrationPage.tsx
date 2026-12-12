@@ -630,7 +630,27 @@ const PublicRegistrationPage = () => {
   const ratePercent = Math.round(Number(info?.firstYearRate ?? 0.5) * 100);
   const discountPercent = Math.max(0, 100 - ratePercent);
   const enterpriseJoiningFee = Number(info?.enterpriseJoiningFee ?? 1000000);
-  const individualFee = Number(info?.estimatedIndividualFee ?? 1000000);
+  const individualJoiningFee = Number(info?.individualJoiningFee ?? 1000000);
+  const individualAnnualFee =
+    info?.individualAnnualFee !== undefined &&
+    info?.individualAnnualFee !== null
+      ? Number(info.individualAnnualFee)
+      : undefined;
+  const individualTotal =
+    info?.estimatedIndividualFee !== undefined &&
+    info?.estimatedIndividualFee !== null
+      ? Number(info.estimatedIndividualFee)
+      : individualAnnualFee !== undefined
+        ? Math.round(individualAnnualFee * Number(info?.firstYearRate ?? 0.5)) +
+          individualJoiningFee
+        : individualJoiningFee;
+  const individualFirstYearFee =
+    info?.estimatedIndividualFee !== undefined &&
+    info?.estimatedIndividualFee !== null
+      ? Math.max(0, Number(info.estimatedIndividualFee) - individualJoiningFee)
+      : individualAnnualFee !== undefined
+        ? Math.round(individualAnnualFee * Number(info?.firstYearRate ?? 0.5))
+        : 0;
 
   const getTierFirstYearFee = (tier?: PublicRegistrationTierDto | null) => {
     if (!tier) return 0;
@@ -651,7 +671,7 @@ const PublicRegistrationPage = () => {
     memberType === "Enterprise"
       ? (activeTier?.estimatedFirstYearTotal ??
         activeTierFirstYearFee + enterpriseJoiningFee)
-      : individualFee;
+      : individualTotal;
 
   return (
     <div className={styles.page}>
@@ -991,16 +1011,35 @@ const PublicRegistrationPage = () => {
                               ✓
                             </span>
                           </div>
+                          {individualAnnualFee !== undefined &&
+                            individualAnnualFee > 0 &&
+                            (discountPercent > 0 ? (
+                              <div className={styles.tierAnnualRow}>
+                                <span className={styles.tierAnnualStrike}>
+                                  {formatVnd(individualAnnualFee)}/năm
+                                </span>
+                                <span className={styles.tierDiscountBadge}>
+                                  -{discountPercent}% Quý {currentQuarter}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className={styles.tierAnnual}>
+                                Thường niên: {formatVnd(individualAnnualFee)}
+                                /năm
+                              </span>
+                            ))}
                           <div className={styles.tierPriceRow}>
                             <span className={styles.tierFirstYear}>
-                              {formatVnd(individualFee)}
+                              {formatVnd(individualFirstYearFee)}
                             </span>
                             <span className={styles.tierPriceUnit}>
                               Hội phí năm đầu
                             </span>
                           </div>
                           <span className={styles.tierJoiningNote}>
-                            Không thu lệ phí gia nhập (0 đ)
+                            {individualJoiningFee > 0
+                              ? `Chưa bao gồm ${formatVnd(individualJoiningFee)} lệ phí gia nhập`
+                              : "Không thu lệ phí gia nhập (0 đ)"}
                           </span>
                           <span className={styles.tierSummary}>
                             {INDIVIDUAL_PRESENTATION.summary}
@@ -1962,12 +2001,14 @@ const PublicRegistrationPage = () => {
                       <span className={styles.footerSummaryLabel}>
                         {memberType === "Enterprise"
                           ? `Phí ${activeTier?.name || "Hội viên Tiêu chuẩn"} (${ratePercent}% Quý ${currentQuarter})`
-                          : "Phí Hội viên Cá nhân"}
+                          : discountPercent > 0
+                            ? `Phí Hội viên Cá nhân (${ratePercent}% Quý ${currentQuarter})`
+                            : "Phí Hội viên Cá nhân"}
                       </span>
                       <strong className={styles.footerSummaryValue}>
                         {memberType === "Enterprise"
                           ? formatVnd(activeTierFirstYearFee)
-                          : formatVnd(individualFee)}
+                          : formatVnd(individualFirstYearFee)}
                       </strong>
                     </div>
                     <div className={styles.footerSummaryCol}>
@@ -1977,7 +2018,9 @@ const PublicRegistrationPage = () => {
                       <strong className={styles.footerSummaryValue}>
                         {memberType === "Enterprise"
                           ? formatVnd(enterpriseJoiningFee)
-                          : "0 đ (Miễn phí)"}
+                          : individualJoiningFee > 0
+                            ? formatVnd(individualJoiningFee)
+                            : "0 đ (Miễn phí)"}
                       </strong>
                     </div>
                     <div

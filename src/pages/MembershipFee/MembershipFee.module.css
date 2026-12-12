@@ -262,6 +262,7 @@
 @media (max-width: 767.98px) {
   .nameCellWrap {
     flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .nameText {

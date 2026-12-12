@@ -69,6 +69,63 @@ const setupFeeApp = (
   );
 };
 
+// Đồng bộ override cả /api/Payment/paged, /paged/count và /api/Payment cho test dùng danh sách tùy biến.
+const mockPaymentListHandlers = (
+  getItems: () => Array<Record<string, any>>,
+  onPagedRead?: () => void,
+) => {
+  const filterItems = (request: Request) => {
+    const url = new URL(request.url);
+    const status = (url.searchParams.get("status") || "all").toLowerCase();
+    const searchText = (url.searchParams.get("searchText") || "")
+      .trim()
+      .toLowerCase();
+    return getItems().filter((item) => {
+      const debt = Number(item.haveToPay ?? 0);
+      if (status === "paid" && debt > 0) return false;
+      if (status === "unpaid" && debt <= 0) return false;
+      if (searchText) {
+        const target = `${item.loginCode ?? ""} ${item.fullName ?? ""} ${item.email ?? ""} ${item.phoneNumber ?? ""}`.toLowerCase();
+        if (!target.includes(searchText)) return false;
+      }
+      return true;
+    });
+  };
+  return [
+    http.get("/api/Payment/paged", ({ request }) => {
+      onPagedRead?.();
+      const url = new URL(request.url);
+      const pageNumber = Math.max(1, Number(url.searchParams.get("pageNumber")) || 1);
+      const pageSize = Math.max(1, Number(url.searchParams.get("pageSize")) || 6);
+      const filtered = filterItems(request);
+      const start = (pageNumber - 1) * pageSize;
+      const totalHaveToPay = filtered.reduce(
+        (sum, item) => sum + Number(item.haveToPay ?? 0),
+        0,
+      );
+      return HttpResponse.json({
+        items: filtered.slice(start, start + pageSize),
+        totalCount: filtered.length,
+        pageNumber,
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
+        totalHaveToPay,
+        totalAdvancePaidAmount: 0,
+        totalCollectedAmount: 0,
+      });
+    }),
+    http.get("/api/Payment/paged/count", ({ request }) => {
+      const filtered = filterItems(request);
+      const sum = filtered.reduce(
+        (acc, item) => acc + Number(item.haveToPay ?? 0),
+        0,
+      );
+      return HttpResponse.json({ count: filtered.length, sum });
+    }),
+    http.get("/api/Payment", () => HttpResponse.json(getItems())),
+  ];
+};
+
 describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = jest.fn(function (
@@ -123,6 +180,8 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
 
   test("IT-FEE-01 (negative): API GET hội phí trả 500 hiện toast lỗi", async () => {
     server.use(
+      http.get("/api/Payment/paged", () => new HttpResponse(null, { status: 500 })),
+      http.get("/api/Payment/paged/count", () => new HttpResponse(null, { status: 500 })),
       http.get("/api/Payment", () => new HttpResponse(null, { status: 500 })),
     );
     setupFeeApp();
@@ -145,31 +204,29 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
 
   test("IT-FEE-01 (status filter & total): lọc theo trạng thái cập nhật đúng bảng và dòng Tổng cộng", async () => {
     server.use(
-      http.get("/api/Payment", () =>
-        HttpResponse.json([
-          {
-            loginCode: "HV01",
-            fullName: "Nguyễn Văn A",
-            email: "a@hca.org.vn",
-            phoneNumber: "0901000001",
-            haveToPay: 1000000,
-          },
-          {
-            loginCode: "HV02",
-            fullName: "Trần Thị B",
-            email: "b@hca.org.vn",
-            phoneNumber: "0901000002",
-            haveToPay: 0,
-          },
-          {
-            loginCode: "HV03",
-            fullName: "Lê Văn C",
-            email: "c@hca.org.vn",
-            phoneNumber: "0901000003",
-            haveToPay: 2500000,
-          },
-        ]),
-      ),
+      ...mockPaymentListHandlers(() => [
+        {
+          loginCode: "HV01",
+          fullName: "Nguyễn Văn A",
+          email: "a@hca.org.vn",
+          phoneNumber: "0901000001",
+          haveToPay: 1000000,
+        },
+        {
+          loginCode: "HV02",
+          fullName: "Trần Thị B",
+          email: "b@hca.org.vn",
+          phoneNumber: "0901000002",
+          haveToPay: 0,
+        },
+        {
+          loginCode: "HV03",
+          fullName: "Lê Văn C",
+          email: "c@hca.org.vn",
+          phoneNumber: "0901000003",
+          haveToPay: 2500000,
+        },
+      ]),
     );
 
     setupFeeApp();
@@ -198,7 +255,7 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       haveToPay: 500000,
     }));
 
-    server.use(http.get("/api/Payment", () => HttpResponse.json(records)));
+    server.use(...mockPaymentListHandlers(() => records));
 
     setupFeeApp();
     const table = await screen.findByRole("table");
@@ -231,17 +288,15 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
 
     try {
       server.use(
-        http.get("/api/Payment", () =>
-          HttpResponse.json([
-            {
-              loginCode: "HV01",
-              fullName: "Nguyễn Văn Xuất",
-              email: "xuat@hca.org.vn",
-              phoneNumber: "0909111222",
-              haveToPay: 1500000,
-            },
-          ]),
-        ),
+        ...mockPaymentListHandlers(() => [
+          {
+            loginCode: "HV01",
+            fullName: "Nguyễn Văn Xuất",
+            email: "xuat@hca.org.vn",
+            phoneNumber: "0909111222",
+            haveToPay: 1500000,
+          },
+        ]),
       );
 
       setupFeeApp();
@@ -264,9 +319,8 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
     let getPaymentsCount = 0;
 
     server.use(
-      http.get("/api/Payment", () => {
-        getPaymentsCount += 1;
-        return HttpResponse.json([
+      ...mockPaymentListHandlers(
+        () => [
           {
             loginCode: "HV01",
             fullName: "Công ty Alpha",
@@ -274,8 +328,11 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
             phoneNumber: "0901000001",
             haveToPay: getPaymentsCount > 1 ? 0 : 2500000,
           },
-        ]);
-      }),
+        ],
+        () => {
+          getPaymentsCount += 1;
+        },
+      ),
       http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([
@@ -413,9 +470,8 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
   test("IT-FEE-02 (BUG-FE #2: partial failure): đóng 2 năm bị lỗi năm thứ 2 phải loại bỏ năm đã thành công và đồng bộ bảng", async () => {
     let getPaymentsCount = 0;
     server.use(
-      http.get("/api/Payment", () => {
-        getPaymentsCount += 1;
-        return HttpResponse.json([
+      ...mockPaymentListHandlers(
+        () => [
           {
             loginCode: "HV01",
             fullName: "Công ty Alpha",
@@ -423,8 +479,11 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
             phoneNumber: "0901000001",
             haveToPay: 2500000,
           },
-        ]);
-      }),
+        ],
+        () => {
+          getPaymentsCount += 1;
+        },
+      ),
       http.get("/api/Search/count/*", () => HttpResponse.json({ count: 1 })),
       http.get("/api/Search/*", () =>
         HttpResponse.json([

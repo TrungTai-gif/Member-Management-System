@@ -238,9 +238,11 @@ describe("Form Đăng ký Hội viên Online & Tra cứu tiến độ", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByText(/Không thu lệ phí gia nhập \(0 đ\)/i),
+      screen.getByText(/Chưa bao gồm 1\.000\.000 đ lệ phí gia nhập/i),
     ).toBeVisible();
-    expect(screen.getByText("0 đ (Miễn phí)")).toBeVisible();
+    expect(screen.getAllByText("500.000 đ").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("1.000.000 đ")).toBeVisible();
+    expect(screen.getByText("1.500.000 đ")).toBeVisible();
 
     await userEvent.type(screen.getByLabelText(/Họ và tên/i), "Trần Thị Minh");
     await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0909777888");

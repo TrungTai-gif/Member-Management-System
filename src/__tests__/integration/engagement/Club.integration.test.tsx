@@ -47,11 +47,15 @@ const setupClubApi = (initialClubs = [makeClub()], initialMembers = [makeMember(
   const searches: URL[] = [];
   const counts: URL[] = [];
   let reads = 0;
-  const searchMembers = (request: Request, memberType: string, count = false) => {
+  const searchMembers = (request: Request, memberType: string) => {
     const url = new URL(request.url);
     const keyword = url.searchParams.get("searchText") || "";
-    const typeMap: Record<string, string> = count ? { "2": "Enterprise", "3": "Individual", "4": "CustomerPartner", "5": "IndividualPartner" }
-      : { "2": "Enterprise", "3": "IndividualPartner", "4": "CustomerPartner", "5": "Individual" };
+    const typeMap: Record<string, string> = {
+      "2": "Enterprise",
+      "3": "IndividualPartner",
+      "4": "CustomerPartner",
+      "5": "Individual",
+    };
     const type = typeMap[memberType];
     return members.filter(member => (!type || member.memberType === type) &&
       (keyword === "___@_@___" || `${member.memberName} ${member.loginCode}`.toLocaleLowerCase().includes(keyword.toLocaleLowerCase())));
@@ -105,7 +109,7 @@ const setupClubApi = (initialClubs = [makeClub()], initialMembers = [makeMember(
     }),
     http.get("/api/Search/count/:memberType/:field/:market/:target/:size/:page/:pageSize", ({ params, request }) => {
       counts.push(new URL(request.url));
-      return HttpResponse.json({ count: searchMembers(request, String(params.memberType), true).length });
+      return HttpResponse.json({ count: searchMembers(request, String(params.memberType)).length });
     }),
     http.get("/api/Search/:memberType/:field/:market/:target/:size/:page/:pageSize", ({ params, request }) => {
       searches.push(new URL(request.url));
@@ -365,8 +369,8 @@ describe("Club – tạo, chi tiết, xác nhận xóa", () => {
 
 describe("Club – thêm và gỡ liên kết thành viên", () => {
   test.each([
-    ["individual", "Individual", "/5/", "/3/"],
-    ["partner", "IndividualPartner", "/3/", "/5/"],
+    ["individual", "Individual", "/5/", "/5/"],
+    ["partner", "IndividualPartner", "/3/", "/3/"],
     ["partner", "CustomerPartner", "/4/", "/4/"],
   ])("IT-CLUB-03-TYPE: tab %s lấy đúng %s từ Search và count", async (kind, type, listType, countType) => {
     api = setupClubApi([makeClub()], [makeMember(1, type)]);

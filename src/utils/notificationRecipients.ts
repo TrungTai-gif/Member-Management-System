@@ -1,6 +1,7 @@
 import {
   fieldOptions,
   marketOptions,
+  memberTypeOptions,
   targetCustomerOptions,
   sizeOptions,
   type Option,
@@ -15,23 +16,15 @@ import type {
 } from "../types/typesMeeting";
 
 type RecipientValue = string | string[] | null | undefined;
-// mã loại thành viên
-const memberOptions: Option[] = [
-  { value: "1", label: "Ban chấp hành" },
-  { value: "2", label: "Khách hàng doanh nghiệp" },
-  { value: "3", label: "Khách hàng cá nhân" },
-  { value: "4", label: "Đối tác doanh nghiệp" },
-  { value: "5", label: "Đối tác cá nhân" },
-];
 const memberTypeCodes: Record<string, string> = {
   Executive: "1",
   Enterprise: "2",
-  Individual: "3",
+  IndividualPartner: "3",
   CustomerPartner: "4",
-  IndividualPartner: "5",
+  Individual: "5",
 };
 const recipientCatalogs: Record<FilterKey, Option[]> = {
-  memberType: memberOptions,
+  memberType: memberTypeOptions,
   field: fieldOptions,
   market: marketOptions,
   targetCustomer: targetCustomerOptions,

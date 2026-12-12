@@ -108,9 +108,9 @@ function setupNotificationApi(
     const types: Record<string, string> = {
       "1": "Executive",
       "2": "Enterprise",
-      "3": "Individual",
+      "3": "IndividualPartner",
       "4": "CustomerPartner",
-      "5": "IndividualPartner",
+      "5": "Individual",
     };
     const keyword = new URL(request.url).searchParams.get("searchText") || "";
     const match = (value: string, key: string) =>
@@ -333,9 +333,9 @@ describe("Notification – list, router and permissions", () => {
           index + 1,
           index === 0
             ? {
-                recipientIds: null,
-                programCode: null,
-              }
+              recipientIds: null,
+              programCode: null,
+            }
             : {},
         ),
       ),
@@ -541,9 +541,9 @@ describe("Notification – list, router and permissions", () => {
         http.get(notificationPath, () =>
           failure === "http"
             ? HttpResponse.json(
-                { message: "Danh sách tạm thời không khả dụng" },
-                { status: 500 },
-              )
+              { message: "Danh sách tạm thời không khả dụng" },
+              { status: 500 },
+            )
             : HttpResponse.json({ items: [] }),
         ),
       );
@@ -816,19 +816,27 @@ describe("Notification – recipient state and submission failures", () => {
     await recipientRow();
     const selectAll = within(table())
       .getAllByRole("columnheader")
-      .flatMap((header) => within(header).queryAllByRole("checkbox"))[0];
+      .flatMap((header) => within(header).queryAllByRole("checkbox"))[0] as HTMLInputElement;
     expect(selectAll).toBePartiallyChecked();
-    await userEvent.click(selectAll);
-    await waitFor(() =>
-      expect(screen.getAllByText(/^Đã chọn 11$/).length).toBeGreaterThan(0),
-    );
+    const clickSelectAllAndWait = async (expectedText: RegExp) => {
+      await act(async () => {
+        selectAll.click();
+        const deadline = Date.now() + 5000;
+        do {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        } while (selectAll.disabled && Date.now() < deadline);
+      });
+      await waitFor(() =>
+        expect(screen.getAllByText(expectedText).length).toBeGreaterThan(0),
+      );
+    };
+    await clickSelectAllAndWait(/^Đã chọn 11$/);
+    expect(screen.getAllByText(/^Đã chọn 11$/).length).toBeGreaterThan(0);
     const boxes = within(table()).getAllByRole("checkbox");
     expect(boxes).toHaveLength(11);
     boxes.forEach((box) => expect(box).toBeChecked());
-    await userEvent.click(selectAll);
-    await waitFor(() =>
-      expect(screen.getAllByText(/^Đã chọn 0$/).length).toBeGreaterThan(0),
-    );
+    await clickSelectAllAndWait(/^Đã chọn 0$/);
+    expect(screen.getAllByText(/^Đã chọn 0$/).length).toBeGreaterThan(0);
     within(table())
       .getAllByRole("checkbox")
       .forEach((box) => expect(box).not.toBeChecked());
@@ -907,9 +915,9 @@ describe("Notification – recipient state and submission failures", () => {
       http.get(countPath, ({ params }) =>
         String(params.memberType) === "0"
           ? HttpResponse.json(
-              { message: "Không đếm được người nhận" },
-              { status: 503 },
-            )
+            { message: "Không đếm được người nhận" },
+            { status: 503 },
+          )
           : HttpResponse.json({ count: 1 }),
       ),
     );
@@ -934,9 +942,9 @@ describe("Notification – recipient state and submission failures", () => {
         api.posts.push(body);
         return api.posts.length === 1
           ? HttpResponse.json(
-              { message: "Không thể lưu thông báo lúc này" },
-              { status: 500 },
-            )
+            { message: "Không thể lưu thông báo lúc này" },
+            { status: 500 },
+          )
           : HttpResponse.json(api.persist(body));
       }),
     );
@@ -1200,9 +1208,9 @@ describe("Notification – PUT edit persistence and guards", () => {
         api.puts.push({ id, body });
         return api.puts.length === 1
           ? HttpResponse.json(
-              { message: "Không thể cập nhật lúc này" },
-              { status: 500 },
-            )
+            { message: "Không thể cập nhật lúc này" },
+            { status: 500 },
+          )
           : HttpResponse.json(api.update(id, body));
       }),
     );
@@ -1479,9 +1487,9 @@ describe("Notification – detail and delete", () => {
           return failure === "false"
             ? HttpResponse.json(false)
             : HttpResponse.json(
-                { message: "Không thể xóa bản ghi này" },
-                { status: 500 },
-              );
+              { message: "Không thể xóa bản ghi này" },
+              { status: 500 },
+            );
         }),
       );
       mountNotification();
