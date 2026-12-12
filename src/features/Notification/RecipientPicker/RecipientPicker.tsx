@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import ResponsiveToolbar, {
@@ -11,6 +11,7 @@ import { recipientFilterFields } from "../../../constants/notification";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useSelectAllAcrossPages } from "../../../hooks/useSelectAllAcrossPages";
 import { toast } from "../../../utils/toast";
 import {
   getNotificationRecipientPage,
@@ -205,14 +206,32 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         : [...selectedIds, id],
     );
 
-  const toggleCurrentPage = (checked: boolean) => {
-    const ids = pageRecipients.map((recipient) => recipient.id);
-    onSelectedChange(
-      checked
-        ? Array.from(new Set([...selectedIds, ...ids]))
-        : selectedIds.filter((id) => !ids.includes(id)),
+  const handleSelectAllError = useCallback((reason: unknown) => {
+    toast.error(
+      getErrorMessage(
+        reason,
+        "Không thể tải toàn bộ danh sách người nhận. Vui lòng thử lại!",
+      ),
     );
-  };
+  }, []);
+
+  const {
+    allChecked: allRecipientsChecked,
+    someChecked: someRecipientsChecked,
+    selectingAll: selectingAllRecipients,
+    toggleAllPages,
+  } = useSelectAllAcrossPages({
+    query,
+    totalCount: totalRecipients,
+    pageItems: pageRecipients,
+    selectedIds,
+    onSelectedChange,
+    fetchPage: getNotificationRecipientPage,
+    serverPagination: remoteMode,
+    localItems: shown,
+    onItemsLoaded: onRecipientsLoaded,
+    onError: handleSelectAllError,
+  });
 
   const filterEntries = recipientFilterFields.map(({ key, label }) => {
     const catalog = categoryCatalogs[key];
@@ -268,8 +287,13 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
+          allSelected={allRecipientsChecked}
+          someSelected={someRecipientsChecked}
+          selectAllDisabled={selectingAllRecipients || !totalRecipients}
           onToggle={toggle}
-          onToggleAll={toggleCurrentPage}
+          onToggleAll={(checked) => {
+            void toggleAllPages(checked);
+          }}
           emails={extraEmails}
           onEmailsChange={onExtraEmailsChange}
           emailError={extraError}
@@ -282,8 +306,13 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
+          allSelected={allRecipientsChecked}
+          someSelected={someRecipientsChecked}
+          selectAllDisabled={selectingAllRecipients || !totalRecipients}
           onToggle={toggle}
-          onToggleAll={toggleCurrentPage}
+          onToggleAll={(checked) => {
+            void toggleAllPages(checked);
+          }}
         />
       )}
 

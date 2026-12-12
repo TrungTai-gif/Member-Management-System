@@ -884,7 +884,7 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     expect(api.posts[0].meetingOptions).toEqual(["valid@example.test"]);
   });
 
-  test("IT-CAL-02-ATTENDEES: chọn từng trang, bỏ chọn trang hai và lọc không làm mất lựa chọn cũ", async () => {
+  test("IT-CAL-02-ATTENDEES: chọn tất cả chọn đủ mọi trang, bỏ chọn bỏ hết mọi trang và giữ lựa chọn khi lọc", async () => {
     api = setupCalendarApi(
       [],
       Array.from({ length: 7 }, (_, index) => makeMember(index + 1)),
@@ -894,6 +894,10 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     const table = screen.getByRole("table");
     await within(table).findByText("DN001", {}, { timeout: 5000 });
     await userEvent.click(within(table).getAllByRole("checkbox")[0]);
+    await waitFor(
+      () => expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0),
+      { timeout: 5000 },
+    );
     await userEvent.click(
       within(screen.getByRole("navigation", { name: "Phân trang" })).getByRole(
         "button",
@@ -912,10 +916,19 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
       { timeout: 5000 },
     );
     const last = await attendeeRow("DN007");
-    await userEvent.click(within(last).getByRole("checkbox"));
+    expect(within(last).getByRole("checkbox")).toBeChecked();
+    expect(within(table).getAllByRole("checkbox")[0]).toBeChecked();
     await userEvent.click(within(table).getAllByRole("checkbox")[0]);
-    expect(within(last).getByRole("checkbox")).not.toBeChecked();
-    expect(api.counts).toHaveLength(1);
+    await waitFor(
+      () => expect(within(last).getByRole("checkbox")).not.toBeChecked(),
+      { timeout: 5000 },
+    );
+    expect(screen.getAllByText(/^Đã chọn 0$/).length).toBeGreaterThan(0);
+    await userEvent.click(within(table).getAllByRole("checkbox")[0]);
+    await waitFor(
+      () => expect(screen.getAllByText(/^Đã chọn 7$/).length).toBeGreaterThan(0),
+      { timeout: 5000 },
+    );
     const search = screen.getByPlaceholderText("Từ khóa");
     await userEvent.paste(search, "Thành viên 1");
     fireEvent.keyDown(search, { key: "Enter" });
@@ -950,7 +963,7 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     );
     await screen.findByLabelText("Tháng", {}, { timeout: 5000 });
     expect(api.posts[0].meetingOptions).toEqual(
-      Array.from({ length: 6 }, (_, index) => makeMember(index + 1).loginCode),
+      Array.from({ length: 7 }, (_, index) => makeMember(index + 1).loginCode),
     );
   });
 

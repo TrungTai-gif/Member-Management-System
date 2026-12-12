@@ -108,6 +108,16 @@
     padding-inline: var(--sp-04);
   }
 
+  .table th:nth-child(6),
+  .table td:nth-child(6) {
+    padding-right: var(--sp-20);
+  }
+
+  .table th:nth-child(7),
+  .table td:nth-child(7) {
+    padding-left: var(--sp-16);
+  }
+
   .table th {
     white-space: normal;
     text-overflow: clip;

@@ -796,7 +796,7 @@ describe("Notification – recipient state and submission failures", () => {
     expect(api.posts[0].recipientIds).toEqual(["DN001", "DN011"]);
   });
 
-  test("IT-NOTIF-02-08-ALL: page-only select-all preserves the recipient selected on another page", async () => {
+  test("IT-NOTIF-02-08-ALL: chọn tất cả chọn và bỏ chọn người nhận trên mọi trang", async () => {
     api = setupNotificationApi(
       [],
       Array.from({ length: 11 }, (_, index) => makeRecipient(index + 1)),
@@ -819,10 +819,16 @@ describe("Notification – recipient state and submission failures", () => {
       .flatMap((header) => within(header).queryAllByRole("checkbox"))[0];
     expect(selectAll).toBePartiallyChecked();
     await userEvent.click(selectAll);
+    await waitFor(() =>
+      expect(screen.getAllByText(/^Đã chọn 11$/).length).toBeGreaterThan(0),
+    );
     const boxes = within(table()).getAllByRole("checkbox");
     expect(boxes).toHaveLength(11);
     boxes.forEach((box) => expect(box).toBeChecked());
     await userEvent.click(selectAll);
+    await waitFor(() =>
+      expect(screen.getAllByText(/^Đã chọn 0$/).length).toBeGreaterThan(0),
+    );
     within(table())
       .getAllByRole("checkbox")
       .forEach((box) => expect(box).not.toBeChecked());
@@ -831,7 +837,7 @@ describe("Notification – recipient state and submission failures", () => {
     );
     expect(
       within(await recipientRow("DN011")).getByRole("checkbox"),
-    ).toBeChecked();
+    ).not.toBeChecked();
     expect(api.posts).toEqual([]);
   });
 
