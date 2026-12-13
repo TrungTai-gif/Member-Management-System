@@ -96,20 +96,21 @@ const EventQrCheckInModal = ({
       setCameraError("");
       return;
     }
-    const timer = window.setTimeout(() => {
-      usbWrapRef.current?.querySelector<HTMLInputElement>("input")?.focus();
-    }, 30);
+    const timer =
+      typeof window !== "undefined" &&
+      !window.matchMedia?.("(max-width: 767.98px)").matches
+        ? window.setTimeout(() => {
+            usbWrapRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+          }, 30)
+        : undefined;
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       stopCamera();
     };
   }, [open, stopCamera]);
 
   const handleCloseResult = useCallback(() => {
     setPopup(null);
-    window.setTimeout(() => {
-      usbWrapRef.current?.querySelector<HTMLInputElement>("input")?.focus();
-    }, 20);
   }, []);
 
   const handleCloseModal = useCallback(() => {

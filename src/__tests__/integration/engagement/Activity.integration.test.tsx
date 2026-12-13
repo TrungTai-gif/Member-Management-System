@@ -1692,6 +1692,8 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     expect(within(successPopup).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
     expect(within(successPopup).getByText("Trần Quản Trị")).toBeInTheDocument();
     await userEvent.click(within(successPopup).getByRole("button", { name: "Quét tiếp" }));
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(usbInput).not.toHaveFocus();
 
     // 2. 200 + alreadyCheckedIn: true -> Popup Vàng
     await paste(usbInput, "DUP_TOKEN");
