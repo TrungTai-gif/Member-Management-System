@@ -261,7 +261,7 @@ const Activity = () => {
               <img src={infoIcon} alt="" />
             </Link>
           )}
-          {canCheckIn && (
+          {canCheckIn && getStatus(activity) !== "ended" && (
             <button
               type="button"
               className={`${styles["info-link"]} ${styles["qr-action-btn"]}`}

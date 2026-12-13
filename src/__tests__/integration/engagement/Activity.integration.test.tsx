@@ -1650,7 +1650,16 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     expect(api.posts[0].eventOptions).toEqual(["committee", "unit"]);
   });
 
-  test("QR-VISIBILITY: shows Quét QR Điểm danh only when user.canCheckIn === true", async () => {
+  test("QR-VISIBILITY: shows Quét QR Điểm danh only when user.canCheckIn === true and activity is not ended", async () => {
+    api = setupActivityApi([
+      makeEvent(1),
+      makeEvent(2, {
+        eventTitle: "Hoạt động đã kết thúc",
+        eventStart: "2000-01-01T08:00:00.000Z",
+        eventEnd: "2000-01-01T10:00:00.000Z",
+      }),
+    ]);
+
     const viewNoPerm = mountActivity("/activities", {
       ...activityUser,
       roleName: "VT013",
@@ -1672,6 +1681,10 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
         name: "Quét QR Điểm danh Hoạt động tích hợp 1",
       }),
     ).toBeInTheDocument();
+    const endedRow = await findRow("Hoạt động đã kết thúc");
+    expect(
+      within(endedRow).queryByRole("button", { name: /Quét QR Điểm danh/i }),
+    ).not.toBeInTheDocument();
     viewWithPerm.unmount();
   });
 
