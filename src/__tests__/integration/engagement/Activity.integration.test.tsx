@@ -1244,6 +1244,7 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     const registeredRow = await findRow(/Khách mời 1\b/);
     expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
     expect(within(registeredRow).getByText("--")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
     const invitedRow = await findRow(/Khách mời 7\b/);
     expect(within(invitedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
     expect(within(invitedRow).getByText("--")).toBeInTheDocument();
