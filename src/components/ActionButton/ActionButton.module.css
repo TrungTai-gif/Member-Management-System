@@ -24,15 +24,15 @@
     border-radius: var(--color-action-radius, var(--r-08) 0 0 var(--r-08));
   }
 
-  .action-button:first-child {
+  .action-button:first-of-type {
     border-top-left-radius: var(--r-08);
   }
 
-  .action-button:last-child {
+  .action-button:last-of-type {
     border-bottom-left-radius: var(--r-08);
   }
 
-  .action-button:not(:last-child) {
+  .action-button:not(:last-of-type) {
     border-bottom-color: var(--color-action-divider, var(--color-white));
   }
 }
