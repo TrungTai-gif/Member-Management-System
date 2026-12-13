@@ -201,7 +201,7 @@ export const participantStatus = (
     if (person.status === "registered") {
       return { label: "Đã đăng ký", type: "warning" as const };
     }
-    return { label: "Chưa bắt đầu", type: "warning" as const };
+    return { label: "Chưa xác nhận", type: "warning" as const };
   }
   return person.attended
     ? { label: "Tham gia", type: "success" as const }

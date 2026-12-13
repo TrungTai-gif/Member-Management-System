@@ -171,21 +171,27 @@
 
 .result-meta-row {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-12);
   font-family: var(--font);
   font-size: var(--fs-14);
+  line-height: 1.45;
 }
 
 .result-meta-label {
   color: var(--color-gray-500);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .result-meta-value {
+  flex: 1;
+  min-width: 0;
   color: var(--color-orange-700);
   font-weight: var(--fw-600);
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .result-actions {
@@ -195,12 +201,21 @@
 
 @media (max-width: 767.98px) {
   .qr-modal.qr-modal {
-    padding: var(--sp-16);
-    gap: var(--sp-14);
+    padding: 12px 18px 18px;
+    gap: 14px;
+  }
+
+  .event-subtitle {
+    margin-top: -4px;
+    font-size: 14px;
   }
 
   .section-card {
-    padding: var(--sp-14);
+    padding: 14px;
+  }
+
+  .section-bar {
+    flex-wrap: nowrap;
   }
 
   .usb-row {
@@ -211,5 +226,39 @@
   .usb-submit-btn {
     margin-top: 0;
     width: 100%;
+  }
+
+  .popup-backdrop {
+    padding: 12px;
+  }
+
+  .result-popup {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .result-header {
+    padding: 16px 20px;
+    font-size: 18px;
+  }
+
+  .result-body {
+    padding: 18px 16px 20px;
+    gap: 16px;
+  }
+
+  .result-message {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .result-meta {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .result-meta-row {
+    font-size: 13px;
+    gap: 12px;
   }
 }

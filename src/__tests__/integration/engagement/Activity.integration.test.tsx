@@ -1242,7 +1242,7 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     api = setupActivityApi([makeParticipantEvent(1, true)], members());
     mountActivity("/activities/1/participants");
     const row = await findRow(/Khách mời 1\b/);
-    expect(within(row).getByText("Chưa bắt đầu")).toBeInTheDocument();
+    expect(within(row).getByText("Chưa xác nhận")).toBeInTheDocument();
     expect(within(row).getByText("--")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
       /Số lượng Khách hàng tham gia\s*0/,
@@ -1583,6 +1583,58 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       /Số lượng Khách hàng không tham gia\s*2/,
     );
     expect(api.searches).toEqual([]);
+  });
+
+  test("PARTICIPANTS-EXTERNAL: blanks Mã Khách hàng for external guests even when BE sends email in memberCode", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        participants: [
+          {
+            memberCode: "nganxi7402@gmail.com",
+            memberName: "Ngân Trần",
+            memberType: "Khách ngoài",
+            email: "nganxi7402@gmail.com",
+            isExternal: true,
+            status: "Attended",
+            checkedInAt: "2026-12-13T07:19:00Z",
+          },
+          {
+            memberCode: "BCH01",
+            memberName: "Lâm Nguyễn Hải Long",
+            memberType: "Ban chấp hành",
+            email: "long.lam@qtsc.com.vn",
+            isExternal: false,
+            status: "Registered",
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 2,
+          invitedCount: 0,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    const rows = within(table).getAllByRole("row");
+    const externalRow = rows.find((row) =>
+      row.textContent?.includes("Ngân Trần"),
+    );
+    expect(externalRow).toBeDefined();
+    const externalCells = within(externalRow!).getAllByRole("cell");
+    expect(externalCells[1]).toHaveTextContent("--");
+    expect(externalCells[2]).toHaveTextContent("Ngân Trần");
+    expect(externalCells[3]).toHaveTextContent("nganxi7402@gmail.com");
+
+    const memberRow = rows.find((row) =>
+      row.textContent?.includes("Lâm Nguyễn Hải Long"),
+    );
+    expect(memberRow).toBeDefined();
+    expect(within(memberRow!).getAllByRole("cell")[1]).toHaveTextContent(
+      "BCH01",
+    );
   });
 
   test("AUDIENCE-UNIT: creates event with Khách hàng doanh nghiệp (unit)", async () => {

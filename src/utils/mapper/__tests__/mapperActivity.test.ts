@@ -150,5 +150,47 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
     expect(record.attendanceSummary?.totalParticipants).toBe(3);
     expect(record.attendanceSummary?.attendedCount).toBe(1);
   });
+
+  test("1.5 Không hiển thị email hoặc mã tạm vào Mã Khách hàng đối với người ngoài hệ thống", () => {
+    const apiEvent: ApiEvent = {
+      eventId: 8,
+      eventTitle: "Diễn đàn mở",
+      participants: [
+        {
+          memberCode: "nganxi7402@gmail.com",
+          memberName: "Ngân Trần",
+          memberType: "Khách ngoài",
+          email: "nganxi7402@gmail.com",
+          isExternal: true,
+          status: "Attended",
+          checkedInAt: "2026-12-13T07:19:00.000Z",
+        },
+        {
+          memberCode: "GUEST",
+          memberName: "Khách mời",
+          memberType: "External",
+          email: "guest@example.com",
+          isExternal: true,
+          status: "Invited",
+        },
+        {
+          memberCode: "BCH01",
+          memberName: "Lâm Nguyễn Hải Long",
+          memberType: "Ban chấp hành",
+          email: "long.lam@qtsc.com.vn",
+          isExternal: false,
+          status: "Declined",
+        },
+      ],
+    };
+
+    const record = mapApiToActivity(apiEvent);
+    expect(record.participants[0].code).toBe("");
+    expect(record.participants[0].email).toBe("nganxi7402@gmail.com");
+    expect(record.participants[1].code).toBe("");
+    expect(record.participants[1].email).toBe("guest@example.com");
+    expect(record.participants[0].id).not.toBe(record.participants[1].id);
+    expect(record.participants[2].code).toBe("BCH01");
+  });
 });
 
