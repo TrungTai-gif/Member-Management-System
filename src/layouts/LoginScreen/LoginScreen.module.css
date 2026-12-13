@@ -23,11 +23,12 @@
 }
 
 .logo {
-  width: calc(220px * var(--s));
+  width: calc(300px * var(--s));
+  max-width: 85%;
   aspect-ratio: auto;
   height: auto;
   object-fit: contain;
-  margin-bottom: calc(64px * var(--s));
+  margin-bottom: calc(44px * var(--s));
 }
 
 .heading {
@@ -244,12 +245,12 @@
   .left {
     flex: 1 0 auto;
     width: 100%;
-    padding: clamp(96px, 14svh, 190px) var(--sp-32) var(--sp-32);
+    padding: clamp(72px, 11svh, 150px) var(--sp-32) var(--sp-32);
   }
 
   .logo {
-    width: 112px;
-    margin-bottom: 48px;
+    width: 240px;
+    margin-bottom: 36px;
   }
 
   .heading {
@@ -366,8 +367,8 @@
   }
 
   .logo {
-    width: 85px;
-    margin-bottom: 52px;
+    width: min(210px, 62vw);
+    margin-bottom: 28px;
   }
 
   .heading {
