@@ -556,6 +556,10 @@
   .title {
     margin-bottom: var(--sp-24);
   }
+
+  .column > .vietqrHintBox:first-child {
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -843,8 +847,18 @@
   border: 1px solid var(--color-orange-200);
   background: var(--color-orange-50);
   color: var(--color-orange-700);
-  font-size: var(--fs-14);
+  font-size: var(--fs-16);
   line-height: 1.5;
+}
+
+.column > .vietqrHintBox:first-child {
+  margin-top: var(--sp-04);
+}
+
+.vietqrHintBox code {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--fw-600);
 }
 
 /* Màn hình thanh toán VietQR (Bước 2) - đồng bộ hệ màu Alta Software */
@@ -881,7 +895,7 @@
 }
 
 .vietqrCountdown {
-  font-size: var(--fs-14);
+  font-size: var(--fs-16);
   font-weight: var(--fw-600);
   color: var(--color-orange-700);
 }
@@ -910,7 +924,7 @@
   gap: var(--sp-12);
   padding-bottom: var(--sp-06);
   border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
-  font-size: var(--fs-14);
+  font-size: var(--fs-16);
 }
 
 .vietqrRow:last-child {
@@ -944,7 +958,7 @@
   background: var(--color-white);
   color: var(--color-orange-500);
   font-family: var(--font);
-  font-size: var(--fs-12);
+  font-size: var(--fs-14);
   font-weight: var(--fw-500);
   line-height: 1.3;
   white-space: nowrap;
@@ -960,7 +974,7 @@
 .vietqrBanner {
   padding: var(--sp-12) var(--sp-16);
   border-radius: var(--r-08);
-  font-size: var(--fs-14);
+  font-size: var(--fs-16);
   line-height: 1.45;
   display: flex;
   align-items: center;
@@ -971,6 +985,11 @@
   background: var(--FFEEDF);
   border: 1px solid var(--color-orange-200);
   color: var(--color-orange-700);
+}
+
+.vietqrBannerPending span {
+  font-size: var(--fs-16);
+  color: inherit;
 }
 
 .vietqrBannerPartial {
