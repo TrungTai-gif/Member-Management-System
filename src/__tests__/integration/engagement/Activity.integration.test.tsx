@@ -1241,9 +1241,12 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
   test("UPCOMING: registered participants remain not started, with no attendance time or absence", async () => {
     api = setupActivityApi([makeParticipantEvent(1, true)], members());
     mountActivity("/activities/1/participants");
-    const row = await findRow(/Khách mời 1\b/);
-    expect(within(row).getByText("Chưa xác nhận")).toBeInTheDocument();
-    expect(within(row).getByText("--")).toBeInTheDocument();
+    const registeredRow = await findRow(/Khách mời 1\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+    expect(within(registeredRow).getByText("--")).toBeInTheDocument();
+    const invitedRow = await findRow(/Khách mời 7\b/);
+    expect(within(invitedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+    expect(within(invitedRow).getByText("--")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
       /Số lượng Khách hàng tham gia\s*0/,
     );
@@ -1755,5 +1758,81 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     expect(within(table).getByText("cn275@example.test")).toBeInTheDocument();
     expect(within(table).getByText("Tham gia")).toBeInTheDocument();
     expect(api.searches).toEqual([]);
+  });
+
+  test("UPCOMING-QR-CHECKIN: shows Tham gia, check-in time and attendedCount when QR check-in happens before startsAt", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: futureStart,
+        eventEnd: futureEnd,
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2026-12-14T00:45:00",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+            registerDate: "2026-12-13T09:00:00Z",
+            checkedInAt: null,
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Declined",
+          },
+          {
+            memberCode: "DN04",
+            memberName: "Công ty D",
+            memberType: "Enterprise",
+            email: "d@co.vn",
+            status: "Invited",
+            isInvited: true,
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 4,
+          invitedCount: 1,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const attendedRow = await findRow(/Công ty A\b/);
+    expect(within(attendedRow).getByText("Tham gia")).toBeInTheDocument();
+    expect(
+      within(attendedRow).getByText("00:45 - 14/12/2026"),
+    ).toBeInTheDocument();
+
+    const registeredRow = await findRow(/Công ty B\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+    expect(within(registeredRow).getByText("--")).toBeInTheDocument();
+
+    const declinedRow = await findRow(/Công ty C\b/);
+    expect(
+      within(declinedRow).getByText("Không tham gia"),
+    ).toBeInTheDocument();
+
+    const invitedRow = await findRow(/Công ty D\b/);
+    expect(within(invitedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*4/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*0/,
+    );
   });
 });

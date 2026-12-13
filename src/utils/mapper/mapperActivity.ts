@@ -247,10 +247,23 @@ const mapParticipantItem = (
   };
 };
 
+const isUpcomingEvent = (
+  eventStart?: string | null,
+  eventEnd?: string | null,
+  now = Date.now(),
+): boolean => {
+  const start = Date.parse(eventStart ?? "");
+  const end = Date.parse(eventEnd ?? "");
+  if (Number.isFinite(end) && end <= now) return false;
+  if (Number.isFinite(start) && start <= now) return false;
+  return true;
+};
+
 // Chuyển một bản ghi đăng ký tham gia của Backend sang người tham gia ở Frontend.
 const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
+  isUpcoming = false,
 ): ActivityParticipant => {
   const rawCode = join.memberCode?.trim() ?? "";
   const isEmailCode = rawCode.includes("@");
@@ -265,7 +278,9 @@ const mapJoinToParticipant = (
     ? (normalizeParticipantStatus(join.status, Boolean(checkedInAt)) ??
         "registered")
     : registeredAt
-      ? "attended"
+      ? isUpcoming
+        ? "registered"
+        : "attended"
       : "invited";
   const attended = resolvedStatus === "attended";
   return {
@@ -329,11 +344,14 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
   const fileNames = (data.fileNames ?? [])
     .map((file) => file?.trim())
     .filter((file): file is string => Boolean(file));
+  const isUpcoming = isUpcomingEvent(data.eventStart, data.eventEnd);
   const participants = Array.isArray(data.participants)
     ? data.participants.map((item, index) =>
         mapParticipantItem(item, data.eventId, index),
       )
-    : (data.joinEvents ?? []).map(mapJoinToParticipant);
+    : (data.joinEvents ?? []).map((join, index) =>
+        mapJoinToParticipant(join, index, isUpcoming),
+      );
 
   const externalEmails = (data.externalEmails ?? [])
     .map((email) => email?.trim())

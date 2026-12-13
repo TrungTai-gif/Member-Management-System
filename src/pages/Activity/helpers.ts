@@ -172,16 +172,16 @@ export const participationCounts = (activity: ActivityRecord) => {
   const summary = activity.attendanceSummary;
   if (summary && summary.totalParticipants !== undefined) {
     const total = Number(summary.totalParticipants ?? 0);
-    const attended = upcoming ? 0 : Number(summary.attendedCount ?? 0);
+    const attended = Number(summary.attendedCount ?? 0);
     return {
       total,
       attended,
       absent: upcoming ? 0 : Math.max(0, total - attended),
     };
   }
-  const attended = upcoming
-    ? 0
-    : activity.participants.filter((person) => person.attended).length;
+  const attended = activity.participants.filter(
+    (person) => person.attended || person.status === "attended",
+  ).length;
   return {
     total: activity.participants.length,
     attended,
@@ -194,6 +194,9 @@ export const participantStatus = (
   activity: ActivityRecord,
   person: ActivityParticipant,
 ) => {
+  if (person.attended || person.status === "attended") {
+    return { label: "Tham gia", type: "success" as const };
+  }
   if (getStatus(activity) === "upcoming") {
     if (person.status === "declined") {
       return { label: "Không tham gia", type: "error" as const };
@@ -203,9 +206,7 @@ export const participantStatus = (
     }
     return { label: "Chưa xác nhận", type: "warning" as const };
   }
-  return person.attended
-    ? { label: "Tham gia", type: "success" as const }
-    : { label: "Không tham gia", type: "error" as const };
+  return { label: "Không tham gia", type: "error" as const };
 };
 
 // Giữ thời gian tham gia trên bảng và CSV nhất quán với trạng thái hoạt động.
@@ -213,7 +214,7 @@ export const participantTime = (
   activity: ActivityRecord,
   person: ActivityParticipant,
 ): string => {
-  if (!person.attended) return "";
+  if (!person.attended && person.status !== "attended") return "";
   const status = participantStatus(activity, person);
   if (status.type !== "success") return "";
   return formatDateTime(person.checkedInAt || person.joinedAt, " - ");
