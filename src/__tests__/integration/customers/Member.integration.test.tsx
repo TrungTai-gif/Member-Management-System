@@ -17,7 +17,7 @@ beforeAll(() => {
 const fullCommitteeUser = {
   username: "admin.bch@hca.org.vn",
   fullName: "Quản trị BCH",
-  permisions: ["3.1", "3.2", "3.3", "3.4"],
+  permisions: ["3.1", "3.3", "3.4"],
 };
 
 describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {

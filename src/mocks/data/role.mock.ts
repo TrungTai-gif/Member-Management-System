@@ -32,7 +32,6 @@ export const initialRoles: RoleBackendDto[] = [
     name: "Quản lý Hội viên",
     permisions: [
       "3.1",
-      "3.2",
       "3.3",
       "3.4",
       "4.1",
@@ -53,6 +52,6 @@ export const initialRoles: RoleBackendDto[] = [
     id: 5,
     code: "VT0005",
     name: "Quản lý Tài chính & Hội phí",
-    permisions: ["8.1", "8.2", "8.3", "8.4", "9.1", "9.2", "9.3", "9.4"],
+    permisions: ["8.1", "8.2", "9.1", "9.2", "9.3"],
   },
 ];

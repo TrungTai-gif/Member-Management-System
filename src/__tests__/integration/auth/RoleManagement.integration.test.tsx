@@ -929,4 +929,44 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
     ).toBeVisible();
     expect(putCalls).toHaveLength(1);
   });
+
+  test("không hiển thị quyền xóa BCH (3.2) và tự loại bỏ 3.2 nếu vai trò cũ từ BE còn lưu", async () => {
+    const { calls } = serveRoles([
+      makeRole(1),
+      makeRole(2, {
+        code: "VT0002",
+        name: "Quản lý BCH",
+        permisions: ["3.1", "3.2", "3.3", "3.4"],
+      }),
+    ]);
+    setupRoles(VIEW_AND_EDIT, editPath);
+    await screen.findByDisplayValue("Quản lý BCH");
+
+    const committeeGroup = screen.getByRole("group", {
+      name: "Chức năng ban chấp hành",
+    });
+    expect(
+      within(committeeGroup).queryByRole("checkbox", { name: /Xóa/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(committeeGroup).getByRole("checkbox", { name: "Xem danh sách" }),
+    ).toBeChecked();
+    expect(
+      within(committeeGroup).getByRole("checkbox", { name: "Cập nhật BCH" }),
+    ).toBeChecked();
+    expect(
+      within(committeeGroup).getByRole("checkbox", { name: "Thêm BCH" }),
+    ).toBeChecked();
+    expect(
+      within(committeeGroup).getByRole("checkbox", { name: "Chọn tất cả" }),
+    ).toBeChecked();
+
+    userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    expect(
+      await screen.findByText("Cập nhật vai trò thành công"),
+    ).toBeVisible();
+    expect(calls.updated[0].body).toMatchObject({
+      permisions: ["3.1", "3.3", "3.4"],
+    });
+  });
 });

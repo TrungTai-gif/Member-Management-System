@@ -82,7 +82,7 @@ describe("Sidebar", () => {
   test.each([
     ["12.1", "Hạng thành viên"],
     ["14.1", "Quản lý người dùng"],
-    ["21.1", "Danh mục"],
+    ["19.1", "Danh mục"],
     ["22.1", "Liên hệ"],
   ])("shows only the settings link permitted by %s", (permission, label) => {
     grant([permission]);

@@ -10,7 +10,6 @@ export const systemPermissionGroups: PermissionGroup[] = [
       { id: "1.1", title: "Xem danh sách" },
       { id: "1.2", title: "Tải tập tin" },
       { id: "1.3", title: "Xóa hồ sơ" },
-      { id: "1.4", title: "Cập nhật hồ sơ" },
       { id: "1.5", title: "Thêm hồ sơ" },
     ],
   },
@@ -33,7 +32,6 @@ export const systemPermissionGroups: PermissionGroup[] = [
     name: "Chức năng ban chấp hành",
     permissions: [
       { id: "3.1", title: "Xem danh sách" },
-      { id: "3.2", title: "Xóa câu BCH" },
       { id: "3.3", title: "Cập nhật BCH" },
       { id: "3.4", title: "Thêm BCH" },
     ],
