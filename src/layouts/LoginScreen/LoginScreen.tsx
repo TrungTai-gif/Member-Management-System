@@ -5,8 +5,9 @@ import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import DecorativeBackground from "../../components/DecorativeBackground/DecorativeBackground";
 
-import logo from "../../assets/images/Logo.svg";
-import illustration from "../../assets/images/Login-illustration.svg";
+import logoHca from "../../assets/images/LogoHca.png";
+import illustrationAlta from "../../assets/images/Login-illustration.svg";
+import illustrationHca from "../../assets/images/Login-illustration-hca.svg";
 import mailIcon from "../../assets/icons/Mail.svg";
 import mailOrangeIcon from "../../assets/icons/MailOrange.svg";
 import lockIcon from "../../assets/icons/Lock.svg";
@@ -20,8 +21,11 @@ import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import { AuthLoading } from "../../components/Guard/ProtectedRoute";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 const LoginScreen = () => {
+  const { theme } = useTheme();
+  const illustration = theme === "hca" ? illustrationHca : illustrationAlta;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -127,7 +131,11 @@ const LoginScreen = () => {
     <div className={styles.page}>
       <DecorativeBackground variant="auth" />
       <section className={styles.left}>
-        <img className={styles.logo} src={logo} alt="Logo" />
+        <img
+          className={styles.logo}
+          src={logoHca}
+          alt="Hội Tin học TP.HCM (HCA)"
+        />
         <h1 className={`h1 ${styles.heading}`}>
           {twoFactorTempToken ? "Xác thực 2 bước" : "Đăng nhập"}
         </h1>

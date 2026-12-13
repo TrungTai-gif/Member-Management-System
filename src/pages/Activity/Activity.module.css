@@ -75,6 +75,10 @@
   object-fit: contain;
 }
 
+.delete-guest img {
+  filter: var(--delete-icon-filter, none);
+}
+
 .form-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -164,7 +168,7 @@
   top: calc(var(--sp-10) + 1px);
   left: var(--sp-12);
   right: calc(40px * var(--s));
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
   font-size: var(--fs-16);
   pointer-events: none;
 }
@@ -186,7 +190,7 @@
   width: 100%;
   min-height: calc(40px * var(--s));
   padding: var(--sp-10) var(--sp-12);
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
   color: var(--color-gray-500);
   font-size: var(--fs-16);
@@ -230,7 +234,7 @@
 }
 
 .file-placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 .file-readonly {
@@ -416,7 +420,7 @@
   min-width: 0;
   min-height: calc(95px * var(--s));
   padding: var(--sp-08) var(--sp-08) 0;
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
   color: var(--color-gray-900);
   font-weight: var(--fw-400);
@@ -478,7 +482,9 @@
   }
 
   .activity-table td:has([class*="Status_status"]),
-  .people-table td:has([class*="Status_status"]) {
+  .people-table td:has([class*="Status_status"]),
+  .people-table td:has([class*="deletedTag"]),
+  .people-table td:has([class*="inactiveTag"]) {
     max-width: none;
   }
 
@@ -488,6 +494,22 @@
     overflow: visible;
     padding-inline: var(--sp-10);
   }
+}
+
+.name-cell-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.name-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* DÃ¹ng cÃ¹ng má»‘c tablet vá»›i variables.css; báº£ng giá»¯ Ä‘á»™ rá»™ng Ä‘á»ƒ Ä‘á»c vÃ  cuá»™n. */
@@ -736,7 +758,7 @@
 
   .stat-total {
     background: linear-gradient(135deg, var(--color-hero-tint, #fff6ed) 0%, #ffffff 100%);
-    border-color: rgb(255 117 6 / 22%);
+    border-color: rgb(var(--color-brand-rgb, 255 117 6) / 22%);
   }
 
   .stat-label {

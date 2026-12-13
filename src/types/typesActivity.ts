@@ -39,6 +39,9 @@ export interface ActivityParticipant {
   checkedInAt?: string;
   checkedInBy?: string;
   memberType?: string;
+  memberTypeLabel?: string;
+  isDeleted?: boolean;
+  isActive?: boolean;
   isExternal?: boolean;
   phone?: string;
   status?: ActivityParticipantStatus;

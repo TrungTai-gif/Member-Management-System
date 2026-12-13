@@ -20,7 +20,7 @@
   border: none;
   border-radius: var(--r-04);
   background: transparent;
-  color: var(--color-gray-400);
+  color: var(--color-pagination-text, var(--color-gray-400));
   font: inherit;
   font-size: var(--fs-16);
   white-space: nowrap;
@@ -49,14 +49,15 @@
 }
 
 .active {
-  background: var(--color-orange-500);
+  background: var(--color-primary-fill, var(--color-orange-500));
   color: var(--color-white);
   font-weight: var(--fw-700);
+  box-shadow: var(--color-primary-shadow, none);
   cursor: default;
 }
 
 .arrow {
-  color: var(--color-gray-400);
+  color: var(--color-pagination-text, var(--color-gray-400));
   padding: 0;
   width: var(--sp-32);
 }

@@ -67,6 +67,16 @@ export const normalizeMeetingConfirm = (
   return fallbackJoined ? "joined" : "pending";
 };
 
+type MeetingParticipantApiItem = NonNullable<MeetingDto["participants"]>[number] & {
+  memberTypeLabel?: string | null;
+  isDeleted?: boolean;
+  isActive?: boolean;
+  isExternal?: boolean;
+};
+
+const isExternalMeetingParticipant = (p: MeetingParticipantApiItem): boolean =>
+  Boolean(p.isExternal) || Boolean(p.memberCode?.includes("@"));
+
 // Chuyển MeetingDto của backend sang Meeting của Frontend.
 // meetingOptions chứa cả mã khách hàng lẫn email ngoài danh sách (chuỗi có "@").
 export const mapApiToMeeting = (data: MeetingDto): Meeting => {
@@ -75,13 +85,21 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
   );
   const optionMemberIds = options.filter((item) => !item.includes("@"));
   const optionEmails = options.filter((item) => item.includes("@"));
-  const participants = data.participants ?? [];
+  const participants = (data.participants ?? []) as MeetingParticipantApiItem[];
   const participantMemberIds = participants
-    .map((p) => p.memberCode)
-    .filter((code): code is string => Boolean(code && !code.includes("@")));
+    .filter((p) => !isExternalMeetingParticipant(p))
+    .map((p) => p.memberCode?.trim() ?? "")
+    .filter(Boolean);
   const participantEmails = participants
-    .map((p) => p.email || (p.memberCode?.includes("@") ? p.memberCode : ""))
-    .filter((email): email is string => Boolean(email && email.includes("@") && optionEmails.includes(email)));
+    .map((p) => {
+      const email = p.email?.trim() || (p.memberCode?.includes("@") ? p.memberCode.trim() : "");
+      return { email, isExternal: isExternalMeetingParticipant(p) };
+    })
+    .filter(
+      ({ email, isExternal }) =>
+        Boolean(email && email.includes("@")) && (isExternal || optionEmails.includes(email)),
+    )
+    .map(({ email }) => email);
 
   const attendeeIds = Array.from(new Set([...optionMemberIds, ...participantMemberIds]));
   const extraEmails = Array.from(new Set([...optionEmails, ...participantEmails]));
@@ -95,17 +113,21 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
 
   const participantDetails: Record<string, Partial<Attendee>> = {};
   participants.forEach((p) => {
-    if (!p.memberCode) return;
-    confirms[p.memberCode] = normalizeMeetingConfirm(
+    if (isExternalMeetingParticipant(p)) return;
+    const code = p.memberCode?.trim();
+    if (!code) return;
+    confirms[code] = normalizeMeetingConfirm(
       p.status,
       Boolean(p.checkedInAt || p.registerDate),
     );
-    participantDetails[p.memberCode] = {
-      id: p.memberCode,
-      code: p.memberCode,
+    participantDetails[code] = {
+      id: code,
+      code,
       name: p.memberName ?? "",
       email: p.email ?? "",
-      memberType: p.memberType ?? "",
+      memberType: p.memberTypeLabel?.trim() || p.memberType?.trim() || "",
+      ...(p.isDeleted !== undefined ? { isDeleted: Boolean(p.isDeleted) } : {}),
+      ...(p.isActive !== undefined ? { isActive: Boolean(p.isActive) } : {}),
     };
   });
 

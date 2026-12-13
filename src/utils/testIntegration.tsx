@@ -8,6 +8,7 @@ import {
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 import ToastContainer from "../components/ToastContainer/ToastContainer";
 import { AuthProvider } from "../context/AuthContext";
+import { ThemeProvider } from "../context/ThemeContext";
 import MainScreen from "../layouts/MainScreen/MainScreen";
 import { server } from "../mocks/server";
 import { clearCategoryCache } from "../services/categoryCache";
@@ -21,6 +22,7 @@ export const setupMswServer = () => {
     localStorage.clear();
     sessionStorage.clear();
     clearCategoryCache();
+    document.documentElement.removeAttribute("data-theme");
   });
   afterAll(() => server.close());
   return server;
@@ -48,10 +50,12 @@ export const mountIntegrationRoutes = (
 ) => {
   const router = createMemoryRouter(routes, { initialEntries });
   const utils = render(
-    <AuthProvider>
-      <RouterProvider router={router} />
-      <ToastContainer />
-    </AuthProvider>,
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+        <ToastContainer />
+      </AuthProvider>
+    </ThemeProvider>,
   );
   return { ...utils, router };
 };

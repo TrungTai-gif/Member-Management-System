@@ -1242,7 +1242,7 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     api = setupActivityApi([makeParticipantEvent(1, true)], members());
     mountActivity("/activities/1/participants");
     const row = await findRow(/Khách mời 1\b/);
-    expect(within(row).getByText("Chưa bắt đầu")).toBeInTheDocument();
+    expect(within(row).getByText("Chưa xác nhận")).toBeInTheDocument();
     expect(within(row).getByText("--")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
       /Số lượng Khách hàng tham gia\s*0/,
@@ -1585,6 +1585,58 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     expect(api.searches).toEqual([]);
   });
 
+  test("PARTICIPANTS-EXTERNAL: blanks Mã Khách hàng for external guests even when BE sends email in memberCode", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        participants: [
+          {
+            memberCode: "nganxi7402@gmail.com",
+            memberName: "Ngân Trần",
+            memberType: "Khách ngoài",
+            email: "nganxi7402@gmail.com",
+            isExternal: true,
+            status: "Attended",
+            checkedInAt: "2026-12-13T07:19:00Z",
+          },
+          {
+            memberCode: "BCH01",
+            memberName: "Lâm Nguyễn Hải Long",
+            memberType: "Ban chấp hành",
+            email: "long.lam@qtsc.com.vn",
+            isExternal: false,
+            status: "Registered",
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 2,
+          invitedCount: 0,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    const rows = within(table).getAllByRole("row");
+    const externalRow = rows.find((row) =>
+      row.textContent?.includes("Ngân Trần"),
+    );
+    expect(externalRow).toBeDefined();
+    const externalCells = within(externalRow!).getAllByRole("cell");
+    expect(externalCells[1]).toHaveTextContent("--");
+    expect(externalCells[2]).toHaveTextContent("Ngân Trần");
+    expect(externalCells[3]).toHaveTextContent("nganxi7402@gmail.com");
+
+    const memberRow = rows.find((row) =>
+      row.textContent?.includes("Lâm Nguyễn Hải Long"),
+    );
+    expect(memberRow).toBeDefined();
+    expect(within(memberRow!).getAllByRole("cell")[1]).toHaveTextContent(
+      "BCH01",
+    );
+  });
+
   test("AUDIENCE-UNIT: creates event with Khách hàng doanh nghiệp (unit)", async () => {
     mountActivity("/activities/new");
     await fillCreate("Hoạt động doanh nghiệp");
@@ -1640,6 +1692,8 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     expect(within(successPopup).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
     expect(within(successPopup).getByText("Trần Quản Trị")).toBeInTheDocument();
     await userEvent.click(within(successPopup).getByRole("button", { name: "Quét tiếp" }));
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(usbInput).not.toHaveFocus();
 
     // 2. 200 + alreadyCheckedIn: true -> Popup Vàng
     await paste(usbInput, "DUP_TOKEN");
@@ -1664,5 +1718,42 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       { id: 1, qrToken: "DUP_TOKEN" },
       { id: 1, qrToken: "FORBIDDEN_403" },
     ]);
+  });
+
+  test("PARTICIPANTS-DELETED-HISTORY: renders deleted participants directly from API with Đã xóa badge without Search", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: "2000-01-01T12:00:00Z",
+        participants: [
+          {
+            memberCode: "CN275",
+            memberName: "Nguyễn Văn Đã Xóa",
+            memberType: "Individual",
+            memberTypeLabel: "Khách hàng cá nhân",
+            email: "cn275@example.test",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00Z",
+            isDeleted: true,
+            isActive: false,
+          } as any,
+        ],
+        attendanceSummary: {
+          totalParticipants: 1,
+          invitedCount: 0,
+          registeredCount: 0,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    expect(within(table).getByText("CN275")).toBeInTheDocument();
+    expect(within(table).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
+    expect(within(table).getByText("Đã xóa")).toBeInTheDocument();
+    expect(within(table).getByText("cn275@example.test")).toBeInTheDocument();
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(api.searches).toEqual([]);
   });
 });

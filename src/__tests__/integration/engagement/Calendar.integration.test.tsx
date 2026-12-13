@@ -1468,4 +1468,50 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
       meetingType: "meeting",
     });
   });
+
+  test("IT-CAL-05-DELETED-HISTORY: hiển thị thành viên đã xóa từ Meeting.participants kèm badge Đã xóa dù không còn trong Search active", async () => {
+    api = setupCalendarApi(
+      [
+        makeMeeting("meeting", {
+          meetingOptions: ["CN275"],
+          participants: [
+            {
+              memberCode: "CN275",
+              memberName: "Nguyễn Văn Đã Xóa",
+              memberType: "Individual",
+              memberTypeLabel: "Khách hàng cá nhân",
+              email: "cn275@example.test",
+              status: "Confirmed",
+              isDeleted: true,
+              isActive: false,
+              isExternal: false,
+            } as any,
+            {
+              memberCode: "guest@example.test",
+              memberName: "Khách Ngoài",
+              memberType: "Khách ngoài",
+              email: "guest@example.test",
+              status: "Invited",
+              isExternal: true,
+            } as any,
+          ],
+        }),
+      ],
+      [],
+    );
+    mountCalendar("/calendar/meetings");
+    const dialog = await openDetail();
+    const table = within(dialog).getByRole("table");
+    const row = await within(table).findByRole(
+      "row",
+      { name: /CN275/ },
+      { timeout: 5000 },
+    );
+    expect(within(row).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
+    expect(within(row).getByText("Đã xóa")).toBeInTheDocument();
+    expect(within(row).getByText("cn275@example.test")).toBeInTheDocument();
+    expect(within(row).getByText("Khách hàng cá nhân")).toBeInTheDocument();
+    expect(within(row).getByText("Tham gia")).toBeInTheDocument();
+    expect(within(dialog).getByText("guest@example.test")).toBeInTheDocument();
+  });
 });

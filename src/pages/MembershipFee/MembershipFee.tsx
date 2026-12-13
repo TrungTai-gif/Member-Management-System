@@ -205,7 +205,7 @@ const MembershipFee = () => {
               : undefined,
           }));
           const fallbackItemsSum = items.reduce(
-            (sum, item) => sum + item.haveToPay,
+            (sum, item) => sum + (item.isDeleted ? 0 : item.haveToPay),
             0,
           );
           const resolvedTotalCount = Number(
@@ -303,7 +303,7 @@ const MembershipFee = () => {
         filters.activeStatus === "Deleted"
           ? record.isDeleted === true
           : filters.activeStatus === "All"
-            ? record.isDeleted !== true
+            ? true
             : filters.activeStatus === "Inactive"
               ? record.isActive === false && record.isDeleted !== true
               : record.isActive !== false && record.isDeleted !== true;
@@ -350,7 +350,10 @@ const MembershipFee = () => {
     () =>
       serverTotalHaveToPay !== null
         ? serverTotalHaveToPay
-        : filteredRecords.reduce((sum, record) => sum + record.haveToPay, 0),
+        : filteredRecords.reduce(
+            (sum, record) => sum + (record.isDeleted ? 0 : record.haveToPay),
+            0,
+          ),
     [serverTotalHaveToPay, filteredRecords],
   );
 
@@ -461,11 +464,13 @@ const MembershipFee = () => {
             : "Chính thức"
           : "",
         formatYearCell(record),
-        String(record.haveToPay),
+        String(record.isDeleted ? 0 : record.haveToPay),
         String(record.advancePaidAmount ?? 0),
         formatDisplayDate(record.lastPaymentDate),
         record.requiresRejoin ? "Có" : "Không",
-        membershipFeeStatusLabels[getPaymentStatus(record.haveToPay)],
+        record.isDeleted
+          ? "Đã xóa"
+          : membershipFeeStatusLabels[getPaymentStatus(record.haveToPay)],
       ]),
       ["", "", "Tổng cộng", "", "", "", "", String(total), "", "", "", ""],
     ]);
@@ -549,17 +554,42 @@ const MembershipFee = () => {
       title: "Số tiền phải thu",
       width: "17%",
       align: "right",
-      render: (_, row) =>
-        formatMembershipFeeAmount(
-          row.kind === "fee" ? row.fee.haveToPay : row.amount,
-        ),
+      render: (_, row) => {
+        if (row.kind !== "fee") return formatMembershipFeeAmount(row.amount);
+        if (row.fee.isDeleted === true) {
+          const oldDebt = row.fee.haveToPay;
+          const debtTooltip =
+            oldDebt > 0
+              ? `Nợ cũ trước khi xóa: ${formatMembershipFeeAmount(oldDebt)} đ (không tính vào tổng phải thu)`
+              : undefined;
+          return <span title={debtTooltip}>{formatMembershipFeeAmount(0)}</span>;
+        }
+        return formatMembershipFeeAmount(row.fee.haveToPay);
+      },
     },
     {
       key: "status",
       title: "Trạng thái",
       width: "19%",
-      render: (_, row) =>
-        row.kind === "fee" ? (
+      render: (_, row) => {
+        if (row.kind !== "fee") return "";
+        if (row.fee.isDeleted === true) {
+          const oldDebt = row.fee.haveToPay;
+          const debtTooltip =
+            oldDebt > 0
+              ? `Nợ cũ trước khi xóa: ${formatMembershipFeeAmount(oldDebt)} đ (bấm chi tiết để xem lại)`
+              : undefined;
+          return (
+            <span title={debtTooltip}>
+              <Status
+                text="Đã xóa"
+                status="error"
+                className={styles.feeStatus}
+              />
+            </span>
+          );
+        }
+        return (
           <Status
             text={
               membershipFeeStatusLabels[getPaymentStatus(row.fee.haveToPay)]
@@ -567,9 +597,8 @@ const MembershipFee = () => {
             status={row.fee.haveToPay > 0 ? "error" : "success"}
             className={styles.feeStatus}
           />
-        ) : (
-          ""
-        ),
+        );
+      },
     },
     {
       key: "action",

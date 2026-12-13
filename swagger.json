@@ -10014,6 +10014,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "scheduleUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "eventOrganizer": {
             "maxLength": 100,
             "type": "string",
@@ -11208,6 +11213,9 @@
               "type": "string"
             },
             "nullable": true
+          },
+          "isUpdate": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -11225,6 +11233,11 @@
             "format": "int32"
           },
           "registerDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "respondedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true

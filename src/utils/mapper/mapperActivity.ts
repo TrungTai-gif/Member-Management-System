@@ -15,6 +15,12 @@ import type {
 // Cấu trúc Event nhận từ Backend Swagger OpenAPI
 export type ActivityBackendDto = ApiEvent;
 
+type EventParticipantApiItem = ApiEventParticipantItem & {
+  memberTypeLabel?: string | null;
+  isDeleted?: boolean;
+  isActive?: boolean;
+};
+
 // Cấu trúc người tham gia trả về từ Backend Swagger OpenAPI
 export type ActivityJoinBackendDto = ApiJoinEvent;
 
@@ -178,24 +184,47 @@ const normalizeParticipantStatus = (
   return null;
 };
 
+const isExternalParticipant = (
+  isExternal?: boolean,
+  memberType?: string | null,
+  rawCode = "",
+) => {
+  if (isExternal) return true;
+  if (rawCode.includes("@")) return true;
+  const normalizedType = String(memberType ?? "").trim().toLowerCase();
+  return (
+    normalizedType.includes("khách ngoài") ||
+    normalizedType.includes("ngoài hệ thống") ||
+    normalizedType === "external" ||
+    normalizedType === "guest"
+  );
+};
+
 // Chuyển EventParticipantItem (BE trả cả người được mời + người đăng ký/check-in) sang Frontend.
 const mapParticipantItem = (
-  item: ApiEventParticipantItem,
+  item: EventParticipantApiItem,
   eventId: number | undefined,
   index: number,
 ): ActivityParticipant => {
-  const code = item.memberCode?.trim() ?? "";
+  const rawCode = item.memberCode?.trim() ?? "";
+  const email =
+    item.email?.trim() || (rawCode.includes("@") ? rawCode : "");
+  const code = isExternalParticipant(item.isExternal, item.memberType, rawCode)
+    ? ""
+    : rawCode;
   const checkedInAt = formatLocalDateTime(item.checkedInAt);
   const registeredAt = formatLocalDateTime(item.registerDate);
   const resolvedStatus =
     normalizeParticipantStatus(item.status, Boolean(checkedInAt)) ?? "invited";
   const attended = resolvedStatus === "attended";
+  const resolvedMemberType =
+    item.memberType?.trim() || item.memberTypeLabel?.trim() || "";
   return {
-    id: `${eventId ?? "event"}-${code || index}`,
+    id: `${eventId ?? "event"}-${rawCode || email || index}`,
     code,
     name: item.memberName?.trim() ?? "",
-    email: item.email?.trim() ?? "",
-    audience: toAudience(item.memberType),
+    email,
+    audience: toAudience(resolvedMemberType),
     attended,
     joinedAt: checkedInAt || (attended ? registeredAt : ""),
     registeredAt,
@@ -206,6 +235,11 @@ const mapParticipantItem = (
     ...(item.memberType?.trim()
       ? { memberType: item.memberType.trim() }
       : {}),
+    ...(item.memberTypeLabel?.trim()
+      ? { memberTypeLabel: item.memberTypeLabel.trim() }
+      : {}),
+    ...(item.isDeleted !== undefined ? { isDeleted: Boolean(item.isDeleted) } : {}),
+    ...(item.isActive !== undefined ? { isActive: Boolean(item.isActive) } : {}),
     ...(item.isExternal !== undefined ? { isExternal: Boolean(item.isExternal) } : {}),
     ...(item.phone?.trim() ? { phone: item.phone.trim() } : {}),
     status: resolvedStatus,
@@ -218,7 +252,10 @@ const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
 ): ActivityParticipant => {
-  const code = join.memberCode?.trim() ?? "";
+  const rawCode = join.memberCode?.trim() ?? "";
+  const isEmailCode = rawCode.includes("@");
+  const code = isEmailCode ? "" : rawCode;
+  const email = isEmailCode ? rawCode : "";
   const checkedInAt = formatLocalDateTime(join.checkedInAt);
   const registeredAt = formatLocalDateTime(join.registerDate);
   const hasExplicitStatus = Boolean(
@@ -232,10 +269,10 @@ const mapJoinToParticipant = (
       : "invited";
   const attended = resolvedStatus === "attended";
   return {
-    id: `${join.eventId ?? "event"}-${code || index}`,
+    id: `${join.eventId ?? "event"}-${rawCode || index}`,
     code,
     name: "",
-    email: "",
+    email,
     audience: toAudience(undefined),
     attended,
     joinedAt: checkedInAt || registeredAt,

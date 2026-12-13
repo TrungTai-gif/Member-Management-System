@@ -114,14 +114,14 @@
 }
 
 .automatic .input-element {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 .dateControl,
 .fileControl {
   position: relative;
   height: var(--sp-40);
-  border: var(--sp-01) solid var(--color-gray-100);
+  border: var(--sp-01) solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
   background: var(--color-white);
 }
@@ -178,7 +178,7 @@
 }
 
 .placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 .fileGroup,
@@ -453,7 +453,7 @@
     margin-top: 6px;
     padding: 6px;
     border-radius: 999px;
-    border: 1px solid rgb(255 117 6 / 22%);
+    border: 1px solid rgb(var(--color-brand-rgb, 255 117 6) / 22%);
     background: rgb(255 255 255 / 96%);
     box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
   }
@@ -483,7 +483,7 @@
     margin-top: 6px;
     padding: 6px;
     border-radius: 999px;
-    border: 1px solid rgb(255 117 6 / 22%);
+    border: 1px solid rgb(var(--color-brand-rgb, 255 117 6) / 22%);
     background: rgb(255 255 255 / 96%);
     box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
     gap: 8px;

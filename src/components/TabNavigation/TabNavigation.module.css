@@ -2,7 +2,7 @@
   display: flex;
   align-items: stretch;
   width: 100%;
-  border-bottom: 1px solid var(--E5E5E5, #e5e5e5);
+  border-bottom: 1px solid var(--color-tab-border, var(--E5E5E5, #e5e5e5));
   gap: var(--sp-10);
   margin-top: var(--sp-22);
 }
@@ -14,9 +14,10 @@
   width: calc(206px * var(--s));
   min-width: 0;
   padding: var(--sp-09) var(--sp-32);
-  border-bottom: 2px solid transparent;
+  border-bottom: var(--color-tab-active-width, 2px) solid transparent;
+  border-radius: var(--r-tab, 0);
   margin-bottom: -1px;
-  color: var(--color-gray-900);
+  color: var(--color-tab-text, var(--color-gray-900));
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -25,15 +26,17 @@
   white-space: nowrap;
   transition:
     color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
     opacity var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
-  opacity: 0.8;
+  opacity: var(--color-tab-opacity, 0.8);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .tab-navigation-item:hover:not(.active) {
     opacity: 1;
+    background: var(--color-tab-hover-bg, transparent);
     color: var(--color-orange-500, #ff7506);
   }
 }
@@ -50,6 +53,7 @@
 
 .tab-navigation-item.active {
   opacity: 1;
+  background: var(--color-tab-active-bg, transparent);
   color: var(--color-orange-500, #ff7506);
   font-weight: var(--fw-700);
   border-bottom-color: var(--color-orange-500, #ff7506);
