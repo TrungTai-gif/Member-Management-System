@@ -6,6 +6,7 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import MemberStatusTag from "../../features/MembershipFee/MemberStatusTag";
 import { getActivityById } from "../../services/apiActivity";
 import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
@@ -125,6 +126,20 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
       title: "Tên Khách hàng",
       dataIndex: "name",
       width: "19.30%",
+      render: (_value, person) => {
+        const name = person.name?.trim() || "--";
+        return (
+          <span className={styles["name-cell-wrap"]}>
+            <span className={styles["name-text"]} title={name}>
+              {name}
+            </span>
+            <MemberStatusTag
+              isDeleted={person.isDeleted === true}
+              isActive={person.isActive !== false}
+            />
+          </span>
+        );
+      },
     },
     { key: "email", title: "Email", dataIndex: "email" },
     {

@@ -158,4 +158,46 @@ describe("Lịch Họp & Sự Kiện - mapperMeeting.ts (Kiểm thử tìm lỗi
     expect(meeting.participantDetails?.BCH02?.name).toBe("Trần B");
     expect(meeting.attendanceSummary?.declinedCount).toBe(1);
   });
+
+  test("1.7 mapApiToMeeting giữ thông tin hội viên đã xóa (isDeleted, isActive, memberTypeLabel) và tách khách ngoài (isExternal)", () => {
+    const mockApi = {
+      meetingId: 301,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      meetingOptions: ["CN275"],
+      participants: [
+        {
+          memberCode: "CN275",
+          memberName: "Nguyễn Văn Đã Xóa",
+          memberType: "Individual",
+          memberTypeLabel: "Khách hàng cá nhân",
+          email: "cn275@example.test",
+          status: "Confirmed",
+          isDeleted: true,
+          isActive: false,
+          isExternal: false,
+        },
+        {
+          memberCode: "ext@example.test",
+          memberName: "Khách Ngoài",
+          memberType: "Khách ngoài",
+          email: "ext@example.test",
+          status: "Invited",
+          isExternal: true,
+        },
+      ],
+    } as unknown as ApiMeeting;
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.attendeeIds).toEqual(["CN275"]);
+    expect(meeting.extraEmails).toEqual(["ext@example.test"]);
+    expect(meeting.participantDetails?.CN275).toMatchObject({
+      code: "CN275",
+      name: "Nguyễn Văn Đã Xóa",
+      email: "cn275@example.test",
+      memberType: "Khách hàng cá nhân",
+      isDeleted: true,
+      isActive: false,
+    });
+  });
 });

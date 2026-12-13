@@ -7,7 +7,10 @@ import Input from "../../components/Input/Input";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
+import NotificationRecipientTable, {
+  type NotificationRecipientRow,
+} from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
+import MemberStatusTag from "../../features/MembershipFee/MemberStatusTag";
 import { channelLabel, notificationRoutes } from "../../constants/notification";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
@@ -21,7 +24,13 @@ import { formatSendTime } from "../../utils/notification";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import { toast } from "../../utils/toast";
 import type { Attendee, AttendeeConfirm } from "../../types/typesMeeting";
-import type { NotificationItem } from "../../types/typesNotification";
+import type {
+  NotificationItem,
+  NotificationRecipientLogDetail,
+} from "../../types/typesNotification";
+
+type NotificationRecipientLogItem = NotificationRecipientLog &
+  NotificationRecipientLogDetail;
 
 /** Ánh xạ trạng thái xác nhận tham gia từ BE (Confirmed/Declined/Unconfirmed) sang AttendeeConfirm của UI */
 const mapParticipationStatus = (status?: string | null): AttendeeConfirm => {
@@ -43,7 +52,7 @@ const NotificationDetail: React.FC = () => {
 
   const [item, setItem] = useState<NotificationItem | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
-  const [deliveryLogs, setDeliveryLogs] = useState<NotificationRecipientLog[]>([]);
+  const [deliveryLogs, setDeliveryLogs] = useState<NotificationRecipientLogItem[]>([]);
   const [retrying, setRetrying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,25 +62,30 @@ const NotificationDetail: React.FC = () => {
     setLoading(true);
     setError("");
     setItem(null);
+    setAttendees([]);
     setDeliveryLogs([]);
-    Promise.all([
-      getNotificationById(id, controller.signal),
-      getNotificationRecipients(controller.signal),
-    ])
-      .then(async ([n, a]) => {
+    getNotificationById(id, controller.signal)
+      .then(async (n) => {
         if (controller.signal.aborted) return;
         setItem(n);
+        if (!n) return;
+
+        // BE trả sẵn recipientDetails (gồm cả hội viên đã xóa) thì không cần tra cứu lại danh sách active.
+        const hasRecipientDetails =
+          Array.isArray(n.recipientDetails) &&
+          (n.recipientDetails.length > 0 || n.recipientIds.length === 0);
+
+        const [a, logs] = await Promise.all([
+          hasRecipientDetails
+            ? Promise.resolve<Attendee[]>([])
+            : getNotificationRecipients(controller.signal),
+          getNotificationDeliveryLogs(id, undefined, controller.signal).catch(
+            () => [],
+          ),
+        ]);
+        if (controller.signal.aborted) return;
         setAttendees(a);
-        if (n) {
-          const logs = await getNotificationDeliveryLogs(
-            id,
-            undefined,
-            controller.signal,
-          ).catch(() => []);
-          if (!controller.signal.aborted) {
-            setDeliveryLogs(logs);
-          }
-        }
+        setDeliveryLogs(logs as NotificationRecipientLogItem[]);
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
@@ -93,10 +107,9 @@ const NotificationDetail: React.FC = () => {
     return () => controller.abort();
   }, [id]);
 
-  const recipients = useMemo(() => {
+  const recipients = useMemo<NotificationRecipientRow[]>(() => {
     if (!item) return [];
-    const byId = new Map(attendees.map((attendee) => [attendee.id, attendee]));
-    const logByCode = new Map<string, NotificationRecipientLog>();
+    const logByCode = new Map<string, NotificationRecipientLogItem>();
     deliveryLogs.forEach((log) => {
       const key = log.recipientCode?.trim().toLowerCase();
       if (!key) return;
@@ -110,7 +123,41 @@ const NotificationDetail: React.FC = () => {
       }
     });
 
-    return item.recipientIds.map((recipientId): Attendee => {
+    const hasRecipientDetails =
+      Array.isArray(item.recipientDetails) &&
+      (item.recipientDetails.length > 0 || item.recipientIds.length === 0);
+
+    if (hasRecipientDetails && item.recipientDetails) {
+      return item.recipientDetails.map((detail, index): NotificationRecipientRow => {
+        const code = detail.memberCode?.trim() || "";
+        const log = code ? logByCode.get(code.toLowerCase()) : undefined;
+        const participation = detail.participationStatus ?? log?.participationStatus;
+        return {
+          id: code ? `${code}__${index}` : `recipient-${index}`,
+          code: code || "--",
+          name: detail.memberName?.trim() || "--",
+          email: detail.email?.trim() || log?.email || "",
+          memberType:
+            detail.memberTypeLabel?.trim() ||
+            detail.memberType?.trim() ||
+            log?.memberTypeLabel?.trim() ||
+            log?.memberType?.trim() ||
+            "",
+          confirm: mapParticipationStatus(participation),
+          isDeleted: detail.isDeleted === true || log?.isDeleted === true,
+          isActive: detail.isActive !== false && log?.isActive !== false,
+          emailStatus: detail.emailStatus ?? log?.emailStatus ?? null,
+          emailErrorMessage:
+            detail.emailErrorMessage ??
+            log?.emailErrorMessage ??
+            log?.errorMessage ??
+            null,
+        };
+      });
+    }
+
+    const byId = new Map(attendees.map((attendee) => [attendee.id, attendee]));
+    return item.recipientIds.map((recipientId): NotificationRecipientRow => {
       const matchedAttendee = byId.get(recipientId);
       const log = logByCode.get(recipientId.trim().toLowerCase());
       const confirm = log
@@ -118,23 +165,26 @@ const NotificationDetail: React.FC = () => {
         : item.confirms?.[recipientId];
 
       return {
-        ...(matchedAttendee ?? {
-          id: recipientId,
-          code: recipientId,
-          name: log?.recipientName?.trim() || "Chưa có thông tin khách hàng",
-          email: log?.email || "",
-          memberType: "",
-          field: "",
-          market: "",
-          targetCustomer: "",
-          scale: "",
-        }),
+        id: recipientId,
+        code: matchedAttendee?.code || recipientId,
+        name:
+          matchedAttendee?.name ||
+          log?.recipientName?.trim() ||
+          "Chưa có thông tin khách hàng",
+        email: matchedAttendee?.email || log?.email || "",
+        memberType:
+          matchedAttendee?.memberType || log?.memberTypeLabel?.trim() || "",
         confirm,
+        isDeleted: log?.isDeleted === true,
+        isActive: log?.isActive !== false,
+        emailStatus: log?.emailStatus ?? log?.status ?? null,
+        emailErrorMessage:
+          log?.emailErrorMessage ?? log?.errorMessage ?? null,
       };
     });
   }, [item, attendees, deliveryLogs]);
 
-  const logColumns = useMemo<TableColumn<NotificationRecipientLog>[]>(
+  const logColumns = useMemo<TableColumn<NotificationRecipientLogItem>[]>(
     () => [
       {
         key: "index",
@@ -160,50 +210,83 @@ const NotificationDetail: React.FC = () => {
         key: "recipient",
         title: "Người nhận",
         width: "22%",
-        render: (_v, log) => log.recipientName || log.recipientCode || "—",
+        render: (_v, log) => {
+          const recipientLabel = log.recipientName || log.recipientCode || "—";
+          return (
+            <span className={styles.logNameCell}>
+              <span className={styles.logNameText} title={recipientLabel}>
+                {recipientLabel}
+              </span>
+              <MemberStatusTag
+                isDeleted={log.isDeleted === true}
+                isActive={log.isActive !== false}
+              />
+            </span>
+          );
+        },
       },
       {
         key: "status",
         title: "Trạng thái",
         width: "16%",
-        render: (_v, log) => (
-          <Status
-            text={
-              log.status === "Sent"
-                ? "Đã gửi"
-                : log.status === "Failed"
-                  ? "Thất bại"
-                  : "Chờ gửi"
-            }
-            status={
-              log.status === "Sent"
-                ? "success"
-                : log.status === "Failed"
-                  ? "error"
-                  : "warning"
-            }
-          />
-        ),
+        render: (_v, log) => {
+          const effectiveStatus = log.emailStatus || log.status;
+          return (
+            <Status
+              text={
+                effectiveStatus === "Sent"
+                  ? "Đã gửi"
+                  : effectiveStatus === "Failed"
+                    ? "Thất bại"
+                    : effectiveStatus === "SkippedDuplicate"
+                      ? "Bỏ qua (trùng)"
+                      : "Chờ gửi"
+              }
+              status={
+                effectiveStatus === "Sent"
+                  ? "success"
+                  : effectiveStatus === "Failed"
+                    ? "error"
+                    : "warning"
+              }
+            />
+          );
+        },
       },
       {
         key: "detail",
         title: "Chi tiết lỗi / Thời gian",
         width: "26%",
-        render: (_v, log) =>
-          log.errorMessage ? (
-            <span className={styles.logError}>{log.errorMessage}</span>
-          ) : log.sentAt ? (
-            new Intl.DateTimeFormat("vi-VN", {
-              timeZone: "Asia/Ho_Chi_Minh",
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            }).format(new Date(log.sentAt))
-          ) : (
-            "—"
-          ),
+        render: (_v, log) => {
+          const effectiveStatus = log.emailStatus || log.status;
+          const note =
+            log.emailErrorMessage?.trim() || log.errorMessage?.trim() || "";
+          if (effectiveStatus === "SkippedDuplicate") {
+            const skippedText = note || "Bỏ qua gửi email do trùng địa chỉ.";
+            return (
+              <span className={styles.logSkipped} title={skippedText}>
+                {skippedText}
+              </span>
+            );
+          }
+          if (note) {
+            return (
+              <span className={styles.logError} title={note}>
+                {note}
+              </span>
+            );
+          }
+          return log.sentAt
+            ? new Intl.DateTimeFormat("vi-VN", {
+                timeZone: "Asia/Ho_Chi_Minh",
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }).format(new Date(log.sentAt))
+            : "—";
+        },
       },
     ],
     [],
@@ -318,7 +401,7 @@ const NotificationDetail: React.FC = () => {
               />
             )}
           </div>
-          <Table<NotificationRecipientLog>
+          <Table<NotificationRecipientLogItem>
             columns={logColumns}
             data={deliveryLogs}
             rowKey={(log) =>

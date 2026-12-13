@@ -70,13 +70,40 @@ test.each(["", "0", "-1", "abc", "1.5"])("chi tiết id không hợp lệ %s kh�
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
-test("chi tiết chọn đúng ID trong dữ liệu API", async () => {
-  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: [dto, { ...dto, id: 2, title: "Thông báo khác" }] }));
-  await expect(getNotificationById("2")).resolves.toMatchObject({ id: "2", title: "Thông báo khác" });
+test("chi tiết gọi GET /api/Notification/{id} và map recipientDetails nếu có", async () => {
+  const recipientDetails = [
+    {
+      memberCode: "CN275",
+      memberName: "Nguyễn Văn Đã Xóa",
+      email: "cn275@example.test",
+      memberTypeLabel: "Khách hàng cá nhân",
+      participationStatus: "Confirmed",
+      isDeleted: true,
+      emailStatus: "Sent",
+      emailErrorMessage: null,
+    },
+  ];
+  const fetchMock = jest
+    .fn()
+    .mockResolvedValue(
+      createMockResponse({
+        body: { ...dto, id: 2, title: "Thông báo khác", recipientDetails },
+      }),
+    );
+  global.fetch = fetchMock;
+  await expect(getNotificationById("2")).resolves.toMatchObject({
+    id: "2",
+    title: "Thông báo khác",
+    recipientDetails,
+  });
+  expect(fetchMock).toHaveBeenCalledWith(
+    "/api/Notification/2",
+    expect.objectContaining({ method: "GET" }),
+  );
 });
 
-test("id không tồn tại trả null, không lấy record đầu tiên", async () => {
-  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: [dto] }));
+test("id không tồn tại (404) trả null", async () => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 404 }));
   await expect(getNotificationById("999")).resolves.toBeNull();
 });
 

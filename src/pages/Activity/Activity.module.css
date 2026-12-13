@@ -482,7 +482,9 @@
   }
 
   .activity-table td:has([class*="Status_status"]),
-  .people-table td:has([class*="Status_status"]) {
+  .people-table td:has([class*="Status_status"]),
+  .people-table td:has([class*="deletedTag"]),
+  .people-table td:has([class*="inactiveTag"]) {
     max-width: none;
   }
 
@@ -492,6 +494,22 @@
     overflow: visible;
     padding-inline: var(--sp-10);
   }
+}
+
+.name-cell-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.name-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* DÃ¹ng cÃ¹ng má»‘c tablet vá»›i variables.css; báº£ng giá»¯ Ä‘á»™ rá»™ng Ä‘á»ƒ Ä‘á»c vÃ  cuá»™n. */

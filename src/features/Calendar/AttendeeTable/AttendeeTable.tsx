@@ -4,6 +4,7 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Status from "../../../components/Status/Status";
 import Checkbox from "../../../components/Checkbox/Checkbox";
+import MemberStatusTag from "../../MembershipFee/MemberStatusTag";
 import {
   attendeeColumns,
   confirmLabel,
@@ -62,12 +63,34 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         align: "center",
         render: (_v, _r, index) => startIndex + index + 1,
       },
-      ...attendeeColumns.map((c) => ({
-        key: c.key,
-        title: c.label,
-        dataIndex: c.key,
-        align: c.key === "code" ? ("center" as const) : undefined,
-      })),
+      ...attendeeColumns.map((c) =>
+        c.key === "name"
+          ? {
+              key: c.key,
+              title: c.label,
+              dataIndex: c.key,
+              render: (_v: unknown, record: Attendee) => {
+                const name = record.name?.trim() || "--";
+                return (
+                  <span className={styles["name-cell-wrap"]}>
+                    <span className={styles["name-text"]} title={name}>
+                      {name}
+                    </span>
+                    <MemberStatusTag
+                      isDeleted={record.isDeleted === true}
+                      isActive={record.isActive !== false}
+                    />
+                  </span>
+                );
+              },
+            }
+          : {
+              key: c.key,
+              title: c.label,
+              dataIndex: c.key,
+              align: c.key === "code" ? ("center" as const) : undefined,
+            },
+      ),
     ];
 
     if (isSelect) {

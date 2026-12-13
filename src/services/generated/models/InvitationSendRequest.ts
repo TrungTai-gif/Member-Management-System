@@ -6,5 +6,6 @@ export type InvitationSendRequest = {
     memberCodes?: Array<string> | null;
     publicBaseUrl?: string | null;
     externalEmails?: Array<string> | null;
+    isUpdate?: boolean;
 };
 

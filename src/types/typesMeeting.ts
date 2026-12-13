@@ -21,6 +21,8 @@ export interface Attendee {
   targetCustomer: string; // Khách hàng mục tiêu
   scale: string; // Quy mô
   confirm?: AttendeeConfirm; // Chỉ có khi xem chi tiết
+  isDeleted?: boolean;
+  isActive?: boolean;
 }
 
 /** Lịch họp / lịch sự kiện dùng chung 1 cấu trúc (thời gian dạng ISO string) */

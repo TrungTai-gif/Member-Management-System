@@ -3,11 +3,25 @@ import styles from "./NotificationRecipientTable.module.css";
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Status from "../../../components/Status/Status";
+import MemberStatusTag from "../../MembershipFee/MemberStatusTag";
 import { confirmLabel, confirmType } from "../../../constants/meeting";
-import type { Attendee } from "../../../types/typesMeeting";
+import type { AttendeeConfirm } from "../../../types/typesMeeting";
+
+export type NotificationRecipientRow = {
+  id: string;
+  code: string;
+  name: string;
+  email: string;
+  memberType: string;
+  confirm?: AttendeeConfirm;
+  isDeleted?: boolean;
+  isActive?: boolean;
+  emailStatus?: string | null;
+  emailErrorMessage?: string | null;
+};
 
 type NotificationRecipientTableProps = {
-  recipients: Attendee[]; // Người nhận kèm confirm
+  recipients: NotificationRecipientRow[]; // Người nhận kèm confirm và trạng thái xóa/gửi email
   extraEmails: string[]; // Email ngoài danh sách (hàng "Khác")
 };
 
@@ -16,7 +30,7 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
   recipients,
   extraEmails,
 }) => {
-  const columns = useMemo<TableColumn<Attendee>[]>(
+  const columns = useMemo<TableColumn<NotificationRecipientRow>[]>(
     () => [
       {
         key: "index",
@@ -25,8 +39,49 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
         render: (_v, _r, index) => index + 1,
       },
       { key: "code", title: "Mã Khách hàng", width: "12%", dataIndex: "code" },
-      { key: "name", title: "Tên Khách hàng", width: "22%", dataIndex: "name" },
-      { key: "email", title: "Email", width: "26%", dataIndex: "email" },
+      {
+        key: "name",
+        title: "Tên Khách hàng",
+        width: "22%",
+        render: (_v, record) => {
+          const name = record.name?.trim() || "--";
+          return (
+            <span className={styles.nameCellWrap}>
+              <span className={styles.nameText} title={name}>
+                {name}
+              </span>
+              <MemberStatusTag
+                isDeleted={record.isDeleted === true}
+                isActive={record.isActive !== false}
+              />
+            </span>
+          );
+        },
+      },
+      {
+        key: "email",
+        title: "Email",
+        width: "26%",
+        render: (_v, record) => {
+          const email = record.email?.trim() || "--";
+          const isSkippedDuplicate = record.emailStatus === "SkippedDuplicate";
+          const duplicateNote =
+            record.emailErrorMessage?.trim() ||
+            "Bỏ qua gửi email do trùng địa chỉ.";
+          return (
+            <div className={styles.emailCell}>
+              <span className={styles.emailText} title={email}>
+                {email}
+              </span>
+              {isSkippedDuplicate && (
+                <span className={styles.skippedNote} title={duplicateNote}>
+                  {duplicateNote}
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
       {
         key: "memberType",
         title: "Loại thành viên",
@@ -54,7 +109,7 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
   return (
     <div className={styles.wrap}>
       {/* Bề rộng cột khai báo qua prop width để hàng "Khác" bên dưới thẳng cột Email */}
-      <Table<Attendee>
+      <Table<NotificationRecipientRow>
         columns={columns}
         data={recipients}
         rowKey="id"

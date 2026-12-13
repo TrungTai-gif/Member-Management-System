@@ -1719,4 +1719,41 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       { id: 1, qrToken: "FORBIDDEN_403" },
     ]);
   });
+
+  test("PARTICIPANTS-DELETED-HISTORY: renders deleted participants directly from API with Đã xóa badge without Search", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: "2000-01-01T12:00:00Z",
+        participants: [
+          {
+            memberCode: "CN275",
+            memberName: "Nguyễn Văn Đã Xóa",
+            memberType: "Individual",
+            memberTypeLabel: "Khách hàng cá nhân",
+            email: "cn275@example.test",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00Z",
+            isDeleted: true,
+            isActive: false,
+          } as any,
+        ],
+        attendanceSummary: {
+          totalParticipants: 1,
+          invitedCount: 0,
+          registeredCount: 0,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    expect(within(table).getByText("CN275")).toBeInTheDocument();
+    expect(within(table).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
+    expect(within(table).getByText("Đã xóa")).toBeInTheDocument();
+    expect(within(table).getByText("cn275@example.test")).toBeInTheDocument();
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(api.searches).toEqual([]);
+  });
 });

@@ -6,6 +6,7 @@ import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
 import DotLabel from "../../DotLabel/DotLabel";
 import AttendeeTable from "../AttendeeTable/AttendeeTable";
+import MemberStatusTag from "../../MembershipFee/MemberStatusTag";
 import {
   confirmLabel,
   confirmType,
@@ -68,6 +69,8 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
         market: fromDirectory?.market || "",
         targetCustomer: fromDirectory?.targetCustomer || "",
         scale: fromDirectory?.scale || "",
+        isDeleted: fromDetail?.isDeleted === true,
+        isActive: fromDetail?.isActive !== false,
       };
       const row = {
         ...a,
@@ -157,7 +160,11 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
                 <div key={person.id} className={styles.mobileAttendeeRow}>
                   <div className={styles.mobileAttendeeInfo}>
                     <div className={styles.mobileAttendeeName}>
-                      {person.name || person.code}
+                      <span>{person.name || person.code}</span>
+                      <MemberStatusTag
+                        isDeleted={person.isDeleted === true}
+                        isActive={person.isActive !== false}
+                      />
                     </div>
                     <div className={styles.mobileAttendeeSub}>
                       {[person.code, person.memberType]

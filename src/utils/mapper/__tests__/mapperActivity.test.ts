@@ -192,5 +192,36 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
     expect(record.participants[0].id).not.toBe(record.participants[1].id);
     expect(record.participants[2].code).toBe("BCH01");
   });
+
+  test("mapApiToActivity giữ memberTypeLabel, isDeleted, isActive từ Event.participants", () => {
+    const apiEvent = {
+      eventId: 9,
+      eventTitle: "Hội nghị",
+      participants: [
+        {
+          memberCode: "CN275",
+          memberName: "Nguyễn Văn Đã Xóa",
+          memberType: "Individual",
+          memberTypeLabel: "Khách hàng cá nhân",
+          email: "cn275@example.test",
+          status: "Attended",
+          isDeleted: true,
+          isActive: false,
+        },
+      ],
+    } as unknown as ApiEvent;
+
+    const record = mapApiToActivity(apiEvent);
+    expect(record.participants[0]).toMatchObject({
+      code: "CN275",
+      name: "Nguyễn Văn Đã Xóa",
+      email: "cn275@example.test",
+      audience: "individual",
+      memberTypeLabel: "Khách hàng cá nhân",
+      isDeleted: true,
+      isActive: false,
+      attended: true,
+    });
+  });
 });
 

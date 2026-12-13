@@ -76,6 +76,9 @@ function setupNotificationApi(
   const notifications = initial.map((item) => ({
     ...item,
     recipientIds: item.recipientIds && [...item.recipientIds],
+    ...(item.recipientDetails
+      ? { recipientDetails: item.recipientDetails.map((d) => ({ ...d })) }
+      : {}),
   }));
   const recipients = people.map((person) => ({ ...person }));
   const reads: URL[] = [],
@@ -158,6 +161,14 @@ function setupNotificationApi(
     http.get("/api/Notification/:id/recipients", ({ params }) => {
       const id = Number(params.id);
       return HttpResponse.json(initialLogs[id] ?? []);
+    }),
+    http.get("/api/Notification/:id", ({ request, params }) => {
+      reads.push(new URL(request.url));
+      const id = Number(params.id);
+      const found = notifications.find((item) => item.id === id);
+      return found
+        ? HttpResponse.json(found)
+        : new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }),
     http.get(notificationPath, ({ request, params }) => {
       reads.push(new URL(request.url));
@@ -1430,7 +1441,7 @@ describe("Notification – detail and delete", () => {
     expect(screen.getByText("Nội dung an toàn")).not.toHaveAttribute("onclick");
     expect(screen.queryByText("hiddenScriptMarker")).not.toBeInTheDocument();
     expect(api.reads.map((url) => url.pathname)).toEqual([
-      "/api/Notification/1/100",
+      "/api/Notification/1",
     ]);
     expect(decodeURIComponent(api.searches[0].pathname)).toBe(
       `/api/Search/0/${wildcard}/${wildcard}/${wildcard}/${wildcard}/1/100`,
@@ -1626,6 +1637,108 @@ describe("Notification – detail and delete", () => {
       expect(
         within(getRowByCode("DN003")).getByText("Chưa xác nhận"),
       ).toBeInTheDocument();
+    } finally {
+      view.unmount();
+    }
+  });
+
+  test("IT-NOTIF-02-13-RECIPIENT-DETAILS: renders directly from recipientDetails with Đã xóa badge and SkippedDuplicate note/tooltip", async () => {
+    api = setupNotificationApi(
+      [
+        makeNotification(1, {
+          status: "Sent",
+          recipientIds: ["CN275", "BCH_CN275"],
+          recipientDetails: [
+            {
+              memberCode: "CN275",
+              memberName: "Nguyễn Văn Đã Xóa",
+              email: "dup@example.test",
+              memberTypeLabel: "Khách hàng cá nhân",
+              participationStatus: "Confirmed",
+              isDeleted: true,
+              emailStatus: "Sent",
+              emailErrorMessage: null,
+            },
+            {
+              memberCode: "BCH_CN275",
+              memberName: "Nguyễn Văn Đã Xóa (BCH)",
+              email: "dup@example.test",
+              memberTypeLabel: "Ban chấp hành",
+              participationStatus: "Unconfirmed",
+              isDeleted: true,
+              emailStatus: "SkippedDuplicate",
+              emailErrorMessage:
+                "Trùng email với CN275 (dup@example.test) nên bỏ qua.",
+            },
+          ],
+        }),
+      ],
+      [],
+      {
+        1: [
+          {
+            id: 201,
+            notificationId: 1,
+            recipientCode: "CN275",
+            recipientName: "Nguyễn Văn Đã Xóa",
+            email: "dup@example.test",
+            status: "Sent",
+            participationStatus: "Confirmed",
+            isDeleted: true,
+          } as NotificationRecipientLog,
+          {
+            id: 202,
+            notificationId: 1,
+            recipientCode: "BCH_CN275",
+            recipientName: "Nguyễn Văn Đã Xóa (BCH)",
+            email: "dup@example.test",
+            status: "SkippedDuplicate",
+            emailStatus: "SkippedDuplicate",
+            emailErrorMessage:
+              "Trùng email với CN275 (dup@example.test) nên bỏ qua.",
+            participationStatus: "Unconfirmed",
+            isDeleted: true,
+          } as NotificationRecipientLog,
+        ],
+      },
+    );
+
+    const view = mountNotification("/notifications/1");
+    try {
+      await screen.findAllByText("Nguyễn Văn Đã Xóa", {}, { timeout: 5000 });
+      const [recipientTable, logsTable] = screen.getAllByRole("table");
+
+      const getRowByCode = (tbl: HTMLElement, code: string) => {
+        const row = within(tbl)
+          .getAllByRole("row")
+          .find((item) => within(item).queryByText(code, { exact: true }));
+        if (!row) throw new Error(`Không tìm thấy hàng ${code}`);
+        return row;
+      };
+
+      const cnRow = getRowByCode(recipientTable, "CN275");
+      expect(within(cnRow).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
+      expect(within(cnRow).getByText("Đã xóa")).toBeInTheDocument();
+      expect(within(cnRow).getByText("Khách hàng cá nhân")).toBeInTheDocument();
+      expect(within(cnRow).getByText("Tham gia")).toBeInTheDocument();
+
+      const bchRow = getRowByCode(recipientTable, "BCH_CN275");
+      expect(
+        within(bchRow).getByText("Nguyễn Văn Đã Xóa (BCH)"),
+      ).toBeInTheDocument();
+      expect(within(bchRow).getByText("Đã xóa")).toBeInTheDocument();
+      expect(within(bchRow).getByText("Ban chấp hành")).toBeInTheDocument();
+      expect(within(bchRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+      const duplicateNote = within(bchRow).getByText(
+        "Trùng email với CN275 (dup@example.test) nên bỏ qua.",
+      );
+      expect(duplicateNote).toHaveAttribute(
+        "title",
+        "Trùng email với CN275 (dup@example.test) nên bỏ qua.",
+      );
+
+      expect(within(logsTable).getByText("Bỏ qua (trùng)")).toBeInTheDocument();
+      expect(api.searches).toHaveLength(0);
     } finally {
       view.unmount();
     }

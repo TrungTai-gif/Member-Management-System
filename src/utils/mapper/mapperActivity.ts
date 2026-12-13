@@ -15,6 +15,12 @@ import type {
 // Cấu trúc Event nhận từ Backend Swagger OpenAPI
 export type ActivityBackendDto = ApiEvent;
 
+type EventParticipantApiItem = ApiEventParticipantItem & {
+  memberTypeLabel?: string | null;
+  isDeleted?: boolean;
+  isActive?: boolean;
+};
+
 // Cấu trúc người tham gia trả về từ Backend Swagger OpenAPI
 export type ActivityJoinBackendDto = ApiJoinEvent;
 
@@ -196,7 +202,7 @@ const isExternalParticipant = (
 
 // Chuyển EventParticipantItem (BE trả cả người được mời + người đăng ký/check-in) sang Frontend.
 const mapParticipantItem = (
-  item: ApiEventParticipantItem,
+  item: EventParticipantApiItem,
   eventId: number | undefined,
   index: number,
 ): ActivityParticipant => {
@@ -211,12 +217,14 @@ const mapParticipantItem = (
   const resolvedStatus =
     normalizeParticipantStatus(item.status, Boolean(checkedInAt)) ?? "invited";
   const attended = resolvedStatus === "attended";
+  const resolvedMemberType =
+    item.memberType?.trim() || item.memberTypeLabel?.trim() || "";
   return {
     id: `${eventId ?? "event"}-${rawCode || email || index}`,
     code,
     name: item.memberName?.trim() ?? "",
     email,
-    audience: toAudience(item.memberType),
+    audience: toAudience(resolvedMemberType),
     attended,
     joinedAt: checkedInAt || (attended ? registeredAt : ""),
     registeredAt,
@@ -227,6 +235,11 @@ const mapParticipantItem = (
     ...(item.memberType?.trim()
       ? { memberType: item.memberType.trim() }
       : {}),
+    ...(item.memberTypeLabel?.trim()
+      ? { memberTypeLabel: item.memberTypeLabel.trim() }
+      : {}),
+    ...(item.isDeleted !== undefined ? { isDeleted: Boolean(item.isDeleted) } : {}),
+    ...(item.isActive !== undefined ? { isActive: Boolean(item.isActive) } : {}),
     ...(item.isExternal !== undefined ? { isExternal: Boolean(item.isExternal) } : {}),
     ...(item.phone?.trim() ? { phone: item.phone.trim() } : {}),
     status: resolvedStatus,

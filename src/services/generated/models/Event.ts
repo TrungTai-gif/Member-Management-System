@@ -10,6 +10,7 @@ export type Event = {
     eventTitle?: string | null;
     eventStart?: string;
     eventEnd?: string;
+    scheduleUpdatedAt?: string | null;
     eventOrganizer?: string | null;
     eventLocation?: string | null;
     eventAbstraction?: string | null;

@@ -1470,7 +1470,20 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       await within(table).findByText("Công ty Đã Xóa Mềm"),
     ).toBeInTheDocument();
     expect(within(table).getByText("DN404")).toBeInTheDocument();
-    expect(within(table).getByText("Đã xóa")).toBeInTheDocument();
+    expect(within(table).getAllByText("Đã xóa").length).toBeGreaterThanOrEqual(2);
+    const deletedRow = within(table)
+      .getAllByRole("row")
+      .find((row) => within(row).queryByText("Công ty Đã Xóa Mềm"))!;
+    expect(within(deletedRow).getByText("0")).toBeInTheDocument();
+    expect(within(deletedRow).queryByText("5.000.000")).not.toBeInTheDocument();
+    expect(within(deletedRow).queryByText("Chưa hoàn thành")).not.toBeInTheDocument();
+    expect(within(deletedRow).queryByText("Đã hoàn thành")).not.toBeInTheDocument();
+    expect(
+      within(deletedRow).getByText("0"),
+    ).toHaveAttribute(
+      "title",
+      "Nợ cũ trước khi xóa: 5.000.000 đ (không tính vào tổng phải thu)",
+    );
     await waitFor(() => {
       expect(pagedStatuses).toContain("Deleted");
     });
@@ -1478,9 +1491,6 @@ describe("MembershipFee Integration (IT-FEE-01, IT-FEE-02)", () => {
       expect(countStatuses).toContain("Deleted");
     });
 
-    const deletedRow = within(table)
-      .getAllByRole("row")
-      .find((row) => within(row).queryByText("Công ty Đã Xóa Mềm"))!;
     await userEvent.click(
       within(deletedRow).getByRole("button", { name: /Chi tiết/i }),
     );

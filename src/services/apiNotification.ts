@@ -9,6 +9,7 @@ import type {
 } from "../types/typesNotification";
 import { handleApiError, withSignal } from "./apiHelper";
 import {
+  ApiError,
   NotificationService,
   type NotificationRecipientLog,
   type NotificationRetryResult,
@@ -25,6 +26,9 @@ const fromDto = (item: NotificationDto): NotificationItem => ({
   sendAt: item.sendAt,
   content: item.content,
   recipientIds: item.recipientIds ?? [],
+  ...(Array.isArray(item.recipientDetails)
+    ? { recipientDetails: item.recipientDetails }
+    : {}),
   extraEmails: item.externalEmails ?? [],
   creator: item.creator,
   createdAt: item.createdAt,
@@ -67,15 +71,29 @@ export const getNotifications = async (
   }
 };
 
+const isNotFoundError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 404;
+
 export const getNotificationById = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<NotificationItem | null> => {
-  // Lấy chi tiết thông báo theo ID
+  // Lấy chi tiết thông báo theo ID trực tiếp qua GET /api/Notification/{id}
   const numericId = Number(id);
   if (!Number.isSafeInteger(numericId) || numericId <= 0) return null;
-  const items = await getNotifications(signal);
-  return items.find((item) => item.id === String(numericId)) ?? null;
+  try {
+    const data = await withSignal(
+      NotificationService.getApiNotification1(numericId),
+      signal,
+    );
+    if (!data || !Number.isSafeInteger((data as NotificationDto).id)) {
+      return null;
+    }
+    return fromDto(data as NotificationDto);
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+    return handleApiError(error, "Lấy chi tiết thông báo thất bại.");
+  }
 };
 
 export const createNotification = async (
