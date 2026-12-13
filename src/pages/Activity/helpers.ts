@@ -166,18 +166,22 @@ export const validateActivity = (
   return errors;
 };
 
-// Đếm trên dữ liệu của cùng hoạt động; người chưa bắt đầu không tính là vắng mặt.
+// Đếm trên dữ liệu của cùng hoạt động; khi chưa diễn ra chỉ tính người từ chối là không tham gia.
 export const participationCounts = (activity: ActivityRecord) => {
   const upcoming = getStatus(activity) === "upcoming";
   const summary = activity.attendanceSummary;
+  const declinedFromParticipants = activity.participants.filter(
+    (person) => person.status === "declined",
+  ).length;
   if (summary && summary.totalParticipants !== undefined) {
     const total = Number(summary.totalParticipants ?? 0);
     const attended = Number(summary.attendedCount ?? 0);
-    return {
-      total,
-      attended,
-      absent: upcoming ? 0 : Math.max(0, total - attended),
-    };
+    const absent = upcoming
+      ? summary.declinedCount !== undefined && summary.declinedCount !== null
+        ? Number(summary.declinedCount)
+        : declinedFromParticipants
+      : Math.max(0, total - attended);
+    return { total, attended, absent };
   }
   const attended = activity.participants.filter(
     (person) => person.attended || person.status === "attended",
@@ -185,7 +189,9 @@ export const participationCounts = (activity: ActivityRecord) => {
   return {
     total: activity.participants.length,
     attended,
-    absent: upcoming ? 0 : activity.participants.length - attended,
+    absent: upcoming
+      ? declinedFromParticipants
+      : activity.participants.length - attended,
   };
 };
 

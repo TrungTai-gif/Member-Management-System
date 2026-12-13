@@ -1805,6 +1805,7 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
           invitedCount: 1,
           registeredCount: 1,
           attendedCount: 1,
+          declinedCount: 1,
         },
       }),
     ]);
@@ -1833,7 +1834,7 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       /Số lượng Khách hàng tham gia\s*1/,
     );
     expect(screen.getByRole("main")).toHaveTextContent(
-      /Số lượng Khách hàng không tham gia\s*0/,
+      /Số lượng Khách hàng không tham gia\s*1/,
     );
   });
 });
