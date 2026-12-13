@@ -138,7 +138,7 @@ const settingItems = [
   {
     label: "Danh mục",
     path: "/settings/categories",
-    anyPermisions: ["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"],
+    anyPermisions: ["15.1", "16.1", "17.1", "18.1", "19.1"],
   },
   { label: "Liên hệ", path: "/settings/contact", permision: "22.1" },
 ];

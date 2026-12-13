@@ -6,6 +6,7 @@ import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { usePermission } from "../../hooks/usePermission";
 import { getPaymentStatus, sendSingleFeeReminder } from "../../services/apiPayment";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
@@ -113,6 +114,8 @@ const MembershipFeeDetailModal = ({
   onClose,
 }: MembershipFeeDetailModalProps) => {
   const isMobile = useIsMobile();
+  const { hasPermission } = usePermission();
+  const canRemindFee = hasPermission("8.2");
   const [fees, setFees] = useState<PaymentYearStatus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingReminder, setIsSendingReminder] = useState(false);
@@ -218,7 +221,8 @@ const MembershipFeeDetailModal = ({
             disabled={isSendingReminder}
             onClick={onClose}
           />
-          {!isLoading &&
+          {canRemindFee &&
+            !isLoading &&
             summary.unpaid > 0 &&
             isMemberActive &&
             !isMemberDeleted && (

@@ -8,7 +8,7 @@ import Button from "../../../components/Button/Button";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
-import { systemPermissionGroups } from "../../../constants/permissions";
+import { allPerms, systemPermissionGroups } from "../../../constants/permissions";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import { usePermission } from "../../../hooks/usePermission";
@@ -46,12 +46,18 @@ const EMPTY_ERRORS: RoleErrors = {
   permissionIds: "",
 };
 
-// Tạo dữ liệu form từ vai trò hiện tại.
-const getRoleValues = (role: Role): RoleValues => ({
-  code: role.code ?? "",
-  name: role.name ?? "",
-  permissionIds: role.permissionIds ?? (role as any).permisions ?? [],
-});
+const KNOWN_PERMISSION_IDS = new Set(allPerms());
+
+// Tạo dữ liệu form từ vai trò hiện tại (loại bỏ các quyền không còn tồn tại như 3.2).
+const getRoleValues = (role: Role): RoleValues => {
+  const rawIds: string[] =
+    role.permissionIds ?? (role as any).permisions ?? [];
+  return {
+    code: role.code ?? "",
+    name: role.name ?? "",
+    permissionIds: rawIds.filter((id) => KNOWN_PERMISSION_IDS.has(id)),
+  };
+};
 
 // Tạo giá trị mặc định cho form thêm mới.
 const getEmptyValues = (): RoleValues => ({
