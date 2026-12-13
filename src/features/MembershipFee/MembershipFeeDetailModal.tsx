@@ -40,20 +40,51 @@ const getYearStatusBadge = (
   return { text: "Chưa hoàn thành", status: "error" };
 };
 
+const getYearAmounts = (fee: PaymentYearStatus) => {
+  const total = Number(fee.amountOfMoney ?? 0);
+  const paid = fee.paidAmount ?? (fee.isPaid ? total : 0);
+  const remaining = fee.remainingAmount ?? (fee.isPaid ? 0 : total);
+  return { total, paid, remaining };
+};
+
 // Các cột thông tin hội phí theo năm.
 const columns: TableColumn<PaymentYearStatus>[] = [
   {
     key: "year",
     title: "Năm",
     dataIndex: "year",
-    width: "25%",
+    width: "22%",
   },
   {
     key: "amount",
     title: "Hội phí (VNĐ)",
     align: "right",
-    width: "30%",
-    render: (_, fee) => formatAmount(fee.amountOfMoney),
+    width: "43%",
+    render: (_, fee) => {
+      const { total, paid, remaining } = getYearAmounts(fee);
+      const isPartial = paid > 0 && remaining > 0;
+      if (!isPartial && !fee.includesJoiningFee) {
+        return formatAmount(total);
+      }
+      return (
+        <div className={styles.desktopAmountCell}>
+          <span className={styles.desktopAmountTotal}>
+            {formatAmount(total)}
+          </span>
+          {fee.includesJoiningFee && (
+            <span className={styles.desktopAmountNote}>Gồm phí gia nhập</span>
+          )}
+          {isPartial && (
+            <span className={styles.desktopAmountBreakdown}>
+              Đã đóng: {formatAmount(paid)} • Còn thiếu:{" "}
+              <strong className={styles.feeAmountRemaining}>
+                {formatAmount(remaining)}
+              </strong>
+            </span>
+          )}
+        </div>
+      );
+    },
   },
   {
     key: "status",
@@ -90,10 +121,7 @@ const MembershipFeeDetailModal = ({
     let paid = 0;
     let unpaid = 0;
     fees.forEach((fee) => {
-      const total = Number(fee.amountOfMoney ?? 0);
-      const paidVal = fee.paidAmount ?? (fee.isPaid ? total : 0);
-      const remainingVal =
-        fee.remainingAmount ?? (fee.isPaid ? 0 : total);
+      const { paid: paidVal, remaining: remainingVal } = getYearAmounts(fee);
       paid += paidVal;
       if (!fee.isAdvance && remainingVal > 0) {
         unpaid += remainingVal;
@@ -238,25 +266,66 @@ const MembershipFeeDetailModal = ({
             <div className={styles.feeYearList}>
               {fees.map((fee) => {
                 const badge = getYearStatusBadge(fee);
+                const { total, paid, remaining } = getYearAmounts(fee);
+                const isPartial = paid > 0 && remaining > 0;
+                const amountLabel = isPartial
+                  ? fee.includesJoiningFee
+                    ? "Phải đóng (gồm phí gia nhập)"
+                    : "Phải đóng"
+                  : fee.includesJoiningFee
+                    ? "Hội phí (gồm phí gia nhập)"
+                    : "Hội phí (VNĐ)";
                 return (
-                <div key={fee.year} className={styles.feeYearCard}>
-                  <div className={styles.feeYearTop}>
-                    <strong className={styles.feeYearLabel}>
-                      Năm {fee.year}
-                    </strong>
-                    <Status
-                      text={badge.text}
-                      status={badge.status}
-                      className={styles.feeStatus}
-                    />
-                  </div>
-                  <div className={styles.feeYearBottom}>
-                    <span className={styles.feeAmountLabel}>Hội phí (VNĐ)</span>
-                    <strong className={styles.feeAmountValue}>
-                      {formatAmount(fee.amountOfMoney)}
-                    </strong>
-                  </div>
-                </div>
+                  <article
+                    key={fee.year}
+                    aria-label={`Năm ${fee.year}`}
+                    className={styles.feeYearCard}
+                  >
+                    <div className={styles.feeYearTop}>
+                      <strong className={styles.feeYearLabel}>
+                        Năm {fee.year}
+                      </strong>
+                      <Status
+                        text={badge.text}
+                        status={badge.status}
+                        className={styles.feeStatus}
+                      />
+                    </div>
+                    <div className={styles.feeYearBreakdown}>
+                      <div className={styles.feeYearBottom}>
+                        <span className={styles.feeAmountLabel}>
+                          {amountLabel}
+                        </span>
+                        <strong className={styles.feeAmountValue}>
+                          {formatAmount(total)}
+                        </strong>
+                      </div>
+                      {isPartial && (
+                        <>
+                          <div className={styles.feeYearBottom}>
+                            <span className={styles.feeAmountLabel}>
+                              Đã đóng
+                            </span>
+                            <strong
+                              className={`${styles.feeAmountValue} ${styles.feeAmountPaid}`}
+                            >
+                              {formatAmount(paid)}
+                            </strong>
+                          </div>
+                          <div className={styles.feeYearBottom}>
+                            <span className={styles.feeAmountLabel}>
+                              Còn thiếu
+                            </span>
+                            <strong
+                              className={`${styles.feeAmountValue} ${styles.feeAmountRemaining}`}
+                            >
+                              {formatAmount(remaining)}
+                            </strong>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </article>
                 );
               })}
             </div>
