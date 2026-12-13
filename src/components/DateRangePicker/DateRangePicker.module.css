@@ -7,7 +7,7 @@
 }
 
 .dateFilterLabel {
-  color: var(--color-orange-600);
+  color: var(--color-label, var(--color-orange-600));
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: 1.25;
@@ -31,7 +31,7 @@
   min-width: 0;
   height: calc(44px * var(--s));
   padding: var(--sp-08) var(--sp-16);
-  border: var(--sp-01) solid var(--color-gray-200);
+  border: var(--sp-01) solid var(--color-search-border, var(--color-gray-200));
   border-radius: var(--r-08);
   background: var(--color-white);
   transition: border-color var(--duration-fast) var(--ease-out);
@@ -63,7 +63,7 @@
 }
 
 .dateText::placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 @media (pointer: coarse) {
@@ -78,6 +78,7 @@
   height: var(--sp-24);
   object-fit: contain;
   pointer-events: none;
+  filter: var(--brand-icon-filter, none);
 }
 
 .dateArrow {

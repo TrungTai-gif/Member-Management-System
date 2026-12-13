@@ -6,7 +6,7 @@
 }
 
 .filter-label {
-  color: var(--color-orange-600);
+  color: var(--color-label, var(--color-orange-600));
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -32,7 +32,7 @@
   height: 100%;
   padding: 0 var(--sp-12);
 
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
   background-color: var(--color-white);
 
@@ -88,6 +88,7 @@
   transform: rotate(0deg);
   transition: transform var(--duration-base) var(--ease-out);
   pointer-events: none;
+  filter: var(--brand-icon-filter, none);
 }
 
 /* Chi xoay khi menu dang mo */
@@ -111,7 +112,7 @@
   margin: 0;
   padding: var(--sp-08);
 
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
   background-color: var(--color-white);
   box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 10%);
@@ -167,14 +168,14 @@
 /* Hover & Focus */
 @media (hover: hover) and (pointer: fine) {
   .filter-option:hover {
-    background-color: var(--color-orange-50);
-    color: var(--color-orange-600);
+    background-color: var(--color-option-hover-bg, var(--color-orange-50));
+    color: var(--color-option-hover-text, var(--color-orange-600));
   }
 }
 
 .filter-option:focus-visible {
-  background-color: var(--color-orange-50);
-  color: var(--color-orange-600);
+  background-color: var(--color-option-hover-bg, var(--color-orange-50));
+  color: var(--color-option-hover-text, var(--color-orange-600));
   outline: 2px solid var(--color-orange-500);
   outline-offset: -2px;
 }
@@ -184,9 +185,12 @@
 }
 
 /* Option dang duoc chon */
-.filter-option.selected {
-  background-color: var(--color-orange-50);
-  color: var(--color-orange-600);
+.filter-option.selected,
+.filter-option.selected:hover {
+  background-color: var(--color-option-selected-bg, var(--color-orange-50));
+  color: var(--color-option-selected-text, var(--color-orange-600));
+  border-color: var(--color-option-selected-border, transparent);
+  font-weight: var(--color-option-selected-weight, var(--fw-400));
 }
 
 @media (prefers-reduced-motion: reduce) {

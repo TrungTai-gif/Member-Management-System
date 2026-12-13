@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
-import Logo from "../../assets/images/Logo.svg";
+import LogoHca from "../../assets/images/LogoHca.png";
 import Down from "../../assets/icons/Down.svg";
 import { usePermission } from "../../hooks/usePermission";
 
@@ -214,7 +214,7 @@ const Sidebar = forwardRef<HTMLElement, SidebarProps>(
       <div className={styles["sidebar-top"]}>
         <div className={styles["sidebar-brand"]}>
           <div className={styles["sidebar-logo"]}>
-            <img src={Logo} alt="Alta Software" />
+            <img src={LogoHca} alt="Hội Tin học TP.HCM (HCA)" />
           </div>
         </div>
         {onClose && (

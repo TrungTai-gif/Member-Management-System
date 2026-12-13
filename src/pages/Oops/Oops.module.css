@@ -31,8 +31,8 @@
 
 .oops-logo {
   display: block;
-  width: calc(146px * var(--s));
-  height: calc(176px * var(--s));
+  width: calc(180px * var(--s));
+  height: auto;
   object-fit: contain;
 }
 
@@ -112,8 +112,8 @@
   }
 
   .oops-logo {
-    width: calc(73px * var(--s));
-    height: calc(88px * var(--s));
+    width: calc(110px * var(--s));
+    height: auto;
   }
 
   .oops-content {
@@ -160,8 +160,8 @@
   }
 
   .oops-logo {
-    width: calc(51px * var(--s));
-    height: calc(62px * var(--s));
+    width: calc(84px * var(--s));
+    height: auto;
   }
 
   .oops-content {

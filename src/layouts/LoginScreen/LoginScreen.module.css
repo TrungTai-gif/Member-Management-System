@@ -23,9 +23,10 @@
 }
 
 .logo {
-  width: calc(178px * var(--s));
-  aspect-ratio: 80 / 97;
+  width: calc(220px * var(--s));
+  aspect-ratio: auto;
   height: auto;
+  object-fit: contain;
   margin-bottom: calc(64px * var(--s));
 }
 
@@ -90,6 +91,7 @@
 
 .iconApp {
   display: none;
+  filter: var(--brand-icon-filter, none);
 }
 
 .authInput {
@@ -119,7 +121,7 @@
 }
 
 .authInput :global(.input-element)::placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 .eyeBtn {

@@ -12,9 +12,11 @@ import {
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import { ApiStatusError } from "../../services/apiHelper";
+import { useTheme } from "../../context/ThemeContext";
 
-import logo from "../../assets/images/Logo.svg";
-import illustration from "../../assets/images/Login-illustration.svg";
+import logoHca from "../../assets/images/LogoHca.png";
+import illustrationAlta from "../../assets/images/Login-illustration.svg";
+import illustrationHca from "../../assets/images/Login-illustration-hca.svg";
 import mailIcon from "../../assets/icons/Mail.svg";
 import mailOrangeIcon from "../../assets/icons/MailOrange.svg";
 import lockIcon from "../../assets/icons/Lock.svg";
@@ -31,6 +33,8 @@ const CODE_LENGTH = 6;
 const SERVER_DOWN = "Không thể kết nối máy chủ. Vui lòng thử lại sau.";
 
 const ForgotPassword = () => {
+  const { theme } = useTheme();
+  const illustration = theme === "hca" ? illustrationHca : illustrationAlta;
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -232,7 +236,11 @@ const ForgotPassword = () => {
       </button>
 
       <section className={styles.left}>
-        <img className={styles.logo} src={logo} alt="Logo" />
+        <img
+          className={styles.logo}
+          src={logoHca}
+          alt="Hội Tin học TP.HCM (HCA)"
+        />
 
         <h1 className={`h1 ${styles.heading}`}>Quên mật khẩu</h1>
 

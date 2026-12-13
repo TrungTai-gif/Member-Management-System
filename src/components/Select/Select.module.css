@@ -48,7 +48,7 @@
   padding: 0 var(--sp-16) 0 var(--sp-12);
 
   box-sizing: border-box;
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
 
   background: var(--color-white);
@@ -113,7 +113,7 @@
 
 /* PLACEHOLDER */
 .select-placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 /* NỘI DUNG ĐÃ CHỌN */
@@ -180,7 +180,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  border: 1px solid var(--color-gray-100);
+  border: 1px solid var(--color-control-border, var(--color-gray-100));
   border-radius: var(--r-08);
 
   background: var(--color-white);
@@ -264,15 +264,15 @@
 /* HOVER / FOCUS OPTION */
 @media (hover: hover) and (pointer: fine) {
   .select-option:hover {
-    background-color: var(--color-orange-50);
-    color: var(--color-orange-600);
+    background-color: var(--color-option-hover-bg, var(--color-orange-50));
+    color: var(--color-option-hover-text, var(--color-orange-600));
     border-color: transparent;
   }
 }
 
 .select-option:focus-visible {
-  background-color: var(--color-orange-50);
-  color: var(--color-orange-600);
+  background-color: var(--color-option-hover-bg, var(--color-orange-50));
+  color: var(--color-option-hover-text, var(--color-orange-600));
   border-color: transparent;
   outline: 2px solid var(--color-orange-500);
   outline-offset: -2px;
@@ -283,9 +283,12 @@
 }
 
 /* ĐANG ĐƯỢC CHỌN */
-.select-option-selected {
-  background-color: var(--color-orange-50);
-  color: var(--color-orange-600);
+.select-option-selected,
+.select-option-selected:hover {
+  background-color: var(--color-option-selected-bg, var(--color-orange-50));
+  color: var(--color-option-selected-text, var(--color-orange-600));
+  border-color: var(--color-option-selected-border, transparent);
+  font-weight: var(--color-option-selected-weight, var(--fw-400));
 }
 
 /* NỘI DUNG ITEM */

@@ -16,7 +16,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .user-profile:hover {
-    background: var(--color-orange-50, #fff2e7);
+    background: var(--color-menu-hover-bg, var(--color-orange-50, #fff2e7));
   }
 }
 
@@ -48,7 +48,7 @@
 /* Name */
 .user-name {
   margin: 0;
-  color: var(--color-orange-600, #bf5805);
+  color: var(--color-label, var(--color-orange-600, #bf5805));
   font-family: var(--font);
   font-size: var(--fs-16);
   font-style: normal;
