@@ -138,6 +138,22 @@ export class NotificationService {
         });
     }
     /**
+     * @param loginCode
+     * @returns Notification OK
+     * @throws ApiError
+     */
+    public static getApiNotificationMobile(
+        loginCode: string,
+    ): CancelablePromise<Array<Notification>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Notification/mobile/{loginCode}',
+            path: {
+                'loginCode': loginCode,
+            },
+        });
+    }
+    /**
      * @param id
      * @param status
      * @returns NotificationRecipientLog OK

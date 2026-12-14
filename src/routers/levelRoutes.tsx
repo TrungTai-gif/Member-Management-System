@@ -19,21 +19,6 @@ export const levelRoutes: RouteObject[] = [
     },
   },
   {
-    path: "settings/membership-levels/create",
-    element: (
-      <ProtectedRoute permision="12.2">
-        <LevelPage mode="create" />
-      </ProtectedRoute>
-    ),
-    handle: {
-      breadcrumbs: [
-        { label: "Cài đặt", to: "/settings/membership-levels" },
-        { label: "Hạng thành viên", to: "/settings/membership-levels" },
-        { label: "Thêm hạng thành viên" },
-      ],
-    },
-  },
-  {
     path: "settings/membership-levels/:id",
     element: (
       <ProtectedRoute permision="12.1">

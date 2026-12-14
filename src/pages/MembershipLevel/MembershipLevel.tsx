@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { usePermission } from "../../hooks/usePermission";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { isAbortError, isNotFoundError } from "../../services/apiHelper";
 import { getMemberTiers, type MemberTier } from "../../services/apiMemberTier";
@@ -17,30 +16,15 @@ import styles from "./LevelForm.module.css";
 /** Danh sách hạng thành viên: tìm kiếm theo tên/mã/mô tả/mức phí và mở chi tiết từng hạng. */
 const MembershipLevel = () => {
   const { setActions } = useOutletContext<MainContext>();
-  const { hasPermission } = usePermission();
-  const navigate = useNavigate();
-  const canManage = hasPermission("12.2");
   const [keyword, setKeyword] = useState("");
   const [tiers, setTiers] = useState<MemberTier[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!canManage) {
-      setActions([]);
-      return;
-    }
-
-    setActions([
-      {
-        type: "add",
-        text: "Thêm mới",
-        onClick: () => navigate("/settings/membership-levels/create"),
-      },
-    ]);
-
+    setActions([]);
     return () => setActions([]);
-  }, [canManage, navigate, setActions]);
+  }, [setActions]);
 
   useEffect(() => {
     let active = true;

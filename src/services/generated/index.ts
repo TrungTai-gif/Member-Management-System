@@ -110,6 +110,7 @@ export type { TargetCustomer } from './models/TargetCustomer';
 export type { TestEmailRequest } from './models/TestEmailRequest';
 export type { UpcomingMemberCareItem } from './models/UpcomingMemberCareItem';
 export type { UpcomingMemberCareResponse } from './models/UpcomingMemberCareResponse';
+export type { UpdateMemberTierRequest } from './models/UpdateMemberTierRequest';
 export type { UpdatePaymentRequest } from './models/UpdatePaymentRequest';
 export type { VerifyTwoFactorLoginRequest } from './models/VerifyTwoFactorLoginRequest';
 export type { VietQrPaymentResponse } from './models/VietQrPaymentResponse';
