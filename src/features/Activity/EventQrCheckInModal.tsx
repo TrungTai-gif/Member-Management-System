@@ -500,10 +500,6 @@ const EventQrCheckInModal = ({
                 }
               />
             </div>
-            <p className={styles.hint}>
-              Quét xong hệ thống tự động xóa ô nhập để quét tiếp người sau ngay,
-              không cần bấm nút trung gian.
-            </p>
           </div>
         </div>
 
@@ -601,8 +597,7 @@ const EventQrCheckInModal = ({
                 Sẵn sàng điểm danh
               </div>
               <p className={styles["result-empty-text"]}>
-                Kết quả điểm danh sẽ hiển thị ngay tại đây sau mỗi lượt quét mà
-                không che khu vực quét.
+                Kết quả điểm danh sẽ hiển thị ngay tại đây
               </p>
             </div>
           )}

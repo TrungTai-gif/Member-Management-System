@@ -172,9 +172,9 @@ export const validateActivity = (
   return errors;
 };
 
-// Đếm trên dữ liệu của cùng hoạt động; khi chưa diễn ra chỉ tính người từ chối là không tham gia.
+// Đếm trên dữ liệu của cùng hoạt động; khi chưa kết thúc chỉ tính người từ chối là không tham gia.
 export const participationCounts = (activity: ActivityRecord) => {
-  const upcoming = getStatus(activity) === "upcoming";
+  const notEnded = getStatus(activity) !== "ended";
   const summary = activity.attendanceSummary;
   const declinedFromParticipants = activity.participants.filter(
     (person) => person.status === "declined",
@@ -182,7 +182,7 @@ export const participationCounts = (activity: ActivityRecord) => {
   if (summary && summary.totalParticipants !== undefined) {
     const total = Number(summary.totalParticipants ?? 0);
     const attended = Number(summary.attendedCount ?? 0);
-    const absent = upcoming
+    const absent = notEnded
       ? summary.declinedCount !== undefined && summary.declinedCount !== null
         ? Number(summary.declinedCount)
         : declinedFromParticipants
@@ -195,7 +195,7 @@ export const participationCounts = (activity: ActivityRecord) => {
   return {
     total: activity.participants.length,
     attended,
-    absent: upcoming
+    absent: notEnded
       ? declinedFromParticipants
       : activity.participants.length - attended,
   };
@@ -209,7 +209,7 @@ export const participantStatus = (
   if (person.attended || person.status === "attended") {
     return { label: "Tham gia", type: "success" as const };
   }
-  if (getStatus(activity) === "upcoming") {
+  if (getStatus(activity) !== "ended") {
     if (person.status === "declined") {
       return { label: "Không tham gia", type: "error" as const };
     }

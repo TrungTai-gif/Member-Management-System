@@ -1935,6 +1935,77 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     );
   });
 
+  test("ONGOING-PARTICIPANTS-STATUS: keeps NotResponded as Chưa xác nhận and counts only declinedCount for absent while event is ongoing", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: futureEnd,
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Declined",
+          },
+          {
+            memberCode: "DN04",
+            memberName: "Công ty D",
+            memberType: "Enterprise",
+            email: "d@co.vn",
+            status: "NotResponded",
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 4,
+          invitedCount: 4,
+          registeredCount: 1,
+          attendedCount: 1,
+          declinedCount: 1,
+          notRespondedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    await screen.findByRole("table", {}, { timeout: 5000 });
+
+    const attendedRow = await findRow(/Công ty A\b/);
+    expect(within(attendedRow).getByText("Tham gia")).toBeInTheDocument();
+
+    const registeredRow = await findRow(/Công ty B\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+
+    const declinedRow = await findRow(/Công ty C\b/);
+    expect(within(declinedRow).getByText("Không tham gia")).toBeInTheDocument();
+
+    const notRespondedRow = await findRow(/Công ty D\b/);
+    expect(within(notRespondedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*4/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*1/,
+    );
+  });
+
   test("EDIT-LOCKS-AUDIENCE-AND-EXISTING-GUESTS: locks prior audiences and existing guest emails while allowing new additions", async () => {
     api = setupActivityApi([
       makeEvent(1, {
