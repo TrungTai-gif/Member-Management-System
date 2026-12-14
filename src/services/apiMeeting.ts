@@ -1,6 +1,11 @@
 import { toWildcard, WILDCARD } from "../types/api";
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  extractApiErrorReason,
+  handleApiError,
+  withSignal,
+} from "./apiHelper";
 import {
   mapApiToMeeting,
   mapFormToMeetingDto,
@@ -156,6 +161,26 @@ export const createMeeting = async (
   }
 };
 
+const extractVerbatimClientError = (error: unknown): string => {
+  if (!(error instanceof ApiError)) return "";
+  if (error.status !== 400 && error.status !== 404) return "";
+  if (error.body && typeof error.body === "object") {
+    const body = error.body as Record<string, unknown>;
+    const rawMsg = body.message ?? body.Message;
+    if (typeof rawMsg === "string" && rawMsg.trim()) return rawMsg.trim();
+  }
+  if (typeof error.body === "string" && error.body.trim()) {
+    try {
+      const parsed = JSON.parse(error.body) as Record<string, unknown>;
+      const rawMsg = parsed?.message ?? parsed?.Message;
+      if (typeof rawMsg === "string" && rawMsg.trim()) return rawMsg.trim();
+    } catch {
+      if (!error.body.trim().startsWith("<")) return error.body.trim();
+    }
+  }
+  return extractApiErrorReason(error);
+};
+
 /** Cập nhật lịch (danh sách người tham dự gửi lại đầy đủ trong meetingOptions) */
 export const updateMeeting = async (
   id: string,
@@ -170,6 +195,11 @@ export const updateMeeting = async (
     if ((result as unknown) === false) throw new Error("Cập nhật thất bại");
     toast.success(meeting.meetingTitle ?? "", "Đã cập nhật");
   } catch (error) {
+    const exactMessage = extractVerbatimClientError(error);
+    if (exactMessage && error instanceof ApiError) {
+      toast.error(exactMessage);
+      throw new ApiStatusError(exactMessage, error.status);
+    }
     toast.error("Cập nhật thất bại");
     return handleApiError(error, "Cập nhật thất bại");
   }
@@ -183,9 +213,14 @@ export const cancelMeeting = async (
   // Xóa hoặc hủy lịch họp qua service tự sinh
   try {
     const result = await MeetingService.deleteApiMeeting(Number(id));
-    if (result === false) throw new Error("Hủy lịch thất bại");
+    if ((result as unknown) === false) throw new Error("Hủy lịch thất bại");
     toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
   } catch (error) {
+    const exactMessage = extractVerbatimClientError(error);
+    if (exactMessage && error instanceof ApiError) {
+      toast.error(exactMessage);
+      throw new ApiStatusError(exactMessage, error.status);
+    }
     toast.error("Hủy lịch thất bại");
     return handleApiError(error, "Hủy lịch thất bại");
   }

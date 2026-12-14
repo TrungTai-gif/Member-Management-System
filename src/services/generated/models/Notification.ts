@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { NotificationRecipientDetail } from './NotificationRecipientDetail';
 export type Notification = {
     id: number;
     title: string;
@@ -20,5 +21,6 @@ export type Notification = {
     pendingCount?: number;
     badgeColor?: string | null;
     statusText?: string | null;
+    recipientDetails?: Array<NotificationRecipientDetail> | null;
 };
 

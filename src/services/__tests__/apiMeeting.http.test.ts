@@ -213,3 +213,29 @@ test("updateMeetingAttendance gửi PUT /api/Meeting/{id}/attendance/{memberCode
   expect(url.searchParams.get("status")).toBe("Declined");
   expect(fetchMock.mock.calls[0][1].method).toBe("PUT");
 });
+
+test.each([
+  { status: 400, msg: "Lịch đã diễn ra hoặc kết thúc, không thể chỉnh sửa." },
+  { status: 404, msg: "Không tìm thấy lịch họp #999." },
+])("PUT lỗi $status hiển thị nguyên văn error.message từ BE", async ({ status, msg }) => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: msg } }));
+  await expect(updateMeeting("7", values, previous)).rejects.toMatchObject({ status, message: msg });
+  expect(toast.error).toHaveBeenCalledWith(msg);
+});
+
+test.each([
+  { status: 400, msg: "Lịch đã bắt đầu, không thể hủy." },
+  { status: 404, msg: "Không tìm thấy lịch họp #999." },
+])("DELETE lỗi $status hiển thị nguyên văn error.message từ BE", async ({ status, msg }) => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: msg } }));
+  await expect(cancelMeeting("7", "Họp")).rejects.toMatchObject({ status, message: msg });
+  expect(toast.error).toHaveBeenCalledWith(msg);
+});
+
+test("DELETE nhận MeetingDeleteResult vẫn thành công", async () => {
+  global.fetch = jest.fn().mockResolvedValue(
+    createMockResponse({ status: 200, body: { msg: "Deleted", meetingId: 7, appNotifiedCount: 2, externalEmailSentCount: 1 } }),
+  );
+  await expect(cancelMeeting("7", "Họp")).resolves.toBeUndefined();
+  expect(toast.success).toHaveBeenCalledWith("Đã hủy Họp");
+});

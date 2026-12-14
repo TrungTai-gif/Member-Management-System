@@ -5,6 +5,7 @@ export interface NotificationBackendDto {
   channel: "email" | "sms" | "app" | "notification";
   status: "Sent" | "Pending" | "Failed" | string;
   recipientIds: string[];
+  externalEmails?: string[];
   createdDate: string;
   createdAt?: string;
   sendAt: string;

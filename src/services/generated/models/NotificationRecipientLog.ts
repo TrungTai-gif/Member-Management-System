@@ -16,5 +16,9 @@ export type NotificationRecipientLog = {
     sentAt?: string | null;
     participationStatus: string;
     participationRespondedAt?: string | null;
+    memberType?: string | null;
+    memberTypeLabel?: string | null;
+    isDeleted?: boolean;
+    isActive?: boolean;
 };
 

@@ -11,6 +11,7 @@ import {
   getNotificationDisplayStatus,
   getNowParts,
   getRecipientCount,
+  isNotificationPending,
   validateNotificationForm,
   validateTimePart,
 } from "../notification";
@@ -378,14 +379,24 @@ describe("validateNotificationForm - tiêu đề, mã chương trình, nội dun
     ).toBe("Vui lòng chọn ít nhất một người nhận");
   });
 
-  test("tick email ngoài danh sách thì báo chưa hỗ trợ", () => {
+  test("tick email ngoài danh sách hợp lệ thì không báo lỗi và cho phép chỉ gửi email ngoài", () => {
     const errors = validateNotificationForm(
-      makeForm({ extraEmails: [{ value: "a@x.com", checked: true }] }),
+      makeForm({
+        recipientIds: [],
+        extraEmails: [{ value: "a@x.com", checked: true }],
+      }),
       "create",
     );
-    expect(errors.extraEmails).toBe(
-      "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.",
+    expect(errors.extraEmails).toBeUndefined();
+    expect(errors.recipients).toBeUndefined();
+  });
+
+  test("tick email ngoài danh sách không hợp lệ thì báo lỗi Email không hợp lệ", () => {
+    const errors = validateNotificationForm(
+      makeForm({ extraEmails: [{ value: "khong-hop-le", checked: true }] }),
+      "create",
     );
+    expect(errors.extraEmails).toBe("Email không hợp lệ");
   });
 
   test("email ngoài danh sách không tick thì không báo lỗi", () => {
@@ -597,5 +608,41 @@ describe("buildNotificationPayload", () => {
     const form = makeForm({ recipientIds: [" A ", "A"] });
     buildNotificationPayload(form, "a");
     expect(form.recipientIds).toEqual([" A ", "A"]);
+  });
+});
+
+describe("isNotificationPending", () => {
+  const sendAt = new Date(2026, 5, 15, 12, 0).toISOString();
+  const futureNow = Date.parse(sendAt) - 1000;
+
+  test("chỉ trả true khi Pending và chưa quá giờ gửi, chưa gửi log nào", () => {
+    expect(
+      isNotificationPending(makeItem({ sendAt, rawStatus: "Pending" }), futureNow),
+    ).toBe(true);
+    expect(isNotificationPending(makeItem({ sendAt }), futureNow)).toBe(true);
+  });
+
+  test.each(["Sending", "Sent", "PartialFailed", "Failed"])(
+    "trả false khi rawStatus là %s",
+    (rawStatus) => {
+      expect(
+        isNotificationPending(makeItem({ sendAt, rawStatus }), futureNow),
+      ).toBe(false);
+    },
+  );
+
+  test("trả false khi đã có lượt gửi hoặc quá giờ gửi", () => {
+    expect(
+      isNotificationPending(
+        makeItem({ sendAt, rawStatus: "Pending", sentCount: 1 }),
+        futureNow,
+      ),
+    ).toBe(false);
+    expect(
+      isNotificationPending(
+        makeItem({ sendAt, rawStatus: "Pending" }),
+        Date.parse(sendAt) + 1,
+      ),
+    ).toBe(false);
   });
 });

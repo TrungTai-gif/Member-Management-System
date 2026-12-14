@@ -2,10 +2,24 @@ import React, { useMemo } from "react";
 import styles from "./NotificationRecipientTable.module.css";
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
-import Status from "../../../components/Status/Status";
+import Status, { type StatusType } from "../../../components/Status/Status";
 import MemberStatusTag from "../../MembershipFee/MemberStatusTag";
-import { confirmLabel, confirmType } from "../../../constants/meeting";
 import type { AttendeeConfirm } from "../../../types/typesMeeting";
+
+const getDeliveryStatusBadge = (
+  status?: string | null,
+): { text: string; type: StatusType } => {
+  switch (status?.trim().toLowerCase()) {
+    case "sent":
+      return { text: "Đã gửi", type: "success" };
+    case "failed":
+      return { text: "Lỗi", type: "error" };
+    case "skippedduplicate":
+      return { text: "Trùng email", type: "warning" };
+    default:
+      return { text: "Chờ gửi", type: "warning" };
+  }
+};
 
 export type NotificationRecipientRow = {
   id: string;
@@ -21,11 +35,11 @@ export type NotificationRecipientRow = {
 };
 
 type NotificationRecipientTableProps = {
-  recipients: NotificationRecipientRow[]; // Người nhận kèm confirm và trạng thái xóa/gửi email
+  recipients: NotificationRecipientRow[]; // Người nhận kèm trạng thái xóa/gửi email
   extraEmails: string[]; // Email ngoài danh sách (hàng "Khác")
 };
 
-/** Bảng người nhận ở trang Chi tiết thông báo: STT, Mã, Tên, Email, Loại thành viên, Xác nhận tham gia */
+/** Bảng người nhận ở trang Chi tiết thông báo: STT, Mã, Tên, Email, Loại thành viên, Trạng thái gửi */
 const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
   recipients,
   extraEmails,
@@ -38,11 +52,11 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
         width: "5%",
         render: (_v, _r, index) => index + 1,
       },
-      { key: "code", title: "Mã Khách hàng", width: "12%", dataIndex: "code" },
+      { key: "code", title: "Mã Khách hàng", width: "10%", dataIndex: "code" },
       {
         key: "name",
         title: "Tên Khách hàng",
-        width: "22%",
+        width: "28%",
         render: (_v, record) => {
           const name = record.name?.trim() || "--";
           return (
@@ -61,7 +75,7 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
       {
         key: "email",
         title: "Email",
-        width: "26%",
+        width: "24%",
         render: (_v, record) => {
           const email = record.email?.trim() || "--";
           const isSkippedDuplicate = record.emailStatus === "SkippedDuplicate";
@@ -85,20 +99,19 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
       {
         key: "memberType",
         title: "Loại thành viên",
-        width: "20%",
+        width: "18%",
         dataIndex: "memberType",
       },
       {
-        key: "confirm",
-        title: "Xác nhận tham gia",
+        key: "deliveryStatus",
+        title: "Trạng thái gửi",
         width: "15%",
         render: (_v, record) => {
-          const confirm = record.confirm ?? "pending";
+          const badge = getDeliveryStatusBadge(record.emailStatus);
           return (
-            <Status
-              text={confirmLabel[confirm]}
-              status={confirmType[confirm]}
-            />
+            <span title={record.emailErrorMessage?.trim() || undefined}>
+              <Status text={badge.text} status={badge.type} />
+            </span>
           );
         },
       },

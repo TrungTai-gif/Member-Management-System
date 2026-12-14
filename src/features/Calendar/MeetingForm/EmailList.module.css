@@ -68,6 +68,29 @@
   border-color: transparent;
 }
 
+.emails__remove {
+  grid-column: 8;
+  justify-self: start;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-gray-200, #d9dce3);
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-gray-600);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.emails__remove:hover {
+  border-color: var(--color-red-500, #c1393e);
+  color: var(--color-red-500, #c1393e);
+}
+
 @media (max-width: 767.98px) {
   .emails__row {
     grid-template-columns: auto auto minmax(0, 1fr);

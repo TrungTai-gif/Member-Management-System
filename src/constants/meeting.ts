@@ -109,7 +109,8 @@ export const eventKindText: Record<
     createTitle: "Thêm lịch họp mới",
     editTitle: "Chỉnh sửa lịch họp",
     detailTitle: "Chi tiết lịch họp",
-    cancelConfirm: "Bạn có chắc chắn muốn hủy lịch họp này?",
+    cancelConfirm:
+      "Bạn có chắc chắn muốn hủy lịch họp này? Xóa lịch sẽ tự động gửi thông báo hủy qua App/Email tới các thành viên và khách ngoài đã mời.",
   },
   event: {
     host: "Người tổ chức",
@@ -118,7 +119,8 @@ export const eventKindText: Record<
     createTitle: "Thêm lịch sự kiện mới",
     editTitle: "Chỉnh sửa lịch sự kiện",
     detailTitle: "Chi tiết lịch sự kiện",
-    cancelConfirm: "Bạn có chắc chắn muốn hủy lịch sự kiện này?",
+    cancelConfirm:
+      "Bạn có chắc chắn muốn hủy lịch sự kiện này? Xóa lịch sẽ tự động gửi thông báo hủy qua App/Email tới các thành viên và khách ngoài đã mời.",
   },
 };
 

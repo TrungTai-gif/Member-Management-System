@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Event } from '../models/Event';
+import type { EventDeleteResult } from '../models/EventDeleteResult';
 import type { EventParticipantItem } from '../models/EventParticipantItem';
 import type { EventQrCheckInRequest } from '../models/EventQrCheckInRequest';
 import type { EventQrCheckInResult } from '../models/EventQrCheckInResult';
@@ -52,23 +53,28 @@ export class EventService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                400: `Bad Request`,
                 404: `Not Found`,
             },
         });
     }
     /**
      * @param eventId
-     * @returns any OK
+     * @returns EventDeleteResult OK
      * @throws ApiError
      */
     public static deleteApiEvent(
         eventId: number,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<EventDeleteResult> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/Event/{eventId}',
             path: {
                 'eventId': eventId,
+            },
+            errors: {
+                400: `Bad Request`,
+                404: `Not Found`,
             },
         });
     }

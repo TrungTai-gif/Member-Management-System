@@ -84,7 +84,7 @@ const CalendarEdit: React.FC = () => {
 
   const listRoute = calendarRoutes[item.type].list;
 
-  if (getMeetingStatus(item.start, item.end) === "ongoing") {
+  if (getMeetingStatus(item.start, item.end) !== "upcoming") {
     return <Navigate to={listRoute} replace />;
   }
 

@@ -80,6 +80,15 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const [values, setValues] = useState<MeetingFormValues>(
     initialValues ?? createEmptyForm(),
   );
+  const [lockedAttendeeIds] = useState<Set<string>>(() =>
+    isEdit ? new Set(initialValues?.attendeeIds ?? []) : new Set(),
+  );
+  const [lockedExtraCount] = useState<number>(() => {
+    if (!isEdit || !initialValues) return 0;
+    return initialValues.extraEmails.filter(
+      (email) => email.checked && email.value.trim() !== "",
+    ).length;
+  });
   const [initialSnapshot] = useState(() =>
     toFormSnapshot(initialValues ?? createEmptyForm()),
   );
@@ -267,14 +276,16 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     flushSearch();
   };
 
-  // Chọn / bỏ chọn 1 người tham dự
-  const toggleAttendee = (id: string) =>
+  // Chọn / bỏ chọn 1 người tham dự (khóa các thành viên đã mời khi đang sửa)
+  const toggleAttendee = (id: string) => {
+    if (lockedAttendeeIds.has(id)) return;
     setValues((prev) => ({
       ...prev,
       attendeeIds: prev.attendeeIds.includes(id)
         ? prev.attendeeIds.filter((x) => x !== id)
         : [...prev.attendeeIds, id],
     }));
+  };
 
   // Chọn / bỏ chọn tất cả các trang (theo bộ lọc & từ khóa hiện tại)
   const attendeeQuery = useMemo(
@@ -289,9 +300,18 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     },
     [],
   );
-  const handleSelectedAttendeesChange = useCallback((ids: string[]) => {
-    setValues((prev) => ({ ...prev, attendeeIds: ids }));
-  }, []);
+  const handleSelectedAttendeesChange = useCallback(
+    (ids: string[]) => {
+      setValues((prev) => ({
+        ...prev,
+        attendeeIds:
+          lockedAttendeeIds.size > 0
+            ? Array.from(new Set([...Array.from(lockedAttendeeIds), ...ids]))
+            : ids,
+      }));
+    },
+    [lockedAttendeeIds],
+  );
   const handleSelectAllError = useCallback((err: unknown) => {
     toast.error(
       getErrorMessage(
@@ -534,6 +554,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             />
           }
           selectedIds={values.attendeeIds}
+          lockedIds={lockedAttendeeIds}
           allSelected={allAttendeesChecked}
           someSelected={someAttendeesChecked}
           selectAllDisabled={selectingAllAttendees || !totalAttendees}
@@ -544,6 +565,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           extra={
             <EmailList
               emails={values.extraEmails}
+              lockedCount={lockedExtraCount}
               error={errors.extraEmails}
               onChange={setEmails}
             />

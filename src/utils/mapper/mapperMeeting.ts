@@ -85,6 +85,9 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
   );
   const optionMemberIds = options.filter((item) => !item.includes("@"));
   const optionEmails = options.filter((item) => item.includes("@"));
+  const dtoExternalEmails = Array.from(new Set(data.externalEmails ?? []))
+    .map((e) => e?.trim() ?? "")
+    .filter((e) => e.includes("@"));
   const participants = (data.participants ?? []) as MeetingParticipantApiItem[];
   const participantMemberIds = participants
     .filter((p) => !isExternalMeetingParticipant(p))
@@ -97,12 +100,15 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     })
     .filter(
       ({ email, isExternal }) =>
-        Boolean(email && email.includes("@")) && (isExternal || optionEmails.includes(email)),
+        Boolean(email && email.includes("@")) &&
+        (isExternal || optionEmails.includes(email) || dtoExternalEmails.includes(email)),
     )
     .map(({ email }) => email);
 
   const attendeeIds = Array.from(new Set([...optionMemberIds, ...participantMemberIds]));
-  const extraEmails = Array.from(new Set([...optionEmails, ...participantEmails]));
+  const extraEmails = Array.from(
+    new Set([...optionEmails, ...dtoExternalEmails, ...participantEmails]),
+  );
   const start = data.meetingStart ?? "";
 
   const confirms: Record<string, AttendeeConfirm> = {};
@@ -112,8 +118,20 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
   });
 
   const participantDetails: Record<string, Partial<Attendee>> = {};
+  const externalGuestConfirms: Record<string, AttendeeConfirm> = {};
   participants.forEach((p) => {
-    if (isExternalMeetingParticipant(p)) return;
+    if (isExternalMeetingParticipant(p)) {
+      const extEmail =
+        p.email?.trim() ||
+        (p.memberCode?.includes("@") ? p.memberCode.trim() : "");
+      if (extEmail) {
+        externalGuestConfirms[extEmail.toLowerCase()] = normalizeMeetingConfirm(
+          p.status,
+          false,
+        );
+      }
+      return;
+    }
     const code = p.memberCode?.trim();
     if (!code) return;
     confirms[code] = normalizeMeetingConfirm(
@@ -143,6 +161,9 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     attendeeIds,
     extraEmails,
     confirms,
+    ...(Object.keys(externalGuestConfirms).length > 0
+      ? { externalGuestConfirms }
+      : {}),
     ...(Object.keys(participantDetails).length > 0 ? { participantDetails } : {}),
     ...(data.attendanceSummary ? { attendanceSummary: data.attendanceSummary } : {}),
   };

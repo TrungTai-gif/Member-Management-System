@@ -15,6 +15,7 @@ import type { Sponsor } from './Sponsor';
 export type Member = {
     loginCode?: string | null;
     memberType: string;
+    memberQrCode?: string | null;
     isDeleted?: boolean;
     deletedAt?: string | null;
     deletedBy?: string | null;

@@ -632,7 +632,7 @@ describe("Notification – create and validation", () => {
     expect(api.reads).toHaveLength(2);
   });
 
-  test("IT-NOTIF-02-06-CUSTOM: Notification channel schedules local date/time with compact recipients", async () => {
+  test("IT-NOTIF-02-06-CUSTOM: Notification channel schedules local date/time with 10-column recipients", async () => {
     api = setupNotificationApi([], [makeRecipient(1, { email: "" })]);
     mountNotification("/notifications/create");
     await fillNotification("Lịch gửi hội viên");
@@ -641,11 +641,14 @@ describe("Notification – create and validation", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Tùy chọn" }));
     expect(within(await recipientRow()).getByRole("checkbox")).toBeChecked();
     expect(
-      within(table()).queryByRole("columnheader", { name: "Lĩnh vực" }),
-    ).not.toBeInTheDocument();
+      within(table()).getByRole("columnheader", { name: "Lĩnh vực" }),
+    ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Thêm email/ }),
-    ).not.toBeInTheDocument();
+      within(table()).getByRole("columnheader", { name: "Thị trường" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Thêm email/ }),
+    ).toBeInTheDocument();
     setSchedule("2099-07-21", "08", "05");
     expect(screen.getByPlaceholderText("dd/mm/yyyy")).toHaveValue("21/07/2099");
     await userEvent.click(screen.getByRole("button", { name: "Gửi" }));
@@ -1594,18 +1597,19 @@ describe("Notification – detail and delete", () => {
     }
   });
 
-  test("IT-NOTIF-02-12-PARTICIPATION: maps participationStatus from /recipients by recipientCode to Xác nhận tham gia badges", async () => {
+  test("IT-NOTIF-02-12-DELIVERY-ONLY: chi tiết thông báo ẩn cột Xác nhận tham gia, chỉ hiển thị người nhận và trạng thái gửi", async () => {
     api = setupNotificationApi(
       [
         makeNotification(1, {
           status: "Sent",
-          recipientIds: ["DN001", "DN002", "DN003"],
+          recipientIds: ["DN001", "DN002", "DN003", "DN004"],
         }),
       ],
       [
         makeRecipient(1),
         makeRecipient(2),
         makeRecipient(3),
+        makeRecipient(4),
       ],
       {
         1: [
@@ -1617,7 +1621,6 @@ describe("Notification – detail and delete", () => {
             email: "member1@example.test",
             status: "Sent",
             participationStatus: "Confirmed",
-            participationRespondedAt: "2026-04-01T08:00:00Z",
           },
           {
             id: 102,
@@ -1625,9 +1628,8 @@ describe("Notification – detail and delete", () => {
             recipientCode: "DN002",
             recipientName: "Doanh nghiệp 2",
             email: "member2@example.test",
-            status: "Sent",
-            participationStatus: "Declined",
-            participationRespondedAt: "2026-04-01T08:05:00Z",
+            status: "Pending",
+            participationStatus: "Unconfirmed",
           },
           {
             id: 103,
@@ -1635,18 +1637,42 @@ describe("Notification – detail and delete", () => {
             recipientCode: "DN003",
             recipientName: "Doanh nghiệp 3",
             email: "member3@example.test",
-            status: "Sent",
-            participationStatus: "Unconfirmed",
-            participationRespondedAt: null,
+            status: "Failed",
+            errorMessage: "SMTP error",
+            participationStatus: "Declined",
           },
+          {
+            id: 104,
+            notificationId: 1,
+            recipientCode: "DN004",
+            recipientName: "Doanh nghiệp 4",
+            email: "member4@example.test",
+            status: "SkippedDuplicate",
+            emailStatus: "SkippedDuplicate",
+            participationStatus: "Unconfirmed",
+          } as NotificationRecipientLog,
         ],
       },
     );
 
     const view = mountNotification("/notifications/1");
     try {
-      await screen.findAllByText("Tham gia", { exact: true }, { timeout: 5000 });
-      const [recipientTable] = screen.getAllByRole("table");
+      await screen.findByText("Lịch sử gửi Email (4 người nhận)", {}, { timeout: 5000 });
+      const [recipientTable, logsTable] = screen.getAllByRole("table");
+
+      expect(
+        within(recipientTable).queryByRole("columnheader", {
+          name: "Xác nhận tham gia",
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(recipientTable).getByRole("columnheader", {
+          name: "Trạng thái gửi",
+        }),
+      ).toBeInTheDocument();
+      expect(within(recipientTable).queryByText("Tham gia")).not.toBeInTheDocument();
+      expect(within(recipientTable).queryByText("Không tham gia")).not.toBeInTheDocument();
+      expect(within(recipientTable).queryByText("Chưa xác nhận")).not.toBeInTheDocument();
 
       const getRowByCode = (code: string) => {
         const row = within(recipientTable)
@@ -1655,14 +1681,15 @@ describe("Notification – detail and delete", () => {
         if (!row) throw new Error(`Không tìm thấy hàng ${code}`);
         return row;
       };
+      expect(within(getRowByCode("DN001")).getByText("Đã gửi")).toBeInTheDocument();
+      expect(within(getRowByCode("DN002")).getByText("Chờ gửi")).toBeInTheDocument();
+      expect(within(getRowByCode("DN003")).getByText("Lỗi")).toBeInTheDocument();
+      expect(within(getRowByCode("DN004")).getByText("Trùng email")).toBeInTheDocument();
 
-      expect(within(getRowByCode("DN001")).getByText("Tham gia")).toBeInTheDocument();
-      expect(
-        within(getRowByCode("DN002")).getByText("Không tham gia"),
-      ).toBeInTheDocument();
-      expect(
-        within(getRowByCode("DN003")).getByText("Chưa xác nhận"),
-      ).toBeInTheDocument();
+      expect(within(logsTable).getByText("Đã gửi")).toBeInTheDocument();
+      expect(within(logsTable).getByText("Chờ gửi")).toBeInTheDocument();
+      expect(within(logsTable).getByText("Thất bại")).toBeInTheDocument();
+      expect(within(logsTable).getByText("Bỏ qua (trùng)")).toBeInTheDocument();
     } finally {
       view.unmount();
     }
@@ -1746,7 +1773,8 @@ describe("Notification – detail and delete", () => {
       expect(within(cnRow).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
       expect(within(cnRow).getByText("Đã xóa")).toBeInTheDocument();
       expect(within(cnRow).getByText("Khách hàng cá nhân")).toBeInTheDocument();
-      expect(within(cnRow).getByText("Tham gia")).toBeInTheDocument();
+      expect(within(cnRow).getByText("Đã gửi")).toBeInTheDocument();
+      expect(within(cnRow).queryByText("Tham gia")).not.toBeInTheDocument();
 
       const bchRow = getRowByCode(recipientTable, "BCH_CN275");
       expect(
@@ -1754,7 +1782,8 @@ describe("Notification – detail and delete", () => {
       ).toBeInTheDocument();
       expect(within(bchRow).getByText("Đã xóa")).toBeInTheDocument();
       expect(within(bchRow).getByText("Ban chấp hành")).toBeInTheDocument();
-      expect(within(bchRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+      expect(within(bchRow).getByText("Trùng email")).toBeInTheDocument();
+      expect(within(bchRow).queryByText("Chưa xác nhận")).not.toBeInTheDocument();
       const duplicateNote = within(bchRow).getByText(
         "Trùng email với CN275 (dup@example.test) nên bỏ qua.",
       );
@@ -1765,6 +1794,156 @@ describe("Notification – detail and delete", () => {
 
       expect(within(logsTable).getByText("Bỏ qua (trùng)")).toBeInTheDocument();
       expect(api.searches).toHaveLength(0);
+    } finally {
+      view.unmount();
+    }
+  });
+
+  test("IT-NOTIF-02-14-LOCKED-ACTIONS: chỉ Pending (Chờ gửi) mới hiện Sửa/Xóa; Sending/Sent/PartialFailed/Failed ẩn cả Sửa và Xóa", async () => {
+    api = setupNotificationApi([
+      makeNotification(1, { status: "Pending" }),
+      makeNotification(2, { status: "Sending" }),
+      makeNotification(3, { status: "Sent" }),
+      makeNotification(4, { status: "PartialFailed" }),
+      makeNotification(5, { status: "Failed" }),
+    ]);
+
+    const view = mountNotification();
+    try {
+      const pendingRow = await notificationRow(1);
+      expect(
+        within(pendingRow).getByRole("button", { name: /Chỉnh sửa thông báo/ }),
+      ).toBeEnabled();
+      expect(
+        within(pendingRow).getByRole("button", { name: /Xóa thông báo/ }),
+      ).toBeEnabled();
+      expect(
+        within(pendingRow).queryByRole("button", { name: /Chi tiết thông báo/ }),
+      ).not.toBeInTheDocument();
+
+      for (const id of [2, 3, 4, 5]) {
+        const lockedRow = await notificationRow(id);
+        expect(
+          within(lockedRow).queryByRole("button", { name: /Chỉnh sửa thông báo/ }),
+        ).not.toBeInTheDocument();
+        expect(
+          within(lockedRow).queryByRole("button", { name: /Xóa thông báo/ }),
+        ).not.toBeInTheDocument();
+        expect(
+          within(lockedRow).getByRole("button", { name: /Chi tiết thông báo/ }),
+        ).toBeEnabled();
+      }
+    } finally {
+      view.unmount();
+    }
+  });
+
+  test.each([
+    { status: "Sending", expected: "Thông báo đang gửi không thể chỉnh sửa." },
+    { status: "PartialFailed", expected: "Thông báo đã gửi không thể chỉnh sửa." },
+    { status: "Failed", expected: "Thông báo đã gửi không thể chỉnh sửa." },
+  ])(
+    "IT-NOTIF-03-14-LOCKED-$status: truy cập trực tiếp màn Sửa bị chặn cho trạng thái $status",
+    async ({ status, expected }) => {
+      api = setupNotificationApi([makeNotification(1, { status })]);
+      const view = mountNotification("/notifications/1/edit");
+      try {
+        expect(
+          await screen.findByText(expected, {}, { timeout: 5000 }),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: "Lưu" }),
+        ).not.toBeInTheDocument();
+      } finally {
+        view.unmount();
+      }
+    },
+  );
+
+  test.each([400, 404])(
+    "IT-NOTIF-03-16-PUT-ERR-%s: hiển thị message từ BE khi PUT trả lỗi %s",
+    async (status) => {
+      const beMessage =
+        status === 400
+          ? "Thông báo đã chuyển sang trạng thái Đang gửi, không thể sửa."
+          : "Thông báo không tồn tại trong hệ thống.";
+      server.use(
+        http.put("/api/Notification/:id", () =>
+          HttpResponse.json({ message: beMessage }, { status }),
+        ),
+      );
+      const view = mountNotification("/notifications/1/edit");
+      try {
+        const titleInput = await screen.findByRole(
+          "textbox",
+          { name: "Tiêu đề" },
+          { timeout: 5000 },
+        );
+        await userEvent.clear(titleInput);
+        await userEvent.type(titleInput, "Tiêu đề sửa khi BE vừa gửi");
+        await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+        expect(
+          await screen.findByRole("alert", {}, { timeout: 5000 }),
+        ).toHaveTextContent(beMessage);
+      } finally {
+        view.unmount();
+      }
+    },
+  );
+
+  test.each([400, 404])(
+    "IT-NOTIF-02-15-DELETE-ERR-%s: hiển thị message từ BE khi DELETE trả lỗi %s và làm mới danh sách",
+    async (status) => {
+      const beMessage =
+        status === 400
+          ? "Thông báo đã hoặc đang gửi, không thể xóa."
+          : "Thông báo không còn tồn tại.";
+      server.use(
+        http.delete("/api/Notification/:id", () =>
+          HttpResponse.json({ message: beMessage }, { status }),
+        ),
+      );
+      const view = mountNotification();
+      try {
+        const dialog = await openDelete();
+        await userEvent.click(
+          within(dialog).getByRole("button", { name: "Đồng ý" }),
+        );
+        expect(
+          await screen.findByRole("status", {}, { timeout: 5000 }),
+        ).toHaveTextContent(beMessage);
+        await waitFor(() =>
+          expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+        );
+      } finally {
+        view.unmount();
+      }
+    },
+  );
+
+  test("IT-NOTIF-02-16-EXTRA-EMAILS: mục Khác cho phép nhập và thêm nhiều email ngoài gửi kèm POST", async () => {
+    const view = mountNotification("/notifications/create");
+    try {
+      await fillNotification("Thông báo có email ngoài");
+      expect(screen.getByText("Khác")).toBeInTheDocument();
+
+      const firstEmailInput = screen.getByPlaceholderText("Nhập email");
+      await userEvent.type(firstEmailInput, "external1@example.test");
+      await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+
+      const emailInputs = screen.getAllByPlaceholderText("Nhập email");
+      expect(emailInputs).toHaveLength(2);
+      await userEvent.type(emailInputs[1], "external2@example.test");
+
+      await userEvent.click(screen.getByRole("button", { name: "Gửi" }));
+      expect(
+        await createdRow(/Thông báo có email ngoài/),
+      ).toBeInTheDocument();
+      expect(api.posts[0]).toMatchObject({
+        title: "Thông báo có email ngoài",
+        recipientIds: [],
+        externalEmails: ["external1@example.test", "external2@example.test"],
+      });
     } finally {
       view.unmount();
     }

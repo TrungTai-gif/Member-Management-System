@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { EventAttendanceSummary } from './EventAttendanceSummary';
 export type EventQrCheckInResult = {
     success?: boolean;
     alreadyCheckedIn?: boolean;
@@ -17,5 +18,6 @@ export type EventQrCheckInResult = {
     checkedInAt?: string;
     checkedInBy?: string | null;
     message?: string | null;
+    attendanceSummary?: EventAttendanceSummary;
 };
 
