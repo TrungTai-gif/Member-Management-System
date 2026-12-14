@@ -3,8 +3,10 @@ import styles from "./Input.module.css";
 import CalendarIcon from "../../assets/icons/Calendar.svg";
 
 export type InputProps = {
-  value: string | number;
+  value?: string | number;
+  defaultValue?: string | number;
   onChange: (value: string) => void;
+  inputRef?: React.Ref<HTMLInputElement>;
   type?: React.HTMLInputTypeAttribute;
   name?: string;
   id?: string;
@@ -36,7 +38,9 @@ const formatDateToDisplay = (value: string): string => {
 /* Hiển thị ô nhập có nhãn liên kết truy cập được và giữ API onChange hiện có. */
 const Input = ({
   value,
+  defaultValue,
   onChange,
+  inputRef,
   type = "text",
   name,
   id,
@@ -205,13 +209,14 @@ const Input = ({
           </div>
         ) : (
           <input
+            ref={inputRef}
             className={`${styles["input-element"]} ${
               error ? styles["input-error"] : ""
             } ${value ? styles["input-filled"] : ""}`}
             id={inputId}
             type={type}
             name={name}
-            value={value}
+            {...(value !== undefined ? { value } : { defaultValue: defaultValue ?? "" })}
             placeholder={readOnly ? "-" : placeholder}
             required={required}
             readOnly={readOnly}

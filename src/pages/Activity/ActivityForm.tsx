@@ -478,7 +478,7 @@ const ActivityForm = ({
     placeholder: string,
   ) => {
     const dateField = key === "startsAt" || key === "endsAt";
-    const required = key === "name" || dateField;
+    const required = key === "name" || key === "location" || dateField;
     return (
       <div className={styles.field} key={key}>
         {readOnly ? (
