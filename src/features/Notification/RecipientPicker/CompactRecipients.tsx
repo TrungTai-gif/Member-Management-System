@@ -157,7 +157,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
               type="button"
               className={styles.add}
               onClick={() =>
-                onEmailsChange([...emails, { value: "", checked: false }])
+                onEmailsChange([...emails, { value: "", checked: true }])
               }
             >
               <span className={styles.plus}>+</span> Thêm email

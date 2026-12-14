@@ -4,6 +4,7 @@ import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import ResponsiveToolbar, {
   type ActiveFilterChip,
 } from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
+import Search from "../../../components/Search/Search";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
@@ -59,10 +60,19 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-  const { filters, setFilter, setMultipleFilters, page, setPage } =
-    useTableParams({
-      defaultFilters: emptyFilters,
-    });
+  const {
+    filters,
+    setFilter,
+    setMultipleFilters,
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+  } = useTableParams({
+    defaultFilters: emptyFilters,
+  });
 
   const { fields, markets, targetCustomers } = useCategoryOptions({
     fields: true,
@@ -80,13 +90,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   );
 
   const shown = useMemo(
-    () => filterNotificationRecipients(attendees, filters, categoryCatalogs),
-    [attendees, filters, categoryCatalogs],
+    () =>
+      filterNotificationRecipients(attendees, filters, categoryCatalogs, search),
+    [attendees, filters, categoryCatalogs, search],
   );
   // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
   const query = useMemo(
-    () => notificationRecipientQuery(filters, "", page, RECIPIENT_PAGE_SIZE),
-    [filters, page],
+    () => notificationRecipientQuery(filters, search, page, RECIPIENT_PAGE_SIZE),
+    [filters, search, page],
   );
   const queryKey = JSON.stringify(query);
   const criteriaKey = JSON.stringify(
@@ -199,6 +210,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
 
   const handleFilter = (key: FilterKey, value: string) => setFilter(key, value);
 
+  // Enter ở ô tìm kiếm: áp dụng từ khóa ngay, không nhảy ô / không gửi form
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    flushSearch();
+  };
+
   const toggle = (id: string) =>
     onSelectedChange(
       selectedIds.includes(id)
@@ -278,6 +297,13 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
               />
             ))}
           </>
+        }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            onKeyDown={handleSearchKeyDown}
+          />
         }
       />
 

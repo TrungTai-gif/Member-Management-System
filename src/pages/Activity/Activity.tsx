@@ -401,6 +401,7 @@ const Activity = () => {
         open={Boolean(pendingDelete)}
         loading={deleting}
         message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`}
+        warningMessage="Xóa hoạt động sẽ gửi thông báo hủy qua App cho hội viên và Email cho khách mời ngoài hệ thống"
         type="danger"
         onConfirm={confirmDelete}
         onCancel={() => {

@@ -813,6 +813,32 @@ describe("Notification – recipient state and submission failures", () => {
     expect(api.posts[0].recipientIds).toEqual(["DN001", "DN011"]);
   });
 
+  test("IT-NOTIF-02-08-SEARCH: tìm kiếm người nhận theo từ khóa, nhấn Enter không gửi nhầm form", async () => {
+    api = setupNotificationApi(
+      [],
+      [
+        makeRecipient(1, { memberName: "Công ty Alpha", email: "alpha@test.vn" }),
+        makeRecipient(2, { memberName: "Công ty Beta", email: "beta@test.vn" }),
+      ],
+    );
+    mountNotification("/notifications/create");
+    await recipientRow("DN001");
+    await selectRecipient("DN001");
+
+    const searchInput = screen.getByRole("textbox", { name: "Tìm kiếm" });
+    await userEvent.type(searchInput, "Beta{enter}");
+
+    await recipientRow("DN002");
+    expect(screen.queryByText("DN001")).not.toBeInTheDocument();
+    expect(api.posts).toHaveLength(0);
+    expect(
+      api.searches.some((url) => url.searchParams.get("searchText") === "Beta"),
+    ).toBe(true);
+
+    await userEvent.click(within(await recipientRow("DN002")).getByRole("checkbox"));
+    expect(screen.getAllByText("Đã chọn 2").length).toBeGreaterThan(0);
+  });
+
   test("IT-NOTIF-02-08-ALL: chọn tất cả chọn và bỏ chọn người nhận trên mọi trang", async () => {
     api = setupNotificationApi(
       [],

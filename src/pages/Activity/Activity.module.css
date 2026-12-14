@@ -405,6 +405,14 @@
   margin-top: var(--sp-16);
 }
 
+.submit-error {
+  margin: 0;
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  text-align: center;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

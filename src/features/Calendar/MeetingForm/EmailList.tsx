@@ -63,7 +63,7 @@ const EmailList: React.FC<EmailListProps> = ({
         <button
           type="button"
           className={styles["emails__add"]}
-          onClick={() => onChange([...emails, { value: "", checked: false }])}
+          onClick={() => onChange([...emails, { value: "", checked: true }])}
         >
           <span className={styles["emails__plus"]}>+</span> Thêm email
         </button>
