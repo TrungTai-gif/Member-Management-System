@@ -21,6 +21,7 @@ import {
 import { toast } from "../../../utils/toast";
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   validateAdminAccount,
@@ -440,6 +441,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         phone: updated.phone ?? values.phone.trim(),
         roleId: updated.role ?? Number(values.roleId),
         isActive: updated.isActive ?? values.status === "active",
+        twoFactorEnabled: updated.twoFactorEnabled ?? account.twoFactorEnabled,
         lastAccess:
           formatVietnamDateTime(updated.lastAccess) || account.lastAccess,
         avatar: updatedAvatar || undefined,
@@ -487,6 +489,32 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       </div>
     );
   }
+
+  const twoFactorField = !isCreate && (
+    <div className={styles.statusGroup}>
+      <span className={styles.formLabel}>Bảo mật 2FA</span>
+      <div className={`${styles.statusValue} ${styles.twoFactorValue}`}>
+        <Status
+          status={account?.twoFactorEnabled ? "success" : "warning"}
+          text={account?.twoFactorEnabled ? "Đã bật 2FA" : "Chưa bật 2FA"}
+        />
+        {isEdit &&
+          Boolean(account?.twoFactorEnabled) &&
+          Boolean(account?.username) &&
+          account!.username.trim().toLowerCase() !==
+            (currentUser?.username ?? "").trim().toLowerCase() &&
+          hasPermission("13.3") && (
+            <button
+              type="button"
+              className={styles.reset2FaButton}
+              onClick={() => setShowReset2FaModal(true)}
+            >
+              Reset 2FA
+            </button>
+          )}
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -618,6 +646,19 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 />
               </>
             )}
+
+            {isView && (
+              <>
+                {twoFactorField}
+                <Input
+                  label="Lần truy cập cuối"
+                  value={account?.lastAccess || "Chưa truy cập"}
+                  onChange={() => {}}
+                  readOnly
+                  position="left"
+                />
+              </>
+            )}
           </div>
           )}
 
@@ -707,51 +748,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               )}
             </div>
 
-            {isView && (
-              <>
-                <div className={styles.statusGroup}>
-                  <span className={styles.formLabel}>Bảo mật 2FA</span>
-                  <div
-                    className={styles.statusValue}
-                    style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}
-                  >
-                    <Status
-                      status={account?.twoFactorEnabled ? "success" : "warning"}
-                      text={account?.twoFactorEnabled ? "Đang bật" : "Đang tắt"}
-                    />
-                    {account?.twoFactorEnabled &&
-                      account.username !== currentUser?.username &&
-                      (hasPermission("13.3") || hasPermission("14.3")) && (
-                        <button
-                          type="button"
-                          onClick={() => setShowReset2FaModal(true)}
-                          style={{
-                            background: "#fff7ed",
-                            color: "#ea580c",
-                            border: "1px solid #fdba74",
-                            borderRadius: 8,
-                            padding: "4px 12px",
-                            fontSize: 13,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          Reset 2FA
-                        </button>
-                      )}
-                  </div>
-                </div>
-
-                <Input
-                  label="Lần truy cập cuối"
-                  value={account?.lastAccess || "Chưa truy cập"}
-                  onChange={() => {}}
-                  readOnly
-                  position="left"
-                />
-              </>
-            )}
+            {isEdit && twoFactorField}
 
             {/* Ảnh đại diện */}
             <div className={styles.avatarRow}>
@@ -928,8 +925,8 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             );
             toast.success(`Đã đặt lại 2FA cho ${account.username}.`);
             setShowReset2FaModal(false);
-          } catch {
-            toast.error("Không thể đặt lại 2FA.");
+          } catch (err) {
+            toast.error(getErrorMessage(err, "Không thể đặt lại 2FA."));
           } finally {
             setResetting2Fa(false);
           }

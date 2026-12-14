@@ -88,8 +88,9 @@
 .statusGroup:has(.statusValue) {
   display: grid;
   grid-template-columns: calc(15rem * var(--s)) minmax(0, 1fr);
-  align-items: start;
+  align-items: center;
   column-gap: var(--sp-10);
+  min-height: calc(4rem * var(--s));
 }
 
 .statusValue {
@@ -100,6 +101,28 @@
   width: fit-content;
   max-width: 100%;
   min-width: 0;
+}
+
+.twoFactorValue {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reset2FaButton {
+  background: var(--color-orange-50, #fff7ed);
+  color: var(--color-orange-600, #ea580c);
+  border: 1px solid var(--color-orange-300, #fdba74);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.reset2FaButton:hover {
+  background: var(--color-orange-100, #ffedd5);
 }
 
 /* Anh dai dien */
@@ -114,7 +137,7 @@
 
 .formLabel {
   display: block;
-  padding-top: calc(2px * var(--s));
+  padding-top: 0;
   color: var(--color-gray-600);
   font-family: var(--font);
   font-size: var(--fs-16);
