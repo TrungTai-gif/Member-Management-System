@@ -34,13 +34,17 @@ const leapYear = Array.from(
   { length: 11 },
   (_, index) => currentYear - 5 + index,
 ).find((year) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))!;
-// Cùng tháng đang xem, cách giờ hiện tại nhiều giờ để không vô tình thành ongoing.
-const fixtureStart = new Date(
-  currentYear,
-  currentMonth - 1,
-  today.getDate(),
-  today.getHours() < 12 ? 18 : 6,
-);
+// Cùng tháng đang xem, cùng một ngày và luôn nằm ở tương lai để giữ trạng thái upcoming.
+const fixtureStart =
+  today.getHours() < 22
+    ? new Date(currentYear, currentMonth - 1, today.getDate(), 22, 0)
+    : new Date(
+        currentYear,
+        currentMonth - 1,
+        today.getDate() < 28 ? today.getDate() + 1 : today.getDate(),
+        18,
+        0,
+      );
 const futureStart = new Date(
   currentYear,
   currentMonth - 1,
@@ -1516,4 +1520,181 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     expect(within(row).getByText("Tham gia")).toBeInTheDocument();
     expect(within(dialog).getByText("guest@example.test")).toBeInTheDocument();
   });
+
+  test("IT-CAL-01-ENDED: lịch đã kết thúc ẩn nút Chỉnh sửa và chặn truy cập route /edit", async () => {
+    const start = new Date(Date.now() - 3 * 3600000);
+    api = setupCalendarApi([
+      makeMeeting("meeting", {
+        meetingStart: start.toISOString(),
+        meetingDuration: 60,
+      }),
+    ]);
+    mountCalendar("/calendar/meetings");
+    await showMonth(start);
+    const dialog = await openDetail();
+    expect(within(dialog).getByText("Đã kết thúc")).toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { hidden: true, name: "Chỉnh sửa" }),
+    ).not.toBeInTheDocument();
+
+    const { router } = mountCalendar("/calendar/meetings/901/edit");
+    await waitFor(
+      () => expect(router.state.location.pathname).toBe("/calendar/meetings"),
+      { timeout: 5000 },
+    );
+    expect(api.puts).toEqual([]);
+    expect(api.deletes).toEqual([]);
+  });
+
+  test("IT-CAL-06-EDIT-LOCK-AND-CANCEL-NOTICE: khóa bỏ chọn hội viên/email ngoài cũ, cho thêm mới và hiện nhắc gửi hủy", async () => {
+    api = setupCalendarApi(
+      [makeMeeting("meeting", { meetingOptions: ["DN001", "outside@example.test"] })],
+      [makeMember(1), makeMember(2)],
+    );
+    mountCalendar("/calendar/meetings/901/edit");
+
+    const dn1Row = await within(
+      await screen.findByRole("table", {}, { timeout: 5000 }),
+    ).findByRole("row", { name: /DN001/ }, { timeout: 5000 });
+    const dn1Checkbox = within(dn1Row).getByRole("checkbox");
+    expect(dn1Checkbox).toBeChecked();
+    expect(dn1Checkbox).toBeDisabled();
+
+    const dn2Row = within(screen.getByRole("table")).getByRole("row", {
+      name: /DN002/,
+    });
+    const dn2Checkbox = within(dn2Row).getByRole("checkbox");
+    expect(dn2Checkbox).toBeEnabled();
+    await userEvent.click(dn2Checkbox);
+    expect(dn2Checkbox).toBeChecked();
+
+    const oldEmailInput = screen.getAllByPlaceholderText("Nhập email")[0];
+    expect(oldEmailInput).toHaveValue("outside@example.test");
+    expect(oldEmailInput).toHaveAttribute("readonly");
+    expect(
+      screen.queryByRole("button", { name: /Xóa email ngoài outside@example\.test/ }),
+    ).not.toBeInTheDocument();
+
+    const newEmailInput = screen.getAllByPlaceholderText("Nhập email")[1];
+    expect(newEmailInput).toBeEnabled();
+    await userEvent.type(newEmailInput, "newguest@example.test");
+    expect(
+      screen.queryByRole("button", { name: /Xóa email ngoài/ }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+    const thirdEmailInput = screen.getAllByPlaceholderText("Nhập email")[2];
+    await userEvent.type(thirdEmailInput, "removeme@example.test");
+    const removeThirdBtn = screen.getByRole("button", {
+      name: /Xóa email ngoài removeme@example\.test/,
+    });
+    await userEvent.click(removeThirdBtn);
+    expect(screen.getAllByPlaceholderText("Nhập email")).toHaveLength(2);
+
+    await userEvent.click(
+      screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
+    );
+    await waitFor(() => expect(api.puts).toHaveLength(1), { timeout: 5000 });
+    expect(api.puts[0].body.meetingOptions).toEqual([
+      "DN001",
+      "DN002",
+      "outside@example.test",
+      "newguest@example.test",
+    ]);
+
+    mountCalendar("/calendar/meetings/901/edit");
+    await screen.findByRole("textbox", { name: /^Tiêu đề/ }, { timeout: 5000 });
+    const cancelDialog = await openCancelDialog();
+    expect(
+      within(cancelDialog).getByText(
+        /Xóa lịch sẽ tự động gửi thông báo hủy qua App\/Email tới các thành viên và khách ngoài đã mời/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  test("IT-CAL-07-EXTERNAL-STATUS-AND-SUMMARY: hiển thị xác nhận của khách ngoài và số liệu attendanceSummary", async () => {
+    api = setupCalendarApi([
+      makeMeeting("meeting", {
+        meetingOptions: ["DN001", "ext1@example.test", "ext2@example.test", "ext3@example.test"],
+        attendanceSummary: {
+          totalParticipants: 4,
+          invitedCount: 4,
+          confirmedCount: 2,
+          unconfirmedCount: 1,
+          declinedCount: 1,
+          externalGuestCount: 3,
+        },
+        participants: [
+          { memberCode: "DN001", memberName: "Thành viên 1", status: "Confirmed", isExternal: false } as any,
+          { email: "ext1@example.test", status: "Confirmed", isExternal: true } as any,
+          { email: "ext2@example.test", status: "Declined", isExternal: true } as any,
+          { email: "ext3@example.test", status: "Unconfirmed", isExternal: true } as any,
+        ],
+      }),
+    ]);
+    mountCalendar("/calendar/meetings");
+    const dialog = await openDetail();
+    const summaryBar = within(dialog).getByLabelText("Thống kê tham dự");
+    expect(summaryBar).toHaveTextContent("Tổng: 4");
+    expect(summaryBar).toHaveTextContent("Tham gia: 2");
+    expect(summaryBar).toHaveTextContent("Chưa xác nhận: 1");
+    expect(summaryBar).toHaveTextContent("Không tham gia: 1");
+    expect(summaryBar).toHaveTextContent("Khách ngoài: 3");
+
+    const ext1Row = within(dialog).getByRole("listitem", {
+      name: "ext1@example.test",
+    });
+    expect(within(ext1Row).getByText("Tham gia")).toBeInTheDocument();
+    const ext2Row = within(dialog).getByRole("listitem", {
+      name: "ext2@example.test",
+    });
+    expect(within(ext2Row).getByText("Không tham gia")).toBeInTheDocument();
+    const ext3Row = within(dialog).getByRole("listitem", {
+      name: "ext3@example.test",
+    });
+    expect(within(ext3Row).getByText("Chưa xác nhận")).toBeInTheDocument();
+  });
+
+  test.each([400, 404])(
+    "IT-CAL-08-ERR-%s: PUT và DELETE hiển thị nguyên văn error.message từ BE",
+    async (status) => {
+      const putMsg = `PUT lỗi ${status}: Lịch không còn ở trạng thái Chưa diễn ra.`;
+      const delMsg = `DELETE lỗi ${status}: Không thể hủy lịch này.`;
+      server.use(
+        http.put("/api/Meeting/:id", () =>
+          HttpResponse.json({ message: putMsg }, { status }),
+        ),
+        http.delete("/api/Meeting/:id", () =>
+          HttpResponse.json({ message: delMsg }, { status }),
+        ),
+      );
+      mountCalendar("/calendar/meetings/901/edit");
+      const titleInput = await screen.findByRole(
+        "textbox",
+        { name: /^Tiêu đề/ },
+        { timeout: 5000 },
+      );
+      await replaceText(titleInput, "Thử sửa khi lỗi");
+      await userEvent.click(
+        screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
+      );
+      expect(
+        await screen.findByRole("status", {}, { timeout: 5000 }),
+      ).toHaveTextContent(putMsg);
+
+      const cancelDialog = await openCancelDialog();
+      await userEvent.click(
+        within(cancelDialog).getByRole("button", { hidden: true, name: "Đồng ý" }),
+      );
+      await waitFor(
+        () =>
+          expect(
+            screen
+              .getAllByRole("status")
+              .some((el) => el.textContent?.includes(delMsg)),
+          ).toBe(true),
+        { timeout: 5000 },
+      );
+    },
+  );
 });

@@ -130,6 +130,9 @@ export const notificationHandlers = [
       channel: (body.channel as any) || "email",
       status: body.status || "Pending",
       recipientIds: Array.isArray(body.recipientIds) ? body.recipientIds : [],
+      externalEmails: Array.isArray(body.externalEmails)
+        ? body.externalEmails
+        : [],
       createdDate: body.createdAt || now,
       createdAt: body.createdAt || now,
       sendAt: body.sendAt || now,
@@ -141,38 +144,61 @@ export const notificationHandlers = [
     return HttpResponse.json(newNotification, { status: 200 });
   }),
 
-  // Cập nhật thông tin thông báo theo mã ID
+  // Cập nhật thông tin thông báo theo mã ID (chỉ cho phép khi đang Pending)
   http.put("/api/Notification/:id", async ({ params, request }) => {
     if (shouldPassthrough("notification")) return passthrough();
     const id = Number(params.id);
     const body = (await request.json()) as Partial<NotificationBackendDto>;
     const index = notifications.findIndex((n) => n.id === id);
     if (index === -1)
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+      return HttpResponse.json(
+        { message: `Không tìm thấy thông báo #${id}.` },
+        { status: 404 },
+      );
+
+    const existing = notifications[index];
+    if (existing.status.trim().toLowerCase() !== "pending") {
+      return HttpResponse.json(
+        { message: "Chỉ được phép chỉnh sửa thông báo ở trạng thái Chờ gửi (Pending)." },
+        { status: 400 },
+      );
+    }
 
     notifications[index] = {
-      ...notifications[index],
-      title: body.title !== undefined ? body.title : notifications[index].title,
-      content:
-        body.content !== undefined
-          ? body.content
-          : notifications[index].content,
-      channel: body.channel || notifications[index].channel,
-      status: body.status || notifications[index].status,
-      recipientIds: body.recipientIds || notifications[index].recipientIds,
-      sendAt: body.sendAt || notifications[index].sendAt,
+      ...existing,
+      title: body.title !== undefined ? body.title : existing.title,
+      content: body.content !== undefined ? body.content : existing.content,
+      creator: body.creator !== undefined ? body.creator : existing.creator,
+      programCode:
+        body.programCode !== undefined ? body.programCode : existing.programCode,
+      channel: body.channel || existing.channel,
+      recipientIds: body.recipientIds || existing.recipientIds,
+      externalEmails:
+        body.externalEmails !== undefined
+          ? body.externalEmails
+          : existing.externalEmails,
+      sendAt: body.sendAt || existing.sendAt,
     };
 
     return HttpResponse.json(notifications[index]);
   }),
 
-  // Xóa thông báo theo mã ID
+  // Xóa thông báo theo mã ID (chỉ cho phép khi đang Pending)
   http.delete("/api/Notification/:id", ({ params }) => {
     if (shouldPassthrough("notification")) return passthrough();
     const id = Number(params.id);
     const index = notifications.findIndex((n) => n.id === id);
     if (index === -1)
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+      return HttpResponse.json(
+        { message: `Không tìm thấy thông báo #${id}.` },
+        { status: 404 },
+      );
+    if (notifications[index].status.trim().toLowerCase() !== "pending") {
+      return HttpResponse.json(
+        { message: "Chỉ được phép xóa thông báo ở trạng thái Chờ gửi (Pending)." },
+        { status: 400 },
+      );
+    }
     notifications.splice(index, 1);
     return HttpResponse.json(true, { status: 200 });
   }),

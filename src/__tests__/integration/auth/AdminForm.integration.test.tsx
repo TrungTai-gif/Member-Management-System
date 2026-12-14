@@ -842,3 +842,119 @@ describe("Form tài khoản: chỉnh sửa", () => {
     ).toBeVisible();
   });
 });
+
+describe("Form tài khoản: Bảo mật 2FA & Reset 2FA", () => {
+  test("tài khoản có twoFactorEnabled === false chỉ hiện nhãn Chưa bật 2FA ở form sửa và không có công tắc bật hộ", async () => {
+    const account = await seedAccount();
+    server.use(
+      http.get(`${ACCOUNTS_API}/byusername/:username`, () =>
+        HttpResponse.json({ ...account, twoFactorEnabled: false }),
+      ),
+    );
+
+    setupForm(
+      [...EDIT_PERMS, "13.3"],
+      accountPath(account.userName, "/edit"),
+    );
+    await waitForEditForm();
+
+    expect(screen.getByText("Chưa bật 2FA")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Reset 2FA" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", { name: /2FA/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("tài khoản đích đang bật 2FA nhưng người dùng thiếu quyền 13.3 thì không thấy nút Reset 2FA", async () => {
+    const account = await seedAccount();
+    server.use(
+      http.get(`${ACCOUNTS_API}/byusername/:username`, () =>
+        HttpResponse.json({ ...account, twoFactorEnabled: true }),
+      ),
+    );
+
+    setupForm(EDIT_PERMS, accountPath(account.userName, "/edit"));
+    await waitForEditForm();
+
+    expect(screen.getByText("Đã bật 2FA")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Reset 2FA" }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("chính tài khoản đang đăng nhập có quyền 13.3 và đang bật 2FA vẫn không thấy nút Reset 2FA", async () => {
+    server.use(
+      http.get(`${ACCOUNTS_API}/byusername/:username`, () =>
+        HttpResponse.json({
+          userName: "tester@alta.com.vn",
+          username: "tester@alta.com.vn",
+          fullName: "Người kiểm thử",
+          email: "tester@alta.com.vn",
+          phone: "0901234567",
+          roleId: 4,
+          role: 4,
+          isActive: true,
+          twoFactorEnabled: true,
+          lastAccess: null,
+          avatarUrl: null,
+        }),
+      ),
+    );
+
+    setupForm(
+      [...EDIT_PERMS, "13.3"],
+      accountPath("tester@alta.com.vn", "/edit"),
+    );
+    await waitForEditForm();
+
+    expect(screen.getByText("Đã bật 2FA")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Reset 2FA" }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("có quyền 13.3: trang chi tiết ẩn nút Reset 2FA, chỉ hiện khi vào Chỉnh sửa và reset thành công", async () => {
+    const account = await seedAccount();
+    let resetUserName = "";
+    server.use(
+      http.get(`${ACCOUNTS_API}/byusername/:username`, () =>
+        HttpResponse.json({ ...account, twoFactorEnabled: true }),
+      ),
+      http.post("/api/2fa/admin-reset/:userName", ({ params }) => {
+        resetUserName = String(params.userName);
+        return HttpResponse.json({
+          userName: account.userName,
+          twoFactorEnabled: false,
+          message: "Đã đặt lại 2FA.",
+        });
+      }),
+    );
+
+    setupForm([...EDIT_PERMS, "13.3"], accountPath(account.userName));
+
+    expect(await screen.findByText("Đã bật 2FA")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Reset 2FA" }),
+    ).not.toBeInTheDocument();
+
+    userEvent.click(screen.getByRole("button", { name: "Chỉnh sửa" }));
+    await waitForEditForm();
+
+    const resetBtn = screen.getByRole("button", { name: "Reset 2FA" });
+    userEvent.click(resetBtn);
+
+    const dialog = await screen.findByRole("dialog");
+    userEvent.click(within(dialog).getByRole("button", { name: "Đồng ý" }));
+
+    expect(
+      await screen.findByText(`Đã đặt lại 2FA cho ${account.userName}.`),
+    ).toBeVisible();
+    expect(resetUserName).toBe(account.userName);
+    expect(screen.getByText("Chưa bật 2FA")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Reset 2FA" }),
+    ).not.toBeInTheDocument();
+  });
+});

@@ -8,6 +8,8 @@ import {
 } from "./date";
 import { hasHtmlText } from "./sanitizeHtml";
 import { isBlank } from "./validate/validateCommon";
+import { validateExtraEmails } from "./validate/validateCalendar";
+import { isValidNotificationEmail } from "./validate/validateNotification";
 import type { ExtraEmail } from "../types/typesMeeting";
 import type {
   NotificationFormMode,
@@ -36,6 +38,28 @@ export const getNotificationDisplayStatus = (
   if (notification.status === "sent") return "sent";
   const sendTime = Date.parse(notification.sendAt);
   return Number.isFinite(sendTime) && now > sendTime ? "sent" : "unsent";
+};
+
+const LOCKED_NOTIFICATION_STATUSES = new Set([
+  "sending",
+  "sent",
+  "partialfailed",
+  "failed",
+]);
+
+/** Chỉ thông báo đang ở trạng thái Pending (Chờ gửi) và chưa từng gửi mới được Sửa/Xóa */
+export const isNotificationPending = (
+  notification: NotificationItem,
+  now: number = Date.now(),
+): boolean => {
+  const raw = notification.rawStatus?.trim().toLowerCase();
+  if (raw && (LOCKED_NOTIFICATION_STATUSES.has(raw) || raw !== "pending")) {
+    return false;
+  }
+  if ((notification.sentCount ?? 0) > 0 || (notification.failedCount ?? 0) > 0) {
+    return false;
+  }
+  return getNotificationDisplayStatus(notification, now) === "unsent";
 };
 
 /** Giờ và phút chỉ gồm 1-2 chữ số, không nhận khoảng trắng hay cách viết số khác (0x10, 1e1, +5) */
@@ -168,11 +192,16 @@ export const validateNotificationForm = (
   if (!hasHtmlText(v.content))
     errors.content = "Vui lòng nhập nội dung thông báo";
 
-  if (getCheckedEmails(v.extraEmails).length > 0) {
-    errors.extraEmails =
-      "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.";
-  }
-  if (v.recipientIds.length === 0 && getCheckedEmails(v.extraEmails).length === 0) {
+  const extraEmailError = validateExtraEmails(
+    v.extraEmails,
+    isValidNotificationEmail,
+  );
+  if (extraEmailError) {
+    errors.extraEmails = extraEmailError;
+  } else if (
+    v.recipientIds.length === 0 &&
+    getCheckedEmails(v.extraEmails).length === 0
+  ) {
     errors.recipients = "Vui lòng chọn ít nhất một người nhận";
   }
 

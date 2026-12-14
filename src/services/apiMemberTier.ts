@@ -1,7 +1,12 @@
 import { handleApiError, isAbortError, withSignal } from "./apiHelper";
-import { ApiError, MemberTierService, type MemberTier } from "./generated";
+import {
+  ApiError,
+  MemberTierService,
+  type MemberTier,
+  type UpdateMemberTierRequest,
+} from "./generated";
 
-export type { MemberTier };
+export type { MemberTier, UpdateMemberTierRequest };
 
 /** Lấy danh sách hạng thành viên từ API. */
 export const getMemberTiers = async (
@@ -38,19 +43,9 @@ export const getMemberTierById = async (
   }
 };
 
-export const createMemberTier = async (
-  payload: MemberTier,
-): Promise<MemberTier> => {
-  try {
-    return await MemberTierService.postApiMemberTier(payload);
-  } catch (error) {
-    return handleApiError(error, "Không thể tạo hạng thành viên.");
-  }
-};
-
 export const updateMemberTier = async (
   id: number,
-  payload: MemberTier,
+  payload: UpdateMemberTierRequest,
 ): Promise<MemberTier> => {
   try {
     return await MemberTierService.putApiMemberTier(id, payload);

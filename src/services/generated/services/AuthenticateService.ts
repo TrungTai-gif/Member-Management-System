@@ -73,6 +73,22 @@ export class AuthenticateService {
         });
     }
     /**
+     * @param loginCode
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiAuthenticateMemberQrImage(
+        loginCode: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Authenticate/member-qr-image/{loginCode}',
+            path: {
+                'loginCode': loginCode,
+            },
+        });
+    }
+    /**
      * @param requestBody
      * @returns any OK
      * @throws ApiError

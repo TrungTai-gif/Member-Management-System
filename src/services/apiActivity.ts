@@ -396,7 +396,7 @@ export const removeActivity = async (
   // Xóa hoạt động sự kiện theo mã ID qua EventService
   try {
     const result = await EventService.deleteApiEvent(Number(activity.id));
-    if (result === false) throw new Error("Xóa hoạt động thất bại");
+    if ((result as unknown) === false) throw new Error("Xóa hoạt động thất bại");
   } catch (error) {
     return failWithToast(error, "Xóa hoạt động thất bại");
   }

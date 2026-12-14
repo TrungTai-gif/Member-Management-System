@@ -18,29 +18,44 @@ import {
 
 const PAGE_SIZE = 100;
 
-const fromDto = (item: NotificationDto): NotificationItem => ({
-  id: String(item.id),
-  title: item.title,
-  programCode: item.programCode ?? undefined,
-  channel: item.channel,
-  sendAt: item.sendAt,
-  content: item.content,
-  recipientIds: item.recipientIds ?? [],
-  ...(Array.isArray(item.recipientDetails)
-    ? { recipientDetails: item.recipientDetails }
-    : {}),
-  extraEmails: item.externalEmails ?? [],
-  creator: item.creator,
-  createdAt: item.createdAt,
-  status: item.status.toLowerCase() === "sent" ? "sent" : "unsent",
-  ...(item.statusText !== undefined ? { rawStatus: item.status } : {}),
-  ...(item.badgeColor !== undefined ? { badgeColor: item.badgeColor } : {}),
-  ...(item.statusText !== undefined ? { statusText: item.statusText } : {}),
-  ...(item.totalRecipients !== undefined ? { totalRecipients: item.totalRecipients } : {}),
-  ...(item.sentCount !== undefined ? { sentCount: item.sentCount } : {}),
-  ...(item.failedCount !== undefined ? { failedCount: item.failedCount } : {}),
-  ...(item.pendingCount !== undefined ? { pendingCount: item.pendingCount } : {}),
-});
+const fromDto = (item: NotificationDto): NotificationItem => {
+  const normalizedStatus = (item.status ?? "").trim().toLowerCase();
+  const hasExtraRawStatus =
+    item.statusText !== undefined ||
+    (normalizedStatus !== "" &&
+      normalizedStatus !== "pending" &&
+      normalizedStatus !== "sent");
+
+  return {
+    id: String(item.id),
+    title: item.title,
+    programCode: item.programCode ?? undefined,
+    channel: item.channel,
+    sendAt: item.sendAt,
+    content: item.content,
+    recipientIds: item.recipientIds ?? [],
+    ...(Array.isArray(item.recipientDetails)
+      ? { recipientDetails: item.recipientDetails }
+      : {}),
+    extraEmails: item.externalEmails ?? [],
+    creator: item.creator,
+    createdAt: item.createdAt,
+    status: normalizedStatus === "sent" ? "sent" : "unsent",
+    ...(hasExtraRawStatus ? { rawStatus: item.status } : {}),
+    ...(item.badgeColor !== undefined ? { badgeColor: item.badgeColor } : {}),
+    ...(item.statusText !== undefined ? { statusText: item.statusText } : {}),
+    ...(item.totalRecipients !== undefined
+      ? { totalRecipients: item.totalRecipients }
+      : {}),
+    ...(item.sentCount !== undefined ? { sentCount: item.sentCount } : {}),
+    ...(item.failedCount !== undefined
+      ? { failedCount: item.failedCount }
+      : {}),
+    ...(item.pendingCount !== undefined
+      ? { pendingCount: item.pendingCount }
+      : {}),
+  };
+};
 
 export const getNotifications = async (
   signal?: AbortSignal,

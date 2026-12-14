@@ -6,6 +6,7 @@ import type { InvitationSendReport } from '../models/InvitationSendReport';
 import type { InvitationSendRequest } from '../models/InvitationSendRequest';
 import type { JoinMeeting } from '../models/JoinMeeting';
 import type { Meeting } from '../models/Meeting';
+import type { MeetingDeleteResult } from '../models/MeetingDeleteResult';
 import type { MeetingParticipantItem } from '../models/MeetingParticipantItem';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -49,23 +50,28 @@ export class MeetingService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                400: `Bad Request`,
                 404: `Not Found`,
             },
         });
     }
     /**
      * @param meetingId
-     * @returns any OK
+     * @returns MeetingDeleteResult OK
      * @throws ApiError
      */
     public static deleteApiMeeting(
         meetingId: number,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<MeetingDeleteResult> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/Meeting/{meetingId}',
             path: {
                 'meetingId': meetingId,
+            },
+            errors: {
+                400: `Bad Request`,
+                404: `Not Found`,
             },
         });
     }

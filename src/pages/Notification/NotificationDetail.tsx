@@ -146,7 +146,13 @@ const NotificationDetail: React.FC = () => {
           confirm: mapParticipationStatus(participation),
           isDeleted: detail.isDeleted === true || log?.isDeleted === true,
           isActive: detail.isActive !== false && log?.isActive !== false,
-          emailStatus: detail.emailStatus ?? log?.emailStatus ?? null,
+          emailStatus:
+            detail.emailStatus ??
+            log?.emailStatus ??
+            log?.status ??
+            (item.channel === "notification" && item.status === "sent"
+              ? "Sent"
+              : null),
           emailErrorMessage:
             detail.emailErrorMessage ??
             log?.emailErrorMessage ??
@@ -177,7 +183,12 @@ const NotificationDetail: React.FC = () => {
         confirm,
         isDeleted: log?.isDeleted === true,
         isActive: log?.isActive !== false,
-        emailStatus: log?.emailStatus ?? log?.status ?? null,
+        emailStatus:
+          log?.emailStatus ??
+          log?.status ??
+          (item.channel === "notification" && item.status === "sent"
+            ? "Sent"
+            : null),
         emailErrorMessage:
           log?.emailErrorMessage ?? log?.errorMessage ?? null,
       };
@@ -196,7 +207,7 @@ const NotificationDetail: React.FC = () => {
       {
         key: "email",
         title: "Email",
-        width: "30%",
+        width: "24%",
         render: (_v, log) => (
           <span>
             {log.email || "—"}
@@ -209,7 +220,7 @@ const NotificationDetail: React.FC = () => {
       {
         key: "recipient",
         title: "Người nhận",
-        width: "22%",
+        width: "34%",
         render: (_v, log) => {
           const recipientLabel = log.recipientName || log.recipientCode || "—";
           return (
@@ -228,7 +239,7 @@ const NotificationDetail: React.FC = () => {
       {
         key: "status",
         title: "Trạng thái",
-        width: "16%",
+        width: "14%",
         render: (_v, log) => {
           const effectiveStatus = log.emailStatus || log.status;
           return (
@@ -256,7 +267,7 @@ const NotificationDetail: React.FC = () => {
       {
         key: "detail",
         title: "Chi tiết lỗi / Thời gian",
-        width: "26%",
+        width: "22%",
         render: (_v, log) => {
           const effectiveStatus = log.emailStatus || log.status;
           const note =

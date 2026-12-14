@@ -227,4 +227,31 @@ export const adminAccountHandlers = [
       );
     },
   ),
+
+  // 7. Reset 2FA bởi Admin khác có quyền: POST /api/2fa/admin-reset/:userName
+  http.post("/api/2fa/admin-reset/:userName", async ({ params }) => {
+    await delay(100);
+    const targetUsername = String(params.userName).toLowerCase();
+    const found = adminAccounts.find(
+      (a) =>
+        a.userName.toLowerCase() === targetUsername ||
+        a.username.toLowerCase() === targetUsername,
+    );
+
+    if (!found) {
+      return HttpResponse.json(
+        { message: "Không tìm thấy tài khoản" },
+        { status: 404 },
+      );
+    }
+
+    (found as AdminAccountBackendDto & { twoFactorEnabled?: boolean }).twoFactorEnabled =
+      false;
+
+    return HttpResponse.json({
+      userName: found.username,
+      twoFactorEnabled: false,
+      message: "Đã đặt lại xác thực 2 bước.",
+    });
+  }),
 ];

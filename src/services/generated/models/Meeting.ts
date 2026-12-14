@@ -10,6 +10,7 @@ export type Meeting = {
     meetingTitle?: string | null;
     meetingStart?: string;
     meetingDuration?: number;
+    scheduleUpdatedAt?: string | null;
     meetingOrganizer?: string | null;
     meetingLocation?: string | null;
     meetingAbstraction?: string | null;

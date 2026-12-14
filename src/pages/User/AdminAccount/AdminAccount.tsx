@@ -241,7 +241,7 @@ function AdminAccount() {
     {
       key: "index",
       title: "STT",
-      width: "6%",
+      width: "5%",
       align: "center",
       render: (_value, _account, index) =>
         (safePage - 1) * pageSize + (index ?? 0) + 1,
@@ -250,18 +250,18 @@ function AdminAccount() {
       key: "username",
       title: "Tên đăng nhập",
       dataIndex: "username",
-      width: "15%",
+      width: "12%",
     },
     {
       key: "fullName",
       title: "Tên người dùng",
       dataIndex: "fullName",
-      width: "15%",
+      width: "13%",
     },
     {
       key: "email",
       title: "Email",
-      width: "16%",
+      width: "13%",
       render: (_value, account) =>
         account.email && account.email !== account.username
           ? account.email
@@ -277,18 +277,18 @@ function AdminAccount() {
       key: "role",
       title: "Vai trò",
       dataIndex: "role",
-      width: "12%",
+      width: "9%",
     },
     {
       key: "lastAccess",
       title: "Truy cập cuối",
-      width: "13%",
+      width: "11%",
       render: (_value, account) => formatLastAccess(account.lastAccess),
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "12%",
+      width: "15%",
       render: (_value, account) => (
         <Status
           text={account.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}
@@ -299,7 +299,7 @@ function AdminAccount() {
     {
       key: "actions",
       title: "Hành động",
-      width: "5%",
+      width: "10%",
       align: "center",
       render: (_value, account) => (
         <div className={styles.actions}>

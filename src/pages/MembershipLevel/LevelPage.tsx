@@ -5,10 +5,10 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { isAbortError, isNotFoundError } from "../../services/apiHelper";
 import {
-  createMemberTier,
   getMemberTierById,
   updateMemberTier,
   type MemberTier,
+  type UpdateMemberTierRequest,
 } from "../../services/apiMemberTier";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { toast } from "../../utils/toast";
@@ -24,33 +24,18 @@ type LevelRequestState = {
   errorMessage?: string;
 };
 
-/** Trang thêm mới, chi tiết & chỉnh sửa hạng thành viên theo ID. */
-const LevelPage = ({ mode }: { mode: "view" | "edit" | "create" }) => {
+/** Trang chi tiết & chỉnh sửa hạng thành viên theo ID. */
+const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const goBack = useSafeBack(listPath);
-  const isCreate = mode === "create";
   const [requestState, setRequestState] = useState<LevelRequestState>({
-    status: isCreate ? "ready" : "loading",
+    status: "loading",
   });
   const [saving, setSaving] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (isCreate) {
-      setRequestState({
-        status: "ready",
-        tier: {
-          code: "",
-          name: "",
-          description: "",
-          annualFee: undefined,
-          isActive: true,
-        },
-      });
-      return;
-    }
-
     let active = true;
     const controller = new AbortController();
     const numericId = Number(id);
@@ -94,29 +79,10 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" | "create" }) => {
       active = false;
       controller.abort();
     };
-  }, [id, isCreate, retryCount]);
+  }, [id, retryCount]);
 
-  const handleSave = async (values: MemberTier) => {
+  const handleSave = async (values: UpdateMemberTierRequest) => {
     if (saving) return;
-
-    if (isCreate) {
-      setSaving(true);
-      try {
-        await createMemberTier(values);
-        toast.success("Đã thêm hạng thành viên.");
-        goBack(listPath);
-      } catch (err) {
-        toast.error(
-          getErrorMessage(
-            err,
-            "Thêm hạng thành viên thất bại. Vui lòng thử lại!",
-          ),
-        );
-      } finally {
-        setSaving(false);
-      }
-      return;
-    }
 
     const numericId = Number(id);
     if (!id || !Number.isInteger(numericId)) return;
@@ -140,9 +106,9 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" | "create" }) => {
   };
 
   const isLoading =
-    !isCreate && (requestState.id !== id || requestState.status === "loading");
+    requestState.id !== id || requestState.status === "loading";
   const isError =
-    !isCreate && requestState.id === id && requestState.status === "error";
+    requestState.id === id && requestState.status === "error";
   const tier = requestState.tier;
 
   if (isLoading || isError || !tier) {
@@ -185,7 +151,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" | "create" }) => {
 
   return (
     <LevelForm
-      key={isCreate ? "create" : `${tier.id}-${mode}`}
+      key={`${tier.id}-${mode}`}
       mode={mode}
       initialValues={tier}
       saving={saving}
@@ -193,7 +159,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" | "create" }) => {
       onClose={() =>
         goBack(mode === "edit" ? `${listPath}/${tier.id}` : listPath)
       }
-      onEdit={isCreate ? undefined : () => navigate(`${listPath}/${tier.id}/edit`)}
+      onEdit={() => navigate(`${listPath}/${tier.id}/edit`)}
     />
   );
 };

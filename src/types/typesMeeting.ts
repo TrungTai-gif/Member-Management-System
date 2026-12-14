@@ -39,6 +39,7 @@ export interface Meeting {
   attendeeIds: string[];
   extraEmails: string[]; // Email ngoài danh sách ("Khác")
   confirms?: Record<string, AttendeeConfirm>; // Xác nhận theo id người tham dự
+  externalGuestConfirms?: Record<string, AttendeeConfirm>; // Xác nhận của khách ngoài theo email (lowercase)
   participantDetails?: Record<string, Partial<Attendee>>; // Thông tin người tham dự kèm trong chi tiết lịch
   attendanceSummary?: MeetingAttendanceSummary;
 }

@@ -123,9 +123,11 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
           ? "recipients"
           : name;
     setErrors((prev) => {
-      if (!(key in prev)) return prev;
       const next = { ...prev };
       delete next[key];
+      if (name === "extraEmails" && next.recipients) {
+        delete next.recipients;
+      }
       return next;
     });
   };
@@ -409,7 +411,6 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
           }
           error={errors.recipients}
           extraError={errors.extraEmails}
-          compact={values.sendMode === "custom"}
         />
       </div>
       )}

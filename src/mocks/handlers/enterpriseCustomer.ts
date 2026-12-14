@@ -203,7 +203,7 @@ export const enterpriseCustomerHandlers = [
     return HttpResponse.json({ msg: "Deleted" });
   }),
 
-  // 7. Hạng thành viên: GET/POST/PUT /api/MemberTier
+  // 7. Hạng thành viên: GET/PUT /api/MemberTier
   http.get("/api/MemberTier", ({ request }) => {
     const onlyActive =
       new URL(request.url).searchParams.get("onlyActive") !== "false";
@@ -220,23 +220,6 @@ export const enterpriseCustomerHandlers = [
       return new HttpResponse(null, { status: 404 });
     }
     return HttpResponse.json(found);
-  }),
-
-  http.post("/api/MemberTier", async ({ request }) => {
-    const body = (await request.json()) as Record<string, unknown>;
-    const nextId =
-      memberTiers.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    const created = {
-      id: nextId,
-      code: String(body.code ?? `TIER_${nextId}`),
-      name: String(body.name ?? ""),
-      annualFee: Number(body.annualFee ?? 0),
-      description:
-        body.description != null ? String(body.description) : null,
-      isActive: body.isActive !== false,
-    };
-    memberTiers.push(created);
-    return HttpResponse.json(created);
   }),
 
   http.put("/api/MemberTier/:id", async ({ params, request }) => {

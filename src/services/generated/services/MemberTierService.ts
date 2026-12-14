@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { MemberTier } from '../models/MemberTier';
+import type { UpdateMemberTierRequest } from '../models/UpdateMemberTierRequest';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -21,21 +22,6 @@ export class MemberTierService {
             query: {
                 'onlyActive': onlyActive,
             },
-        });
-    }
-    /**
-     * @param requestBody
-     * @returns MemberTier OK
-     * @throws ApiError
-     */
-    public static postApiMemberTier(
-        requestBody?: MemberTier,
-    ): CancelablePromise<MemberTier> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/MemberTier',
-            body: requestBody,
-            mediaType: 'application/json',
         });
     }
     /**
@@ -65,7 +51,7 @@ export class MemberTierService {
      */
     public static putApiMemberTier(
         id: number,
-        requestBody?: MemberTier,
+        requestBody?: UpdateMemberTierRequest,
     ): CancelablePromise<MemberTier> {
         return __request(OpenAPI, {
             method: 'PUT',
@@ -76,6 +62,7 @@ export class MemberTierService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                400: `Bad Request`,
                 404: `Not Found`,
             },
         });

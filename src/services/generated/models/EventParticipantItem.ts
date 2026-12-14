@@ -14,5 +14,8 @@ export type EventParticipantItem = {
     checkedInAt?: string | null;
     checkedInBy?: string | null;
     isExternal?: boolean;
+    memberTypeLabel?: string | null;
+    isDeleted?: boolean;
+    isActive?: boolean;
 };
 

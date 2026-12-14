@@ -94,7 +94,8 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   const text = eventKindText[meeting.type];
 
   const status = getMeetingStatus(meeting.start, meeting.end);
-  const canEdit = status !== "ongoing" && hasPermission("11.3");
+  const canEdit = status === "upcoming" && hasPermission("11.3");
+  const summary = meeting.attendanceSummary;
 
   return (
     <Modal
@@ -149,8 +150,20 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
           </div>
 
           <h3 className={styles.mobileSectionTitle}>
-            Người tham dự ({list.length})
+            Người tham dự ({summary?.totalParticipants ?? list.length + (meeting.extraEmails?.length ?? 0)})
           </h3>
+
+          {summary && (
+            <div className={styles.mobileSummaryBar} aria-label="Thống kê tham dự">
+              <span>Tổng: <strong>{summary.totalParticipants ?? list.length}</strong></span>
+              <span>Tham gia: <strong>{summary.confirmedCount ?? 0}</strong></span>
+              <span>Chưa xác nhận: <strong>{summary.unconfirmedCount ?? 0}</strong></span>
+              <span>Không tham gia: <strong>{summary.declinedCount ?? 0}</strong></span>
+              {(summary.externalGuestCount ?? 0) > 0 && (
+                <span>Khách ngoài: <strong>{summary.externalGuestCount}</strong></span>
+              )}
+            </div>
+          )}
 
           {list.length === 0 && !meeting.extraEmails?.length ? (
             <div className={styles.mobileEmpty}>Chưa có người tham dự.</div>
@@ -179,20 +192,30 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
                 </div>
               ))}
 
-              {meeting.extraEmails?.map((email, idx) => (
-                <div
-                  key={`${email}-${idx}`}
-                  className={styles.mobileAttendeeRow}
-                >
-                  <div className={styles.mobileAttendeeInfo}>
-                    <div className={styles.mobileAttendeeName}>
-                      Email ngoài hệ thống
+              {meeting.extraEmails?.map((email, idx) => {
+                const confirm =
+                  meeting.externalGuestConfirms?.[email.trim().toLowerCase()] ??
+                  "pending";
+                return (
+                  <div
+                    key={`${email}-${idx}`}
+                    className={styles.mobileAttendeeRow}
+                  >
+                    <div className={styles.mobileAttendeeInfo}>
+                      <div className={styles.mobileAttendeeName}>
+                        Email ngoài hệ thống
+                      </div>
+                      <div className={styles.mobileAttendeeSub}>
+                        {`Khách ngoài · ${email}`}
+                      </div>
                     </div>
-                    <div className={styles.mobileAttendeeSub}>{email}</div>
+                    <Status
+                      status={confirmType[confirm]}
+                      text={confirmLabel[confirm]}
+                    />
                   </div>
-                  <span className={styles.mobileGuestChip}>Khách mời</span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -222,11 +245,35 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
           </div>
 
           <div>
-            <h3 className={styles.section}>Người tham dự</h3>
+            <div className={styles.sectionHeader}>
+              <h3 className={styles.section}>Người tham dự</h3>
+              {summary && (
+                <div className={styles.summaryBar} aria-label="Thống kê tham dự">
+                  <span>
+                    Tổng: <strong>{summary.totalParticipants ?? list.length}</strong>
+                  </span>
+                  <span>
+                    Tham gia: <strong>{summary.confirmedCount ?? 0}</strong>
+                  </span>
+                  <span>
+                    Chưa xác nhận: <strong>{summary.unconfirmedCount ?? 0}</strong>
+                  </span>
+                  <span>
+                    Không tham gia: <strong>{summary.declinedCount ?? 0}</strong>
+                  </span>
+                  {(summary.externalGuestCount ?? 0) > 0 && (
+                    <span>
+                      Khách ngoài: <strong>{summary.externalGuestCount}</strong>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
             <AttendeeTable
               mode="view"
               attendees={list}
               extraEmails={meeting.extraEmails}
+              externalConfirms={meeting.externalGuestConfirms}
             />
           </div>
         </>

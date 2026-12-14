@@ -6,9 +6,11 @@ import ResponsiveToolbar, {
 } from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../../components/Search/Search";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
+import EmailList from "../../Calendar/MeetingForm/EmailList";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
 import { recipientFilterFields } from "../../../constants/notification";
+import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
@@ -323,7 +325,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           emails={extraEmails}
           onEmailsChange={onExtraEmailsChange}
           emailError={extraError}
-          allowExtraEmails={false}
         />
       ) : (
         <AttendeeTable
@@ -339,6 +340,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           onToggleAll={(checked) => {
             void toggleAllPages(checked);
           }}
+          extra={
+            <EmailList
+              emails={extraEmails}
+              error={extraError}
+              isValid={isValidNotificationEmail}
+              onChange={onExtraEmailsChange}
+            />
+          }
         />
       )}
 

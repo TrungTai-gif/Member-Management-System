@@ -10,19 +10,21 @@ import {
   confirmLabel,
   confirmType,
 } from "../../../constants/meeting";
-import type { Attendee } from "../../../types/typesMeeting";
+import type { Attendee, AttendeeConfirm } from "../../../types/typesMeeting";
 
 type AttendeeTableProps = {
   attendees: Attendee[];
   loading?: boolean; // đang tải danh sách từ API
   mode: "view" | "select"; // view: xem chi tiết (có cột xác nhận), select: chọn người tham dự (có checkbox)
   selectedIds?: string[]; // mode select
+  lockedIds?: string[] | Set<string>; // mode select: IDs đã mời trước đó không được bỏ chọn khi sửa
   allSelected?: boolean; // đã chọn hết toàn bộ mọi trang
   someSelected?: boolean; // có ít nhất 1 mục khớp được chọn (trạng thái indeterminate)
   selectAllDisabled?: boolean;
   onToggle?: (id: string) => void; // mode select: chọn 1 dòng
   onToggleAll?: (checked: boolean) => void; // mode select: chọn tất cả các trang
   extraEmails?: string[]; // mode view: email ngoài danh sách (hàng "Khác")
+  externalConfirms?: Record<string, AttendeeConfirm>; // mode view: xác nhận tham gia theo email khách ngoài
   extra?: React.ReactNode; // mode select: vùng nhập email ("Khác") đặt dưới bảng
   startIndex?: number; // Số thứ tự của dòng đầu (khi phân trang: (trang - 1) * số dòng mỗi trang)
   pagination?: React.ReactNode; // Phân trang đặt ngay dưới bảng
@@ -34,17 +36,23 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
   loading = false,
   mode,
   selectedIds = [],
+  lockedIds,
   allSelected,
   someSelected,
   selectAllDisabled = false,
   onToggle,
   onToggleAll,
   extraEmails = [],
+  externalConfirms,
   extra,
   startIndex = 0,
   pagination,
 }) => {
   const isSelect = mode === "select";
+  const lockedSet = useMemo(
+    () => (lockedIds instanceof Set ? lockedIds : new Set(lockedIds ?? [])),
+    [lockedIds],
+  );
   const allChecked =
     allSelected !== undefined
       ? allSelected
@@ -106,12 +114,18 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
           />
         ),
         width: 56,
-        render: (_v, record) => (
-          <Checkbox
-            checked={selectedIds.includes(record.id)}
-            onChange={() => onToggle?.(record.id)}
-          />
-        ),
+        render: (_v, record) => {
+          const isLocked = lockedSet.has(record.id);
+          return (
+            <Checkbox
+              checked={selectedIds.includes(record.id)}
+              disabled={isLocked}
+              onChange={() => {
+                if (!isLocked) onToggle?.(record.id);
+              }}
+            />
+          );
+        },
       });
     } else {
       // Cột xác nhận tham gia (chỉ khi xem chi tiết)
@@ -136,6 +150,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
     selectAllDisabled,
     loading,
     selectedIds,
+    lockedSet,
     onToggle,
     onToggleAll,
     startIndex,
@@ -161,17 +176,38 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
 
       {pagination}
 
-      {/* Mode view: hàng "Khác" hiển thị email ngoài danh sách */}
+      {/* Mode view: hàng "Khác" hiển thị email ngoài danh sách kèm cột xác nhận */}
       {!isSelect && extraEmails.length > 0 && (
         <div
+          role="list"
+          aria-label="Email ngoài hệ thống"
           className={`${styles["attendee__extra"]} ${styles["attendee__extra--view"]}`}
         >
-          <span>Khác</span>
-          <div>
-            {extraEmails.map((email) => (
-              <div key={email}>{email}</div>
-            ))}
-          </div>
+          {extraEmails.map((email, idx) => {
+            const confirm =
+              externalConfirms?.[email.trim().toLowerCase()] ?? "pending";
+            return (
+              <div
+                key={`${email}-${idx}`}
+                role="listitem"
+                aria-label={email}
+                className={styles["attendee__extra-row"]}
+              >
+                <span className={styles["attendee__extra-label"]}>
+                  {idx === 0 ? "Khác" : ""}
+                </span>
+                <div className={styles["attendee__extra-email"]} title={email}>
+                  {email}
+                </div>
+                <div className={styles["attendee__extra-confirm"]}>
+                  <Status
+                    text={confirmLabel[confirm]}
+                    status={confirmType[confirm]}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

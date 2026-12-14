@@ -129,46 +129,78 @@ export const meetingHandlers = [
     return HttpResponse.json(newMeeting, { status: 201 });
   }),
 
-  // 3. Cập nhật lịch họp: PUT /api/Meeting/:meetingId
+  // 3. Cập nhật lịch họp: PUT /api/Meeting/:meetingId (chỉ cho phép khi Chưa diễn ra)
   http.put("/api/Meeting/:meetingId", async ({ params, request }) => {
     await delay(100);
     const meetingId = Number(params.meetingId);
     const index = meetings.findIndex((m) => m.meetingId === meetingId);
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy cuộc họp để cập nhật", {
-        status: 404,
-      });
+      return HttpResponse.json(
+        { message: `Không tìm thấy lịch #${meetingId}.` },
+        { status: 404 },
+      );
+    }
+    const existing = meetings[index];
+    if (existing.meetingStart && new Date(existing.meetingStart) <= new Date()) {
+      return HttpResponse.json(
+        { message: "Lịch đã bắt đầu hoặc đã kết thúc, không thể chỉnh sửa." },
+        { status: 400 },
+      );
     }
     const body = (await request.json()) as Partial<Meeting>;
+    const mergedOptions = Array.from(
+      new Set([...(existing.meetingOptions ?? []), ...(body.meetingOptions ?? [])]),
+    );
     meetings[index] = {
-      ...meetings[index],
-      meetingTitle: body.meetingTitle?.trim() || meetings[index].meetingTitle,
-      meetingStart: body.meetingStart || meetings[index].meetingStart,
-      meetingDuration: body.meetingDuration || meetings[index].meetingDuration,
+      ...existing,
+      meetingTitle: body.meetingTitle?.trim() || existing.meetingTitle,
+      meetingStart: body.meetingStart || existing.meetingStart,
+      meetingDuration: body.meetingDuration || existing.meetingDuration,
       meetingOrganizer:
-        body.meetingOrganizer?.trim() || meetings[index].meetingOrganizer,
+        body.meetingOrganizer?.trim() || existing.meetingOrganizer,
       meetingLocation:
-        body.meetingLocation?.trim() || meetings[index].meetingLocation,
+        body.meetingLocation?.trim() || existing.meetingLocation,
       meetingAbstraction:
         body.meetingAbstraction !== undefined
           ? body.meetingAbstraction
-          : meetings[index].meetingAbstraction,
-      meetingType: body.meetingType || meetings[index].meetingType,
-      meetingOptions: body.meetingOptions || meetings[index].meetingOptions,
+          : existing.meetingAbstraction,
+      meetingType: body.meetingType || existing.meetingType,
+      meetingOptions: mergedOptions,
+      scheduleUpdatedAt: new Date().toISOString(),
     };
     return HttpResponse.json(meetings[index], { status: 200 });
   }),
 
-  // 8. Hủy (xóa) lịch họp (cleanup duplicate join handler): DELETE /api/Meeting/:meetingId
+  // 8. Hủy (xóa) lịch họp: DELETE /api/Meeting/:meetingId (chỉ cho phép khi Chưa diễn ra)
   http.delete("/api/Meeting/:meetingId", async ({ params }) => {
     await delay(100);
     const meetingId = Number(params.meetingId);
     const index = meetings.findIndex((m) => m.meetingId === meetingId);
-    if (index !== -1) {
-      meetings.splice(index, 1);
+    if (index === -1) {
+      return HttpResponse.json(
+        { message: `Không tìm thấy lịch #${meetingId}.` },
+        { status: 404 },
+      );
     }
+    const existing = meetings[index];
+    if (existing.meetingStart && new Date(existing.meetingStart) <= new Date()) {
+      return HttpResponse.json(
+        { message: "Lịch đã bắt đầu hoặc đã kết thúc, không thể hủy." },
+        { status: 400 },
+      );
+    }
+    meetings.splice(index, 1);
     return HttpResponse.json(
-      { success: true, message: "Deleted" },
+      {
+        msg: "Deleted",
+        meetingId,
+        meetingTitle: existing.meetingTitle,
+        meetingType: existing.meetingType,
+        appNotifiedCount: (existing.meetingOptions ?? []).filter((x) => !x.includes("@")).length,
+        externalEmailSentCount: (existing.meetingOptions ?? []).filter((x) => x.includes("@")).length,
+        externalEmailFailedCount: 0,
+        externalEmailsNotified: (existing.meetingOptions ?? []).filter((x) => x.includes("@")),
+      },
       { status: 200 },
     );
   }),

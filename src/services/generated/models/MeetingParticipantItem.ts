@@ -12,5 +12,9 @@ export type MeetingParticipantItem = {
     isInvited?: boolean;
     registerDate?: string | null;
     checkedInAt?: string | null;
+    memberTypeLabel?: string | null;
+    isExternal?: boolean;
+    isDeleted?: boolean;
+    isActive?: boolean;
 };
 

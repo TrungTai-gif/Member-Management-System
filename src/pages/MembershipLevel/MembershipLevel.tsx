@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { usePermission } from "../../hooks/usePermission";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { isAbortError, isNotFoundError } from "../../services/apiHelper";
 import { getMemberTiers, type MemberTier } from "../../services/apiMemberTier";
@@ -17,30 +16,15 @@ import styles from "./LevelForm.module.css";
 /** Danh sách hạng thành viên: tìm kiếm theo tên/mã/mô tả/mức phí và mở chi tiết từng hạng. */
 const MembershipLevel = () => {
   const { setActions } = useOutletContext<MainContext>();
-  const { hasPermission } = usePermission();
-  const navigate = useNavigate();
-  const canManage = hasPermission("12.2");
   const [keyword, setKeyword] = useState("");
   const [tiers, setTiers] = useState<MemberTier[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!canManage) {
-      setActions([]);
-      return;
-    }
-
-    setActions([
-      {
-        type: "add",
-        text: "Thêm mới",
-        onClick: () => navigate("/settings/membership-levels/create"),
-      },
-    ]);
-
+    setActions([]);
     return () => setActions([]);
-  }, [canManage, navigate, setActions]);
+  }, [setActions]);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +78,7 @@ const MembershipLevel = () => {
     {
       key: "stt",
       title: "STT",
-      width: "7%",
+      width: "6%",
       align: "center",
       render: (_value, _tier, index) => index + 1,
     },
@@ -102,31 +86,31 @@ const MembershipLevel = () => {
       key: "code",
       title: "Mã hạng",
       dataIndex: "code",
-      width: "12%",
+      width: "11%",
     },
     {
       key: "name",
       title: "Tên hạng thành viên",
       dataIndex: "name",
-      width: "21%",
+      width: "19%",
     },
     {
       key: "description",
       title: "Mô tả",
-      width: "23%",
+      width: "21%",
       render: (_value, tier) => tier.description?.trim() || "-",
     },
     {
       key: "annualFee",
       title: "Mức phí phải nộp (VNĐ)",
       align: "right",
-      width: "16%",
+      width: "19%",
       render: (_value, tier) => formatMoneyInput(tier.annualFee ?? 0),
     },
     {
       key: "isActive",
       title: "Trạng thái",
-      width: "14%",
+      width: "13%",
       render: (_value, tier) => (
         <Status
           text={tier.isActive !== false ? "Đang hoạt động" : "Ngưng hoạt động"}
@@ -138,7 +122,7 @@ const MembershipLevel = () => {
       key: "actions",
       title: "Hành động",
       align: "center",
-      width: "7%",
+      width: "11%",
       render: (_value, tier) => (
         <Link
           className={styles["detail-link"]}

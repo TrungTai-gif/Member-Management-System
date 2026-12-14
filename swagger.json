@@ -552,6 +552,28 @@
         }
       }
     },
+    "/api/Authenticate/member-qr-image/{loginCode}": {
+      "get": {
+        "tags": [
+          "Authenticate"
+        ],
+        "parameters": [
+          {
+            "name": "loginCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Authenticate/changepass/mobile": {
       "put": {
         "tags": [
@@ -1664,6 +1686,26 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1703,7 +1745,64 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDeleteResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDeleteResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDeleteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -3433,6 +3532,26 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -3472,7 +3591,64 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDeleteResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDeleteResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDeleteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -4952,52 +5128,6 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": [
-          "MemberTier"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberTier"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberTier"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/MemberTier"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTier"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTier"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MemberTier"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/MemberTier/{id}": {
@@ -5078,17 +5208,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberTier"
+                "$ref": "#/components/schemas/UpdateMemberTierRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberTier"
+                "$ref": "#/components/schemas/UpdateMemberTierRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberTier"
+                "$ref": "#/components/schemas/UpdateMemberTierRequest"
               }
             }
           }
@@ -5110,6 +5240,26 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MemberTier"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -5410,6 +5560,46 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -5445,6 +5635,94 @@
               "text/json": {
                 "schema": {
                   "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Notification/mobile/{loginCode}": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "parameters": [
+          {
+            "name": "loginCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Notification"
+                  }
                 }
               }
             }
@@ -10002,7 +10280,7 @@
             "format": "int32"
           },
           "eventTitle": {
-            "maxLength": 100,
+            "maxLength": 250,
             "type": "string",
             "nullable": true
           },
@@ -10020,17 +10298,17 @@
             "nullable": true
           },
           "eventOrganizer": {
-            "maxLength": 100,
+            "maxLength": 150,
             "type": "string",
             "nullable": true
           },
           "eventLocation": {
-            "maxLength": 100,
+            "maxLength": 250,
             "type": "string",
             "nullable": true
           },
           "eventAbstraction": {
-            "maxLength": 200,
+            "maxLength": 1000,
             "type": "string",
             "nullable": true
           },
@@ -10120,6 +10398,43 @@
         },
         "additionalProperties": false
       },
+      "EventDeleteResult": {
+        "type": "object",
+        "properties": {
+          "msg": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "eventTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "appNotifiedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailSentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailFailedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailsNotified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "EventParticipantItem": {
         "type": "object",
         "properties": {
@@ -10165,6 +10480,16 @@
             "nullable": true
           },
           "isExternal": {
+            "type": "boolean"
+          },
+          "memberTypeLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "isActive": {
             "type": "boolean"
           }
         },
@@ -10236,6 +10561,9 @@
           "message": {
             "type": "string",
             "nullable": true
+          },
+          "attendanceSummary": {
+            "$ref": "#/components/schemas/EventAttendanceSummary"
           }
         },
         "additionalProperties": false
@@ -11277,6 +11605,11 @@
             "format": "date-time",
             "nullable": true
           },
+          "respondedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "status": {
             "maxLength": 30,
             "type": "string",
@@ -11357,7 +11690,7 @@
             "format": "int32"
           },
           "meetingTitle": {
-            "maxLength": 100,
+            "maxLength": 250,
             "type": "string",
             "nullable": true
           },
@@ -11369,18 +11702,23 @@
             "type": "integer",
             "format": "int32"
           },
+          "scheduleUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "meetingOrganizer": {
-            "maxLength": 100,
+            "maxLength": 150,
             "type": "string",
             "nullable": true
           },
           "meetingLocation": {
-            "maxLength": 100,
+            "maxLength": 250,
             "type": "string",
             "nullable": true
           },
           "meetingAbstraction": {
-            "maxLength": 200,
+            "maxLength": 1000,
             "type": "string",
             "nullable": true
           },
@@ -11456,6 +11794,51 @@
           "attendedCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "externalGuestCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MeetingDeleteResult": {
+        "type": "object",
+        "properties": {
+          "msg": {
+            "type": "string",
+            "nullable": true
+          },
+          "meetingId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "meetingTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "meetingType": {
+            "type": "string",
+            "nullable": true
+          },
+          "appNotifiedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailSentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailFailedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalEmailsNotified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11499,6 +11882,19 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "memberTypeLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "isExternal": {
+            "type": "boolean"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -11518,6 +11914,11 @@
             "maxLength": 20,
             "minLength": 1,
             "type": "string"
+          },
+          "memberQrCode": {
+            "maxLength": 32,
+            "type": "string",
+            "nullable": true
           },
           "isDeleted": {
             "type": "boolean"
@@ -12382,6 +12783,13 @@
           "statusText": {
             "type": "string",
             "nullable": true
+          },
+          "recipientDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationRecipientDetail"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12412,6 +12820,63 @@
             "type": "integer",
             "format": "int32",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotificationRecipientDetail": {
+        "type": "object",
+        "properties": {
+          "memberCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberType": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberTypeLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "isExternal": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "emailStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailErrorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "participationStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "participationRespondedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12483,6 +12948,20 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "memberType": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberTypeLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -13566,6 +14045,38 @@
             "items": {
               "$ref": "#/components/schemas/UpcomingMemberCareItem"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateMemberTierRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "annualFee": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
             "nullable": true
           }
         },

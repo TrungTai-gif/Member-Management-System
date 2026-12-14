@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../mocks/server";
 import { levelRoutes } from "../../../routers/levelRoutes";
-import type { MemberTier } from "../../../services/apiMemberTier";
+import type {
+  MemberTier,
+  UpdateMemberTierRequest,
+} from "../../../services/apiMemberTier";
 import type { CurrentUser } from "../../../types/auth";
 import {
   mountMainLayoutRoutes,
@@ -46,8 +49,7 @@ const TIERS: MemberTier[] = [
 const serveTiers = (initial: MemberTier[] = TIERS) => {
   const store = initial.map((item) => ({ ...item }));
   const calls = {
-    created: [] as MemberTier[],
-    updated: [] as Array<{ id: number; body: MemberTier }>,
+    updated: [] as Array<{ id: number; body: UpdateMemberTierRequest }>,
   };
 
   server.use(
@@ -62,27 +64,22 @@ const serveTiers = (initial: MemberTier[] = TIERS) => {
       const found = store.find((t) => t.id === Number(params.id));
       return found ? HttpResponse.json(found) : new HttpResponse(null, { status: 404 });
     }),
-    http.post("/api/MemberTier", async ({ request }) => {
-      const body = (await request.json()) as MemberTier;
-      const nextId =
-        store.length > 0
-          ? Math.max(...store.map((item) => Number(item.id ?? 0))) + 1
-          : 1;
-      const created: MemberTier = {
-        ...body,
-        id: nextId,
-      };
-      calls.created.push(body);
-      store.push(created);
-      return HttpResponse.json(created);
-    }),
     http.put("/api/MemberTier/:id", async ({ params, request }) => {
       const id = Number(params.id);
-      const body = (await request.json()) as MemberTier;
+      const body = (await request.json()) as UpdateMemberTierRequest;
       calls.updated.push({ id, body });
       const idx = store.findIndex((t) => t.id === id);
       if (idx === -1) return new HttpResponse(null, { status: 404 });
-      store[idx] = { ...store[idx], ...body, id };
+      store[idx] = {
+        ...store[idx],
+        name: body.name ?? store[idx].name,
+        annualFee: body.annualFee ?? store[idx].annualFee,
+        description:
+          body.description !== undefined
+            ? body.description
+            : store[idx].description,
+        id,
+      };
       return HttpResponse.json(store[idx]);
     }),
   );
@@ -161,7 +158,7 @@ describe("Hạng thành viên: chi tiết, chỉnh sửa & phân quyền", () =>
     ).not.toBeInTheDocument();
   });
 
-  test("chỉnh sửa hạng thành viên kiểm tra bắt buộc, lưu thành công và quay về trang chi tiết", async () => {
+  test("chỉnh sửa hạng thành viên khóa mã hạng & trạng thái, kiểm tra annualFee > 0, lưu thành công và quay về trang chi tiết", async () => {
     const { calls } = serveTiers();
     const { router } = setupLevels(VIEW_AND_EDIT, `${LIST_PATH}/1`);
 
@@ -171,6 +168,12 @@ describe("Hạng thành viên: chi tiết, chỉnh sửa & phân quyền", () =>
         name: "Chỉnh sửa thông tin chi tiết",
       }),
     ).toBeVisible();
+
+    const codeField = screen.getByRole("textbox", { name: "Mã hạng" });
+    expect(codeField).toHaveAttribute("aria-readonly", "true");
+    expect(codeField).toHaveTextContent("Standard");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByText("Đang hoạt động")).toBeVisible();
 
     const nameInput = screen.getByLabelText(/Tên hạng/);
     userEvent.clear(nameInput);
@@ -183,7 +186,18 @@ describe("Hạng thành viên: chi tiết, chỉnh sửa & phân quyền", () =>
     userEvent.type(nameInput, "Hội viên Tiêu chuẩn Mới");
     const feeInput = screen.getByLabelText(/Mức phí phải nộp/);
     userEvent.clear(feeInput);
+    userEvent.type(feeInput, "0");
+    userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    expect(
+      await screen.findByText("Mức phí phải nộp phải lớn hơn 0."),
+    ).toBeVisible();
+    expect(calls.updated).toHaveLength(0);
+
+    userEvent.clear(feeInput);
     userEvent.type(feeInput, "7500000");
+    const descriptionInput = screen.getByLabelText("Mô tả");
+    userEvent.clear(descriptionInput);
+    userEvent.type(descriptionInput, "Hạng Tiêu chuẩn Mới");
     userEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
     expect(
@@ -193,12 +207,9 @@ describe("Hạng thành viên: chi tiết, chỉnh sửa & phân quyền", () =>
     expect(calls.updated[0]).toEqual({
       id: 1,
       body: {
-        id: 1,
-        code: "Standard",
         name: "Hội viên Tiêu chuẩn Mới",
-        description: "Hạng Tiêu chuẩn (5.000.000 đ/năm)",
+        description: "Hạng Tiêu chuẩn Mới",
         annualFee: 7500000,
-        isActive: true,
       },
     });
     expect(router.state.location.pathname).toBe(`${LIST_PATH}/1`);
@@ -211,65 +222,24 @@ describe("Hạng thành viên: chi tiết, chỉnh sửa & phân quyền", () =>
     expect(await screen.findByText("Trang không có quyền")).toBeVisible();
   });
 
-  test("chỉ có quyền 12.1 ẩn ActionButton Thêm mới và chặn /create", async () => {
+  test("ẩn nút Thêm mới và Xóa kể cả khi có quyền 12.2, và gỡ route /create", async () => {
     serveTiers();
-    setupLevels(VIEW_ONLY);
+    setupLevels(VIEW_AND_EDIT);
 
     const table = await screen.findByRole("table");
     expect(await within(table).findByText("Hội viên Tiêu chuẩn")).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Thêm mới" }),
+      screen.queryByRole("button", { name: /Thêm mới|Thêm hạng/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Xóa/i }),
     ).not.toBeInTheDocument();
 
-    setupLevels(VIEW_ONLY, `${LIST_PATH}/create`);
-    expect(await screen.findByText("Trang không có quyền")).toBeVisible();
-  });
-
-  test("có quyền 12.2 bấm ActionButton Thêm mới, kiểm tra bắt buộc và tạo hạng thành viên mới thành công", async () => {
-    const { calls } = serveTiers();
-    const { router } = setupLevels(VIEW_AND_EDIT);
-
-    const table = await screen.findByRole("table");
-    expect(await within(table).findByText("Hội viên Tiêu chuẩn")).toBeVisible();
-
-    await userEvent.click(screen.getByRole("button", { name: "Thêm mới" }));
-    expect(router.state.location.pathname).toBe(`${LIST_PATH}/create`);
+    setupLevels(VIEW_AND_EDIT, `${LIST_PATH}/create`);
     expect(
-      await screen.findByRole("heading", { name: "Thêm hạng thành viên" }),
-    ).toBeVisible();
-
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
-    expect(
-      await screen.findByText("Vui lòng nhập tên hạng thành viên."),
-    ).toBeVisible();
-    expect(calls.created).toHaveLength(0);
-
-    await userEvent.type(screen.getByLabelText(/Tên hạng/), "Hội viên Bạch kim");
-    await userEvent.type(
-      screen.getByLabelText(/Mô tả/),
-      "Hạng cao nhất dành cho tập đoàn",
-    );
-    await userEvent.type(screen.getByLabelText(/Mã hạng/), "Platinum");
-    await userEvent.type(screen.getByLabelText(/Mức phí phải nộp/), "50000000");
-
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
-
-    expect(
-      await screen.findByText("Đã thêm hạng thành viên."),
-    ).toBeVisible();
-    expect(calls.created).toHaveLength(1);
-    expect(calls.created[0]).toEqual({
-      id: undefined,
-      code: "Platinum",
-      name: "Hội viên Bạch kim",
-      description: "Hạng cao nhất dành cho tập đoàn",
-      annualFee: 50000000,
-      isActive: true,
-    });
-    expect(router.state.location.pathname).toBe(LIST_PATH);
-    const updatedTable = await screen.findByRole("table");
-    expect(
-      await within(updatedTable).findByText("Hội viên Bạch kim"),
+      await screen.findByRole("heading", {
+        name: "Không tìm thấy hạng thành viên",
+      }),
     ).toBeVisible();
   });
 });

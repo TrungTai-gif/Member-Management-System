@@ -111,6 +111,10 @@ export class NotificationService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                400: `Bad Request`,
+                404: `Not Found`,
+            },
         });
     }
     /**
@@ -126,6 +130,26 @@ export class NotificationService {
             url: '/api/Notification/{id}',
             path: {
                 'id': id,
+            },
+            errors: {
+                400: `Bad Request`,
+                404: `Not Found`,
+            },
+        });
+    }
+    /**
+     * @param loginCode
+     * @returns Notification OK
+     * @throws ApiError
+     */
+    public static getApiNotificationMobile(
+        loginCode: string,
+    ): CancelablePromise<Array<Notification>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Notification/mobile/{loginCode}',
+            path: {
+                'loginCode': loginCode,
             },
         });
     }

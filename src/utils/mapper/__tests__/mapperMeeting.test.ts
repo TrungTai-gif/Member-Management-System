@@ -200,4 +200,38 @@ describe("Lịch Họp & Sự Kiện - mapperMeeting.ts (Kiểm thử tìm lỗi
       isActive: false,
     });
   });
+
+  test("1.8 mapApiToMeeting ánh xạ trạng thái xác nhận của khách ngoài (isExternal) và attendanceSummary", () => {
+    const mockApi = {
+      meetingId: 302,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      externalEmails: ["guest3@example.test"],
+      attendanceSummary: {
+        totalParticipants: 3,
+        confirmedCount: 1,
+        declinedCount: 1,
+        unconfirmedCount: 1,
+        externalGuestCount: 3,
+      },
+      participants: [
+        { email: "guest1@example.test", status: "Confirmed", isExternal: true },
+        { email: "guest2@example.test", status: "Declined", isExternal: true },
+        { email: "guest3@example.test", status: "Unconfirmed", isExternal: true },
+      ],
+    } as unknown as ApiMeeting;
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.extraEmails).toEqual([
+      "guest3@example.test",
+      "guest1@example.test",
+      "guest2@example.test",
+    ]);
+    expect(meeting.externalGuestConfirms).toEqual({
+      "guest1@example.test": "joined",
+      "guest2@example.test": "declined",
+      "guest3@example.test": "pending",
+    });
+    expect(meeting.attendanceSummary?.externalGuestCount).toBe(3);
+  });
 });

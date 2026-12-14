@@ -222,7 +222,7 @@ function Table<T>({
                   key={col.key}
                   className={`${styles.th}${
                     col.hideOnTablet ? ` ${styles.hideOnTablet}` : ""
-                  }`}
+                  }${col.align === "center" ? ` ${styles.thCenter}` : ""}`}
                   style={{ textAlign: col.align ?? "left" }}
                 >
                   {col.title}

@@ -183,3 +183,46 @@ test("GET đã hủy không gửi request", async () => {
   await expect(getNotifications(controller.signal)).rejects.toMatchObject({ name: "AbortError" });
   expect(global.fetch).not.toHaveBeenCalled();
 });
+
+test.each(["Sending", "PartialFailed", "Failed"])(
+  "GET giữ nguyên rawStatus=%s ngay cả khi BE không trả statusText",
+  async (status) => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(createMockResponse({ body: [{ ...dto, status }] }));
+    const [item] = await getNotifications();
+    expect(item.rawStatus).toBe(status);
+  },
+);
+
+test.each([
+  { status: 400, msg: "Thông báo đã gửi, không thể chỉnh sửa." },
+  { status: 404, msg: "Không tìm thấy thông báo." },
+])(
+  "PUT lỗi $status giữ nguyên message từ BE",
+  async ({ status, msg }) => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(createMockResponse({ status, body: { message: msg } }));
+    await expect(updateNotification("1", values, "admin")).rejects.toMatchObject({
+      status,
+      message: expect.stringContaining(msg),
+    });
+  },
+);
+
+test.each([
+  { status: 400, msg: "Thông báo đang gửi hoặc đã gửi, không thể xóa." },
+  { status: 404, msg: "Không tìm thấy thông báo." },
+])(
+  "DELETE lỗi $status giữ nguyên message từ BE",
+  async ({ status, msg }) => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(createMockResponse({ status, body: { message: msg } }));
+    await expect(deleteNotification("1")).rejects.toMatchObject({
+      status,
+      message: expect.stringContaining(msg),
+    });
+  },
+);
