@@ -762,6 +762,51 @@ describe("notificationRecipients.ts", () => {
       );
       expect(out.map((r) => r.id)).toEqual(["A"]);
     });
+
+    test("7.13 tìm kiếm theo mã, tên hoặc email không phân biệt hoa thường", () => {
+      const list = [
+        makeAttendee({
+          id: "DN01",
+          code: "DN01",
+          name: "Công ty Alpha",
+          email: "alpha@corp.vn",
+        }),
+        makeAttendee({
+          id: "CN02",
+          code: "CN02",
+          name: "Nguyễn Minh Tâm",
+          email: "minhtam@mail.com",
+        }),
+      ];
+      expect(
+        filterNotificationRecipients(list, noFilters, {}, " dn01 ").map(
+          (r) => r.id,
+        ),
+      ).toEqual(["DN01"]);
+      expect(
+        filterNotificationRecipients(list, noFilters, {}, "minh tâm").map(
+          (r) => r.id,
+        ),
+      ).toEqual(["CN02"]);
+      expect(
+        filterNotificationRecipients(list, noFilters, {}, "CORP.VN").map(
+          (r) => r.id,
+        ),
+      ).toEqual(["DN01"]);
+    });
+
+    test("7.14 kết hợp bộ lọc danh mục và từ khóa tìm kiếm", () => {
+      const out = filterNotificationRecipients(
+        [
+          makeAttendee({ id: "A", code: "DN01", field: FIELD.label }),
+          makeAttendee({ id: "B", code: "DN01", field: FIELD_2.label }),
+        ],
+        { ...noFilters, field: FIELD.value },
+        {},
+        "dn01",
+      );
+      expect(out.map((r) => r.id)).toEqual(["A"]);
+    });
   });
 
   /* ======================================================================

@@ -41,6 +41,7 @@ type GuestTableProps = {
   guests: ActivityGuest[];
   errors: ActivityErrors;
   readOnly: boolean;
+  lockedGuestIds?: Set<string>;
   disabled?: boolean;
   showPagination?: boolean;
   addLabel: string;
@@ -56,6 +57,7 @@ const GuestTable = ({
   guests,
   errors,
   readOnly,
+  lockedGuestIds,
   disabled = false,
   showPagination = false,
   addLabel,
@@ -73,10 +75,14 @@ const GuestTable = ({
     mobile = false,
   ) => {
     const inputId = `${guest.id}-${field}-${mobile ? "mobile" : "table"}`;
+    const labelId = `${inputId}-label`;
     const label = field === "name" ? "Họ và tên" : "Email";
+    const emailLocked =
+      field === "email" && Boolean(lockedGuestIds?.has(guest.id));
     return (
       <div className={styles["guest-field"]}>
         <label
+          id={labelId}
           htmlFor={inputId}
           className={mobile ? inputStyles["input-label"] : styles["sr-only"]}
         >
@@ -86,30 +92,35 @@ const GuestTable = ({
         </label>
         <Input
           id={inputId}
+          aria-labelledby={labelId}
           name={`guests.${guest.id}.${field}`}
           type={field === "email" ? "email" : "text"}
           placeholder={field === "name" ? "Nhập họ và tên" : "Nhập email"}
           value={guest[field]}
           onChange={(value) => onChange(guest.id, field, value)}
-          required
+          required={!emailLocked}
+          readOnly={emailLocked}
           error={errors[`guests.${guest.id}.${field}`]}
         />
       </div>
     );
   };
 
-  // Giữ cùng thao tác xóa cho dòng desktop và card mobile.
-  const renderRemove = (guest: ActivityGuest) => (
-    <button
-      type="button"
-      className={styles["delete-guest"]}
-      disabled={disabled}
-      onClick={() => onRemove(guest.id)}
-      aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
-    >
-      <img src={deleteIcon} alt="" />
-    </button>
-  );
+  // Giữ cùng thao tác xóa cho dòng desktop và card mobile; ẩn nút xóa với khách mời đã lưu trước đó.
+  const renderRemove = (guest: ActivityGuest) => {
+    if (lockedGuestIds?.has(guest.id)) return null;
+    return (
+      <button
+        type="button"
+        className={styles["delete-guest"]}
+        disabled={disabled}
+        onClick={() => onRemove(guest.id)}
+        aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
+      >
+        <img src={deleteIcon} alt="" />
+      </button>
+    );
+  };
 
   const columns: TableColumn<ActivityGuest>[] = [
     {
@@ -237,7 +248,31 @@ const ActivityForm = ({
   onParticipants,
 }: FormProps) => {
   const readOnly = mode === "view";
+  const isEdit = mode === "edit";
   const fieldId = useId();
+  const lockedAudiences = useMemo(
+    () => (isEdit ? initialValues.audience : []),
+    [isEdit, initialValues.audience],
+  );
+  const lockedAudienceSet = useMemo(
+    () => new Set<Audience>(lockedAudiences),
+    [lockedAudiences],
+  );
+  const lockedGuestIds = useMemo(
+    () => new Set(isEdit ? initialValues.guests.map((guest) => guest.id) : []),
+    [isEdit, initialValues.guests],
+  );
+  const selectAudienceOptions = useMemo(
+    () =>
+      audienceOptions.map((option) => ({
+        ...option,
+        disabled:
+          option.value === "all"
+            ? isEdit && lockedAudienceSet.size === audienceValues.length
+            : lockedAudienceSet.has(option.value as Audience),
+      })),
+    [isEdit, lockedAudienceSet],
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const savePending = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -315,17 +350,23 @@ const ActivityForm = ({
   const showStep = (stepIndex: number) =>
     !showMobileStepper || stepper.activeStep === stepIndex;
 
-  // Chọn tất cả hoặc bỏ từng nhóm qua Select multiple sẵn có, không sửa component chung.
+  // Chọn tất cả hoặc thêm nhóm mới; ở chế độ sửa luôn giữ lại các nhóm đã lưu trước đó.
   const changeAudience = (next: string | string[]) => {
     if (!Array.isArray(next)) return;
     const toggledAll = next.includes("all") !== allSelected;
-    const audience = toggledAll
+    const picked = toggledAll
       ? next.includes("all")
         ? [...audienceValues]
         : []
       : next.filter((value): value is Audience =>
           audienceValues.includes(value as Audience),
         );
+    const audience =
+      lockedAudiences.length > 0
+        ? audienceValues.filter(
+            (value) => lockedAudienceSet.has(value) || picked.includes(value),
+          )
+        : picked;
     changeValues({ ...values, audience });
   };
 
@@ -819,7 +860,7 @@ const ActivityForm = ({
                       <Select
                         id={`${fieldId}-audience`}
                         name="audience"
-                        options={audienceOptions}
+                        options={selectAudienceOptions}
                         multiple
                         value={
                           allSelected
@@ -857,6 +898,7 @@ const ActivityForm = ({
               guests={values.guests}
               errors={errors}
               readOnly={readOnly}
+              lockedGuestIds={lockedGuestIds}
               disabled={saving}
               showPagination={mode === "edit"}
               addLabel={
@@ -868,13 +910,15 @@ const ActivityForm = ({
                   guests: [...values.guests, createGuest()],
                 })
               }
-              onRemove={(id) =>
+              onRemove={(id) => {
+                if (lockedGuestIds.has(id)) return;
                 changeValues({
                   ...values,
                   guests: values.guests.filter((guest) => guest.id !== id),
-                })
-              }
-              onChange={(id, field, value) =>
+                });
+              }}
+              onChange={(id, field, value) => {
+                if (field === "email" && lockedGuestIds.has(id)) return;
                 changeValues(
                   {
                     ...values,
@@ -883,11 +927,16 @@ const ActivityForm = ({
                     ),
                   },
                   { [`guests.${id}.${field}`]: value },
-                )
-              }
+                );
+              }}
             />
           )}
         </>
+      )}
+      {errors.submit && (
+        <p className={styles["submit-error"]} role="alert">
+          {errors.submit}
+        </p>
       )}
       <div
         className={`${styles.footer} ${styles["form-footer"]} mobile-sticky-pill`}

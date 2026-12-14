@@ -178,8 +178,12 @@ export const extractReasonFromBody = (body: unknown): string => {
         if (reason) return reason;
       }
     }
+    const lowerObj: Record<string, unknown> = {};
+    for (const key of Object.keys(obj)) {
+      lowerObj[key.toLowerCase()] = obj[key];
+    }
     for (const key of ["detail", "message", "msg", "error", "title"]) {
-      const value = obj[key];
+      const value = obj[key] ?? lowerObj[key];
       if (
         typeof value === "string" &&
         value.trim() &&

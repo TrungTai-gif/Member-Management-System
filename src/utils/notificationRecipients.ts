@@ -139,9 +139,11 @@ export const filterNotificationRecipients = (
   attendees: Attendee[],
   filters: AttendeeFilters,
   catalogs: Partial<Record<FilterKey, Option[]>> = {},
-): Attendee[] =>
-  attendees.filter((attendee) =>
-    (Object.keys(filters) as FilterKey[]).every(
+  search = "",
+): Attendee[] => {
+  const keyword = search.trim().toLowerCase();
+  return attendees.filter((attendee) => {
+    const matchesFilters = (Object.keys(filters) as FilterKey[]).every(
       (key) =>
         !isActiveFilter(filters[key]) ||
         splitRecipientValues(attendee[key]).some(
@@ -149,8 +151,14 @@ export const filterNotificationRecipients = (
             recipientFilterCode(value, key, catalogs[key]) ===
             recipientFilterCode(filters[key], key, catalogs[key]),
         ),
-    ),
-  );
+    );
+    if (!matchesFilters) return false;
+    if (!keyword) return true;
+    return [attendee.code, attendee.name, attendee.email].some((value) =>
+      value?.toLowerCase().includes(keyword),
+    );
+  });
+};
 
 export const notificationRecipientQuery = (
   filters: AttendeeFilters,

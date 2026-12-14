@@ -5,6 +5,7 @@ import styles from "./Select.module.css";
 export type SelectOption = {
   label: string;
   value: string;
+  disabled?: boolean;
 };
 
 export type SelectProps = {
@@ -150,7 +151,8 @@ const Select: React.FC<SelectProps> = ({
 
   // Chọn một giá trị hoặc nhiều giá trị
   const handleSelect = (optionValue: string) => {
-    if (readOnly) return;
+    if (readOnly || options.find((option) => option.value === optionValue)?.disabled)
+      return;
 
     if (multiple) {
       const nextValues = selectedValues.includes(optionValue)
@@ -167,7 +169,8 @@ const Select: React.FC<SelectProps> = ({
 
   // Enter trên option: chọn, đóng danh sách, giữ focus ở Select
   const commitOption = (optionValue: string) => {
-    if (readOnly) return;
+    if (readOnly || options.find((option) => option.value === optionValue)?.disabled)
+      return;
 
     if (multiple) {
       onChange(
@@ -279,6 +282,7 @@ const Select: React.FC<SelectProps> = ({
           >
             {options.map((option, index) => {
               const isSelected = selectedValues.includes(option.value);
+              const optionDisabled = readOnly || Boolean(option.disabled);
 
               if (multiple) {
                 return (
@@ -297,7 +301,7 @@ const Select: React.FC<SelectProps> = ({
                       label={option.label}
                       value={option.value}
                       checked={isSelected}
-                      disabled={readOnly}
+                      disabled={optionDisabled}
                       onChange={() => handleSelect(option.value)}
                       className={`${styles["select-option"]} ${styles["select-option-multiple"]} ${isSelected ? styles["select-option-selected"] : ""}`}
                     />
@@ -312,6 +316,7 @@ const Select: React.FC<SelectProps> = ({
                     optionRefs.current[index] = element;
                   }}
                   type="button"
+                  disabled={Boolean(option.disabled)}
                   className={`${styles["select-option"]} ${isSelected ? styles["select-option-selected"] : ""}`}
                   role="option"
                   aria-selected={isSelected}

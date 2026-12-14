@@ -1850,4 +1850,117 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
       /Số lượng Khách hàng không tham gia\s*1/,
     );
   });
+
+  test("EDIT-LOCKS-AUDIENCE-AND-EXISTING-GUESTS: locks prior audiences and existing guest emails while allowing new additions", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventOptions: ["committee", "guest:Khách cũ|old@example.test"],
+      }),
+    ]);
+    mountActivity("/activities/1/edit");
+    await screen.findByRole(
+      "textbox",
+      { name: /^Tên hoạt động/ },
+      { timeout: 5000 },
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Chọn đối tượng" }),
+    );
+    const committeeCheckbox = screen.getByRole("checkbox", {
+      name: "Ban chấp hành",
+    });
+    const unitCheckbox = screen.getByRole("checkbox", {
+      name: "Khách hàng doanh nghiệp",
+    });
+    expect(committeeCheckbox).toBeChecked();
+    expect(committeeCheckbox).toBeDisabled();
+    expect(unitCheckbox).toBeEnabled();
+    await userEvent.click(unitCheckbox);
+    expect(unitCheckbox).toBeChecked();
+
+    expect(
+      screen.getByRole("textbox", { name: /^Email người tham dự 1/ }),
+    ).toHaveAttribute("aria-readonly", "true");
+    expect(
+      screen.queryByRole("button", { name: /Xóa người tham dự/ }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "+ Thêm người tham dự" }),
+    );
+    expect(
+      within(screen.getByRole("table")).getByRole("button", {
+        name: "Xóa người tham dự 2",
+      }),
+    ).toBeInTheDocument();
+    const newEmail = screen.getByRole("textbox", {
+      name: /^Email người tham dự 2/,
+    });
+    expect(newEmail).not.toHaveAttribute("aria-readonly", "true");
+    await paste(
+      screen.getByRole("textbox", { name: /^Họ và tên người tham dự 2/ }),
+      "Khách mới",
+    );
+    await paste(newEmail, "new@example.test");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+    await waitFor(() => expect(api.puts).toHaveLength(1), { timeout: 5000 });
+    expect(api.puts[0].body.eventOptions).toEqual([
+      "committee",
+      "unit",
+      "guest:Khách cũ|old@example.test",
+      "guest:Khách mới|new@example.test",
+    ]);
+  });
+
+  test("EDIT-400-ERROR: displays backend 400 message on PUT /api/Event/{eventId} without navigating away", async () => {
+    server.use(
+      http.put("/api/Event/:id", () =>
+        HttpResponse.json(
+          { message: "Không được gỡ đối tượng đã gửi thông báo." },
+          { status: 400 },
+        ),
+      ),
+    );
+    const { router } = mountActivity("/activities/1/edit");
+    const name = await screen.findByRole(
+      "textbox",
+      { name: /^Tên hoạt động/ },
+      { timeout: 5000 },
+    );
+    await paste(name, "Hoạt động lỗi 400");
+    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+
+    expect(
+      await screen.findByRole("status", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Không được gỡ đối tượng đã gửi thông báo.");
+    expect(
+      await screen.findByRole("alert", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Không được gỡ đối tượng đã gửi thông báo.");
+    expect(router.state.location.pathname).toBe("/activities/1/edit");
+  });
+
+  test("DELETE-CONFIRM-WARNING-AND-400: shows cancellation notice and displays backend 400 message when delete fails", async () => {
+    server.use(
+      http.delete("/api/Event/:id", () =>
+        HttpResponse.json(
+          { msg: "Hoạt động vừa bắt đầu, không thể xóa." },
+          { status: 400 },
+        ),
+      ),
+    );
+    mountActivity();
+    const dialog = await openDelete();
+    expect(dialog).toHaveTextContent(
+      "Xóa hoạt động sẽ gửi thông báo hủy qua App cho hội viên và Email cho khách mời ngoài hệ thống",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Đồng ý" }),
+    );
+    expect(
+      await screen.findByRole("status", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Hoạt động vừa bắt đầu, không thể xóa.");
+    expect(await findRow()).toBeInTheDocument();
+  });
 });

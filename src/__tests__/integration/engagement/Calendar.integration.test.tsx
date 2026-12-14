@@ -882,6 +882,8 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     expect(api.posts).toEqual([]);
     await replaceText(email, " valid@example.test ");
     await userEvent.click(screen.getByText(/Thêm email/, {}));
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes[checkboxes.length - 1]).toBeChecked();
     await userEvent.paste(
       screen.getAllByPlaceholderText("Nhập email")[1],
       "VALID@EXAMPLE.TEST",
