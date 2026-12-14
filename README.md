@@ -1,12 +1,13 @@
 # Member Management System (HCA - Alta)
 
-Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alta)**, hỗ trợ quản lý hội viên, đối tác, câu lạc bộ, hoạt động/sự kiện, lịch họp, hội phí, tài trợ, thông báo và phân quyền người dùng (PBAC) với giao diện responsive đầy đủ trên **Desktop**, **Tablet** và **Mobile**.
+Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alta)**, hỗ trợ quản lý hội viên, đối tác, câu lạc bộ, hoạt động/sự kiện (kèm điểm danh QR), lịch họp, hội phí, tài trợ, thông báo và phân quyền người dùng (PBAC) với giao diện responsive đầy đủ trên **Desktop**, **Tablet** và **Mobile**.
 
 ---
 
 ## Công nghệ & Kiến trúc
 
-- **Frontend:** React 19, TypeScript, React Router 7 (`createBrowserRouter`), CSS Modules & Design Tokens (`--s`), bộ UI Component tự xây dựng (Table, Filter, Search, DateRangePicker, Pagination, Select, Modal/BottomSheet).
+- **Frontend:** React 19, TypeScript, React Router 7 (`createBrowserRouter`), CSS Modules & Design Tokens (`--s`), hỗ trợ chuyển đổi 2 theme (**Cam mặc định** & **Đỏ HCA** `data-theme="hca"` qua `ThemeContext`), bộ UI Component tự xây dựng (`Table`, `Filter`, `Search`, `DateRangePicker`, `Pagination`, `Select`, `ConfirmModal`, `Modal/BottomSheet`).
+- **QR Điểm danh:** `html5-qrcode` (quét camera trực tiếp) và `qrcode` (hiển thị QR), hỗ trợ song song quét camera và máy quét USB/bàn phím (tự động nhận diện và gửi ở `0ms` với chuẩn mã `32` ký tự `HCA`, hiển thị kết quả inline ngay trong một modal để quét liên tục).
 - **API & Xác thực:** OpenAPI TypeScript Codegen (`swagger.json` → `src/services/generated`), Adapter/Mapper chuẩn hóa DTO ↔ Form State, xác thực qua HttpOnly Cookie (`credentials: "include"`).
 - **Mock & Phát triển độc lập:** Mock Service Worker (**MSW v2**) hỗ trợ bật/tắt riêng từng phân hệ qua `.env.local` hoặc `localStorage`.
 - **Kiểm thử & CI/CD:** Jest, React Testing Library, Playwright (E2E Desktop & Mobile), ESLint, TypeScript (`tsc --noEmit`), GitHub Actions, Vercel.
@@ -19,11 +20,11 @@ Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alt
 - **Khách hàng & Đối tác:** Ban chấp hành, Khách hàng doanh nghiệp, Khách hàng cá nhân, Đối tác (doanh nghiệp & cá nhân), Lịch sử tài trợ & Lịch sử đóng hội phí theo từng hội viên, xuất CSV.
 - **Hoạt động & Cộng đồng:**
   - **Câu lạc bộ:** Danh sách CLB, thành viên tham gia & quản lý liên kết thành viên.
-  - **Hoạt động:** Quản lý hoạt động, danh sách khách tham gia, Kho tài liệu đính kèm (`FileArchive`).
+  - **Hoạt động:** Quản lý hoạt động (bắt buộc địa điểm, khóa đối tượng/khách mời đã có khi chỉnh sửa, cảnh báo gửi thông báo hủy khi xóa hoạt động chưa diễn ra), danh sách khách tham gia (giữ `Chưa xác nhận` và chỉ đếm `declinedCount` khi chưa kết thúc), điểm danh QR liên tục bằng camera hoặc máy quét USB, Kho tài liệu đính kèm (`FileArchive`).
   - **Lịch:** Quản lý Lịch họp & Lịch sự kiện, chọn/lọc người tham dự.
-  - **Thông báo:** Soạn và gửi thông báo theo nhóm thành viên/bộ lọc.
+  - **Thông báo:** Soạn và gửi thông báo theo nhóm thành viên/bộ lọc, tìm kiếm người nhận trực tiếp.
 - **Tài chính:**
-  - **Quản lý hội phí:** Theo dõi tình trạng đóng hội phí, ghi nhận đóng phí một/nhiều năm, tra cứu chi tiết theo năm, xuất CSV.
+  - **Quản lý hội phí:** Theo dõi tình trạng đóng hội phí, ghi nhận đóng phí một/nhiều năm, tra cứu chi tiết theo năm (hiển thị tách bạch `Phải đóng`, `Đã đóng`, `Còn thiếu`), xuất CSV.
   - **Quản lý tài trợ:** Ghi nhận và theo dõi lịch sử tài trợ của các nhóm thành viên, xuất CSV.
 - **Cài đặt & Phân quyền (PBAC):**
   - **Danh mục hệ thống (5 tab):** Ngành, Lĩnh vực (kèm nhóm lĩnh vực), Thị trường, Khách hàng mục tiêu, Chứng chỉ.
@@ -34,11 +35,11 @@ Hệ thống web quản trị nội bộ cho **Hội Tin học TP.HCM (HCA - Alt
 
 ## Cấu trúc thư mục chính (`src/`)
 
-- `components/`: Các UI component dùng chung (`Table`, `Filter`, `Search`, `ResponsiveToolbar`, `DateRangePicker`, `Pagination`, `Select`, `Input`, `ProtectedRoute`...).
-- `features/`: Các cụm nghiệp vụ theo module (`Calendar`, `Customers`, `FileArchive`, `MembershipFee`, `Notification`, `ProfileForm`, `Sponsor`).
+- `components/`: Các UI component dùng chung (`Table`, `Filter`, `Search`, `ResponsiveToolbar`, `DateRangePicker`, `Pagination`, `Select`, `Input`, `ConfirmModal`, `ProtectedRoute`...).
+- `features/`: Các cụm nghiệp vụ theo module (`Activity`, `Calendar`, `Customers`, `DotLabel`, `FileArchive`, `MembershipFee`, `Modal`, `Notification`, `ProfileForm`, `Sponsor`).
 - `pages/` & `routers/`: Các trang màn hình và định tuyến phân quyền theo từng phân hệ.
 - `services/`: Client API tự sinh từ OpenAPI (`services/generated`) và các tầng adapter gọi API + xử lý `AbortSignal`.
-- `hooks/` & `context/`: Custom hooks (`useTableParams`, `usePermission`, `useCategoryOptions`, `useFeeHistory`, `useIsMobile`...) và context (`AuthContext`, `PageSizeContext`).
+- `hooks/` & `context/`: Custom hooks (`useTableParams`, `usePermission`, `useCategoryOptions`, `useFeeHistory`, `useIsMobile`...) và context (`AuthContext`, `PageSizeContext`, `ThemeContext`).
 - `mocks/`: Dữ liệu mẫu (`mocks/data/`) và handlers MSW (`mocks/handlers/`) điều khiển qua `mockConfig.ts`.
 - `__tests__/`: Integration tests (`__tests__/integration/`) và E2E tests Playwright (`__tests__/E2E/`, xem hướng dẫn riêng tại `src/__tests__/E2E/README.md`).
 
@@ -95,7 +96,7 @@ Có thể bật/tắt MSW riêng cho từng phân hệ bằng các biến `REACT
 | `npm run lint` | Kiểm tra ESLint (`src/**/*.{ts,tsx}`) |
 | `npm run lint:fix` | Tự động sửa lỗi ESLint có thể fix |
 | `npm test` | Chạy unit & integration test ở chế độ watch |
-| `npm run test:ci` | Chạy toàn bộ unit & integration test một lần (`123` suites / `4,640` tests) |
+| `npm run test:ci` | Chạy toàn bộ unit & integration test một lần (CI mode) |
 | `npm run build` | Đóng gói bản production ra thư mục `build/` |
 | `npm run serve:build` | Chạy thử bản `build/` ở local kèm reverse proxy `/api/*` tới Backend |
 | `npm run codegen` | Tải `swagger.json` (nếu có server) và sinh lại client trong `src/services/generated` |
