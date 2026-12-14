@@ -146,6 +146,12 @@ export const validateActivity = (
     values.endsAt,
     "Vui lòng chọn thời gian kết thúc.",
   );
+  checkRequired(
+    errors,
+    "location",
+    values.location,
+    "Vui lòng nhập địa điểm.",
+  );
   if (!values.audience.length)
     errors.audience = "Vui lòng chọn đối tượng được tham gia.";
   values.guests.forEach((guest) => {

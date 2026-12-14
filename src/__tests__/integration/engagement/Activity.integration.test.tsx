@@ -351,6 +351,10 @@ const fillCreate = async (name = "Hoạt động vừa tạo") => {
   fireEvent.change(screen.getByLabelText(/^Thời gian kết thúc/), {
     target: { value: "2090-01-15T12:00" },
   });
+  await paste(
+    screen.getByRole("textbox", { name: /^Địa điểm/ }),
+    "Hội trường HCA",
+  );
   await chooseAudience();
 };
 const openDelete = async (name = "Hoạt động tích hợp 1") => {
@@ -676,7 +680,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     );
     await fillCreate("  Hoạt động vừa tạo  ");
     await paste(
-      screen.getByRole("textbox", { name: "Địa điểm" }),
+      screen.getByRole("textbox", { name: /^Địa điểm/ }),
       "  Phòng A  ",
     );
     await chooseAudience("Tất cả");
@@ -757,6 +761,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     expect(
       screen.getByText("Vui lòng nhập tên hoạt động."),
     ).toBeInTheDocument();
+    expect(screen.getByText("Vui lòng nhập địa điểm.")).toBeInTheDocument();
     expect(
       screen.getByText("Vui lòng chọn đối tượng được tham gia."),
     ).toBeInTheDocument();
@@ -765,9 +770,13 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
       "Đã sửa",
     );
+    await paste(screen.getByRole("textbox", { name: /^Địa điểm/ }), "Phòng B");
     await chooseAudience();
     expect(
       screen.queryByText("Vui lòng nhập tên hoạt động."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Vui lòng nhập địa điểm."),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText("Vui lòng chọn đối tượng được tham gia."),
@@ -783,6 +792,10 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await paste(
       screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
       "Thiếu thời gian",
+    );
+    await paste(
+      screen.getByRole("textbox", { name: /^Địa điểm/ }),
+      "Phòng C",
     );
     await chooseAudience();
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
@@ -1688,7 +1701,7 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     viewWithPerm.unmount();
   });
 
-  test("QR-CHECKIN-POPUPS: renders green, yellow and red popups from POST /api/Event/{id}/check-in-qr", async () => {
+  test("QR-CHECKIN-INLINE-RESULTS: updates inline green, yellow and red result cards inside the same modal and resets input immediately without clicking Quét tiếp", async () => {
     mountActivity("/activities", { ...activityUser, canCheckIn: true });
     const row = await findRow("Hoạt động tích hợp 1");
 
@@ -1700,41 +1713,112 @@ describe("IT-ACT-04 – file attachments & invited/check-in participant statuses
     const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
     const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
 
-    // 1. 200 + alreadyCheckedIn: false -> Popup Xanh
+    // 1. 200 + alreadyCheckedIn: false -> Card Xanh inline trong cùng modal
     await paste(usbInput, "VALID_QR");
     await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
-    const successPopup = await screen.findByTestId("qr-checkin-result-popup");
-    expect(successPopup).toHaveAttribute("data-tone", "success");
-    expect(within(successPopup).getByText("Nguyễn Văn An")).toBeInTheDocument();
-    expect(within(successPopup).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
-    expect(within(successPopup).getByText("Trần Quản Trị")).toBeInTheDocument();
-    await userEvent.click(within(successPopup).getByRole("button", { name: "Quét tiếp" }));
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    expect(usbInput).not.toHaveFocus();
+    const successCard = await within(dialog).findByTestId("qr-checkin-result-card");
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(within(successCard).getByText("Nguyễn Văn An")).toBeInTheDocument();
+    expect(within(successCard).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
+    expect(within(successCard).getByText("Trần Quản Trị")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Quét tiếp" })).not.toBeInTheDocument();
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
 
-    // 2. 200 + alreadyCheckedIn: true -> Popup Vàng
+    // 2. 200 + alreadyCheckedIn: true -> Card Vàng/Cam inline, bắn tiếp ngay không cần nhấn nút
     await paste(usbInput, "DUP_TOKEN");
     await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
-    const warnPopup = await screen.findByTestId("qr-checkin-result-popup");
-    expect(warnPopup).toHaveAttribute("data-tone", "warning");
+    await waitFor(() =>
+      expect(within(dialog).getByTestId("qr-checkin-result-card")).toHaveAttribute(
+        "data-tone",
+        "warning",
+      ),
+    );
+    const warnCard = within(dialog).getByTestId("qr-checkin-result-card");
     expect(
-      within(warnPopup).getByText("Hội viên đã điểm danh lúc 08:15 trước đó."),
+      within(warnCard).getByText("Hội viên đã điểm danh lúc 08:15 trước đó."),
     ).toBeInTheDocument();
-    await userEvent.click(within(warnPopup).getByRole("button", { name: "Quét tiếp" }));
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
 
-    // 3. 400 / 403 -> Popup Đỏ
+    // 3. 400 / 403 -> Card Đỏ inline và vẫn tự xóa ô nhập để quét mã tiếp theo ngay
     await paste(usbInput, "FORBIDDEN_403");
     await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
-    const errPopup = await screen.findByTestId("qr-checkin-result-popup");
-    expect(errPopup).toHaveAttribute("data-tone", "error");
+    await waitFor(() =>
+      expect(within(dialog).getByTestId("qr-checkin-result-card")).toHaveAttribute(
+        "data-tone",
+        "error",
+      ),
+    );
+    const errCard = within(dialog).getByTestId("qr-checkin-result-card");
     expect(
-      within(errPopup).getByText("Bạn không có quyền điểm danh sự kiện này."),
+      within(errCard).getByText("Bạn không có quyền điểm danh sự kiện này."),
     ).toBeInTheDocument();
+    expect(within(errCard).getByText("FORBIDDEN_403")).toBeInTheDocument();
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+
+    const history = within(dialog).getByLabelText("Lịch sử quét gần đây");
+    expect(within(history).getByText("Nguyễn Văn An")).toBeInTheDocument();
+    expect(within(history).getByText("FORBIDDEN_403")).toBeInTheDocument();
+
     expect(api.qrScans).toEqual([
       { id: 1, qrToken: "VALID_QR" },
       { id: 1, qrToken: "DUP_TOKEN" },
       { id: 1, qrToken: "FORBIDDEN_403" },
     ]);
+  });
+
+  test("QR-CHECKIN-CONTINUOUS-ENTER: submits via Enter, renders inline result and immediately prepares input for next scan", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+
+    await paste(usbInput, "VALID_QR");
+    fireEvent.keyDown(usbInput, { key: "Enter", code: "Enter" });
+
+    const successCard = await within(dialog).findByTestId("qr-checkin-result-card");
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+  });
+
+  test("QR-CHECKIN-AUTO-SUBMIT-NO-ENTER: auto-submits 32-char HCA token at 0ms without Enter and ignores partial tokens", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+    const partial31 = "HCACE00000L000000530252E17A9CE0";
+    const fullLower32 = "hcace00000l000000530252e17a9ce05";
+    const expected32 = "HCACE00000L000000530252E17A9CE05";
+
+    await paste(usbInput, partial31);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(api.qrScans).toEqual([]);
+
+    await paste(usbInput, fullLower32);
+
+    const successCard = await within(dialog).findByTestId(
+      "qr-checkin-result-card",
+      {},
+      { timeout: 1000 },
+    );
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(usbInput).toHaveValue("");
+    expect(api.qrScans).toEqual([{ id: 1, qrToken: expected32 }]);
   });
 
   test("PARTICIPANTS-DELETED-HISTORY: renders deleted participants directly from API with Đã xóa badge without Search", async () => {
