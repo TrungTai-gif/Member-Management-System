@@ -94,7 +94,7 @@ const MembershipLevel = () => {
     {
       key: "stt",
       title: "STT",
-      width: "7%",
+      width: "6%",
       align: "center",
       render: (_value, _tier, index) => index + 1,
     },
@@ -102,31 +102,31 @@ const MembershipLevel = () => {
       key: "code",
       title: "Mã hạng",
       dataIndex: "code",
-      width: "12%",
+      width: "11%",
     },
     {
       key: "name",
       title: "Tên hạng thành viên",
       dataIndex: "name",
-      width: "21%",
+      width: "19%",
     },
     {
       key: "description",
       title: "Mô tả",
-      width: "23%",
+      width: "21%",
       render: (_value, tier) => tier.description?.trim() || "-",
     },
     {
       key: "annualFee",
       title: "Mức phí phải nộp (VNĐ)",
       align: "right",
-      width: "16%",
+      width: "19%",
       render: (_value, tier) => formatMoneyInput(tier.annualFee ?? 0),
     },
     {
       key: "isActive",
       title: "Trạng thái",
-      width: "14%",
+      width: "13%",
       render: (_value, tier) => (
         <Status
           text={tier.isActive !== false ? "Đang hoạt động" : "Ngưng hoạt động"}
@@ -138,7 +138,7 @@ const MembershipLevel = () => {
       key: "actions",
       title: "Hành động",
       align: "center",
-      width: "7%",
+      width: "11%",
       render: (_value, tier) => (
         <Link
           className={styles["detail-link"]}

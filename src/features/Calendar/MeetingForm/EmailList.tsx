@@ -48,7 +48,7 @@ const EmailList: React.FC<EmailListProps> = ({
     <div className={styles.emails}>
       {emails.map((e, i) => {
         const locked = isRowLocked(i);
-        const canRemove = !locked && emails.length > Math.max(lockedCount + 1, 2);
+        const canRemove = !locked && i > lockedCount;
         return (
           <div key={i} className={styles["emails__row"]}>
             <div className={styles["emails__check"]}>

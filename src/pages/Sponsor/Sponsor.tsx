@@ -378,13 +378,13 @@ const Sponsor = () => {
     {
       key: "customer",
       title: "Tên Khách hàng",
-      width: "17%",
+      width: "15%",
       render: (_value, record) => (record.total ? "" : record.customerName),
     },
     {
       key: "product",
       title: "Sản phẩm tài trợ",
-      width: "18%",
+      width: "17%",
       render: (_value, record) =>
         record.total ? "Tổng cộng (VNĐ)" : record.product,
     },
@@ -397,14 +397,14 @@ const Sponsor = () => {
     {
       key: "quantity",
       title: "Số lượng",
-      width: "7%",
+      width: "9%",
       align: "center",
       render: (_value, record) => (record.total ? "" : record.quantity),
     },
     {
       key: "amount",
       title: "Thành tiền (VNĐ)",
-      width: "14%",
+      width: "15%",
       align: "right",
       render: (_value, record) =>
         record.total
@@ -417,7 +417,7 @@ const Sponsor = () => {
       key: "receivedBy",
       title: "Người nhận",
       dataIndex: "receivedBy",
-      width: "13%",
+      width: "11%",
       hideOnTablet: true,
       render: (_value, record) =>
         record.total ? "" : record.receivedBy || "--",
@@ -432,7 +432,7 @@ const Sponsor = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "9%",
+      width: "11%",
       align: "center",
       render: (_value, record) =>
         record.total ? (

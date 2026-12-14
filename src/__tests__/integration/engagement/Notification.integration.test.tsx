@@ -1929,11 +1929,29 @@ describe("Notification – detail and delete", () => {
 
       const firstEmailInput = screen.getByPlaceholderText("Nhập email");
       await userEvent.type(firstEmailInput, "external1@example.test");
-      await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+      expect(
+        screen.queryByRole("button", { name: /Xóa email ngoài/ }),
+      ).not.toBeInTheDocument();
 
-      const emailInputs = screen.getAllByPlaceholderText("Nhập email");
+      await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+      expect(
+        screen.getAllByRole("button", { name: /Xóa email ngoài/ }),
+      ).toHaveLength(1);
+
+      let emailInputs = screen.getAllByPlaceholderText("Nhập email");
       expect(emailInputs).toHaveLength(2);
       await userEvent.type(emailInputs[1], "external2@example.test");
+
+      await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+      emailInputs = screen.getAllByPlaceholderText("Nhập email");
+      expect(emailInputs).toHaveLength(3);
+      await userEvent.type(emailInputs[2], "external3@example.test");
+      const removeButtons = screen.getAllByRole("button", {
+        name: /Xóa email ngoài/,
+      });
+      expect(removeButtons).toHaveLength(2);
+      await userEvent.click(removeButtons[1]);
+      expect(screen.getAllByPlaceholderText("Nhập email")).toHaveLength(2);
 
       await userEvent.click(screen.getByRole("button", { name: "Gửi" }));
       expect(

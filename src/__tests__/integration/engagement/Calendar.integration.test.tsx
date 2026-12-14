@@ -1578,6 +1578,18 @@ describe("IT-CAL-01 – quyền truy cập và trạng thái", () => {
     const newEmailInput = screen.getAllByPlaceholderText("Nhập email")[1];
     expect(newEmailInput).toBeEnabled();
     await userEvent.type(newEmailInput, "newguest@example.test");
+    expect(
+      screen.queryByRole("button", { name: /Xóa email ngoài/ }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /Thêm email/ }));
+    const thirdEmailInput = screen.getAllByPlaceholderText("Nhập email")[2];
+    await userEvent.type(thirdEmailInput, "removeme@example.test");
+    const removeThirdBtn = screen.getByRole("button", {
+      name: /Xóa email ngoài removeme@example\.test/,
+    });
+    await userEvent.click(removeThirdBtn);
+    expect(screen.getAllByPlaceholderText("Nhập email")).toHaveLength(2);
 
     await userEvent.click(
       screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
