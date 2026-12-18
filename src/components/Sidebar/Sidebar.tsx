@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
-import Logo from "../../assets/images/Logo.svg";
+import LogoHca from "../../assets/images/LogoHca.png";
 import Down from "../../assets/icons/Down.svg";
 import { usePermission } from "../../hooks/usePermission";
 
@@ -126,6 +126,11 @@ const menuItems: Array<{
 
 const settingItems = [
   {
+    label: "Hạng thành viên",
+    path: "/settings/membership-levels",
+    permision: "12.1",
+  },
+  {
     label: "Quản lý người dùng",
     path: "/settings/users",
     anyPermisions: ["13.1", "14.1"],
@@ -133,7 +138,7 @@ const settingItems = [
   {
     label: "Danh mục",
     path: "/settings/categories",
-    anyPermisions: ["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"],
+    anyPermisions: ["15.1", "16.1", "17.1", "18.1", "19.1"],
   },
   { label: "Liên hệ", path: "/settings/contact", permision: "22.1" },
 ];
@@ -209,7 +214,7 @@ const Sidebar = forwardRef<HTMLElement, SidebarProps>(
       <div className={styles["sidebar-top"]}>
         <div className={styles["sidebar-brand"]}>
           <div className={styles["sidebar-logo"]}>
-            <img src={Logo} alt="Alta Software" />
+            <img src={LogoHca} alt="Hội Tin học TP.HCM (HCA)" />
           </div>
         </div>
         {onClose && (

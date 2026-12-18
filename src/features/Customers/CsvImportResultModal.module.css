@@ -1,0 +1,278 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16, 16px);
+  overscroll-behavior: contain;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 760px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--color-white, #ffffff);
+  border-radius: var(--r-16, 16px);
+  padding: var(--sp-24, 24px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16, 16px);
+  font-family: var(--font);
+  box-sizing: border-box;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--color-orange-700, #803b03);
+}
+
+.summaryGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fcf7f4;
+  border: 1px solid #ffe3cd;
+  font-size: 14px;
+  color: var(--color-gray-600, #4b5563);
+}
+
+.summaryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.waitingValue {
+  color: var(--color-orange-600, #bf5805);
+}
+
+.completedValue {
+  color: #15803d;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #f0dfd0;
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table thead tr {
+  background: #fff2e7;
+  text-align: left;
+  color: var(--color-orange-700, #803b03);
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  vertical-align: top;
+}
+
+.table tbody tr {
+  border-top: 1px solid #f5ebe0;
+}
+
+.subText {
+  font-size: 12px;
+  color: #666666;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.amountText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-orange-600, #bf5805);
+  margin-top: 2px;
+}
+
+.emailSentTag {
+  font-size: 11px;
+  color: #15803d;
+  margin-top: 2px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.statusWaiting {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+}
+
+.statusCompleted {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.statusNeutral {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.mobileCards {
+  display: none;
+}
+
+.errorBox {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffe6e1;
+  border: 1px solid #fd5959;
+  color: #c1393e;
+  font-size: 13px;
+}
+
+.errorList {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 767.98px) {
+  .overlay {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .dialog {
+    max-height: 88vh;
+    padding: 18px 16px;
+    border-radius: 16px 16px 12px 12px;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .summaryGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .summaryItem {
+    justify-content: space-between;
+  }
+
+  .tableWrap {
+    display: none;
+  }
+
+  .mobileCards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobileCard {
+    border: 1px solid #f0dfd0;
+    border-radius: 12px;
+    padding: 12px;
+    background: #fffdfb;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mobileCardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f5ebe0;
+  }
+
+  .mobileCardTitle {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mobileRowBadge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-orange-600, #bf5805);
+  }
+
+  .mobileMemberName {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-gray-700, #374151);
+    overflow-wrap: anywhere;
+  }
+
+  .mobileCardMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .mobileField {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mobileFieldLabel {
+    color: #6b7280;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .mobileFieldValue {
+    color: #1f2937;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .footer {
+    justify-content: stretch;
+  }
+
+  .closeBtn {
+    width: 100%;
+  }
+}
+

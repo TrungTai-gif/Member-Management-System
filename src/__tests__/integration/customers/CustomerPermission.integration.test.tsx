@@ -55,7 +55,7 @@ describe("Phân quyền Khách hàng & Đối tác Integration (IT-CUST-PERM)", 
       screen.getByRole("button", { name: "Xuất file (.csv)" }),
     ).toBeVisible();
 
-    // 2. ActionMenu: chỉ có "Chi tiết", "Lịch sử tài trợ", "Lịch sử đóng hội phí" — ẩn "Chỉnh sửa" & "Xóa"
+    // 2. ActionMenu: chỉ có "Chi tiết", "Lịch sử tài trợ" — ẩn "Lịch sử đóng hội phí", "Chỉnh sửa" & "Xóa"
     const firstRow = screen.getByRole("row", {
       name: new RegExp(firstCode, "i"),
     });
@@ -63,6 +63,8 @@ describe("Phân quyền Khách hàng & Đối tác Integration (IT-CUST-PERM)", 
       within(firstRow).getByRole("button", { name: "Mở menu hành động" }),
     );
     expect(await screen.findByText("Chi tiết")).toBeVisible();
+    expect(screen.getByText("Lịch sử tài trợ")).toBeVisible();
+    expect(screen.queryByText("Lịch sử đóng hội phí")).not.toBeInTheDocument();
     expect(screen.queryByText("Chỉnh sửa")).not.toBeInTheDocument();
     expect(screen.queryByText("Xóa")).not.toBeInTheDocument();
   });

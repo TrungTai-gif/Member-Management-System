@@ -7,7 +7,11 @@ import {
 } from "../utils/mapper/mapperCommittee";
 import { toast } from "../utils/toast";
 import { ApiStatusError, handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
-import { MemberService } from "./generated";
+import {
+  MemberService,
+  type ExecutiveCsvImportResult,
+  type ExecutiveSourceLookupItem,
+} from "./generated";
 
 export const getCommittee = async (
   loginCode: string,
@@ -37,7 +41,7 @@ export const addCommittee = async (
   };
   try {
     const result = await MemberService.postApiMember(payload as any);
-    if (result === false) throw new Error("Thêm ban chấp hành thất bại");
+    if ((result as unknown) === false) throw new Error("Thêm ban chấp hành thất bại");
     if (typeof result === "string" && result.toLowerCase() !== "added") {
       throw new Error(result);
     }
@@ -144,5 +148,30 @@ export const getCountCommittee = async ({
     return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng ban chấp hành thất bại");
+  }
+};
+
+export const lookupCommitteeSource = async (
+  keyword: string,
+  signal?: AbortSignal,
+): Promise<ExecutiveSourceLookupItem[]> => {
+  try {
+    const data = await withSignal(
+      MemberService.getApiMemberLookupSource(keyword.trim() || undefined, 20),
+      signal,
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return handleApiError(error, "Không thể tra cứu hội viên nguồn.");
+  }
+};
+
+export const importCommitteeCsv = async (
+  file: File,
+): Promise<ExecutiveCsvImportResult> => {
+  try {
+    return await MemberService.postApiMemberImportCsv({ File: file });
+  } catch (error) {
+    return handleApiError(error, "Import CSV ban chấp hành thất bại.");
   }
 };

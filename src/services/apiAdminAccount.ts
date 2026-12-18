@@ -1,6 +1,6 @@
 import { toast } from "../utils/toast";
 import { handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
-import { AdminAccountService } from "./generated";
+import { AdminAccountService, type AdminEmailCheckResult } from "./generated";
 
 export type AdminAccountResponse = {
   username: string;
@@ -9,6 +9,7 @@ export type AdminAccountResponse = {
   phone: string;
   role: number | null;
   isActive: boolean;
+  twoFactorEnabled?: boolean;
   lastAccess: string | null;
   avatar: string | null;
 };
@@ -45,9 +46,30 @@ const mapAdminAccountDto = (account: any): AdminAccountResponse => ({
   phone: account?.phone ?? "",
   role: account?.role ?? account?.roleId ?? null,
   isActive: Boolean(account?.isActive),
+  ...(account?.twoFactorEnabled !== undefined
+    ? { twoFactorEnabled: Boolean(account.twoFactorEnabled) }
+    : {}),
   lastAccess: account?.lastAccess ?? null,
   avatar: account?.avatarUrl ?? null,
 });
+
+export const checkAdminEmail = async (
+  email: string,
+  excludeUserName?: string,
+  signal?: AbortSignal,
+): Promise<AdminEmailCheckResult> => {
+  try {
+    return await withSignal(
+      AdminAccountService.getApiAdminAccountCheckEmail(
+        email.trim(),
+        excludeUserName?.trim() || undefined,
+      ),
+      signal,
+    );
+  } catch (error) {
+    return handleApiError(error, "Không thể kiểm tra email quản trị.");
+  }
+};
 
 export const getListAdminAccount = async ({
   signal,
@@ -71,10 +93,10 @@ export const getAdminAccountByUsername = async (
 ): Promise<AdminAccountResponse> => {
   // Lấy chi tiết tài khoản quản trị theo username qua AdminAccountService
   try {
-    const data = await withSignal(
+    const data = (await withSignal(
       AdminAccountService.getApiAdminAccountByusername(username),
       signal,
-    );
+    )) as any;
     if (!data || typeof data !== "object" || !(data.username || data.userName)) {
       throw new Error("Không tìm thấy tài khoản quản trị");
     }
@@ -99,7 +121,7 @@ export const addAdminAccount = async (
     ...(account.avatarImage ? { AvatarImage: account.avatarImage } : {}),
   };
   try {
-    const result = await AdminAccountService.postApiAdminAccount(payload);
+    const result = (await AdminAccountService.postApiAdminAccount(payload)) as any;
     if (result?.username === null) {
       const duplicateErr = new Error("Tài khoản đã tồn tại.");
       toast.error(duplicateErr.message);
@@ -139,10 +161,10 @@ export const updateAdminAccount = async (
   }
 
   try {
-    const result = await AdminAccountService.putApiAdminAccount(
+    const result = (await AdminAccountService.putApiAdminAccount(
       username,
       formData as any,
-    );
+    )) as any;
     if (result === false) throw new Error("Không thể cập nhật tài khoản.");
     const hasProfile = Boolean(result?.username || result?.userName);
     const needsAvatarRefresh = Boolean(
@@ -170,7 +192,9 @@ export const deleteAdminAccount = async (
   // Xóa tài khoản quản trị theo username qua AdminAccountService
   try {
     const deleted = await AdminAccountService.deleteApiAdminAccount(username);
-    if (deleted === false) throw new Error("Không thể xóa tài khoản.");
+    if ((deleted as unknown) === false || String(deleted) === "false") {
+      throw new Error("Không thể xóa tài khoản.");
+    }
     toast.success(`Đã xóa tài khoản "${username}" thành công!`);
     return true;
   } catch (error) {

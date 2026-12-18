@@ -18,9 +18,9 @@ export const activeOptions: Option[] = [
 export const memberTypeOptions: Option[] = [
   { value: "1", label: "Ban chấp hành" },
   { value: "2", label: "Khách hàng doanh nghiệp" },
-  { value: "3", label: "Khách hàng cá nhân" },
+  { value: "3", label: "Đối tác cá nhân" },
   { value: "4", label: "Đối tác doanh nghiệp" },
-  { value: "5", label: "Đối tác cá nhân" },
+  { value: "5", label: "Khách hàng cá nhân" },
 ];
 
 export const sizeOptions: Option[] = [

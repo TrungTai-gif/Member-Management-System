@@ -41,7 +41,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hamburger-btn:hover {
-    background: var(--color-orange-50, #fff2e7);
+    background: var(--color-menu-hover-bg, var(--color-orange-50, #fff2e7));
     border-color: var(--color-orange-500, #ff7506);
   }
 }
@@ -68,6 +68,83 @@
 
 .breadcrumb {
   margin-top: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-16);
+  flex-shrink: 0;
+}
+
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 48px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--color-orange-200, #ffc89b);
+  border-radius: 999px;
+  background: var(--color-orange-100, #ffe3cd);
+  box-sizing: border-box;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-switch:hover {
+    border-color: var(--color-orange-400, #ff9138);
+  }
+}
+
+.theme-switch:active {
+  transform: scale(0.96);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--color-orange-500, #ff7506);
+  outline-offset: 2px;
+}
+
+.theme-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.theme-dot-alta {
+  background: #ff7506;
+}
+
+.theme-dot-hca {
+  background: #b91218;
+}
+
+.theme-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ff7506;
+  border: 2px solid var(--color-white, #fff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+.theme-switch-hca .theme-thumb {
+  transform: translateX(22px);
+  background: #b91218;
 }
 
 /* ==========================================================================
@@ -97,16 +174,43 @@
     padding: var(--sp-04);
     gap: 4px;
   }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .theme-switch {
+    width: 42px;
+    height: 24px;
+    padding: 0 6px;
+  }
+
+  .theme-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .theme-thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  .theme-switch-hca .theme-thumb {
+    transform: translateX(18px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hamburger-btn {
+  .hamburger-btn,
+  .theme-switch,
+  .theme-thumb {
     transition:
       background-color var(--duration-fast) linear,
       border-color var(--duration-fast) linear;
   }
 
-  .hamburger-btn:active {
+  .hamburger-btn:active,
+  .theme-switch:active {
     transform: none;
   }
 }

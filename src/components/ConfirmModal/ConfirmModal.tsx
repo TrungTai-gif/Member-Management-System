@@ -6,6 +6,7 @@ import WarningIcon from "../../assets/icons/Warning.svg";
 type ConfirmModalProps = {
   open: boolean;
   message: string;
+  warningMessage?: string | null;
   type?: "warning" | "danger";
   onConfirm: () => void;
   onCancel: () => void;
@@ -16,6 +17,7 @@ type ConfirmModalProps = {
 const ConfirmModal = ({
   open,
   message,
+  warningMessage,
   type = "warning",
   onConfirm,
   onCancel,
@@ -84,6 +86,12 @@ const ConfirmModal = ({
         {/* Nội dung thông báo và các nút hành động */}
         <div className={styles["modal-body"]}>
           <p id={messageId} className={styles["modal-message"]}>{message}</p>
+
+          {warningMessage && (
+            <div role="alert" className={styles["modal-warning-box"]}>
+              {warningMessage}
+            </div>
+          )}
 
           <div className={styles["modal-actions"]}>
             <Button

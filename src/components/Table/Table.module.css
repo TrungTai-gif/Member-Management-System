@@ -4,7 +4,10 @@
   overflow-x: auto;
   background: var(--color-white);
   border-radius: var(--r-08);
-  min-height: calc(240px * var(--s));
+}
+
+.wrapperLoading {
+  min-height: calc(160px * var(--s));
 }
 
 .table {
@@ -13,25 +16,30 @@
   table-layout: fixed;
   font-family: var(--font);
   font-size: var(--fs-16);
-  color: var(--color-gray-500);
+  color: var(--color-table-text, var(--color-gray-500));
 }
 
 .th {
   padding: var(--sp-08) var(--sp-16) var(--sp-08) var(--sp-08);
   height: calc(48px * var(--s));
-  background: var(--color-orange-100);
-  color: var(--color-orange-700);
+  background: var(--color-table-header-bg, var(--color-orange-100));
+  color: var(--color-table-header-text, var(--color-orange-700));
+  border-bottom: var(--color-table-header-border, none);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.thCenter {
+  padding-inline: var(--sp-08);
 }
 
 .td {
   height: calc(48px * var(--s));
   padding: 0 var(--sp-16) 0 var(--sp-08);
-  border-bottom: 1px solid var(--color-gray-50);
+  border-bottom: 1px solid var(--color-table-row-border, var(--color-gray-50));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -42,6 +50,23 @@
   background: var(--color-white);
 }
 
+.row:nth-child(even):not(.rowExpanded),
+.rowClickable:nth-child(even):not(.rowExpanded) {
+  background: var(--color-table-row-alt, var(--color-white));
+}
+
+.td button:not([aria-label*="Xóa" i]):not([title*="Xóa" i]):not([aria-label*="Chi tiết" i]):not([title*="Chi tiết" i]):not([aria-label*="Xem" i]):not([title*="Xem" i]) img,
+.cardAction button:not([aria-label*="Xóa" i]):not([title*="Xóa" i]):not([aria-label*="Chi tiết" i]):not([title*="Chi tiết" i]):not([aria-label*="Xem" i]):not([title*="Xem" i]) img {
+  filter: var(--brand-icon-filter, none);
+}
+
+.td button[aria-label*="Xóa" i] img,
+.td button[title*="Xóa" i] img,
+.cardAction button[aria-label*="Xóa" i] img,
+.cardAction button[title*="Xóa" i] img {
+  filter: var(--delete-icon-filter, none);
+}
+
 .rowClickable {
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out);
@@ -49,7 +74,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .rowClickable:hover {
-    background: var(--color-gray-50);
+    background: var(--color-table-row-hover, var(--color-gray-50));
   }
 }
 
@@ -87,6 +112,9 @@
 .desktopTable {
   display: block;
   width: 100%;
+  border-top-left-radius: var(--color-table-head-radius, 0);
+  border-top-right-radius: var(--color-table-head-radius, 0);
+  overflow: var(--color-table-clip, visible);
 }
 
 .scrollTable {
@@ -94,6 +122,8 @@
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  border-top-left-radius: var(--color-table-head-radius, 0);
+  border-top-right-radius: var(--color-table-head-radius, 0);
 }
 
 /* Danh sÃ¡ch Card trÃªn Mobile (Máº·c Ä‘á»‹nh áº©n trÃªn mÃ n hÃ¬nh to) */
@@ -290,7 +320,7 @@
       background: var(--color-orange-50, #fff2e7);
       border-color: var(--color-orange-300, #ffac6a);
       transform: translateY(calc(-2px * var(--s)));
-      box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+      box-shadow: 0 var(--sp-04) var(--sp-12) rgb(var(--color-brand-rgb, 255 117 6) / 12%);
     }
   }
 
@@ -298,7 +328,7 @@
     background: var(--color-orange-50, #fff2e7);
     border-color: var(--color-orange-300, #ffac6a);
     transform: scale(0.985);
-    box-shadow: 0 var(--sp-02) var(--sp-06) rgba(255, 117, 6, 0.1);
+    box-shadow: 0 var(--sp-02) var(--sp-06) rgb(var(--color-brand-rgb, 255 117 6) / 10%);
   }
 
   .cardClickable:focus-visible {

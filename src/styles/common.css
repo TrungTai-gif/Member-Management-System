@@ -1,5 +1,5 @@
 .h1 {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading, var(--color-orange-700, #803b03));
   font-size: var(--fs-32);
   font-style: normal;
   font-weight: var(--fw-700);
@@ -7,7 +7,7 @@
 }
 
 .h2 {
-  color: var(--color-orange-700, #803b03);
+  color: var(--color-heading, var(--color-orange-700, #803b03));
   font-family: Roboto;
   font-size: var(--fs-18);
   font-style: normal;
@@ -18,6 +18,8 @@
 .content {
   border-radius: var(--r-16);
   background: var(--color-white, #fff);
+  border: var(--color-card-outline, none);
+  box-shadow: var(--color-card-shadow, none);
   width: 100%;
   min-height: calc(761px * var(--s));
   padding: var(--sp-24);
@@ -138,11 +140,11 @@
     margin: 0 !important;
     padding: 6px !important;
     border-radius: 999px;
-    border: 1px solid rgba(255, 117, 6, 0.22);
+    border: 1px solid rgb(var(--color-brand-rgb, 255 117 6) / 22%);
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 28px rgba(128, 59, 3, 0.16);
+    box-shadow: 0 10px 28px rgb(var(--color-brand-rgb, 255 117 6) / 16%);
     transition:
       transform 0.18s ease-out,
       opacity 0.15s ease-out,

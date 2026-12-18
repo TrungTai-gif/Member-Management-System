@@ -1,13 +1,16 @@
 import {
   ALL_FROM,
   ALL_TO,
+  checkInEventQr,
   createActivity,
   editActivity,
   getActivities,
   getActivityById,
   removeActivity,
+  sendEventInvitations,
 } from "../apiActivity";
 import { ApiError, EventService } from "../generated";
+import { request } from "../generated/core/request";
 import { toast } from "../../utils/toast";
 import {
   mapApiToActivity,
@@ -17,25 +20,39 @@ import {
 jest.mock("../generated", () => {
   class ApiError extends Error {
     status: number;
-    constructor(status = 500) {
+    body: any;
+    constructor(status = 500, body: any = undefined) {
       super("api error");
       this.status = status;
+      this.body = body;
     }
   }
   return {
     ApiError,
     CancelablePromise: Promise,
+    OpenAPI: {},
     EventService: {
+      getApiEvent: jest.fn(),
       getApiEventEvents: jest.fn(),
       getApiEventCount: jest.fn(),
       getApiEventEventbymembertype: jest.fn(),
       postApiEventJoinevent: jest.fn(),
+      postApiEventCheckIn: jest.fn(),
+      postApiEventCheckInQr: jest.fn(),
+      postApiEventExternalGuestsCheckIn: jest.fn(),
+      postApiEventSendInvitations: jest.fn(),
       postApiEvent: jest.fn(),
       putApiEvent: jest.fn(),
       deleteApiEvent: jest.fn(),
+      postApiEventFiles: jest.fn(),
+      deleteApiEventFiles: jest.fn(),
     },
   };
 });
+jest.mock("../generated/core/request", () => ({
+  request: jest.fn(),
+  getHeaders: jest.fn(),
+}));
 jest.mock("../../utils/toast", () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
@@ -45,6 +62,7 @@ jest.mock("../../utils/mapper/mapperActivity", () => ({
 }));
 
 const mockedEvent = EventService as jest.Mocked<typeof EventService>;
+const mockedRequest = request as jest.MockedFunction<typeof request>;
 
 describe("apiActivity.ts", () => {
   // CRA bật resetMocks nên gán lại mock trước mỗi test
@@ -87,24 +105,23 @@ describe("apiActivity.ts", () => {
   });
 
   describe("getActivityById()", () => {
-    beforeEach(() => {
-      (mockedEvent.getApiEventEvents as jest.Mock).mockResolvedValue([
-        { eventId: 1 },
-        { eventId: 2 },
-      ]);
-    });
-
-    test("tìm thấy theo id", async () => {
+    test("tìm thấy theo id qua GET /api/Event/{id}", async () => {
+      (mockedEvent.getApiEvent as jest.Mock).mockResolvedValue({ eventId: 2 });
       const item = await getActivityById("2");
       expect(item).toEqual({ id: "2" });
-      // tham số thứ 4 là pageSize: tải tối đa 1000 bản ghi để tìm
-      expect(
-        (mockedEvent.getApiEventEvents as jest.Mock).mock.calls[0][3],
-      ).toBe(1000);
+      expect(mockedEvent.getApiEvent).toHaveBeenCalledWith(2);
     });
 
-    test("không có id: trả về null", async () => {
+    test("404 trả về null", async () => {
+      (mockedEvent.getApiEvent as jest.Mock).mockRejectedValue(
+        new (ApiError as any)(404),
+      );
       expect(await getActivityById("999")).toBeNull();
+    });
+
+    test("id không hợp lệ trả về null và không gọi API", async () => {
+      expect(await getActivityById("abc")).toBeNull();
+      expect(mockedEvent.getApiEvent).not.toHaveBeenCalled();
     });
   });
 
@@ -117,6 +134,36 @@ describe("apiActivity.ts", () => {
         0,
         "Admin",
       );
+      expect(toast.success).toHaveBeenCalledWith("Đã thêm Hội thảo");
+    });
+
+    test("có tệp đính kèm: upload file sau khi tạo sự kiện", async () => {
+      const file = new File(["pdf"], "chuong-trinh.pdf", {
+        type: "application/pdf",
+      });
+      (mockedEvent.postApiEvent as jest.Mock).mockResolvedValue({ eventId: 12 });
+      mockedRequest.mockResolvedValue(["chuong-trinh.pdf"]);
+
+      await createActivity(
+        {
+          name: "Hội thảo",
+          attachment: { name: "chuong-trinh.pdf", file },
+        } as any,
+        "Admin",
+      );
+
+      expect(mockedRequest).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          method: "POST",
+          url: "/api/Event/{eventId}/files",
+          path: { eventId: 12 },
+          body: expect.any(FormData),
+        }),
+      );
+      expect(
+        (mockedRequest.mock.calls[0][1].body as FormData).get("Files"),
+      ).toBe(file);
       expect(toast.success).toHaveBeenCalledWith("Đã thêm Hội thảo");
     });
 
@@ -160,6 +207,44 @@ describe("apiActivity.ts", () => {
       );
       expect(toast.success).toHaveBeenCalledWith("Hội thảo", "Đã cập nhật");
     });
+
+    test("thay tệp mới xóa tệp cũ và upload tệp mới; gỡ tệp xóa trên server", async () => {
+      const nextFile = new File(["next"], "moi.pdf", {
+        type: "application/pdf",
+      });
+      (mockedEvent.putApiEvent as jest.Mock).mockResolvedValue({});
+      (mockedEvent.deleteApiEventFiles as jest.Mock).mockResolvedValue([]);
+      mockedRequest.mockResolvedValue(["moi.pdf"]);
+
+      await editActivity(
+        { id: "4", organizer: "Lan", attachment: { name: "cu.pdf" } } as any,
+        { name: "Hội thảo", attachment: { name: "moi.pdf", file: nextFile } } as any,
+      );
+      expect(mockedEvent.deleteApiEventFiles).toHaveBeenCalledWith(4, "cu.pdf");
+      expect(mockedRequest).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          method: "POST",
+          url: "/api/Event/{eventId}/files",
+          path: { eventId: 4 },
+          body: expect.any(FormData),
+        }),
+      );
+      expect(
+        (mockedRequest.mock.calls[0][1].body as FormData).get("Files"),
+      ).toBe(nextFile);
+
+      jest.clearAllMocks();
+      (mockedEvent.putApiEvent as jest.Mock).mockResolvedValue({});
+      (mockedEvent.deleteApiEventFiles as jest.Mock).mockResolvedValue([]);
+
+      await editActivity(
+        { id: "4", organizer: "Lan", attachment: { name: "cu.pdf" } } as any,
+        { name: "Hội thảo", attachment: null } as any,
+      );
+      expect(mockedEvent.deleteApiEventFiles).toHaveBeenCalledWith(4, "cu.pdf");
+      expect(mockedRequest).not.toHaveBeenCalled();
+    });
   });
 
   describe("removeActivity()", () => {
@@ -168,6 +253,39 @@ describe("apiActivity.ts", () => {
       await removeActivity({ id: "9", name: "Hội thảo" } as any);
       expect(mockedEvent.deleteApiEvent).toHaveBeenCalledWith(9);
       expect(toast.success).toHaveBeenCalledWith("Đã xóa Hội thảo");
+    });
+  });
+
+  describe("sendEventInvitations() & checkInEventQr()", () => {
+    test("sendEventInvitations gửi externalEmails tới POST /api/Event/{eventId}/send-invitations", async () => {
+      const report = { targetId: 10, totalTargeted: 2, sentCount: 2, skippedOrFailedCount: 0 };
+      (mockedEvent.postApiEventSendInvitations as jest.Mock).mockResolvedValue(report);
+
+      const res = await sendEventInvitations(10, {
+        externalEmails: ["guest1@gmail.com", "guest2@gmail.com"],
+        publicBaseUrl: "https://hca.org.vn",
+      });
+
+      expect(mockedEvent.postApiEventSendInvitations).toHaveBeenCalledWith(10, {
+        externalEmails: ["guest1@gmail.com", "guest2@gmail.com"],
+        publicBaseUrl: "https://hca.org.vn",
+      });
+      expect(res).toEqual(report);
+    });
+
+    test("checkInEventQr trích xuất đúng body.message khi BE trả 400/403/404 và không tự toast", async () => {
+      (mockedEvent.postApiEventCheckInQr as jest.Mock).mockRejectedValue(
+        new (ApiError as any)(403, { message: "Tài khoản không có quyền điểm danh." }),
+      );
+
+      await expect(checkInEventQr(10, " QR-123 ")).rejects.toMatchObject({
+        status: 403,
+        message: "Tài khoản không có quyền điểm danh.",
+      });
+      expect(mockedEvent.postApiEventCheckInQr).toHaveBeenCalledWith(10, {
+        qrToken: "QR-123",
+      });
+      expect(toast.error).not.toHaveBeenCalled();
     });
   });
 });

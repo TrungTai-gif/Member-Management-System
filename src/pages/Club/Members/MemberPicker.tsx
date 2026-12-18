@@ -79,7 +79,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
-  const selectedPage = current.filter((member) =>
+  const selectedAvailable = available.filter((member) =>
     selectedCodes.has(member.loginCode),
   );
 
@@ -156,15 +156,15 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
     );
   };
 
-  // Header bảng và điều khiển mobile cùng chọn hoặc bỏ chọn các dòng của trang hiện tại.
-  const selectPage = (checked: boolean) => {
+  // Header bảng và điều khiển mobile cùng chọn hoặc bỏ chọn tất cả các trang (sau lọc).
+  const selectAllAvailable = (checked: boolean) => {
     if (saving || loading) return;
-    const codes = new Set(current.map((member) => member.loginCode));
+    const codes = new Set(available.map((member) => member.loginCode));
     setSelected((members) =>
       checked
         ? [
             ...members.filter((member) => !codes.has(member.loginCode)),
-            ...current,
+            ...available,
           ]
         : members.filter((member) => !codes.has(member.loginCode)),
     );
@@ -222,12 +222,15 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
       title: (
         <SelectionCheckbox
           label="Tất cả"
-          disabled={saving || loading || !current.length}
-          checked={current.length > 0 && selectedPage.length === current.length}
-          indeterminate={
-            selectedPage.length > 0 && selectedPage.length < current.length
+          disabled={saving || loading || !available.length}
+          checked={
+            available.length > 0 && selectedAvailable.length === available.length
           }
-          onChange={(event) => selectPage(event.target.checked)}
+          indeterminate={
+            selectedAvailable.length > 0 &&
+            selectedAvailable.length < available.length
+          }
+          onChange={(event) => selectAllAvailable(event.target.checked)}
         />
       ),
       width: "calc(58px * var(--s))",

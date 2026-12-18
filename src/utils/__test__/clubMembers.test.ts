@@ -224,6 +224,21 @@ describe("loadMemberSearch", () => {
     expect(result[0].memberType).toBe(label);
   });
 
+  test.each([3, 5])(
+    "memberType %i gửi đồng nhất cho cả searchCount lẫn search",
+    async (type) => {
+      mockCount.mockResolvedValue(1);
+      mockSearch.mockResolvedValue([member("A")]);
+      await loadMemberSearch("abc", undefined, type);
+      expect(mockCount).toHaveBeenCalledWith(
+        expect.objectContaining({ memberType: type }),
+      );
+      expect(mockSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ memberType: type }),
+      );
+    },
+  );
+
   test("memberType không có nhãn (0) thì giữ nguyên memberType của API", async () => {
     mockCount.mockResolvedValue(1);
     mockSearch.mockResolvedValue([member("A", { memberType: "Từ API" })]);

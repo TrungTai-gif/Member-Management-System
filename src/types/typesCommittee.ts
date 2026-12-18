@@ -18,6 +18,8 @@ export type CommitteeMemberFormState = {
   terms: string[];
   activityStatus: string;
   avatar: string;
+  canCheckIn?: boolean;
+  sourceMemberLoginCode?: string | null;
 };
 
 export type CommitteeApi = {
@@ -30,6 +32,7 @@ export type CommitteeApi = {
   dateOfBirth?: string | null; // ISO string, "0001-01-01T07:00:00+07:00" hoặc null
   gender?: boolean; //false
   operationStatus?: boolean; //false
+  canCheckIn?: boolean; //false
   incumbency?: string | null; //chuỗi rỗng ""
   // Các trường Backend giữ nguyên null khi không truyền
   cardCode?: string | null;
@@ -40,4 +43,5 @@ export type CommitteeApi = {
   avatarUrl?: string | null;
   avatarImage?: File | null;
   password?: string | null;
+  sourceMemberLoginCode?: string | null;
 };

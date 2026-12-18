@@ -35,7 +35,11 @@ export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
     incumbency:
       dataFe.terms && dataFe.terms.length > 0 ? dataFe.terms.join("; ") : null,
     operationStatus: handleOperationStatus(dataFe.activityStatus),
+    canCheckIn: Boolean(dataFe.canCheckIn),
     avatarUrl: dataFe.avatar?.startsWith("data:") ? dataFe.avatar : null,
+    ...(dataFe.sourceMemberLoginCode?.trim()
+      ? { sourceMemberLoginCode: dataFe.sourceMemberLoginCode.trim() }
+      : {}),
   };
 };
 
@@ -81,6 +85,7 @@ export const mapApiToFormCommittee = (
     position: dataBe.leaderPosition ?? dataBe.position ?? "",
     terms: handleTerms(dataBe.incumbency, dataBe.period),
     activityStatus: dataBe.operationStatus === true ? "active" : "inactive",
+    canCheckIn: Boolean(dataBe.canCheckIn),
     avatar: dataBe.avatarUrl ?? "",
   };
 };

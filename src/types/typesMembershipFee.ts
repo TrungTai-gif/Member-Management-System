@@ -44,6 +44,16 @@ export type PaymentSummary = {
   email: string;
   phoneNumber: string;
   haveToPay: number;
+  memberType?: string | null;
+  memberTierName?: string | null;
+  advancePaidAmount?: number;
+  lastPaymentDate?: string | null;
+  isAffiliate?: boolean;
+  requiresRejoin?: boolean;
+  isActive?: boolean;
+  isDeleted?: boolean;
+  unpaidYears?: number[];
+  advancePaidYears?: number[];
 };
 
 // Dữ liệu các năm chưa đóng phí.
@@ -53,6 +63,11 @@ export type UnpaidFeeYear = {
   userUpdate: string;
   updatedDate: string;
   payments: unknown[] | null;
+  isAdvance?: boolean;
+  includesJoiningFee?: boolean;
+  paidAmount?: number;
+  remainingAmount?: number;
+  dueDate?: string;
 };
 
 export type PaymentRequest = {
@@ -80,6 +95,11 @@ export type PaymentYearStatus = {
   year: number;
   amountOfMoney: number;
   isPaid: boolean;
+  paidAmount?: number;
+  remainingAmount?: number;
+  isAdvance?: boolean;
+  isFirstYear?: boolean;
+  includesJoiningFee?: boolean;
 };
 
 // Chi tiết giao dịch nộp hội phí theo thành viên và năm từ API.
@@ -90,4 +110,6 @@ export type PaymentDetail = {
   paymentDate: string | null;
   paymentNote: string | null;
   billNumber?: string | null;
+  receivedBy?: string | null;
+  receivedByUserName?: string | null;
 };

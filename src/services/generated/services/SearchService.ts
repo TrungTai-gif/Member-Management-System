@@ -15,6 +15,7 @@ export class SearchService {
      * @param pageNumber
      * @param pageSize
      * @param searchText
+     * @param onlyActive
      * @returns any OK
      * @throws ApiError
      */
@@ -27,6 +28,7 @@ export class SearchService {
         pageNumber: number,
         pageSize: number,
         searchText?: string,
+        onlyActive: boolean = true,
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -42,6 +44,7 @@ export class SearchService {
             },
             query: {
                 'searchText': searchText,
+                'onlyActive': onlyActive,
             },
         });
     }
@@ -54,6 +57,7 @@ export class SearchService {
      * @param pageNumber
      * @param pageSize
      * @param searchText
+     * @param onlyActive
      * @returns any OK
      * @throws ApiError
      */
@@ -66,6 +70,7 @@ export class SearchService {
         pageNumber: string,
         pageSize: string,
         searchText?: string,
+        onlyActive: boolean = true,
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -81,6 +86,7 @@ export class SearchService {
             },
             query: {
                 'searchText': searchText,
+                'onlyActive': onlyActive,
             },
         });
     }

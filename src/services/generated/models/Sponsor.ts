@@ -14,6 +14,8 @@ export type Sponsor = {
     files?: Array<Blob> | null;
     unitCalculation?: string | null;
     sponsorDate?: string;
+    receivedBy?: string | null;
+    receivedByUserName?: string | null;
     fileNames?: Array<string> | null;
     member?: Member;
 };

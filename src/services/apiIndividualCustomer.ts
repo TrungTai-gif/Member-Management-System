@@ -11,7 +11,9 @@ import {
   showApiErrorToast,
   withSignal,
 } from "./apiHelper";
-import { IndividualService } from "./generated";
+import { IndividualService, type MemberCsvImportResult } from "./generated";
+
+export type { MemberCsvImportResult };
 
 export const addIndividualCustomer = async (customer: IndividualFormState) => {
   // Thêm mới khách hàng cá nhân qua service tự sinh
@@ -144,5 +146,22 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
   } catch (error) {
     toast.error(`Xóa khách hàng cá nhân ${loginCode} thất bại`);
     return handleApiError(error, "Xóa khách hàng cá nhân thất bại");
+  }
+};
+
+/** Nhập danh sách hội viên cá nhân từ file CSV. */
+export const importIndividualCsv = async (
+  file: File,
+  activateOnlyAfterPayment = true,
+  sendPaymentEmail = true,
+): Promise<MemberCsvImportResult> => {
+  try {
+    return await IndividualService.postApiIndividualImportCsv(
+      activateOnlyAfterPayment,
+      sendPaymentEmail,
+      { File: file },
+    );
+  } catch (error) {
+    return handleApiError(error, "Nhập file CSV cá nhân thất bại.");
   }
 };

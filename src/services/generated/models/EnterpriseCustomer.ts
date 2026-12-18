@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Contact } from './Contact';
+import type { MemberTier } from './MemberTier';
 export type EnterpriseCustomer = {
     loginCode: string;
     cardCode?: string | null;
@@ -33,6 +34,9 @@ export type EnterpriseCustomer = {
     leader?: Contact;
     contacts?: Array<Contact> | null;
     clubs?: Array<string> | null;
+    memberTierId?: number | null;
+    memberTier?: MemberTier;
+    isAffiliate?: boolean | null;
     isActive?: boolean | null;
 };
 

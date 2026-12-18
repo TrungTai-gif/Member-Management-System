@@ -15,11 +15,11 @@
 }
 
 .main {
-  color: var(--color-orange-100, #ffe3cd);
+  color: var(--color-wave-bg, var(--color-orange-100, #ffe3cd));
 }
 
 .main .shape {
-  opacity: 0.5;
+  opacity: var(--color-wave-opacity, 0.5);
 }
 
 .shape {

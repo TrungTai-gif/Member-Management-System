@@ -14,6 +14,17 @@
   font-family: var(--font);
 }
 
+.sentActions {
+  flex-wrap: wrap;
+}
+
+.detailActionButton {
+  width: auto;
+  min-width: calc(140px * var(--s));
+  padding: 0 var(--sp-24);
+  white-space: nowrap;
+}
+
 @media (max-width: 767.98px) {
   .page {
     flex: 1;
@@ -72,5 +83,13 @@
   .page :global(form) [class*="actions"] > button {
     flex: 0 1 calc(140px * var(--s));
     min-width: 0;
+  }
+
+  .sentActions {
+    gap: var(--sp-12);
+  }
+
+  .detailActionButton {
+    width: min(240px, 100%);
   }
 }

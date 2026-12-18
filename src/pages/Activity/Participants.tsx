@@ -6,6 +6,7 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import MemberStatusTag from "../../features/MembershipFee/MemberStatusTag";
 import { getActivityById } from "../../services/apiActivity";
 import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
@@ -125,6 +126,20 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
       title: "Tên Khách hàng",
       dataIndex: "name",
       width: "19.30%",
+      render: (_value, person) => {
+        const name = person.name?.trim() || "--";
+        return (
+          <span className={styles["name-cell-wrap"]}>
+            <span className={styles["name-text"]} title={name}>
+              {name}
+            </span>
+            <MemberStatusTag
+              isDeleted={person.isDeleted === true}
+              isActive={person.isActive !== false}
+            />
+          </span>
+        );
+      },
     },
     { key: "email", title: "Email", dataIndex: "email" },
     {
@@ -230,6 +245,13 @@ const Participants = () => {
         setActivity(found);
         return;
       }
+      const needsEnrichment = found.participants.some(
+        (person) => !person.name || (!person.email && !person.code.includes("@")),
+      );
+      if (!needsEnrichment) {
+        setActivity(found);
+        return;
+      }
       const attendees = await getAttendees(controller.signal).catch(() => []);
       if (controller.signal.aborted) return;
       setActivity(enrichActivityParticipants(found, attendees));
@@ -253,7 +275,7 @@ const Participants = () => {
   if (loading) {
     return (
       <section className={`content ${styles.card}`} aria-busy="true">
-        <h1 className="h1">Danh sách khách hàng tham gia</h1>
+        <h1 className="h1">Danh sách Khách hàng</h1>
         <LoadingState text="Đang tải danh sách khách hàng tham gia..." />
       </section>
     );

@@ -84,6 +84,7 @@ export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
   terms: [],
   activityStatus: "active",
   avatar: "",
+  canCheckIn: false,
 };
 
 // Tạo dữ liệu câu lạc bộ mặc định cho form thêm mới.

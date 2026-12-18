@@ -47,11 +47,15 @@ const setupClubApi = (initialClubs = [makeClub()], initialMembers = [makeMember(
   const searches: URL[] = [];
   const counts: URL[] = [];
   let reads = 0;
-  const searchMembers = (request: Request, memberType: string, count = false) => {
+  const searchMembers = (request: Request, memberType: string) => {
     const url = new URL(request.url);
     const keyword = url.searchParams.get("searchText") || "";
-    const typeMap: Record<string, string> = count ? { "2": "Enterprise", "3": "Individual", "4": "CustomerPartner", "5": "IndividualPartner" }
-      : { "2": "Enterprise", "3": "IndividualPartner", "4": "CustomerPartner", "5": "Individual" };
+    const typeMap: Record<string, string> = {
+      "2": "Enterprise",
+      "3": "IndividualPartner",
+      "4": "CustomerPartner",
+      "5": "Individual",
+    };
     const type = typeMap[memberType];
     return members.filter(member => (!type || member.memberType === type) &&
       (keyword === "___@_@___" || `${member.memberName} ${member.loginCode}`.toLocaleLowerCase().includes(keyword.toLocaleLowerCase())));
@@ -105,7 +109,7 @@ const setupClubApi = (initialClubs = [makeClub()], initialMembers = [makeMember(
     }),
     http.get("/api/Search/count/:memberType/:field/:market/:target/:size/:page/:pageSize", ({ params, request }) => {
       counts.push(new URL(request.url));
-      return HttpResponse.json({ count: searchMembers(request, String(params.memberType), true).length });
+      return HttpResponse.json({ count: searchMembers(request, String(params.memberType)).length });
     }),
     http.get("/api/Search/:memberType/:field/:market/:target/:size/:page/:pageSize", ({ params, request }) => {
       searches.push(new URL(request.url));
@@ -365,8 +369,8 @@ describe("Club – tạo, chi tiết, xác nhận xóa", () => {
 
 describe("Club – thêm và gỡ liên kết thành viên", () => {
   test.each([
-    ["individual", "Individual", "/5/", "/3/"],
-    ["partner", "IndividualPartner", "/3/", "/5/"],
+    ["individual", "Individual", "/5/", "/5/"],
+    ["partner", "IndividualPartner", "/3/", "/3/"],
     ["partner", "CustomerPartner", "/4/", "/4/"],
   ])("IT-CLUB-03-TYPE: tab %s lấy đúng %s từ Search và count", async (kind, type, listType, countType) => {
     api = setupClubApi([makeClub()], [makeMember(1, type)]);
@@ -423,6 +427,33 @@ describe("Club – thêm và gỡ liên kết thành viên", () => {
       expect(selectionSummary).toHaveTextContent(/^Đã chọn 0$/);
     });
     expect(screen.getByRole("button", { name: "Thêm" })).toBeDisabled();
+  });
+
+  test("IT-CLUB-03-ALL-PAGES: chọn tất cả chọn và bỏ chọn thành viên trên mọi trang", async () => {
+    api = setupClubApi(
+      [makeClub()],
+      Array.from({ length: 8 }, (_, index) => makeMember(index + 1)),
+    );
+    setupClub("/clubs/CL001/members/enterprise/new");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    await within(table).findByText("DN001", {}, { timeout: 5000 });
+    const all = within(table).getByRole("checkbox", { name: "Tất cả" });
+    await userEvent.click(all);
+    screen.getAllByText(/^Đã chọn \d+$/).forEach((selectionSummary) => {
+      expect(selectionSummary).toHaveTextContent(/^Đã chọn 8$/);
+    });
+    const pagination = within(
+      screen.getByRole("navigation", { name: "Phân trang" }),
+    );
+    await userEvent.click(pagination.getByRole("button", { name: "2" }));
+    const row7 = await within(table).findByRole("row", { name: /DN007/ });
+    expect(within(row7).getByRole("checkbox")).toBeChecked();
+    expect(within(table).getByRole("checkbox", { name: "Tất cả" })).toBeChecked();
+    await userEvent.click(within(table).getByRole("checkbox", { name: "Tất cả" }));
+    expect(within(row7).getByRole("checkbox")).not.toBeChecked();
+    screen.getAllByText(/^Đã chọn \d+$/).forEach((selectionSummary) => {
+      expect(selectionSummary).toHaveTextContent(/^Đã chọn 0$/);
+    });
   });
   test("IT-CLUB-03-ADD-ERROR: thêm thất bại không điều hướng thành công", async () => {
     server.use(http.get("/api/Club/member/:code/:loginCode", () => new HttpResponse(null, { status: 500 })));

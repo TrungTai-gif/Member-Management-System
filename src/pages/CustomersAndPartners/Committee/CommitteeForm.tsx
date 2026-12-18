@@ -21,6 +21,7 @@ import { emptyCommitteeMemberForm } from "../../../constants/initialValues";
 import {
   committeeMemberActivityOptions as activityOptions,
   committeeMemberTermOptions as termOptions,
+  yesNoOptions,
 } from "../../../constants/options";
 import styles from "./CommitteeForm.module.css";
 import formStyles from "../CustomerForm.module.css";
@@ -32,11 +33,17 @@ import {
   validateCommittee,
   validateCommitteeField,
 } from "../../../utils/validate/validateCommittee";
+import type { ExecutiveSourceLookupItem } from "../../../services/generated";
+import { formatDateForInput } from "../../../utils/formatCustomer";
+import CommitteeSourceSelect from "./CommitteeSourceSelect";
 
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
 type FormErrors = Partial<Record<keyof FormState, string>>;
-type TextKey = Exclude<keyof FormState, "terms" | "password">;
+type TextKey = Exclude<
+  keyof FormState,
+  "terms" | "password" | "sourceMemberLoginCode" | "canCheckIn"
+>;
 
 const lockedFields = new Set<keyof FormState>([
   "loginCode",
@@ -88,6 +95,46 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef("");
+  const [selectedSourceMember, setSelectedSourceMember] =
+    useState<ExecutiveSourceLookupItem | null>(null);
+
+  const handleSelectSourceMember = (item: ExecutiveSourceLookupItem) => {
+    setSelectedSourceMember(item);
+    const sourceCode = item.sourceLoginCode ?? "";
+    const normalizedGender =
+      item.gender === true
+        ? "male"
+        : item.gender === false
+          ? "female"
+          : form.gender;
+    const formattedDob = item.dateOfBirth
+      ? formatDateForInput(item.dateOfBirth)
+      : form.dateOfBirth;
+    setForm((prev) => {
+      const previousAutoCode = prev.sourceMemberLoginCode
+        ? `BCH_${prev.sourceMemberLoginCode}`
+        : "";
+      const shouldUpdateLoginCode =
+        !prev.loginCode || prev.loginCode === previousAutoCode;
+      return {
+        ...prev,
+        sourceMemberLoginCode: sourceCode || null,
+        loginCode: shouldUpdateLoginCode
+          ? sourceCode
+            ? `BCH_${sourceCode}`
+            : prev.loginCode
+          : prev.loginCode,
+        fullName: item.fullName ?? prev.fullName,
+        dateOfBirth: formattedDob,
+        gender: normalizedGender,
+        phone: item.phone ?? prev.phone,
+        email: item.email ?? prev.email,
+        organisationName: item.organisationName ?? prev.organisationName,
+        organisationRole: item.leaderPosition ?? prev.organisationRole,
+      };
+    });
+    setErrors({});
+  };
   const avatarId = useId();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [initialSnapshot] = useState(() =>
@@ -121,7 +168,12 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const getStepForField = React.useCallback((field: string) => {
     if (field === "organisationName" || field === "organisationRole") return 1;
-    if (field === "position" || field === "terms" || field === "activityStatus") {
+    if (
+      field === "position" ||
+      field === "terms" ||
+      field === "canCheckIn" ||
+      field === "activityStatus"
+    ) {
       return 2;
     }
     return 0;
@@ -180,7 +232,10 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   };
 
   // Cập nhật các trường có thể nhập liệu và kiểm tra regex ngay khi nhập.
-  const updateField = (key: keyof FormState, value: string | string[]) => {
+  const updateField = (
+    key: keyof FormState,
+    value: string | string[] | boolean,
+  ) => {
     if (readOnly || (editing && lockedFields.has(key))) return;
     const nextValue =
       key === "phone" && typeof value === "string"
@@ -360,6 +415,15 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
       <div className={styles.columns}>
         {showStep(0) && (
         <Section title="1. Thông tin cá nhân" className={styles.personal}>
+          {mode === "create" && (
+            <CommitteeSourceSelect
+              label="Chọn từ hội viên"
+              placeholder="Chọn hội viên"
+              selected={selectedSourceMember}
+              readOnly={loading}
+              onChange={handleSelectSourceMember}
+            />
+          )}
           {renderInput("loginCode", "Mã đăng nhập", {
             required: true,
             placeholder: "Nhập mã Khách hàng",
@@ -577,6 +641,24 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                   </div>
                 </div>
               </>
+            )}
+
+            {readOnly ? (
+              <Input
+                label="Quyền điểm danh"
+                value={form.canCheckIn ? "Có" : "Không"}
+                onChange={() => undefined}
+                readOnly
+                position="left"
+              />
+            ) : (
+              <Radio
+                label="Quyền điểm danh"
+                name="canCheckIn"
+                options={yesNoOptions}
+                value={form.canCheckIn ? "yes" : "no"}
+                onChange={(value) => updateField("canCheckIn", value === "yes")}
+              />
             )}
           </Section>
           )}

@@ -1,0 +1,307 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+  min-width: 0;
+  min-height: calc(458px * var(--s));
+}
+
+.list-content,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.search-control {
+  max-width: 100%;
+}
+
+.table-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.level-table {
+  min-width: calc(900px * var(--s));
+}
+
+.detail-link {
+  display: inline-flex;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  vertical-align: middle;
+  border-radius: 50%;
+}
+
+.detail-link:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 3px;
+}
+
+.detail-link img {
+  width: 100%;
+  height: 100%;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-40);
+  align-items: start;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: calc(102px * var(--s)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-10);
+  min-width: 0;
+}
+
+.money-column .field {
+  grid-template-columns: calc(144px * var(--s)) minmax(0, 1fr);
+}
+
+.field > label,
+.field > .field-label,
+.statusLabel {
+  padding-top: var(--sp-10);
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.required-mark {
+  color: var(--color-red-500, #e53935);
+}
+
+.description-field > label {
+  padding-top: var(--sp-10);
+}
+
+.control {
+  position: relative;
+  min-width: 0;
+  max-width: calc(458px * var(--s));
+}
+
+.money-control :global(input) {
+  padding-right: calc(88px * var(--s));
+}
+
+.status-control {
+  display: flex;
+  align-items: center;
+  min-height: calc(40px * var(--s));
+}
+
+.unit {
+  position: absolute;
+  top: var(--sp-10);
+  right: var(--sp-12);
+  color: var(--color-gray-500);
+  font-size: var(--fs-16);
+  pointer-events: none;
+}
+
+.description {
+  max-width: calc(458px * var(--s));
+  height: calc(105px * var(--s));
+  min-height: calc(105px * var(--s));
+  resize: vertical;
+}
+
+.description-readonly {
+  height: calc(82px * var(--s));
+  min-height: calc(82px * var(--s));
+  resize: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: var(--sp-16);
+  margin-top: calc(50px * var(--s));
+}
+
+.retry-footer {
+  margin-top: var(--sp-24);
+}
+
+/* Tablet (768px - 1199.98px): bảng cuộn ngang, tiêu đề + nội dung hiện đầy đủ, không "..."; form 1 cột thoáng */
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
+  .search-control {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
+  }
+
+  .field,
+  .money-column .field {
+    grid-template-columns: calc(144px * var(--s)) minmax(0, 1fr);
+  }
+
+  .control,
+  .description {
+    max-width: 100%;
+  }
+
+  .control :global([class*="input-control"]) {
+    width: 100%;
+  }
+
+  .footer {
+    margin-top: var(--sp-24);
+  }
+
+  .level-table {
+    min-width: 0;
+  }
+
+  .level-table table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .level-table th,
+  .level-table td {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+/* Mobile (< 768px): đồng bộ card list + mobile-view-cards + mobile-sticky-pill */
+@media screen and (max-width: 767.98px) {
+  .card {
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    gap: var(--sp-16);
+  }
+
+  .list-content {
+    flex: 1;
+    gap: 12px;
+  }
+
+  .search-control {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .table-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-x: visible;
+  }
+
+  .level-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .level-table :global([class*="Table_cardValue"]) {
+    min-width: 0;
+  }
+
+  .level-table :global([class*="Status_status--"]) {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .level-table :global([class*="Status_status__text"]) {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .columns,
+  .column {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .control,
+  .description {
+    max-width: none;
+    width: 100%;
+  }
+
+  .control :global([class*="input-control"]) {
+    width: 100%;
+  }
+
+  .field,
+  .money-column .field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-04);
+  }
+
+  .field > label,
+  .field > .field-label,
+  .statusLabel {
+    padding-top: 0;
+  }
+
+  .money-control :global(input) {
+    padding-right: 76px;
+  }
+
+  .unit {
+    font-size: 14px;
+  }
+
+  .card:global(.mobile-view-cards) .field {
+    gap: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
+  }
+
+  .card:global(.mobile-view-cards) .column:last-child .field:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .card:global(.mobile-view-cards) .field > label,
+  .card:global(.mobile-view-cards) .field > .field-label,
+  .card:global(.mobile-view-cards) .statusLabel {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted, #7a8299);
+  }
+
+  .card:global(.mobile-view-cards) .status-control {
+    min-height: 0;
+  }
+
+  .card:global(.mobile-view-cards) .unit {
+    top: 0;
+    right: 0;
+    color: var(--color-text-muted, #7a8299);
+    font-size: 13px;
+  }
+
+  .card:global(.mobile-view-cards) .money-control :global(input) {
+    padding-right: 72px !important;
+  }
+
+  .card:global(.mobile-view-cards) .description-readonly {
+    height: auto;
+    min-height: 0;
+  }
+
+  .retry-footer {
+    margin-top: var(--sp-16);
+  }
+}

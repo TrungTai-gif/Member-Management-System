@@ -2,6 +2,14 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AdminForgotPasswordRequest } from '../models/AdminForgotPasswordRequest';
+import type { AdminForgotPasswordResponse } from '../models/AdminForgotPasswordResponse';
+import type { AdminResetPasswordRequest } from '../models/AdminResetPasswordRequest';
+import type { AdminResetPasswordResponse } from '../models/AdminResetPasswordResponse';
+import type { AdminVerifyResetOtpRequest } from '../models/AdminVerifyResetOtpRequest';
+import type { AdminVerifyResetOtpResponse } from '../models/AdminVerifyResetOtpResponse';
+import type { AdminVerifyResetTwoFactorRequest } from '../models/AdminVerifyResetTwoFactorRequest';
+import type { AdminVerifyResetTwoFactorResponse } from '../models/AdminVerifyResetTwoFactorResponse';
 import type { ChangePassRequest } from '../models/ChangePassRequest';
 import type { LoginRequest } from '../models/LoginRequest';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -65,6 +73,22 @@ export class AuthenticateService {
         });
     }
     /**
+     * @param loginCode
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiAuthenticateMemberQrImage(
+        loginCode: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Authenticate/member-qr-image/{loginCode}',
+            path: {
+                'loginCode': loginCode,
+            },
+        });
+    }
+    /**
      * @param requestBody
      * @returns any OK
      * @throws ApiError
@@ -87,6 +111,66 @@ export class AuthenticateService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/Authenticate/verify',
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns AdminForgotPasswordResponse OK
+     * @throws ApiError
+     */
+    public static postApiAuthenticateAdminForgotPassword(
+        requestBody?: AdminForgotPasswordRequest,
+    ): CancelablePromise<AdminForgotPasswordResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Authenticate/admin/forgot-password',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns AdminVerifyResetOtpResponse OK
+     * @throws ApiError
+     */
+    public static postApiAuthenticateAdminVerifyOtp(
+        requestBody?: AdminVerifyResetOtpRequest,
+    ): CancelablePromise<AdminVerifyResetOtpResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Authenticate/admin/verify-otp',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns AdminVerifyResetTwoFactorResponse OK
+     * @throws ApiError
+     */
+    public static postApiAuthenticateAdminVerify2Fa(
+        requestBody?: AdminVerifyResetTwoFactorRequest,
+    ): CancelablePromise<AdminVerifyResetTwoFactorResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Authenticate/admin/verify-2fa',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns AdminResetPasswordResponse OK
+     * @throws ApiError
+     */
+    public static postApiAuthenticateAdminResetPassword(
+        requestBody?: AdminResetPasswordRequest,
+    ): CancelablePromise<AdminResetPasswordResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Authenticate/admin/reset-password',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
 }

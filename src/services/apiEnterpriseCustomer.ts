@@ -9,7 +9,9 @@ import {
   withSignal,
 } from "./apiHelper";
 import { invalidateCategoryCache } from "./categoryCache";
-import { EnterpriseCustomerService } from "./generated";
+import { EnterpriseCustomerService, type MemberCsvImportResult } from "./generated";
+
+export type { MemberCsvImportResult };
 
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   // Thêm mới khách hàng doanh nghiệp qua service tự sinh
@@ -18,7 +20,7 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
       data
     );
-    if (result === false) throw new Error("Thêm khách hàng doanh nghiệp thất bại");
+    if ((result as unknown) === false) throw new Error("Thêm khách hàng doanh nghiệp thất bại");
     if (result && !result.loginCode && result.nameVi) {
       throw new ApiStatusError(result.nameVi, 400);
     }
@@ -160,5 +162,22 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
   } catch (error) {
     toast.error(`Xóa khách hàng doanh nghiệp ${loginCode} thất bại`);
     return handleApiError(error, "Xóa khách hàng doanh nghiệp thất bại");
+  }
+};
+
+/** Nhập danh sách doanh nghiệp từ file CSV (kích hoạt sau khi đóng phí & gửi VietQR nếu cấu hình). */
+export const importEnterpriseCsv = async (
+  file: File,
+  activateOnlyAfterPayment = true,
+  sendPaymentEmail = true,
+): Promise<MemberCsvImportResult> => {
+  try {
+    return await EnterpriseCustomerService.postApiEnterpriseCustomerImportCsv(
+      activateOnlyAfterPayment,
+      sendPaymentEmail,
+      { File: file },
+    );
+  } catch (error) {
+    return handleApiError(error, "Nhập file CSV doanh nghiệp thất bại.");
   }
 };

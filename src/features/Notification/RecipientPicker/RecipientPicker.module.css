@@ -9,6 +9,12 @@
   margin: 0;
 }
 
+@media (min-width: 1200px) {
+  .toolbar {
+    flex-wrap: wrap-reverse;
+  }
+}
+
 .error {
   color: var(--DC2626);
   font-family: var(--font);

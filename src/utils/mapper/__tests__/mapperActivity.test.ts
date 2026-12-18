@@ -94,5 +94,134 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
     expect(record.startsAt).toBe("");
     expect(record.endsAt).toBe("");
   });
+
+  test("1.4 Ánh xạ fileNames, trạng thái Registered (chưa check-in) và participants đầy đủ người được mời", () => {
+    const apiEvent: ApiEvent = {
+      eventId: 7,
+      eventTitle: "Đại hội HCA",
+      eventStart: "2026-06-15T08:00:00.000Z",
+      eventEnd: "2026-06-15T12:00:00.000Z",
+      fileNames: ["tai-lieu-dai-hoi.pdf"],
+      participants: [
+        {
+          memberCode: "DN01",
+          memberName: "Công ty A",
+          memberType: "Enterprise",
+          email: "a@co.vn",
+          status: "Attended",
+          checkedInAt: "2026-06-15T08:05:00.000Z",
+          registerDate: "2026-06-10T09:00:00.000Z",
+        },
+        {
+          memberCode: "DN02",
+          memberName: "Công ty B",
+          memberType: "Enterprise",
+          email: "b@co.vn",
+          status: "Registered",
+          registerDate: "2026-06-11T09:00:00.000Z",
+          checkedInAt: null,
+        },
+        {
+          memberCode: "DN03",
+          memberName: "Công ty C",
+          memberType: "Enterprise",
+          email: "c@co.vn",
+          status: "Invited",
+          isInvited: true,
+        },
+      ],
+      attendanceSummary: {
+        totalParticipants: 3,
+        invitedCount: 1,
+        registeredCount: 1,
+        attendedCount: 1,
+      },
+    };
+
+    const record = mapApiToActivity(apiEvent);
+    expect(record.attachment).toEqual({ name: "tai-lieu-dai-hoi.pdf" });
+    expect(record.fileNames).toEqual(["tai-lieu-dai-hoi.pdf"]);
+    expect(record.participants[0].attended).toBe(true);
+    expect(record.participants[0].checkedInAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+    expect(record.participants[1].attended).toBe(false);
+    expect(record.participants[1].status).toBe("registered");
+    expect(record.participants[2].attended).toBe(false);
+    expect(record.participants[2].status).toBe("invited");
+    expect(record.attendanceSummary?.totalParticipants).toBe(3);
+    expect(record.attendanceSummary?.attendedCount).toBe(1);
+  });
+
+  test("1.5 Không hiển thị email hoặc mã tạm vào Mã Khách hàng đối với người ngoài hệ thống", () => {
+    const apiEvent: ApiEvent = {
+      eventId: 8,
+      eventTitle: "Diễn đàn mở",
+      participants: [
+        {
+          memberCode: "nganxi7402@gmail.com",
+          memberName: "Ngân Trần",
+          memberType: "Khách ngoài",
+          email: "nganxi7402@gmail.com",
+          isExternal: true,
+          status: "Attended",
+          checkedInAt: "2026-12-13T07:19:00.000Z",
+        },
+        {
+          memberCode: "GUEST",
+          memberName: "Khách mời",
+          memberType: "External",
+          email: "guest@example.com",
+          isExternal: true,
+          status: "Invited",
+        },
+        {
+          memberCode: "BCH01",
+          memberName: "Lâm Nguyễn Hải Long",
+          memberType: "Ban chấp hành",
+          email: "long.lam@qtsc.com.vn",
+          isExternal: false,
+          status: "Declined",
+        },
+      ],
+    };
+
+    const record = mapApiToActivity(apiEvent);
+    expect(record.participants[0].code).toBe("");
+    expect(record.participants[0].email).toBe("nganxi7402@gmail.com");
+    expect(record.participants[1].code).toBe("");
+    expect(record.participants[1].email).toBe("guest@example.com");
+    expect(record.participants[0].id).not.toBe(record.participants[1].id);
+    expect(record.participants[2].code).toBe("BCH01");
+  });
+
+  test("mapApiToActivity giữ memberTypeLabel, isDeleted, isActive từ Event.participants", () => {
+    const apiEvent = {
+      eventId: 9,
+      eventTitle: "Hội nghị",
+      participants: [
+        {
+          memberCode: "CN275",
+          memberName: "Nguyễn Văn Đã Xóa",
+          memberType: "Individual",
+          memberTypeLabel: "Khách hàng cá nhân",
+          email: "cn275@example.test",
+          status: "Attended",
+          isDeleted: true,
+          isActive: false,
+        },
+      ],
+    } as unknown as ApiEvent;
+
+    const record = mapApiToActivity(apiEvent);
+    expect(record.participants[0]).toMatchObject({
+      code: "CN275",
+      name: "Nguyễn Văn Đã Xóa",
+      email: "cn275@example.test",
+      audience: "individual",
+      memberTypeLabel: "Khách hàng cá nhân",
+      isDeleted: true,
+      isActive: false,
+      attended: true,
+    });
+  });
 });
 

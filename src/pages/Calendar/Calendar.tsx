@@ -14,7 +14,11 @@ import {
   eventTypeStatus,
   monthOptions,
 } from "../../constants/meeting";
-import { getAttendees, getMeetings } from "../../services/apiMeeting";
+import {
+  getAttendees,
+  getMeetingDetail,
+  getMeetings,
+} from "../../services/apiMeeting";
 import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { getYearOptions, isDayInRange } from "../../utils/date";
@@ -145,7 +149,27 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
     [calendarEvents, selectedDate],
   );
 
-  const detail = items.find((m) => m.id === detailId) ?? null;
+  const [detailOverride, setDetailOverride] = useState<Meeting | null>(null);
+
+  useEffect(() => {
+    setDetailOverride(null);
+    if (!detailId) return;
+    const controller = new AbortController();
+    getMeetingDetail(detailId, controller.signal)
+      .then((fresh) => {
+        if (!controller.signal.aborted && fresh) setDetailOverride(fresh);
+      })
+      .catch(() => {
+        // Giữ dữ liệu hiện có từ danh sách tháng nếu chi tiết không khả dụng
+      });
+    return () => controller.abort();
+  }, [detailId]);
+
+  const listDetail = items.find((m) => m.id === detailId) ?? null;
+  const detail =
+    listDetail && detailOverride?.id === listDetail.id
+      ? detailOverride
+      : listDetail;
 
   return (
     <div className={styles.calendar}>

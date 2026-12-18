@@ -32,6 +32,7 @@ import {
   getListPartner,
 } from "../../../../services/apiPartner";
 import { Partner as PartnerType, PartnerType as PartnerKind } from "../../../../types/typesPartner";
+import { useMemberDeleteConfirm } from "../../../../hooks/useMemberDeleteConfirm";
 import { usePageSize } from "../../../../context/PageSizeContext";
 
 type PartnerRow = {
@@ -85,7 +86,12 @@ const Partner = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [partners, setPartners] = useState<PartnerType[]>([]);
-  const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const {
+    deleteCode,
+    deleteWarning,
+    openDeleteConfirm,
+    closeDeleteConfirm,
+  } = useMemberDeleteConfirm();
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [total, setTotal] = useState<number>(0);
@@ -115,18 +121,11 @@ const Partner = () => {
         state: { partnerType },
       });
     }
-    items.push(
-      {
-        key: "sponsor-history",
-        label: "Lịch sử tài trợ",
-        path: `/customers/partners/${loginCode}/sponsor-history`,
-      },
-      {
-        key: "fee-history",
-        label: "Lịch sử đóng hội phí",
-        path: `/customers/partners/${loginCode}/fee-history`,
-      },
-    );
+    items.push({
+      key: "sponsor-history",
+      label: "Lịch sử tài trợ",
+      path: `/customers/partners/${loginCode}/sponsor-history`,
+    });
     if (hasPermission("6.2")) {
       items.push({
         key: "delete",
@@ -258,7 +257,7 @@ const Partner = () => {
       console.error("Lỗi xóa đối tác:", err);
     } finally {
       setDeleting(false);
-      setDeleteCode(null);
+      closeDeleteConfirm();
     }
   };
 
@@ -412,7 +411,7 @@ const Partner = () => {
           items={getMenuItems(record.loginCode, record.partnerTypeCode)}
           onSelect={(key) => {
             if (key === "delete") {
-              setDeleteCode(record.loginCode);
+              void openDeleteConfirm(record.loginCode);
             }
           }}
         />
@@ -491,8 +490,9 @@ const Partner = () => {
         loading={deleting}
         type="danger"
         message={`Bạn có chắc chắn muốn xóa đối tác "${deleteCode}" không?`}
+        warningMessage={deleteWarning}
         onCancel={() => {
-          if (!deleting) setDeleteCode(null);
+          if (!deleting) closeDeleteConfirm();
         }}
         onConfirm={handleConfirmDelete}
       />

@@ -32,7 +32,9 @@ import {
   formatSendTime,
   getNotificationDisplayStatus,
   getRecipientCount,
+  isNotificationPending,
 } from "../../utils/notification";
+import { ApiStatusError } from "../../services/apiHelper";
 import { searchItems } from "../../utils/search";
 import type {
   MainContext,
@@ -121,6 +123,23 @@ const Notification: React.FC = () => {
     return () => controller.abort();
   }, [loadItems]);
 
+  // Tự động cập nhật danh sách mỗi 20s khi có thông báo đang chờ gửi / đang gửi
+  useEffect(() => {
+    const hasPendingOrSending = items.some(
+      (n) =>
+        n.channel === "email" &&
+        (n.rawStatus === "Pending" || n.rawStatus === "Sending"),
+    );
+    if (!hasPendingOrSending) return;
+
+    const timer = window.setInterval(() => {
+      getNotifications()
+        .then((next) => setItems(next))
+        .catch(() => undefined);
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [items]);
+
   // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -168,6 +187,13 @@ const Notification: React.FC = () => {
       toast.error(
         getErrorMessage(reason, "Không thể xóa thông báo. Vui lòng thử lại!"),
       );
+      if (
+        reason instanceof ApiStatusError &&
+        (reason.status === 400 || reason.status === 404)
+      ) {
+        setDeleteId(null);
+        void loadItems();
+      }
     } finally {
       setDeleting(false);
     }
@@ -212,22 +238,50 @@ const Notification: React.FC = () => {
       key: "status",
       title: "Trạng thái",
       width: "13%",
-      render: (_v, n) => (
-        <Status
-          text={notificationStatusLabel[getNotificationDisplayStatus(n, now)]}
-          status={notificationStatusType[getNotificationDisplayStatus(n, now)]}
-        />
-      ),
+      render: (_v, n) => {
+        const displayStatus = getNotificationDisplayStatus(n, now);
+        const raw = n.rawStatus?.trim().toLowerCase();
+        const rawFallbackText =
+          raw === "sending"
+            ? "Đang gửi"
+            : raw === "partialfailed"
+              ? "Gửi một phần"
+              : raw === "failed"
+                ? "Gửi thất bại"
+                : "";
+        const mappedStatus =
+          n.badgeColor === "green"
+            ? "success"
+            : n.badgeColor === "red" || raw === "failed"
+              ? "error"
+              : n.badgeColor === "yellow" ||
+                  n.badgeColor === "gray" ||
+                  raw === "sending" ||
+                  raw === "partialfailed"
+                ? "warning"
+                : notificationStatusType[displayStatus];
+        return (
+          <Status
+            text={
+              n.statusText ||
+              rawFallbackText ||
+              notificationStatusLabel[displayStatus]
+            }
+            status={mappedStatus}
+          />
+        );
+      },
     },
     {
       key: "actions",
       title: "Hành động",
       width: "10%",
       align: "center",
-      render: (_v, n) => (
-        <div className={styles.rowActions}>
-          {getNotificationDisplayStatus(n, now) === "unsent" &&
-            hasPermission("10.3") && (
+      render: (_v, n) => {
+        const canModify = isNotificationPending(n, now);
+        return (
+          <div className={styles.rowActions}>
+            {canModify && hasPermission("10.3") && (
               <button
                 type="button"
                 className={styles.iconButton}
@@ -238,8 +292,7 @@ const Notification: React.FC = () => {
                 <img src={editIcon} alt="" />
               </button>
             )}
-          {getNotificationDisplayStatus(n, now) === "sent" &&
-            hasPermission("10.1") && (
+            {!canModify && hasPermission("10.1") && (
               <button
                 type="button"
                 className={styles.iconButton}
@@ -249,19 +302,20 @@ const Notification: React.FC = () => {
                 <img src={infoIcon} alt="" />
               </button>
             )}
-          {hasPermission("10.2") && (
-            <button
-              type="button"
-              className={styles.iconButton}
-              disabled={deleting}
-              aria-label={`Xóa thông báo ${n.title}`}
-              onClick={() => setDeleteId(n.id)}
-            >
-              <img src={deleteIcon} alt="" />
-            </button>
-          )}
-        </div>
-      ),
+            {canModify && hasPermission("10.2") && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                disabled={deleting}
+                aria-label={`Xóa thông báo ${n.title}`}
+                onClick={() => setDeleteId(n.id)}
+              >
+                <img src={deleteIcon} alt="" />
+              </button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 

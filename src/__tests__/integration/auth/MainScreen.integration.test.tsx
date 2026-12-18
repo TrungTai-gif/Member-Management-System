@@ -716,4 +716,38 @@ describe("MainScreen: thanh hành động chung", () => {
       ).not.toBeInTheDocument(),
     );
   });
+
+  test("nút gạt trên Header chuyển đổi qua lại giữa theme Cam (Alta) và Đỏ HCA", async () => {
+    setupLayout(ALL_MAIN_PERMS, "/");
+    await waitForLayout();
+
+    const themeSwitch = await screen.findByRole("switch", {
+      name: /Chuyển đổi giao diện màu Cam và Đỏ HCA/i,
+    });
+    expect(themeSwitch).toHaveAttribute("aria-checked", "false");
+    expect(document.documentElement).toHaveAttribute("data-theme", "alta");
+    expect(
+      screen.getByAltText("Hội Tin học TP.HCM (HCA)"),
+    ).toBeInTheDocument();
+
+    userEvent.click(themeSwitch);
+    await waitFor(() =>
+      expect(themeSwitch).toHaveAttribute("aria-checked", "true"),
+    );
+    expect(document.documentElement).toHaveAttribute("data-theme", "hca");
+    expect(localStorage.getItem("hca-member-theme")).toBe("hca");
+    expect(
+      screen.getByAltText("Hội Tin học TP.HCM (HCA)"),
+    ).toBeInTheDocument();
+
+    userEvent.click(themeSwitch);
+    await waitFor(() =>
+      expect(themeSwitch).toHaveAttribute("aria-checked", "false"),
+    );
+    expect(document.documentElement).toHaveAttribute("data-theme", "alta");
+    expect(localStorage.getItem("hca-member-theme")).toBe("alta");
+    expect(
+      screen.getByAltText("Hội Tin học TP.HCM (HCA)"),
+    ).toBeInTheDocument();
+  });
 });

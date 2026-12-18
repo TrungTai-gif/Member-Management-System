@@ -17,7 +17,7 @@
 }
 
 .breadcrumb-link {
-  color: var(--color-gray-800);
+  color: var(--color-breadcrumb-link, var(--color-gray-800));
   font-family: var(--font);
   font-size: var(--fs-20);
   font-style: normal;
@@ -118,7 +118,7 @@
     font-size: var(--fs-17, 17px);
     font-weight: var(--fw-700);
     line-height: 1.25;
-    color: var(--color-orange-700, #803b03);
+    color: var(--color-heading, var(--color-orange-700, #803b03));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

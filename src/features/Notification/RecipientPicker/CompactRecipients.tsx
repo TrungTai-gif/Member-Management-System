@@ -13,6 +13,9 @@ type CompactRecipientsProps = {
   loading?: boolean;
   startIndex?: number;
   selectedIds: string[];
+  allSelected?: boolean;
+  someSelected?: boolean;
+  selectAllDisabled?: boolean;
   onToggle: (id: string) => void;
   onToggleAll: (checked: boolean) => void;
   emails: ExtraEmail[];
@@ -30,6 +33,9 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
   loading = false,
   startIndex = 0,
   selectedIds,
+  allSelected,
+  someSelected,
+  selectAllDisabled = false,
   onToggle,
   onToggleAll,
   emails,
@@ -38,8 +44,13 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
   allowExtraEmails = true,
 }) => {
   const allChecked =
-    attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
-  const someChecked = attendees.some((a) => selectedIds.includes(a.id));
+    allSelected !== undefined
+      ? allSelected
+      : attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
+  const someChecked =
+    someSelected !== undefined
+      ? someSelected
+      : attendees.some((a) => selectedIds.includes(a.id));
 
   const columns = useMemo<TableColumn<Attendee>[]>(
     () => [
@@ -49,6 +60,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
           <Checkbox
             checked={allChecked}
             indeterminate={someChecked && !allChecked}
+            disabled={selectAllDisabled || (loading && !allChecked && !someChecked)}
             onChange={(e) => onToggleAll(e.target.checked)}
           />
         ),
@@ -75,7 +87,16 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       { key: "email", title: "Email", dataIndex: "email" },
       { key: "memberType", title: "Loại thành viên", dataIndex: "memberType" },
     ],
-    [startIndex, allChecked, someChecked, selectedIds, onToggle, onToggleAll],
+    [
+      startIndex,
+      allChecked,
+      someChecked,
+      selectAllDisabled,
+      loading,
+      selectedIds,
+      onToggle,
+      onToggleAll,
+    ],
   );
 
   const update = (index: number, patch: Partial<ExtraEmail>) =>
@@ -136,7 +157,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
               type="button"
               className={styles.add}
               onClick={() =>
-                onEmailsChange([...emails, { value: "", checked: false }])
+                onEmailsChange([...emails, { value: "", checked: true }])
               }
             >
               <span className={styles.plus}>+</span> Thêm email

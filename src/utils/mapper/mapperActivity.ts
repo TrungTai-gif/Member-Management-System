@@ -1,17 +1,25 @@
 import type {
   ActivityGuest,
   ActivityParticipant,
+  ActivityParticipantStatus,
   ActivityRecord,
   ActivityValues,
   Audience,
 } from "../../types/typesActivity";
 import type {
   Event as ApiEvent,
+  EventParticipantItem as ApiEventParticipantItem,
   JoinEvent as ApiJoinEvent,
 } from "../../services/generated";
 
 // Cấu trúc Event nhận từ Backend Swagger OpenAPI
 export type ActivityBackendDto = ApiEvent;
+
+type EventParticipantApiItem = ApiEventParticipantItem & {
+  memberTypeLabel?: string | null;
+  isDeleted?: boolean;
+  isActive?: boolean;
+};
 
 // Cấu trúc người tham gia trả về từ Backend Swagger OpenAPI
 export type ActivityJoinBackendDto = ApiJoinEvent;
@@ -70,22 +78,34 @@ export const mapFormToApiActivity = (
   values: ActivityValues,
   eventId = 0,
   eventOrganizer = "",
-): ActivityMutationDto => ({
-  eventId,
-  eventTitle: values.name.trim(),
-  eventStart: formatApiDateTime(values.startsAt),
-  eventEnd: formatApiDateTime(values.endsAt),
-  eventOrganizer: eventOrganizer.trim(),
-  eventLocation: values.location.trim(),
-  eventAbstraction: values.content.trim(),
-  eventOptions: [
-    ...values.audience,
-    ...values.guests
-      .filter((guest) => guest.name.trim() && guest.email.trim())
-      .map(encodeGuest),
-  ],
-  joinEvents: [],
-});
+): ActivityMutationDto => {
+  const cleanedExternalEmails = Array.from(
+    new Set(
+      (values.externalEmails ?? [])
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+  return {
+    eventId,
+    eventTitle: values.name.trim(),
+    eventStart: formatApiDateTime(values.startsAt),
+    eventEnd: formatApiDateTime(values.endsAt),
+    eventOrganizer: eventOrganizer.trim(),
+    eventLocation: values.location.trim(),
+    eventAbstraction: values.content.trim(),
+    eventOptions: [
+      ...values.audience,
+      ...values.guests
+        .filter((guest) => guest.name.trim() && guest.email.trim())
+        .map(encodeGuest),
+    ],
+    joinEvents: [],
+    ...(cleanedExternalEmails.length > 0
+      ? { externalEmails: cleanedExternalEmails }
+      : {}),
+  };
+};
 
 // Đoán nhóm đối tượng từ loại thành viên backend trả về; không khớp thì xếp "individual".
 const toAudience = (memberType: unknown): Audience => {
@@ -115,21 +135,165 @@ const toAudience = (memberType: unknown): Audience => {
   return "individual";
 };
 
+const normalizeParticipantStatus = (
+  rawStatus?: string | null,
+  hasCheckedIn = false,
+): ActivityParticipantStatus | null => {
+  if (hasCheckedIn) return "attended";
+  const text = String(rawStatus ?? "").trim().toLowerCase();
+  if (!text) return null;
+  if (
+    text === "attended" ||
+    text === "checkedin" ||
+    text === "checked_in" ||
+    text === "participated" ||
+    text === "joined" ||
+    text.includes("đã tham gia") ||
+    text === "tham gia"
+  ) {
+    return "attended";
+  }
+  if (
+    text === "declined" ||
+    text === "absent" ||
+    text === "notparticipated" ||
+    text === "rejected" ||
+    text.includes("không tham gia") ||
+    text.includes("từ chối")
+  ) {
+    return "declined";
+  }
+  if (
+    text === "registered" ||
+    text === "confirmed" ||
+    text.includes("đã đăng ký") ||
+    text.includes("đã xác nhận")
+  ) {
+    return "registered";
+  }
+  if (
+    text === "invited" ||
+    text === "notresponded" ||
+    text === "not_responded" ||
+    text === "pending" ||
+    text.includes("chưa phản hồi") ||
+    text.includes("được mời")
+  ) {
+    return "invited";
+  }
+  return null;
+};
+
+const isExternalParticipant = (
+  isExternal?: boolean,
+  memberType?: string | null,
+  rawCode = "",
+) => {
+  if (isExternal) return true;
+  if (rawCode.includes("@")) return true;
+  const normalizedType = String(memberType ?? "").trim().toLowerCase();
+  return (
+    normalizedType.includes("khách ngoài") ||
+    normalizedType.includes("ngoài hệ thống") ||
+    normalizedType === "external" ||
+    normalizedType === "guest"
+  );
+};
+
+// Chuyển EventParticipantItem (BE trả cả người được mời + người đăng ký/check-in) sang Frontend.
+const mapParticipantItem = (
+  item: EventParticipantApiItem,
+  eventId: number | undefined,
+  index: number,
+): ActivityParticipant => {
+  const rawCode = item.memberCode?.trim() ?? "";
+  const email =
+    item.email?.trim() || (rawCode.includes("@") ? rawCode : "");
+  const code = isExternalParticipant(item.isExternal, item.memberType, rawCode)
+    ? ""
+    : rawCode;
+  const checkedInAt = formatLocalDateTime(item.checkedInAt);
+  const registeredAt = formatLocalDateTime(item.registerDate);
+  const resolvedStatus =
+    normalizeParticipantStatus(item.status, Boolean(checkedInAt)) ?? "invited";
+  const attended = resolvedStatus === "attended";
+  const resolvedMemberType =
+    item.memberType?.trim() || item.memberTypeLabel?.trim() || "";
+  return {
+    id: `${eventId ?? "event"}-${rawCode || email || index}`,
+    code,
+    name: item.memberName?.trim() ?? "",
+    email,
+    audience: toAudience(resolvedMemberType),
+    attended,
+    joinedAt: checkedInAt || (attended ? registeredAt : ""),
+    registeredAt,
+    checkedInAt,
+    ...(item.checkedInBy?.trim()
+      ? { checkedInBy: item.checkedInBy.trim() }
+      : {}),
+    ...(item.memberType?.trim()
+      ? { memberType: item.memberType.trim() }
+      : {}),
+    ...(item.memberTypeLabel?.trim()
+      ? { memberTypeLabel: item.memberTypeLabel.trim() }
+      : {}),
+    ...(item.isDeleted !== undefined ? { isDeleted: Boolean(item.isDeleted) } : {}),
+    ...(item.isActive !== undefined ? { isActive: Boolean(item.isActive) } : {}),
+    ...(item.isExternal !== undefined ? { isExternal: Boolean(item.isExternal) } : {}),
+    ...(item.phone?.trim() ? { phone: item.phone.trim() } : {}),
+    status: resolvedStatus,
+    isInvited: item.isInvited,
+  };
+};
+
+const isUpcomingEvent = (
+  eventStart?: string | null,
+  eventEnd?: string | null,
+  now = Date.now(),
+): boolean => {
+  const start = Date.parse(eventStart ?? "");
+  const end = Date.parse(eventEnd ?? "");
+  if (Number.isFinite(end) && end <= now) return false;
+  if (Number.isFinite(start) && start <= now) return false;
+  return true;
+};
+
 // Chuyển một bản ghi đăng ký tham gia của Backend sang người tham gia ở Frontend.
 const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
+  isUpcoming = false,
 ): ActivityParticipant => {
-  const code = join.memberCode?.trim() ?? "";
-  const joinedAt = formatLocalDateTime(join.registerDate);
+  const rawCode = join.memberCode?.trim() ?? "";
+  const isEmailCode = rawCode.includes("@");
+  const code = isEmailCode ? "" : rawCode;
+  const email = isEmailCode ? rawCode : "";
+  const checkedInAt = formatLocalDateTime(join.checkedInAt);
+  const registeredAt = formatLocalDateTime(join.registerDate);
+  const hasExplicitStatus = Boolean(
+    join.status?.trim() || join.checkedInAt?.trim(),
+  );
+  const resolvedStatus: ActivityParticipantStatus = hasExplicitStatus
+    ? (normalizeParticipantStatus(join.status, Boolean(checkedInAt)) ??
+        "registered")
+    : registeredAt
+      ? isUpcoming
+        ? "registered"
+        : "attended"
+      : "invited";
+  const attended = resolvedStatus === "attended";
   return {
-    id: `${join.eventId ?? "event"}-${code || index}`,
+    id: `${join.eventId ?? "event"}-${rawCode || index}`,
     code,
     name: "",
-    email: "",
+    email,
     audience: toAudience(undefined),
-    attended: Boolean(joinedAt),
-    joinedAt,
+    attended,
+    joinedAt: checkedInAt || registeredAt,
+    registeredAt,
+    checkedInAt,
+    status: resolvedStatus,
   };
 };
 
@@ -177,6 +341,25 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
     const guest = decodeGuest(option, data.eventId, index);
     return guest ? [guest] : [];
   });
+  const fileNames = (data.fileNames ?? [])
+    .map((file) => file?.trim())
+    .filter((file): file is string => Boolean(file));
+  const isUpcoming = isUpcomingEvent(data.eventStart, data.eventEnd);
+  const participants = Array.isArray(data.participants)
+    ? data.participants.map((item, index) =>
+        mapParticipantItem(item, data.eventId, index),
+      )
+    : (data.joinEvents ?? []).map((join, index) =>
+        mapJoinToParticipant(join, index, isUpcoming),
+      );
+
+  const externalEmails = (data.externalEmails ?? [])
+    .map((email) => email?.trim())
+    .filter((email): email is string => Boolean(email));
+  const externalEmailsNotified = (data.externalEmailsNotified ?? [])
+    .map((email) => email?.trim())
+    .filter((email): email is string => Boolean(email));
+
   return {
     id: String(data.eventId),
     organizer: data.eventOrganizer ?? "",
@@ -188,8 +371,14 @@ export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
     audience: options.filter(
       (option) => !option.startsWith(GUEST_PREFIX),
     ) as Audience[],
-    attachment: null,
+    attachment: fileNames.length > 0 ? { name: fileNames[0] } : null,
+    fileNames,
+    ...(externalEmails.length > 0 ? { externalEmails } : {}),
+    ...(externalEmailsNotified.length > 0 ? { externalEmailsNotified } : {}),
+    ...(data.attendanceSummary !== undefined
+      ? { attendanceSummary: data.attendanceSummary }
+      : {}),
     guests,
-    participants: (data.joinEvents ?? []).map(mapJoinToParticipant),
+    participants,
   };
 };

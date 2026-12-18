@@ -2,18 +2,21 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { ExecutiveCsvImportResult } from '../models/ExecutiveCsvImportResult';
+import type { ExecutiveSourceLookupItem } from '../models/ExecutiveSourceLookupItem';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class MemberService {
     /**
      * @param formData
-     * @returns any OK
+     * @returns string OK
      * @throws ApiError
      */
     public static postApiMember(
         formData?: {
             OperationStatus?: boolean;
+            CanCheckIn?: boolean;
             LeaderGender?: boolean;
             AvatarImage?: Blob;
             CardCode?: string;
@@ -22,6 +25,8 @@ export class MemberService {
             FullName?: string;
             Gender?: boolean;
             LoginCode?: string;
+            SourceMemberLoginCode?: string;
+            MemberType?: number;
             OrganisationName?: string;
             OrganisationRole?: string;
             Phone?: string;
@@ -30,10 +35,46 @@ export class MemberService {
             AvatarUrl?: string;
             Password?: string;
         },
-    ): CancelablePromise<any> {
+    ): CancelablePromise<string> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/Member',
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+    /**
+     * @param keyword
+     * @param limit
+     * @returns ExecutiveSourceLookupItem OK
+     * @throws ApiError
+     */
+    public static getApiMemberLookupSource(
+        keyword?: string,
+        limit: number = 20,
+    ): CancelablePromise<Array<ExecutiveSourceLookupItem>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Member/lookup-source',
+            query: {
+                'keyword': keyword,
+                'limit': limit,
+            },
+        });
+    }
+    /**
+     * @param formData
+     * @returns ExecutiveCsvImportResult OK
+     * @throws ApiError
+     */
+    public static postApiMemberImportCsv(
+        formData?: {
+            File?: Blob;
+        },
+    ): CancelablePromise<ExecutiveCsvImportResult> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Member/import-csv',
             formData: formData,
             mediaType: 'multipart/form-data',
         });
@@ -118,6 +159,7 @@ export class MemberService {
         code: string,
         formData?: {
             OperationStatus?: boolean;
+            CanCheckIn?: boolean;
             LeaderGender?: boolean;
             AvatarImage?: Blob;
             CardCode?: string;
@@ -126,6 +168,8 @@ export class MemberService {
             FullName?: string;
             Gender?: boolean;
             LoginCode?: string;
+            SourceMemberLoginCode?: string;
+            MemberType?: number;
             OrganisationName?: string;
             OrganisationRole?: string;
             Phone?: string;

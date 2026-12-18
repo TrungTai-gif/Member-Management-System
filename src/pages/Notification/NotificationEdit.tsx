@@ -14,7 +14,7 @@ import {
 import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
 import { getErrorMessage } from "../../utils/errorMessage";
 import {
-  getNotificationDisplayStatus,
+  isNotificationPending,
   toNotificationFormValues,
 } from "../../utils/notification";
 import { toast } from "../../utils/toast";
@@ -100,15 +100,28 @@ const NotificationEdit: React.FC = () => {
     );
   }
 
-  if (getNotificationDisplayStatus(item, Date.now()) === "sent") {
+  if (!isNotificationPending(item, Date.now())) {
+    const isSending = item.rawStatus?.trim().toLowerCase() === "sending";
     return (
-      <div className={styles.page}>
+      <div className={`${styles.page} not-found-card`}>
         <h1 className="h1">Chỉnh sửa thông báo</h1>
-        <p role="status">Thông báo đã gửi không thể chỉnh sửa.</p>
-        <Button
-          text="Xem chi tiết"
-          onClick={() => navigate(notificationRoutes.detail(id))}
-        />
+        <p className="not-found-message" role="status">
+          {isSending
+            ? "Thông báo đang gửi không thể chỉnh sửa."
+            : "Thông báo đã gửi không thể chỉnh sửa."}
+        </p>
+        <div className={`not-found-actions ${styles.sentActions}`}>
+          <Button
+            text="Quay lại"
+            primary={false}
+            onClick={() => goBack(notificationRoutes.list)}
+          />
+          <Button
+            text="Xem chi tiết"
+            className={styles.detailActionButton}
+            onClick={() => navigate(notificationRoutes.detail(id))}
+          />
+        </div>
       </div>
     );
   }

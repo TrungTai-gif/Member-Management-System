@@ -1,5 +1,6 @@
 @value input-field, input-label from "../../../components/Input/Input.module.css";
 @value radio-field, radio-label from "../../../components/Radio/Radio.module.css";
+@value select-field, select-label from "../../../components/Select/Select.module.css";
 
 /* Chỉ giữ bố trí cột và phần tải ảnh riêng của Committee. */
 .columns {
@@ -22,12 +23,14 @@
 }
 
 .create-fields :global(.input-field),
-.create-fields :global(.radio-field) {
+.create-fields :global(.radio-field),
+.create-fields :global(.select-field) {
   gap: 0;
 }
 
 .create-fields .personal :global(.input-label),
-.create-fields .personal :global(.radio-label) {
+.create-fields .personal :global(.radio-label),
+.create-fields .personal :global(.select-label) {
   flex-basis: calc(183px * var(--s));
   width: calc(183px * var(--s));
 }
@@ -167,5 +170,10 @@
   .columns,
   .column {
     gap: 12px;
+  }
+
+  .create-fields .personal :global(.select-label) {
+    flex-basis: 100%;
+    width: 100%;
   }
 }

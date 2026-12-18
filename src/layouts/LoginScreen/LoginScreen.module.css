@@ -23,10 +23,12 @@
 }
 
 .logo {
-  width: calc(178px * var(--s));
-  aspect-ratio: 80 / 97;
+  width: calc(300px * var(--s));
+  max-width: 85%;
+  aspect-ratio: auto;
   height: auto;
-  margin-bottom: calc(64px * var(--s));
+  object-fit: contain;
+  margin-bottom: calc(44px * var(--s));
 }
 
 .heading {
@@ -90,6 +92,7 @@
 
 .iconApp {
   display: none;
+  filter: var(--brand-icon-filter, none);
 }
 
 .authInput {
@@ -119,7 +122,7 @@
 }
 
 .authInput :global(.input-element)::placeholder {
-  color: var(--color-gray-200);
+  color: var(--color-placeholder, var(--color-gray-200));
 }
 
 .eyeBtn {
@@ -242,12 +245,12 @@
   .left {
     flex: 1 0 auto;
     width: 100%;
-    padding: clamp(96px, 14svh, 190px) var(--sp-32) var(--sp-32);
+    padding: clamp(72px, 11svh, 150px) var(--sp-32) var(--sp-32);
   }
 
   .logo {
-    width: 112px;
-    margin-bottom: 48px;
+    width: 240px;
+    margin-bottom: 36px;
   }
 
   .heading {
@@ -364,8 +367,8 @@
   }
 
   .logo {
-    width: 85px;
-    margin-bottom: 52px;
+    width: min(210px, 62vw);
+    margin-bottom: 28px;
   }
 
   .heading {

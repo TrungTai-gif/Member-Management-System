@@ -141,6 +141,8 @@
 
 .note {
   color: var(--color-orange-700);
+  font-family: var(--font);
+  font-size: var(--fs-16);
   font-style: italic;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -155,7 +157,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-10) var(--sp-18, 18px);
-  font-size: var(--fs-14);
+  font-size: var(--fs-16);
 }
 
 .detailItem {
@@ -170,12 +172,13 @@
 }
 
 .detailLabel {
-  font-size: var(--fs-12);
+  font-size: var(--fs-16);
   font-weight: var(--fw-700);
   color: var(--color-orange-600, #bf5805);
 }
 
 .detailValue {
+  font-size: var(--fs-16);
   color: var(--color-gray-700);
   line-height: 1.45;
   white-space: normal;
@@ -302,7 +305,8 @@
     font-size: 1.3rem;
   }
 
-  .detailValue {
+  .detailValue,
+  .note {
     font-size: var(--fs-14);
   }
 }

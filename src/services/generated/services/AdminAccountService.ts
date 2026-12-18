@@ -2,13 +2,15 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AdminAccount } from '../models/AdminAccount';
+import type { AdminEmailCheckResult } from '../models/AdminEmailCheckResult';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class AdminAccountService {
     /**
      * @param formData
-     * @returns any OK
+     * @returns AdminAccount OK
      * @throws ApiError
      */
     public static postApiAdminAccount(
@@ -29,7 +31,7 @@ export class AdminAccountService {
             PendingTwoFactorSecretEncrypted?: string;
             PendingTwoFactorExpiresAt?: string;
         },
-    ): CancelablePromise<any> {
+    ): CancelablePromise<AdminAccount> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/AdminAccount',
@@ -38,10 +40,10 @@ export class AdminAccountService {
         });
     }
     /**
-     * @returns any OK
+     * @returns AdminAccount OK
      * @throws ApiError
      */
-    public static getApiAdminAccount(): CancelablePromise<any> {
+    public static getApiAdminAccount(): CancelablePromise<Array<AdminAccount>> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/AdminAccount',
@@ -50,7 +52,7 @@ export class AdminAccountService {
     /**
      * @param userName
      * @param formData
-     * @returns any OK
+     * @returns AdminAccount OK
      * @throws ApiError
      */
     public static putApiAdminAccount(
@@ -72,7 +74,7 @@ export class AdminAccountService {
             PendingTwoFactorSecretEncrypted?: string;
             PendingTwoFactorExpiresAt?: string;
         },
-    ): CancelablePromise<any> {
+    ): CancelablePromise<AdminAccount> {
         return __request(OpenAPI, {
             method: 'PUT',
             url: '/api/AdminAccount/{userName}',
@@ -85,12 +87,12 @@ export class AdminAccountService {
     }
     /**
      * @param userName
-     * @returns any OK
+     * @returns string OK
      * @throws ApiError
      */
     public static deleteApiAdminAccount(
         userName: string,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<string> {
         return __request(OpenAPI, {
             method: 'DELETE',
             url: '/api/AdminAccount/{userName}',
@@ -100,13 +102,32 @@ export class AdminAccountService {
         });
     }
     /**
+     * @param email
+     * @param excludeUserName
+     * @returns AdminEmailCheckResult OK
+     * @throws ApiError
+     */
+    public static getApiAdminAccountCheckEmail(
+        email?: string,
+        excludeUserName?: string,
+    ): CancelablePromise<AdminEmailCheckResult> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/AdminAccount/check-email',
+            query: {
+                'email': email,
+                'excludeUserName': excludeUserName,
+            },
+        });
+    }
+    /**
      * @param userName
-     * @returns any OK
+     * @returns AdminAccount OK
      * @throws ApiError
      */
     public static getApiAdminAccountByusername(
         userName: string,
-    ): CancelablePromise<any> {
+    ): CancelablePromise<AdminAccount> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/AdminAccount/byusername/{userName}',

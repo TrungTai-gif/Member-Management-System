@@ -11,6 +11,7 @@ type ModalProps = {
   footer?: React.ReactNode; // Vùng nút ở cuối (Đóng, Chỉnh sửa...)
   mobileSheet?: boolean;
   className?: string;
+  overlayClassName?: string;
 };
 
 /** Khung popup dùng chung: nền mờ, nút X, bấm nền hoặc phím Esc để đóng */
@@ -22,6 +23,7 @@ const Modal: React.FC<ModalProps> = ({
   footer,
   mobileSheet = false,
   className = "",
+  overlayClassName = "",
 }) => {
   const { sheetStyle, touchHandlers, reset } = useBottomSheetDrag({
     enabled: mobileSheet,
@@ -46,7 +48,11 @@ const Modal: React.FC<ModalProps> = ({
 
   return createPortal(
     <div
-      className={[styles.modal__overlay, mobileSheet ? styles.sheetOverlay : ""]
+      className={[
+        styles.modal__overlay,
+        mobileSheet ? styles.sheetOverlay : "",
+        overlayClassName,
+      ]
         .filter(Boolean)
         .join(" ")}
       onClick={onClose}

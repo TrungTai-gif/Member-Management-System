@@ -84,10 +84,20 @@ const setupActivityApi = (
   const records: EventDto[] = JSON.parse(JSON.stringify(initial));
   const reads: URL[] = [],
     counts: URL[] = [],
-    searches: URL[] = [];
+    searches: URL[] = [],
+    detailReads: number[] = [];
   const posts: EventDto[] = [],
     puts: Array<{ id: number; body: EventDto }> = [],
-    deletes: number[] = [];
+    deletes: number[] = [],
+    uploads: Array<{ id: number; files: string[] }> = [],
+    downloads: Array<{ id: number; fileName: string }> = [],
+    fileDeletes: Array<{ id: number; fileName: string }> = [],
+    invitations: Array<{
+      id: number;
+      externalEmails?: string[] | null;
+      publicBaseUrl?: string | null;
+    }> = [],
+    qrScans: Array<{ id: number; qrToken: string }> = [];
   const filtered = (request: Request, from: string, to: string) => {
     const keyword =
       new URL(request.url).searchParams.get("searchText") || "___@_@___";
@@ -127,10 +137,66 @@ const setupActivityApi = (
       searches.push(new URL(request.url));
       return HttpResponse.json(members);
     }),
-    http.get("/api/Event/:id", () => {
-      throw new Error(
-        "Activity detail must use the paged lookup, not GET /Event/:id",
-      );
+    http.get("/api/Event/:id", ({ params }) => {
+      const id = Number(params.id);
+      detailReads.push(id);
+      const found = records.find((item) => item.eventId === id);
+      if (!found) {
+        return HttpResponse.json(
+          { message: "Hoạt động không tồn tại" },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json(found);
+    }),
+    http.post("/api/Event/:eventId/files", async ({ params, request }) => {
+      const id = Number(params.eventId);
+      const formData = await request.formData();
+      const files: string[] = [];
+      formData.forEach((value) => {
+        if (
+          typeof value === "object" &&
+          value !== null &&
+          "name" in value &&
+          typeof (value as File).name === "string" &&
+          (value as File).name
+        ) {
+          files.push((value as File).name);
+        }
+      });
+      uploads.push({ id, files });
+      const found = records.find((item) => item.eventId === id);
+      if (found) {
+        found.fileNames = Array.from(
+          new Set([...(found.fileNames ?? []), ...files]),
+        );
+      }
+      return HttpResponse.json(found?.fileNames ?? files, { status: 200 });
+    }),
+    http.get("/api/Event/download/:eventId/:fileName", ({ params }) => {
+      const id = Number(params.eventId);
+      const fileName = decodeURIComponent(String(params.fileName ?? ""));
+      downloads.push({ id, fileName });
+      const found = records.find((item) => item.eventId === id);
+      if (!found || !found.fileNames?.includes(fileName)) {
+        return new HttpResponse("Not found", { status: 404 });
+      }
+      return new HttpResponse(new Blob([`file:${fileName}`]), {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    }),
+    http.delete("/api/Event/:eventId/files/:fileName", ({ params }) => {
+      const id = Number(params.eventId);
+      const fileName = decodeURIComponent(String(params.fileName ?? ""));
+      fileDeletes.push({ id, fileName });
+      const found = records.find((item) => item.eventId === id);
+      if (found) {
+        found.fileNames = (found.fileNames ?? []).filter(
+          (name) => name !== fileName,
+        );
+      }
+      return HttpResponse.json(found?.fileNames ?? []);
     }),
     http.post("/api/Event", async ({ request }) => {
       const body = (await request.json()) as EventDto;
@@ -138,6 +204,7 @@ const setupActivityApi = (
       const saved = {
         ...body,
         eventId: Math.max(0, ...records.map((item) => item.eventId || 0)) + 1,
+        fileNames: body.fileNames ?? [],
       };
       records.unshift(saved);
       return HttpResponse.json(saved, { status: 201 });
@@ -163,8 +230,85 @@ const setupActivityApi = (
       records.splice(index, 1);
       return HttpResponse.json(true);
     }),
+    http.post(
+      "/api/Event/:eventId/send-invitations",
+      async ({ params, request }) => {
+        const id = Number(params.eventId);
+        const body = (await request.json()) as {
+          externalEmails?: string[];
+          publicBaseUrl?: string;
+        };
+        invitations.push({
+          id,
+          externalEmails: body.externalEmails ?? [],
+          publicBaseUrl: body.publicBaseUrl ?? null,
+        });
+        const count = body.externalEmails?.length ?? 0;
+        return HttpResponse.json({
+          targetId: id,
+          targetType: "Event",
+          totalTargeted: count,
+          sentCount: count,
+          skippedOrFailedCount: 0,
+        });
+      },
+    ),
+    http.post("/api/Event/:eventId/check-in-qr", async ({ params, request }) => {
+      const id = Number(params.eventId);
+      const body = (await request.json()) as { qrToken?: string };
+      const qrToken = String(body.qrToken || "").trim();
+      qrScans.push({ id, qrToken });
+      if (qrToken === "BAD_400") {
+        return HttpResponse.json(
+          { message: "Mã QR không hợp lệ hoặc đã hết hạn." },
+          { status: 400 },
+        );
+      }
+      if (qrToken === "FORBIDDEN_403") {
+        return HttpResponse.json(
+          { message: "Bạn không có quyền điểm danh sự kiện này." },
+          { status: 403 },
+        );
+      }
+      if (qrToken === "DUP_TOKEN") {
+        return HttpResponse.json({
+          success: true,
+          alreadyCheckedIn: true,
+          eventId: id,
+          participantName: "Công ty Đã Check-in",
+          memberTypeLabel: "Khách hàng doanh nghiệp",
+          checkedInAt: "2026-06-15T08:15:00.000Z",
+          checkedInBy: "BCH01",
+          message: "Hội viên đã điểm danh lúc 08:15 trước đó.",
+        });
+      }
+      return HttpResponse.json({
+        success: true,
+        alreadyCheckedIn: false,
+        eventId: id,
+        participantName: "Nguyễn Văn An",
+        memberTypeLabel: "Khách hàng doanh nghiệp",
+        checkedInAt: "2026-06-15T08:30:00.000Z",
+        checkedInBy: "Trần Quản Trị",
+        message: "Điểm danh thành công.",
+      });
+    }),
   );
-  return { records, reads, counts, searches, posts, puts, deletes };
+  return {
+    records,
+    reads,
+    detailReads,
+    counts,
+    searches,
+    posts,
+    puts,
+    deletes,
+    uploads,
+    downloads,
+    fileDeletes,
+    invitations,
+    qrScans,
+  };
 };
 let api: ReturnType<typeof setupActivityApi>;
 beforeEach(() => {
@@ -207,6 +351,10 @@ const fillCreate = async (name = "Hoạt động vừa tạo") => {
   fireEvent.change(screen.getByLabelText(/^Thời gian kết thúc/), {
     target: { value: "2090-01-15T12:00" },
   });
+  await paste(
+    screen.getByRole("textbox", { name: /^Địa điểm/ }),
+    "Hội trường HCA",
+  );
   await chooseAudience();
 };
 const openDelete = async (name = "Hoạt động tích hợp 1") => {
@@ -532,7 +680,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     );
     await fillCreate("  Hoạt động vừa tạo  ");
     await paste(
-      screen.getByRole("textbox", { name: "Địa điểm" }),
+      screen.getByRole("textbox", { name: /^Địa điểm/ }),
       "  Phòng A  ",
     );
     await chooseAudience("Tất cả");
@@ -571,6 +719,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       eventAbstraction: "",
       eventOptions: [
         "committee",
+        "unit",
         "individual",
         "business-partner",
         "individual-partner",
@@ -612,6 +761,7 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     expect(
       screen.getByText("Vui lòng nhập tên hoạt động."),
     ).toBeInTheDocument();
+    expect(screen.getByText("Vui lòng nhập địa điểm.")).toBeInTheDocument();
     expect(
       screen.getByText("Vui lòng chọn đối tượng được tham gia."),
     ).toBeInTheDocument();
@@ -620,9 +770,13 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
       screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
       "Đã sửa",
     );
+    await paste(screen.getByRole("textbox", { name: /^Địa điểm/ }), "Phòng B");
     await chooseAudience();
     expect(
       screen.queryByText("Vui lòng nhập tên hoạt động."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Vui lòng nhập địa điểm."),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText("Vui lòng chọn đối tượng được tham gia."),
@@ -638,6 +792,10 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await paste(
       screen.getByRole("textbox", { name: /^Tên hoạt động/ }),
       "Thiếu thời gian",
+    );
+    await paste(
+      screen.getByRole("textbox", { name: /^Địa điểm/ }),
+      "Phòng C",
     );
     await chooseAudience();
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
@@ -721,10 +879,8 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     await findRow("Hoạt động vừa tạo");
     expect(api.posts[0].eventOptions).toEqual(["committee"]);
   });
-  test("DETAIL: resolves past 1000 records and displays readonly content instead of a fake editable form", async () => {
-    api = setupActivityApi(
-      Array.from({ length: 1001 }, (_, index) => makeEvent(index + 1)),
-    );
+  test("DETAIL: loads activity directly via GET /api/Event/:id without scanning paged lists", async () => {
+    api = setupActivityApi([makeEvent(1001)]);
     mountActivity("/activities/1001");
     expect(
       await within(
@@ -744,10 +900,8 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
         .getAllByRole("textbox")
         .every((field) => field.getAttribute("aria-readonly") === "true"),
     ).toBe(true);
-    expect(api.reads.map((url) => url.pathname)).toEqual([
-      "/api/Event/events/1900-01-01/2999-12-31/1/1000",
-      "/api/Event/events/1900-01-01/2999-12-31/2/1000",
-    ]);
+    expect(api.detailReads).toEqual([1001]);
+    expect(api.reads).toEqual([]);
     expect(
       screen.queryByRole("button", { name: "Cập nhật" }),
     ).not.toBeInTheDocument();
@@ -1093,15 +1247,20 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     expect(screen.getByRole("main")).toHaveTextContent(
       /Tổng số Khách hàng\s*9/,
     );
-    expect(api.reads).toHaveLength(1);
+    expect(api.detailReads).toEqual([1]);
+    expect(api.reads).toEqual([]);
     expect(api.searches).toHaveLength(1);
   });
   test("UPCOMING: registered participants remain not started, with no attendance time or absence", async () => {
     api = setupActivityApi([makeParticipantEvent(1, true)], members());
     mountActivity("/activities/1/participants");
-    const row = await findRow(/Khách mời 1\b/);
-    expect(within(row).getByText("Chưa bắt đầu")).toBeInTheDocument();
-    expect(within(row).getByText("--")).toBeInTheDocument();
+    const registeredRow = await findRow(/Khách mời 1\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+    expect(within(registeredRow).getByText("--")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+    const invitedRow = await findRow(/Khách mời 7\b/);
+    expect(within(invitedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+    expect(within(invitedRow).getByText("--")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
       /Số lượng Khách hàng tham gia\s*0/,
     );
@@ -1192,8 +1351,9 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
       { name: "Danh sách Khách hàng", level: 1 },
       { timeout: 5000 },
     );
+    const participantTable = await screen.findByRole("table", {}, { timeout: 5000 });
     expect(
-      await within(screen.getByRole("table")).findByText(
+      await within(participantTable).findByText(
         "Không có dữ liệu phù hợp",
         {},
         { timeout: 5000 },
@@ -1301,5 +1461,661 @@ describe("IT-ACT-03 – participants, enrichment and export", () => {
     } finally {
       release.resolve();
     }
+  });
+});
+
+describe("IT-ACT-04 – file attachments & invited/check-in participant statuses", () => {
+  const origCreateObjectUrl = URL.createObjectURL;
+  const origRevokeObjectUrl = URL.revokeObjectURL;
+
+  beforeEach(() => {
+    URL.createObjectURL = jest.fn(() => "blob:mock-url");
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  afterEach(() => {
+    URL.createObjectURL = origCreateObjectUrl;
+    URL.revokeObjectURL = origRevokeObjectUrl;
+  });
+
+  test("ATTACHMENT: create uploads attachment, detail triggers download endpoint, edit replaces file", async () => {
+    const clickAnchorSpy = jest
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+
+    try {
+      const { router } = mountActivity("/activities/new");
+      await fillCreate("Hoạt động có tài liệu");
+      const fileInput = screen.getByLabelText("Chọn tệp đính kèm");
+      const firstFile = new File(["hello"], "ke-hoach.pdf", {
+        type: "application/pdf",
+      });
+      await userEvent.upload(fileInput, firstFile);
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await waitFor(() => expect(api.uploads).toHaveLength(1), {
+        timeout: 5000,
+      });
+      const createdId = api.uploads[0].id;
+      expect(api.uploads[0].files).toEqual(["ke-hoach.pdf"]);
+
+      await act(async () => {
+        await router.navigate(`/activities/${createdId}`);
+      });
+      const fileButton = await screen.findByRole(
+        "button",
+        { name: "ke-hoach.pdf" },
+        { timeout: 5000 },
+      );
+      await userEvent.click(fileButton);
+      await waitFor(() => expect(api.downloads).toHaveLength(1), {
+        timeout: 5000,
+      });
+      expect(api.downloads[0]).toEqual({
+        id: createdId,
+        fileName: "ke-hoach.pdf",
+      });
+
+      await act(async () => {
+        await router.navigate(`/activities/${createdId}/edit`);
+      });
+      const editInput = await screen.findByLabelText(
+        "Chọn tệp đính kèm",
+        {},
+        { timeout: 5000 },
+      );
+      const nextFile = new File(["updated"], "chuong-trinh-v2.pdf", {
+        type: "application/pdf",
+      });
+      await userEvent.upload(editInput, nextFile);
+      await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+      await waitFor(() => expect(api.fileDeletes).toHaveLength(1), {
+        timeout: 5000,
+      });
+      expect(api.fileDeletes[0]).toEqual({
+        id: createdId,
+        fileName: "ke-hoach.pdf",
+      });
+      expect(api.uploads[1]).toEqual({
+        id: createdId,
+        files: ["chuong-trinh-v2.pdf"],
+      });
+    } finally {
+      clickAnchorSpy.mockRestore();
+    }
+  });
+
+  test("PARTICIPANTS-STATUS: renders invited/registered/checked-in rows without calling Search and shows real absent count", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: "2000-01-01T12:00:00Z",
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00Z",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+            registerDate: "1999-12-20T09:00:00Z",
+            checkedInAt: null,
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Invited",
+            isInvited: true,
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 3,
+          invitedCount: 1,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    expect(within(table).getByText("Công ty A")).toBeInTheDocument();
+    expect(within(table).getByText("Công ty B")).toBeInTheDocument();
+    expect(within(table).getByText("Công ty C")).toBeInTheDocument();
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(within(table).getAllByText("Không tham gia")).toHaveLength(2);
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*3/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*2/,
+    );
+    expect(api.searches).toEqual([]);
+  });
+
+  test("PARTICIPANTS-EXTERNAL: blanks Mã Khách hàng for external guests even when BE sends email in memberCode", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        participants: [
+          {
+            memberCode: "nganxi7402@gmail.com",
+            memberName: "Ngân Trần",
+            memberType: "Khách ngoài",
+            email: "nganxi7402@gmail.com",
+            isExternal: true,
+            status: "Attended",
+            checkedInAt: "2026-12-13T07:19:00Z",
+          },
+          {
+            memberCode: "BCH01",
+            memberName: "Lâm Nguyễn Hải Long",
+            memberType: "Ban chấp hành",
+            email: "long.lam@qtsc.com.vn",
+            isExternal: false,
+            status: "Registered",
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 2,
+          invitedCount: 0,
+          registeredCount: 1,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    const rows = within(table).getAllByRole("row");
+    const externalRow = rows.find((row) =>
+      row.textContent?.includes("Ngân Trần"),
+    );
+    expect(externalRow).toBeDefined();
+    const externalCells = within(externalRow!).getAllByRole("cell");
+    expect(externalCells[1]).toHaveTextContent("--");
+    expect(externalCells[2]).toHaveTextContent("Ngân Trần");
+    expect(externalCells[3]).toHaveTextContent("nganxi7402@gmail.com");
+
+    const memberRow = rows.find((row) =>
+      row.textContent?.includes("Lâm Nguyễn Hải Long"),
+    );
+    expect(memberRow).toBeDefined();
+    expect(within(memberRow!).getAllByRole("cell")[1]).toHaveTextContent(
+      "BCH01",
+    );
+  });
+
+  test("AUDIENCE-UNIT: creates event with Khách hàng doanh nghiệp (unit)", async () => {
+    mountActivity("/activities/new");
+    await fillCreate("Hoạt động doanh nghiệp");
+    await chooseAudience("Khách hàng doanh nghiệp");
+    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+    await waitFor(() => expect(api.posts).toHaveLength(1), { timeout: 5000 });
+    expect(api.posts[0].eventOptions).toEqual(["committee", "unit"]);
+  });
+
+  test("QR-VISIBILITY: shows Quét QR Điểm danh only when user.canCheckIn === true and activity is not ended", async () => {
+    api = setupActivityApi([
+      makeEvent(1),
+      makeEvent(2, {
+        eventTitle: "Hoạt động đã kết thúc",
+        eventStart: "2000-01-01T08:00:00.000Z",
+        eventEnd: "2000-01-01T10:00:00.000Z",
+      }),
+    ]);
+
+    const viewNoPerm = mountActivity("/activities", {
+      ...activityUser,
+      roleName: "VT013",
+      canCheckIn: false,
+    });
+    const rowNoPerm = await findRow("Hoạt động tích hợp 1");
+    expect(
+      within(rowNoPerm).queryByRole("button", { name: /Quét QR Điểm danh/i }),
+    ).not.toBeInTheDocument();
+    viewNoPerm.unmount();
+
+    const viewWithPerm = mountActivity("/activities", {
+      ...activityUser,
+      canCheckIn: true,
+    });
+    const rowWithPerm = await findRow("Hoạt động tích hợp 1");
+    expect(
+      within(rowWithPerm).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    ).toBeInTheDocument();
+    const endedRow = await findRow("Hoạt động đã kết thúc");
+    expect(
+      within(endedRow).queryByRole("button", { name: /Quét QR Điểm danh/i }),
+    ).not.toBeInTheDocument();
+    viewWithPerm.unmount();
+  });
+
+  test("QR-CHECKIN-INLINE-RESULTS: updates inline green, yellow and red result cards inside the same modal and resets input immediately without clicking Quét tiếp", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+
+    // 1. 200 + alreadyCheckedIn: false -> Card Xanh inline trong cùng modal
+    await paste(usbInput, "VALID_QR");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    const successCard = await within(dialog).findByTestId("qr-checkin-result-card");
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(within(successCard).getByText("Nguyễn Văn An")).toBeInTheDocument();
+    expect(within(successCard).getByText("Khách hàng doanh nghiệp")).toBeInTheDocument();
+    expect(within(successCard).getByText("Trần Quản Trị")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Quét tiếp" })).not.toBeInTheDocument();
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+
+    // 2. 200 + alreadyCheckedIn: true -> Card Vàng/Cam inline, bắn tiếp ngay không cần nhấn nút
+    await paste(usbInput, "DUP_TOKEN");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    await waitFor(() =>
+      expect(within(dialog).getByTestId("qr-checkin-result-card")).toHaveAttribute(
+        "data-tone",
+        "warning",
+      ),
+    );
+    const warnCard = within(dialog).getByTestId("qr-checkin-result-card");
+    expect(
+      within(warnCard).getByText("Hội viên đã điểm danh lúc 08:15 trước đó."),
+    ).toBeInTheDocument();
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+
+    // 3. 400 / 403 -> Card Đỏ inline và vẫn tự xóa ô nhập để quét mã tiếp theo ngay
+    await paste(usbInput, "FORBIDDEN_403");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Điểm danh" }));
+    await waitFor(() =>
+      expect(within(dialog).getByTestId("qr-checkin-result-card")).toHaveAttribute(
+        "data-tone",
+        "error",
+      ),
+    );
+    const errCard = within(dialog).getByTestId("qr-checkin-result-card");
+    expect(
+      within(errCard).getByText("Bạn không có quyền điểm danh sự kiện này."),
+    ).toBeInTheDocument();
+    expect(within(errCard).getByText("FORBIDDEN_403")).toBeInTheDocument();
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+
+    const history = within(dialog).getByLabelText("Lịch sử quét gần đây");
+    expect(within(history).getByText("Nguyễn Văn An")).toBeInTheDocument();
+    expect(within(history).getByText("FORBIDDEN_403")).toBeInTheDocument();
+
+    expect(api.qrScans).toEqual([
+      { id: 1, qrToken: "VALID_QR" },
+      { id: 1, qrToken: "DUP_TOKEN" },
+      { id: 1, qrToken: "FORBIDDEN_403" },
+    ]);
+  });
+
+  test("QR-CHECKIN-CONTINUOUS-ENTER: submits via Enter, renders inline result and immediately prepares input for next scan", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+
+    await paste(usbInput, "VALID_QR");
+    fireEvent.keyDown(usbInput, { key: "Enter", code: "Enter" });
+
+    const successCard = await within(dialog).findByTestId("qr-checkin-result-card");
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(usbInput).toHaveValue("");
+    await waitFor(() => expect(usbInput).toHaveFocus(), { timeout: 500 });
+  });
+
+  test("QR-CHECKIN-AUTO-SUBMIT-NO-ENTER: auto-submits 32-char HCA token at 0ms without Enter and ignores partial tokens", async () => {
+    mountActivity("/activities", { ...activityUser, canCheckIn: true });
+    const row = await findRow("Hoạt động tích hợp 1");
+
+    await userEvent.click(
+      within(row).getByRole("button", {
+        name: "Quét QR Điểm danh Hoạt động tích hợp 1",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Quét QR Điểm danh" });
+    const usbInput = within(dialog).getByLabelText("Mã QR / Máy quét USB");
+    const partial31 = "HCACE00000L000000530252E17A9CE0";
+    const fullLower32 = "hcace00000l000000530252e17a9ce05";
+    const expected32 = "HCACE00000L000000530252E17A9CE05";
+
+    await paste(usbInput, partial31);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(api.qrScans).toEqual([]);
+
+    await paste(usbInput, fullLower32);
+
+    const successCard = await within(dialog).findByTestId(
+      "qr-checkin-result-card",
+      {},
+      { timeout: 1000 },
+    );
+    expect(successCard).toHaveAttribute("data-tone", "success");
+    expect(usbInput).toHaveValue("");
+    expect(api.qrScans).toEqual([{ id: 1, qrToken: expected32 }]);
+  });
+
+  test("PARTICIPANTS-DELETED-HISTORY: renders deleted participants directly from API with Đã xóa badge without Search", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: "2000-01-01T12:00:00Z",
+        participants: [
+          {
+            memberCode: "CN275",
+            memberName: "Nguyễn Văn Đã Xóa",
+            memberType: "Individual",
+            memberTypeLabel: "Khách hàng cá nhân",
+            email: "cn275@example.test",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00Z",
+            isDeleted: true,
+            isActive: false,
+          } as any,
+        ],
+        attendanceSummary: {
+          totalParticipants: 1,
+          invitedCount: 0,
+          registeredCount: 0,
+          attendedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const table = await screen.findByRole("table", {}, { timeout: 5000 });
+    expect(within(table).getByText("CN275")).toBeInTheDocument();
+    expect(within(table).getByText("Nguyễn Văn Đã Xóa")).toBeInTheDocument();
+    expect(within(table).getByText("Đã xóa")).toBeInTheDocument();
+    expect(within(table).getByText("cn275@example.test")).toBeInTheDocument();
+    expect(within(table).getByText("Tham gia")).toBeInTheDocument();
+    expect(api.searches).toEqual([]);
+  });
+
+  test("UPCOMING-QR-CHECKIN: shows Tham gia, check-in time and attendedCount when QR check-in happens before startsAt", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: futureStart,
+        eventEnd: futureEnd,
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2026-12-14T00:45:00",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+            registerDate: "2026-12-13T09:00:00Z",
+            checkedInAt: null,
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Declined",
+          },
+          {
+            memberCode: "DN04",
+            memberName: "Công ty D",
+            memberType: "Enterprise",
+            email: "d@co.vn",
+            status: "Invited",
+            isInvited: true,
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 4,
+          invitedCount: 1,
+          registeredCount: 1,
+          attendedCount: 1,
+          declinedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    const attendedRow = await findRow(/Công ty A\b/);
+    expect(within(attendedRow).getByText("Tham gia")).toBeInTheDocument();
+    expect(
+      within(attendedRow).getByText("00:45 - 14/12/2026"),
+    ).toBeInTheDocument();
+
+    const registeredRow = await findRow(/Công ty B\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+    expect(within(registeredRow).getByText("--")).toBeInTheDocument();
+
+    const declinedRow = await findRow(/Công ty C\b/);
+    expect(
+      within(declinedRow).getByText("Không tham gia"),
+    ).toBeInTheDocument();
+
+    const invitedRow = await findRow(/Công ty D\b/);
+    expect(within(invitedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*4/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*1/,
+    );
+  });
+
+  test("ONGOING-PARTICIPANTS-STATUS: keeps NotResponded as Chưa xác nhận and counts only declinedCount for absent while event is ongoing", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventStart: "2000-01-01T08:00:00Z",
+        eventEnd: futureEnd,
+        participants: [
+          {
+            memberCode: "DN01",
+            memberName: "Công ty A",
+            memberType: "Enterprise",
+            email: "a@co.vn",
+            status: "Attended",
+            checkedInAt: "2000-01-01T08:15:00",
+          },
+          {
+            memberCode: "DN02",
+            memberName: "Công ty B",
+            memberType: "Enterprise",
+            email: "b@co.vn",
+            status: "Registered",
+          },
+          {
+            memberCode: "DN03",
+            memberName: "Công ty C",
+            memberType: "Enterprise",
+            email: "c@co.vn",
+            status: "Declined",
+          },
+          {
+            memberCode: "DN04",
+            memberName: "Công ty D",
+            memberType: "Enterprise",
+            email: "d@co.vn",
+            status: "NotResponded",
+          },
+        ],
+        attendanceSummary: {
+          totalParticipants: 4,
+          invitedCount: 4,
+          registeredCount: 1,
+          attendedCount: 1,
+          declinedCount: 1,
+          notRespondedCount: 1,
+        },
+      }),
+    ]);
+
+    mountActivity("/activities/1/participants");
+    await screen.findByRole("table", {}, { timeout: 5000 });
+
+    const attendedRow = await findRow(/Công ty A\b/);
+    expect(within(attendedRow).getByText("Tham gia")).toBeInTheDocument();
+
+    const registeredRow = await findRow(/Công ty B\b/);
+    expect(within(registeredRow).getByText("Đã đăng ký")).toBeInTheDocument();
+
+    const declinedRow = await findRow(/Công ty C\b/);
+    expect(within(declinedRow).getByText("Không tham gia")).toBeInTheDocument();
+
+    const notRespondedRow = await findRow(/Công ty D\b/);
+    expect(within(notRespondedRow).getByText("Chưa xác nhận")).toBeInTheDocument();
+
+    expect(screen.getByRole("main")).toHaveTextContent(/Tổng số Khách hàng\s*4/);
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng tham gia\s*1/,
+    );
+    expect(screen.getByRole("main")).toHaveTextContent(
+      /Số lượng Khách hàng không tham gia\s*1/,
+    );
+  });
+
+  test("EDIT-LOCKS-AUDIENCE-AND-EXISTING-GUESTS: locks prior audiences and existing guest emails while allowing new additions", async () => {
+    api = setupActivityApi([
+      makeEvent(1, {
+        eventOptions: ["committee", "guest:Khách cũ|old@example.test"],
+      }),
+    ]);
+    mountActivity("/activities/1/edit");
+    await screen.findByRole(
+      "textbox",
+      { name: /^Tên hoạt động/ },
+      { timeout: 5000 },
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Chọn đối tượng" }),
+    );
+    const committeeCheckbox = screen.getByRole("checkbox", {
+      name: "Ban chấp hành",
+    });
+    const unitCheckbox = screen.getByRole("checkbox", {
+      name: "Khách hàng doanh nghiệp",
+    });
+    expect(committeeCheckbox).toBeChecked();
+    expect(committeeCheckbox).toBeDisabled();
+    expect(unitCheckbox).toBeEnabled();
+    await userEvent.click(unitCheckbox);
+    expect(unitCheckbox).toBeChecked();
+
+    expect(
+      screen.getByRole("textbox", { name: /^Email người tham dự 1/ }),
+    ).toHaveAttribute("aria-readonly", "true");
+    expect(
+      screen.queryByRole("button", { name: /Xóa người tham dự/ }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "+ Thêm người tham dự" }),
+    );
+    expect(
+      within(screen.getByRole("table")).getByRole("button", {
+        name: "Xóa người tham dự 2",
+      }),
+    ).toBeInTheDocument();
+    const newEmail = screen.getByRole("textbox", {
+      name: /^Email người tham dự 2/,
+    });
+    expect(newEmail).not.toHaveAttribute("aria-readonly", "true");
+    await paste(
+      screen.getByRole("textbox", { name: /^Họ và tên người tham dự 2/ }),
+      "Khách mới",
+    );
+    await paste(newEmail, "new@example.test");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+    await waitFor(() => expect(api.puts).toHaveLength(1), { timeout: 5000 });
+    expect(api.puts[0].body.eventOptions).toEqual([
+      "committee",
+      "unit",
+      "guest:Khách cũ|old@example.test",
+      "guest:Khách mới|new@example.test",
+    ]);
+  });
+
+  test("EDIT-400-ERROR: displays backend 400 message on PUT /api/Event/{eventId} without navigating away", async () => {
+    server.use(
+      http.put("/api/Event/:id", () =>
+        HttpResponse.json(
+          { message: "Không được gỡ đối tượng đã gửi thông báo." },
+          { status: 400 },
+        ),
+      ),
+    );
+    const { router } = mountActivity("/activities/1/edit");
+    const name = await screen.findByRole(
+      "textbox",
+      { name: /^Tên hoạt động/ },
+      { timeout: 5000 },
+    );
+    await paste(name, "Hoạt động lỗi 400");
+    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+
+    expect(
+      await screen.findByRole("status", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Không được gỡ đối tượng đã gửi thông báo.");
+    expect(
+      await screen.findByRole("alert", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Không được gỡ đối tượng đã gửi thông báo.");
+    expect(router.state.location.pathname).toBe("/activities/1/edit");
+  });
+
+  test("DELETE-CONFIRM-WARNING-AND-400: shows cancellation notice and displays backend 400 message when delete fails", async () => {
+    server.use(
+      http.delete("/api/Event/:id", () =>
+        HttpResponse.json(
+          { msg: "Hoạt động vừa bắt đầu, không thể xóa." },
+          { status: 400 },
+        ),
+      ),
+    );
+    mountActivity();
+    const dialog = await openDelete();
+    expect(dialog).toHaveTextContent(
+      "Xóa hoạt động sẽ gửi thông báo hủy qua App cho hội viên và Email cho khách mời ngoài hệ thống",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Đồng ý" }),
+    );
+    expect(
+      await screen.findByRole("status", {}, { timeout: 5000 }),
+    ).toHaveTextContent("Hoạt động vừa bắt đầu, không thể xóa.");
+    expect(await findRow()).toBeInTheDocument();
   });
 });

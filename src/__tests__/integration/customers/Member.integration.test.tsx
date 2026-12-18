@@ -17,7 +17,7 @@ beforeAll(() => {
 const fullCommitteeUser = {
   username: "admin.bch@hca.org.vn",
   fullName: "Quản trị BCH",
-  permisions: ["3.1", "3.2", "3.3", "3.4"],
+  permisions: ["3.1", "3.3", "3.4"],
 };
 
 describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
@@ -150,6 +150,9 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
     await userEvent.click(termCheckboxes[0]);
     await userEvent.click(termTrigger);
 
+    // Chọn Quyền điểm danh: Có
+    await userEvent.click(screen.getByRole("radio", { name: "Có" }));
+
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
     expect(
@@ -274,5 +277,30 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
     } finally {
       logSpy.mockRestore();
     }
+  });
+
+  test("IT-BCH-03: Chọn từ hội viên mở danh sách ngay khi focus và tự động điền thông tin", async () => {
+    mountMainLayoutRoutes(
+      customerPartnerRoutes,
+      ["/customers/committee-members/create"],
+      fullCommitteeUser,
+    );
+
+    const sourceCombo = await screen.findByRole("combobox", {
+      name: "Chọn từ hội viên",
+    });
+    userEvent.click(sourceCombo);
+
+    const option = await screen.findByRole("option", {
+      name: "Nguyễn Minh Khôi (CN010)",
+    });
+    userEvent.click(option);
+
+    expect(screen.getByLabelText(/Mã đăng nhập/i)).toHaveValue("BCH_CN010");
+    expect(screen.getByLabelText(/Họ và tên/i)).toHaveValue("Nguyễn Minh Khôi");
+    expect(screen.getByLabelText(/Số điện thoại/i)).toHaveValue("0880358629");
+    expect(screen.getByLabelText(/Email/i)).toHaveValue(
+      "lienhe.di101@example.com",
+    );
   });
 });

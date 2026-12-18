@@ -4,6 +4,40 @@ import type { EnterpriseBackendDto } from "../../utils/mapper/mapperEnterprise";
 
 let enterprises: EnterpriseBackendDto[] = [...initialEnterprises];
 
+const memberTiers: Array<{
+  id: number;
+  code: string;
+  name: string;
+  annualFee: number;
+  description: string | null;
+  isActive: boolean;
+}> = [
+  {
+    id: 1,
+    code: "Standard",
+    name: "Hội viên Tiêu chuẩn",
+    annualFee: 5000000,
+    description: "Hạng Tiêu chuẩn theo Quy chế 04/QĐ-HCA (5.000.000 đ/năm)",
+    isActive: true,
+  },
+  {
+    id: 2,
+    code: "Premium",
+    name: "Hội viên Cao cấp",
+    annualFee: 20000000,
+    description: "Hạng Cao cấp theo Quy chế 04/QĐ-HCA (20.000.000 đ/năm)",
+    isActive: true,
+  },
+  {
+    id: 3,
+    code: "Platinum",
+    name: "Hội viên Bạch kim",
+    annualFee: 50000000,
+    description: "Hạng Bạch kim theo Quy chế 04/QĐ-HCA (50.000.000 đ/năm)",
+    isActive: true,
+  },
+];
+
 export const getMockEnterprises = (): EnterpriseBackendDto[] => [...enterprises];
 
 const isWildcard = (val?: string | null) => val === "___@_@___";
@@ -167,5 +201,82 @@ export const enterpriseCustomerHandlers = [
       enterprises.splice(index, 1);
     }
     return HttpResponse.json({ msg: "Deleted" });
+  }),
+
+  // 7. Hạng thành viên: GET/PUT /api/MemberTier
+  http.get("/api/MemberTier", ({ request }) => {
+    const onlyActive =
+      new URL(request.url).searchParams.get("onlyActive") !== "false";
+    const list = onlyActive
+      ? memberTiers.filter((tier) => tier.isActive !== false)
+      : memberTiers;
+    return HttpResponse.json(list);
+  }),
+
+  http.get("/api/MemberTier/:id", ({ params }) => {
+    const id = Number(params.id);
+    const found = memberTiers.find((tier) => tier.id === id);
+    if (!found) {
+      return new HttpResponse(null, { status: 404 });
+    }
+    return HttpResponse.json(found);
+  }),
+
+  http.put("/api/MemberTier/:id", async ({ params, request }) => {
+    const id = Number(params.id);
+    const index = memberTiers.findIndex((tier) => tier.id === id);
+    if (index === -1) {
+      return new HttpResponse(null, { status: 404 });
+    }
+    const body = (await request.json()) as Record<string, unknown>;
+    const updated = {
+      ...memberTiers[index],
+      code:
+        body.code !== undefined ? String(body.code) : memberTiers[index].code,
+      name:
+        body.name !== undefined ? String(body.name) : memberTiers[index].name,
+      annualFee:
+        body.annualFee !== undefined
+          ? Number(body.annualFee)
+          : memberTiers[index].annualFee,
+      description:
+        body.description !== undefined
+          ? body.description == null
+            ? null
+            : String(body.description)
+          : memberTiers[index].description,
+      isActive:
+        body.isActive !== undefined
+          ? Boolean(body.isActive)
+          : memberTiers[index].isActive,
+    };
+    memberTiers[index] = updated;
+    return HttpResponse.json(updated);
+  }),
+
+  http.post("/api/EnterpriseCustomer/import-csv", async ({ request }) => {
+    const formData = await request.formData();
+    const file = formData.get("File");
+    const fileName = file instanceof File ? file.name : "enterprises.csv";
+    return HttpResponse.json({
+      totalRows: 1,
+      waitingPaymentCount: 1,
+      completedCount: 0,
+      skippedCount: 0,
+      items: [
+        {
+          rowNumber: 2,
+          registrationCode: "DK000001",
+          loginCode: null,
+          name: `Hồ sơ từ ${fileName}`,
+          email: "contact@abctech.vn",
+          status: "WaitingPayment",
+          qrOrderCode: "HCAPAY000009",
+          amountDue: 3500000,
+          emailSent: true,
+        },
+      ],
+      errors: [],
+    });
   }),
 ];

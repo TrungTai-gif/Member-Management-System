@@ -110,4 +110,128 @@ describe("Lịch Họp & Sự Kiện - mapperMeeting.ts (Kiểm thử tìm lỗi
     );
     expect(dto.meetingOptions).toEqual(["BCH01", "a@gmail.com"]);
   });
+
+  test("1.6 mapApiToMeeting ánh xạ đúng trạng thái Declined / Pending / Confirmed từ joinMeetings và participants", () => {
+    const mockApi: ApiMeeting = {
+      meetingId: 300,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      meetingOptions: ["BCH01", "BCH02", "BCH03"],
+      joinMeetings: [
+        { memberCode: "BCH01", meetingId: 300, status: "Confirmed" },
+        { memberCode: "BCH02", meetingId: 300, status: "Declined" },
+      ],
+      participants: [
+        {
+          memberCode: "BCH01",
+          memberName: "Nguyễn A",
+          email: "a@hca.org.vn",
+          status: "Confirmed",
+        },
+        {
+          memberCode: "BCH02",
+          memberName: "Trần B",
+          email: "b@hca.org.vn",
+          status: "Declined",
+        },
+        {
+          memberCode: "BCH03",
+          memberName: "Lê C",
+          email: "c@hca.org.vn",
+          status: "Pending",
+        },
+      ],
+      attendanceSummary: {
+        totalParticipants: 3,
+        confirmedCount: 1,
+        declinedCount: 1,
+        unconfirmedCount: 1,
+      },
+    };
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.confirms).toEqual({
+      BCH01: "joined",
+      BCH02: "declined",
+      BCH03: "pending",
+    });
+    expect(meeting.participantDetails?.BCH02?.name).toBe("Trần B");
+    expect(meeting.attendanceSummary?.declinedCount).toBe(1);
+  });
+
+  test("1.7 mapApiToMeeting giữ thông tin hội viên đã xóa (isDeleted, isActive, memberTypeLabel) và tách khách ngoài (isExternal)", () => {
+    const mockApi = {
+      meetingId: 301,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      meetingOptions: ["CN275"],
+      participants: [
+        {
+          memberCode: "CN275",
+          memberName: "Nguyễn Văn Đã Xóa",
+          memberType: "Individual",
+          memberTypeLabel: "Khách hàng cá nhân",
+          email: "cn275@example.test",
+          status: "Confirmed",
+          isDeleted: true,
+          isActive: false,
+          isExternal: false,
+        },
+        {
+          memberCode: "ext@example.test",
+          memberName: "Khách Ngoài",
+          memberType: "Khách ngoài",
+          email: "ext@example.test",
+          status: "Invited",
+          isExternal: true,
+        },
+      ],
+    } as unknown as ApiMeeting;
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.attendeeIds).toEqual(["CN275"]);
+    expect(meeting.extraEmails).toEqual(["ext@example.test"]);
+    expect(meeting.participantDetails?.CN275).toMatchObject({
+      code: "CN275",
+      name: "Nguyễn Văn Đã Xóa",
+      email: "cn275@example.test",
+      memberType: "Khách hàng cá nhân",
+      isDeleted: true,
+      isActive: false,
+    });
+  });
+
+  test("1.8 mapApiToMeeting ánh xạ trạng thái xác nhận của khách ngoài (isExternal) và attendanceSummary", () => {
+    const mockApi = {
+      meetingId: 302,
+      meetingStart: "2026-06-01T09:00:00.000Z",
+      meetingDuration: 60,
+      externalEmails: ["guest3@example.test"],
+      attendanceSummary: {
+        totalParticipants: 3,
+        confirmedCount: 1,
+        declinedCount: 1,
+        unconfirmedCount: 1,
+        externalGuestCount: 3,
+      },
+      participants: [
+        { email: "guest1@example.test", status: "Confirmed", isExternal: true },
+        { email: "guest2@example.test", status: "Declined", isExternal: true },
+        { email: "guest3@example.test", status: "Unconfirmed", isExternal: true },
+      ],
+    } as unknown as ApiMeeting;
+
+    const meeting = mapApiToMeeting(mockApi);
+    expect(meeting.extraEmails).toEqual([
+      "guest3@example.test",
+      "guest1@example.test",
+      "guest2@example.test",
+    ]);
+    expect(meeting.externalGuestConfirms).toEqual({
+      "guest1@example.test": "joined",
+      "guest2@example.test": "declined",
+      "guest3@example.test": "pending",
+    });
+    expect(meeting.attendanceSummary?.externalGuestCount).toBe(3);
+  });
 });

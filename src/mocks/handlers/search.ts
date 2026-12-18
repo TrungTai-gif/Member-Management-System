@@ -93,16 +93,9 @@ type SearchFilters = {
 const memberTypeCodes: Record<string, string> = {
   Executive: "1",
   Enterprise: "2",
-  Individual: "5",
-  CustomerPartner: "4",
   IndividualPartner: "3",
-};
-
-// Mã loại của endpoint count khác endpoint danh sách với hai nhóm cá nhân.
-const countTypeCodes = {
-  ...memberTypeCodes,
-  Individual: "3",
-  IndividualPartner: "5",
+  CustomerPartner: "4",
+  Individual: "5",
 };
 
 // Danh sách và count dùng cùng điều kiện; chỉ phân trang sau khi lọc.
@@ -163,7 +156,7 @@ export const searchHandlers = [
     async ({ params, request }) => {
       await delay(50);
       return HttpResponse.json({
-        count: getFilteredMembers(params, request, countTypeCodes).length,
+        count: getFilteredMembers(params, request).length,
       });
     },
   ),
@@ -172,7 +165,7 @@ export const searchHandlers = [
     async ({ params, request }) => {
       await delay(50);
       return HttpResponse.json({
-        count: getFilteredMembers(params, request, countTypeCodes).length,
+        count: getFilteredMembers(params, request).length,
       });
     },
   ),

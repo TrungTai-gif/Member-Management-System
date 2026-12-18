@@ -164,7 +164,7 @@ const buildFeeRecords = (
             paidDate: formatPaidDate(detail.paymentDate),
             amount: Number(detail.paymentAmount) || statusAmount,
             content: noteText || `Nộp hội phí năm ${year}`,
-            recipient: DEFAULT_RECIPIENT,
+            recipient: detail.receivedBy?.trim() || DEFAULT_RECIPIENT,
             status: { label: "Hoàn thành", type: "success" },
             note: billText || null,
           });

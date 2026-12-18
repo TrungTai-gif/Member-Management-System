@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./Oops.module.css";
 import BG_404 from "../../assets/images/BG_404.png";
-import logo from "../../assets/images/Logo.svg";
+import logoHca from "../../assets/images/LogoHca.png";
 import illustration404 from "../../assets/images/object_404.png";
 import Button from "../../components/Button/Button";
 
@@ -27,7 +27,11 @@ const Oops: React.FC = () => {
       />
 
       <header className={styles["oops-header"]}>
-        <img className={styles["oops-logo"]} src={logo} alt="Alta Software" />
+        <img
+          className={styles["oops-logo"]}
+          src={logoHca}
+          alt="Hội Tin học TP.HCM (HCA)"
+        />
       </header>
 
       <section className={styles["oops-content"]}>

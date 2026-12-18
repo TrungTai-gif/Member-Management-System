@@ -8,23 +8,54 @@ import type {
   NotificationItem,
 } from "../types/typesNotification";
 import { handleApiError, withSignal } from "./apiHelper";
-import { NotificationService } from "./generated";
+import {
+  ApiError,
+  NotificationService,
+  type NotificationRecipientLog,
+  type NotificationRetryResult,
+  type SendExternalEmailRequest,
+} from "./generated";
 
 const PAGE_SIZE = 100;
 
-const fromDto = (item: NotificationDto): NotificationItem => ({
-  id: String(item.id),
-  title: item.title,
-  programCode: item.programCode ?? undefined,
-  channel: item.channel,
-  sendAt: item.sendAt,
-  content: item.content,
-  recipientIds: item.recipientIds ?? [],
-  extraEmails: [],
-  creator: item.creator,
-  createdAt: item.createdAt,
-  status: item.status.toLowerCase() === "sent" ? "sent" : "unsent",
-});
+const fromDto = (item: NotificationDto): NotificationItem => {
+  const normalizedStatus = (item.status ?? "").trim().toLowerCase();
+  const hasExtraRawStatus =
+    item.statusText !== undefined ||
+    (normalizedStatus !== "" &&
+      normalizedStatus !== "pending" &&
+      normalizedStatus !== "sent");
+
+  return {
+    id: String(item.id),
+    title: item.title,
+    programCode: item.programCode ?? undefined,
+    channel: item.channel,
+    sendAt: item.sendAt,
+    content: item.content,
+    recipientIds: item.recipientIds ?? [],
+    ...(Array.isArray(item.recipientDetails)
+      ? { recipientDetails: item.recipientDetails }
+      : {}),
+    extraEmails: item.externalEmails ?? [],
+    creator: item.creator,
+    createdAt: item.createdAt,
+    status: normalizedStatus === "sent" ? "sent" : "unsent",
+    ...(hasExtraRawStatus ? { rawStatus: item.status } : {}),
+    ...(item.badgeColor !== undefined ? { badgeColor: item.badgeColor } : {}),
+    ...(item.statusText !== undefined ? { statusText: item.statusText } : {}),
+    ...(item.totalRecipients !== undefined
+      ? { totalRecipients: item.totalRecipients }
+      : {}),
+    ...(item.sentCount !== undefined ? { sentCount: item.sentCount } : {}),
+    ...(item.failedCount !== undefined
+      ? { failedCount: item.failedCount }
+      : {}),
+    ...(item.pendingCount !== undefined
+      ? { pendingCount: item.pendingCount }
+      : {}),
+  };
+};
 
 export const getNotifications = async (
   signal?: AbortSignal,
@@ -55,15 +86,29 @@ export const getNotifications = async (
   }
 };
 
+const isNotFoundError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 404;
+
 export const getNotificationById = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<NotificationItem | null> => {
-  // Lấy chi tiết thông báo theo ID
+  // Lấy chi tiết thông báo theo ID trực tiếp qua GET /api/Notification/{id}
   const numericId = Number(id);
   if (!Number.isSafeInteger(numericId) || numericId <= 0) return null;
-  const items = await getNotifications(signal);
-  return items.find((item) => item.id === String(numericId)) ?? null;
+  try {
+    const data = await withSignal(
+      NotificationService.getApiNotification1(numericId),
+      signal,
+    );
+    if (!data || !Number.isSafeInteger((data as NotificationDto).id)) {
+      return null;
+    }
+    return fromDto(data as NotificationDto);
+  } catch (error) {
+    if (isNotFoundError(error)) return null;
+    return handleApiError(error, "Lấy chi tiết thông báo thất bại.");
+  }
 };
 
 export const createNotification = async (
@@ -139,5 +184,44 @@ export const deleteNotification = async (id: string): Promise<boolean> => {
     return true;
   } catch (error) {
     return handleApiError(error, "Xóa thông báo thất bại.");
+  }
+};
+
+export const getNotificationRecipients = async (
+  id: string | number,
+  status?: string,
+  signal?: AbortSignal,
+): Promise<NotificationRecipientLog[]> => {
+  const numericId = Number(id);
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) return [];
+  try {
+    const data = await withSignal(
+      NotificationService.getApiNotificationRecipients(numericId, status),
+      signal,
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return handleApiError(error, "Không thể tải chi tiết người nhận.");
+  }
+};
+
+export const retryFailedNotification = async (
+  id: string | number,
+): Promise<NotificationRetryResult> => {
+  const numericId = Number(id);
+  try {
+    return await NotificationService.postApiNotificationRetryFailed(numericId);
+  } catch (error) {
+    return handleApiError(error, "Gửi lại email thất bại.");
+  }
+};
+
+export const sendExternalEmail = async (
+  payload: SendExternalEmailRequest,
+) => {
+  try {
+    return await NotificationService.postApiNotificationSendExternal(payload);
+  } catch (error) {
+    return handleApiError(error, "Gửi email ngoài hệ thống thất bại.");
   }
 };

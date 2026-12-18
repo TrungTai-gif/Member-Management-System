@@ -327,4 +327,16 @@ describe("useFeeHistory — danh tính, dữ liệu và lỗi API", () => {
     expect(result.current.memberRequest.status).toBe("ready");
     expect(result.current.feeRecords.map((record) => [record.year, record.amount])).toEqual([["2025", 200000], ["2024", 100000]]);
   });
+
+  test("hiển thị tên người nhận từ API chi tiết và fallback mặc định khi thiếu", async () => {
+    statusApi.mockResolvedValueOnce([{ year: 2026, amountOfMoney: 500000, isPaid: true }]);
+    detailApi.mockResolvedValueOnce([
+      { ...detail, receivedBy: "Nguyễn Văn Tài", receivedByUserName: "HCA001" },
+      { ...detail, receivedBy: null },
+    ]);
+    const { result } = renderHistory();
+    await waitFor(() => expect(result.current.memberRequest.status).toBe("ready"));
+    expect(result.current.feeRecords[0].recipient).toBe("Nguyễn Văn Tài");
+    expect(result.current.feeRecords[1].recipient).toBe("Hội tin học Tp.HCM");
+  });
 });

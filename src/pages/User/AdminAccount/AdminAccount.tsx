@@ -43,6 +43,21 @@ type AdminAccountRow = AdminAccountModel & {
   role?: string;
 };
 
+const formatLastAccess = (iso?: string | null): string => {
+  if (!iso) return "Chưa truy cập";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Chưa truy cập";
+  return new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+};
+
 // Component quản lý danh sách tài khoản quản trị.
 function AdminAccount() {
   const navigate = useNavigate();
@@ -98,6 +113,7 @@ function AdminAccount() {
           phone: acc.phone,
           roleId: acc.role,
           isActive: acc.isActive,
+          twoFactorEnabled: acc.twoFactorEnabled,
           lastAccess: acc.lastAccess ?? "",
           avatar: acc.avatar ?? undefined,
         })),
@@ -225,7 +241,7 @@ function AdminAccount() {
     {
       key: "index",
       title: "STT",
-      width: "6%",
+      width: "5%",
       align: "center",
       render: (_value, _account, index) =>
         (safePage - 1) * pageSize + (index ?? 0) + 1,
@@ -234,30 +250,45 @@ function AdminAccount() {
       key: "username",
       title: "Tên đăng nhập",
       dataIndex: "username",
-      width: "18%",
+      width: "12%",
     },
     {
       key: "fullName",
       title: "Tên người dùng",
       dataIndex: "fullName",
-      width: "18%",
+      width: "13%",
+    },
+    {
+      key: "email",
+      title: "Email",
+      width: "13%",
+      render: (_value, account) =>
+        account.email && account.email !== account.username
+          ? account.email
+          : "—",
     },
     {
       key: "phone",
       title: "Số điện thoại",
       dataIndex: "phone",
-      width: "15%",
+      width: "12%",
     },
     {
       key: "role",
       title: "Vai trò",
       dataIndex: "role",
-      width: "17%",
+      width: "9%",
+    },
+    {
+      key: "lastAccess",
+      title: "Truy cập cuối",
+      width: "11%",
+      render: (_value, account) => formatLastAccess(account.lastAccess),
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "18%",
+      width: "15%",
       render: (_value, account) => (
         <Status
           text={account.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}
@@ -268,7 +299,7 @@ function AdminAccount() {
     {
       key: "actions",
       title: "Hành động",
-      width: "8%",
+      width: "10%",
       align: "center",
       render: (_value, account) => (
         <div className={styles.actions}>

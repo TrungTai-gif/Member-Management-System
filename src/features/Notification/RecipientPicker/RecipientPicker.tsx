@@ -1,16 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import ResponsiveToolbar, {
   type ActiveFilterChip,
 } from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
+import Search from "../../../components/Search/Search";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
+import EmailList from "../../Calendar/MeetingForm/EmailList";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
 import { recipientFilterFields } from "../../../constants/notification";
+import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useSelectAllAcrossPages } from "../../../hooks/useSelectAllAcrossPages";
 import { toast } from "../../../utils/toast";
 import {
   getNotificationRecipientPage,
@@ -58,10 +62,19 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-  const { filters, setFilter, setMultipleFilters, page, setPage } =
-    useTableParams({
-      defaultFilters: emptyFilters,
-    });
+  const {
+    filters,
+    setFilter,
+    setMultipleFilters,
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+  } = useTableParams({
+    defaultFilters: emptyFilters,
+  });
 
   const { fields, markets, targetCustomers } = useCategoryOptions({
     fields: true,
@@ -79,13 +92,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   );
 
   const shown = useMemo(
-    () => filterNotificationRecipients(attendees, filters, categoryCatalogs),
-    [attendees, filters, categoryCatalogs],
+    () =>
+      filterNotificationRecipients(attendees, filters, categoryCatalogs, search),
+    [attendees, filters, categoryCatalogs, search],
   );
   // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
   const query = useMemo(
-    () => notificationRecipientQuery(filters, "", page, RECIPIENT_PAGE_SIZE),
-    [filters, page],
+    () => notificationRecipientQuery(filters, search, page, RECIPIENT_PAGE_SIZE),
+    [filters, search, page],
   );
   const queryKey = JSON.stringify(query);
   const criteriaKey = JSON.stringify(
@@ -198,6 +212,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
 
   const handleFilter = (key: FilterKey, value: string) => setFilter(key, value);
 
+  // Enter ở ô tìm kiếm: áp dụng từ khóa ngay, không nhảy ô / không gửi form
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    flushSearch();
+  };
+
   const toggle = (id: string) =>
     onSelectedChange(
       selectedIds.includes(id)
@@ -205,14 +227,32 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         : [...selectedIds, id],
     );
 
-  const toggleCurrentPage = (checked: boolean) => {
-    const ids = pageRecipients.map((recipient) => recipient.id);
-    onSelectedChange(
-      checked
-        ? Array.from(new Set([...selectedIds, ...ids]))
-        : selectedIds.filter((id) => !ids.includes(id)),
+  const handleSelectAllError = useCallback((reason: unknown) => {
+    toast.error(
+      getErrorMessage(
+        reason,
+        "Không thể tải toàn bộ danh sách người nhận. Vui lòng thử lại!",
+      ),
     );
-  };
+  }, []);
+
+  const {
+    allChecked: allRecipientsChecked,
+    someChecked: someRecipientsChecked,
+    selectingAll: selectingAllRecipients,
+    toggleAllPages,
+  } = useSelectAllAcrossPages({
+    query,
+    totalCount: totalRecipients,
+    pageItems: pageRecipients,
+    selectedIds,
+    onSelectedChange,
+    fetchPage: getNotificationRecipientPage,
+    serverPagination: remoteMode,
+    localItems: shown,
+    onItemsLoaded: onRecipientsLoaded,
+    onError: handleSelectAllError,
+  });
 
   const filterEntries = recipientFilterFields.map(({ key, label }) => {
     const catalog = categoryCatalogs[key];
@@ -260,6 +300,13 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
             ))}
           </>
         }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            onKeyDown={handleSearchKeyDown}
+          />
+        }
       />
 
       {compact ? (
@@ -268,12 +315,16 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
+          allSelected={allRecipientsChecked}
+          someSelected={someRecipientsChecked}
+          selectAllDisabled={selectingAllRecipients || !totalRecipients}
           onToggle={toggle}
-          onToggleAll={toggleCurrentPage}
+          onToggleAll={(checked) => {
+            void toggleAllPages(checked);
+          }}
           emails={extraEmails}
           onEmailsChange={onExtraEmailsChange}
           emailError={extraError}
-          allowExtraEmails={false}
         />
       ) : (
         <AttendeeTable
@@ -282,8 +333,21 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
+          allSelected={allRecipientsChecked}
+          someSelected={someRecipientsChecked}
+          selectAllDisabled={selectingAllRecipients || !totalRecipients}
           onToggle={toggle}
-          onToggleAll={toggleCurrentPage}
+          onToggleAll={(checked) => {
+            void toggleAllPages(checked);
+          }}
+          extra={
+            <EmailList
+              emails={extraEmails}
+              error={extraError}
+              isValid={isValidNotificationEmail}
+              onChange={onExtraEmailsChange}
+            />
+          }
         />
       )}
 

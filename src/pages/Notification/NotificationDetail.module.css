@@ -83,6 +83,55 @@
   color: var(--color-orange-700);
 }
 
+.logsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-12);
+}
+
+.retryButton {
+  width: auto;
+  min-width: calc(140px * var(--s));
+  padding: 0 var(--sp-16);
+  white-space: nowrap;
+}
+
+.logsTable {
+  width: 100%;
+}
+
+.externalTag {
+  font-size: var(--fs-12, 12px);
+  color: var(--color-gray-400);
+}
+
+.logError {
+  color: var(--color-red-500, #dc2626);
+}
+
+.logSkipped {
+  color: #b45309;
+  font-size: var(--fs-14, 14px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.logNameCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.logNameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   justify-content: center;

@@ -24,8 +24,10 @@ import type {
   PageAction,
 } from "../../layouts/MainScreen/MainScreen";
 import { toast } from "../../utils/toast";
+import { useAuth } from "../../context/AuthContext";
 import { usePermission } from "../../hooks/usePermission";
 import { usePageSize } from "../../context/PageSizeContext";
+import EventQrCheckInModal from "../../features/Activity/EventQrCheckInModal";
 import { formatDateTime, getStatus, pageNumber, statusLabels } from "./helpers";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -68,7 +70,9 @@ const Activity = () => {
     readActivitySnapshot(storageKey),
   );
   const { setActions } = useOutletContext<MainContext>();
+  const { user } = useAuth();
   const { hasPermission } = usePermission();
+  const canCheckIn = user?.canCheckIn === true;
   const pageSize = usePageSize();
   const [records, setRecords] = useState<ActivityRecord[]>([]);
   const [total, setTotal] = useState(0);
@@ -93,6 +97,7 @@ const Activity = () => {
   const [pendingDelete, setPendingDelete] = useState<ActivityRecord | null>(
     null,
   );
+  const [qrTarget, setQrTarget] = useState<ActivityRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -256,6 +261,32 @@ const Activity = () => {
               <img src={infoIcon} alt="" />
             </Link>
           )}
+          {canCheckIn && getStatus(activity) !== "ended" && (
+            <button
+              type="button"
+              className={`${styles["info-link"]} ${styles["qr-action-btn"]}`}
+              onClick={() => setQrTarget(activity)}
+              aria-label={`Quét QR Điểm danh ${activity.name}`}
+              title="Quét QR Điểm danh"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6v-3" />
+              </svg>
+            </button>
+          )}
           {getStatus(activity) === "upcoming" && (
             <>
               {hasPermission("7.3") && (
@@ -370,11 +401,19 @@ const Activity = () => {
         open={Boolean(pendingDelete)}
         loading={deleting}
         message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`}
+        warningMessage="Xóa hoạt động sẽ gửi thông báo hủy qua App cho hội viên và Email cho khách mời ngoài hệ thống"
         type="danger"
         onConfirm={confirmDelete}
         onCancel={() => {
           if (!deleting) setPendingDelete(null);
         }}
+      />
+      <EventQrCheckInModal
+        open={Boolean(qrTarget)}
+        eventId={qrTarget?.id ?? ""}
+        eventTitle={qrTarget?.name}
+        onClose={() => setQrTarget(null)}
+        onCheckedIn={() => setReload((n) => n + 1)}
       />
     </section>
   );
